@@ -7,7 +7,7 @@ $jitsiDuration = erLhcoreClassJitsi::getDurationSeconds($metaMessage);
 $jitsiStateKey = erLhcoreClassJitsi::getStateKey($metaMessage);
 $jitsiIsActive = in_array($jitsiStatus, [erLhcoreClassJitsi::STATUS_INVITED, erLhcoreClassJitsi::STATUS_ACCEPTED], true);
 ?>
-<div class="msg-body text-dark bg-white rounded p-3 shadow-sm border me-2 my-1" style="width: 270px" id="jitsi-admin-status-<?php echo $jitsiMsgId; ?>" data-state-key="<?php echo htmlspecialchars($jitsiStateKey); ?>">
+<div class="msg-body text-body bg-body rounded p-3 shadow-sm border me-2 my-1" style="width: 270px" id="jitsi-admin-status-<?php echo $jitsiMsgId; ?>" data-state-key="<?php echo htmlspecialchars($jitsiStateKey); ?>">
     <h6 class="text-center mb-2">
         <i class="material-icons fs16 align-middle"><?php echo $jitsiMode === 'video' ? 'videocam' : 'call'; ?></i>
         <?php if ($jitsiMode === 'video') : ?>
@@ -55,7 +55,7 @@ $jitsiIsActive = in_array($jitsiStatus, [erLhcoreClassJitsi::STATUS_INVITED, erL
         </div>
 
     <?php elseif ($jitsiStatus === erLhcoreClassJitsi::STATUS_DENIED) : ?>
-        <div class="bg-light text-danger rounded p-2 text-center fs13">
+        <div class="bg-danger-subtle text-danger-emphasis rounded p-2 text-center fs13">
             <i class="material-icons fs14 align-middle">phone_missed</i>
             <?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('jitsi/admin', 'Visitor declined the call'); ?>
         </div>
