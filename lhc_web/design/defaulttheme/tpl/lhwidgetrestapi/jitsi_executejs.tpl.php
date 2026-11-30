@@ -38,13 +38,21 @@
     ], JSON_UNESCAPED_SLASHES); ?>;
 
     var monitors = {};
+    var popupWindow = null;
+    var pendingInviteActions = {};
     var activeEmbed = null;
     var activeMinimal = null;
     var widgetExpanded = false;
     var lastRefreshCtx = null;
 
     function isMobileBrowser() {
-        return (window.innerWidth && window.innerWidth <= 768) || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '');
+        if (lastRefreshCtx && typeof lastRefreshCtx.getState === 'function') {
+            var state = lastRefreshCtx.getState();
+            if (state && state.chatwidget && typeof state.chatwidget.get === 'function') {
+                return state.chatwidget.get('isMobile') === true;
+            }
+        }
+        return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '');
     }
 
     function normalizeCallMode(mode) {
@@ -75,12 +83,53 @@
         return (mins < 10 ? '0' : '') + mins + ':' + (secs < 10 ? '0' : '') + secs;
     }
 
-    function openPopupWindow(joinUrl, chatId) {
+    function openPopupWindow(joinUrl, chatId, msgId) {
+        var windowName = 'lhc_jitsi_call';
+
         if (isMobileBrowser()) {
-            window.open(joinUrl, '_blank');
-        } else {
-            window.open(joinUrl, 'lhc_jitsi_call_' + chatId, 'scrollbars=yes,menubar=0,resizable=1,width=960,height=680');
+            if (popupWindow && popupWindow.win && !popupWindow.win.closed && popupWindow.url === joinUrl) {
+                try { popupWindow.win.focus(); } catch (e) {}
+                return popupWindow.win;
+            }
+            var mobileWin = window.open(joinUrl, '_blank');
+            if (mobileWin) {
+                popupWindow = { win: mobileWin, url: joinUrl };
+                try { mobileWin.focus(); } catch (e) {}
+            }
+            return mobileWin;
         }
+
+        var features = 'popup=yes,scrollbars=yes,menubar=0,resizable=1,width=960,height=680';
+
+        if (popupWindow && popupWindow.win && !popupWindow.win.closed && popupWindow.url === joinUrl) {
+            var refocused = window.open('', windowName, features);
+            if (refocused) {
+                popupWindow.win = refocused;
+                try { refocused.focus(); } catch (e) {}
+                return refocused;
+            }
+            try { popupWindow.win.focus(); } catch (e) {}
+            return popupWindow.win;
+        }
+
+        var popup = window.open('', windowName, features);
+        if (popup) {
+            var shouldNavigate = false;
+            try {
+                var currentHref = popup.location && popup.location.href ? String(popup.location.href) : '';
+                if (!currentHref || currentHref === 'about:blank' || (msgId && currentHref.indexOf('/' + msgId) === -1)) {
+                    shouldNavigate = true;
+                }
+            } catch (e) {
+                shouldNavigate = false;
+            }
+            if (shouldNavigate) {
+                popup.location.href = joinUrl;
+            }
+            try { popup.focus(); } catch (e) {}
+            popupWindow = { win: popup, url: joinUrl };
+        }
+        return popup;
     }
 
     function ensureEmbedStyles() {
@@ -105,7 +154,8 @@
             '.lhc-jitsi-embed-bar-btn:hover { background: #334155; }' +
             '.lhc-jitsi-embed-frame-wrap { flex: 1 1 auto; min-height: 0; width: 100%; position: relative; background: #000; }' +
             '.lhc-jitsi-embed-frame-wrap iframe { width: 100%; height: 100%; border: 0; display: block; }' +
-            '#lhc-jitsi-minimal-host { position: fixed; left: -10px; top: -10px; width: 1px; height: 1px; opacity: 0; pointer-events: none; overflow: hidden; }';
+            '#lhc-jitsi-minimal-host { position: fixed; left: -10px; top: -10px; width: 1px; height: 1px; opacity: 0; pointer-events: none; overflow: hidden; }' +
+            '[data-minimal-active="1"] [id^="jitsi-invite-actions-"], [data-minimal-active="1"] [id^="jitsi-minimal-server-"] { display: none !important; }';
         document.head.appendChild(style);
     }
 
@@ -154,6 +204,10 @@
     // -------------------------------------------------------------------------
     function clearMinimalLiveDom(msgId) {
         if (!msgId) return;
+        var cardEl = document.getElementById('jitsi-widget-status-' + msgId);
+        if (cardEl) {
+            cardEl.removeAttribute('data-minimal-active');
+        }
         var titleLive = document.getElementById('jitsi-minimal-title-live-' + msgId);
         if (titleLive) {
             titleLive.textContent = '';
@@ -169,11 +223,11 @@
         }
         var serverEl = document.getElementById('jitsi-minimal-server-' + msgId);
         if (serverEl) {
-            serverEl.style.display = '';
+            serverEl.style.removeProperty('display');
         }
         var inviteActions = document.getElementById('jitsi-invite-actions-' + msgId);
         if (inviteActions) {
-            inviteActions.style.display = '';
+            inviteActions.style.removeProperty('display');
         }
     }
 
@@ -231,13 +285,17 @@
         if (!liveEl) return;
 
         // Hide React-owned markup via CSS only (never remove React child nodes!)
+        var cardEl = document.getElementById('jitsi-widget-status-' + activeMinimal.msgId);
+        if (cardEl) {
+            cardEl.setAttribute('data-minimal-active', '1');
+        }
         var serverEl = document.getElementById('jitsi-minimal-server-' + activeMinimal.msgId);
         if (serverEl) {
-            serverEl.style.display = 'none';
+            serverEl.style.setProperty('display', 'none', 'important');
         }
         var inviteActions = document.getElementById('jitsi-invite-actions-' + activeMinimal.msgId);
         if (inviteActions) {
-            inviteActions.style.display = 'none';
+            inviteActions.style.setProperty('display', 'none', 'important');
         }
 
         liveEl.innerHTML = '';
@@ -526,16 +584,9 @@
         });
 
         popOutBtn.addEventListener('click', function () {
-            openPopupWindow(joinUrl, chatId);
+            openPopupWindow(joinUrl, chatId, msgId);
             closeEmbeddedCall(true);
         });
-    }
-
-    function disableInviteButtons(msgId) {
-        var acceptBtn = document.getElementById('jitsi-accept-btn-' + msgId);
-        var denyBtn = document.getElementById('jitsi-deny-btn-' + msgId);
-        if (acceptBtn) acceptBtn.disabled = true;
-        if (denyBtn) denyBtn.disabled = true;
     }
 
     function refreshMessage(msgId, chatId, hash, dispatch, getState, updateMessage) {
@@ -570,6 +621,7 @@
                 var data = response && response.data ? response.data : null;
                 if (data && !data.error) {
                     if (data.ended) {
+                        popupWindow = null;
                         if (activeEmbed && String(activeEmbed.msgId) === String(msgId)) {
                             closeEmbeddedCall(true);
                         }
@@ -636,6 +688,7 @@
         }
         if (event.data.type === 'lhc_jitsi_call_ended') {
             var endedId = event.data.msg_id || (activeMinimal ? activeMinimal.msgId : (activeEmbed ? activeEmbed.msgId : null));
+            popupWindow = null;
             closeEmbeddedCall(true);
             closeMinimalAudio();
             if (lastRefreshCtx) {
@@ -689,14 +742,29 @@
                 openEmbeddedCall(chatId, hash, msgId, openMode);
             } else {
                 var directUrl = joinBase + '/' + chatId + '/' + encodeURIComponent(hash) + '/' + msgId;
-                openPopupWindow(directUrl, chatId);
+                openPopupWindow(directUrl, chatId, msgId);
+            }
+            return;
+        }
+
+        if (params.method === 'open_popup') {
+            var popupUrl = joinBase + '/' + chatId + '/' + encodeURIComponent(hash) + '/' + msgId;
+            openPopupWindow(popupUrl, chatId, msgId);
+            if (activeEmbed && String(activeEmbed.msgId) === String(msgId)) {
+                closeEmbeddedCall(true);
+            }
+            if (activeMinimal && String(activeMinimal.msgId) === String(msgId)) {
+                closeMinimalAudio();
             }
             return;
         }
 
         if (params.method === 'accept') {
+            if (pendingInviteActions[msgId]) {
+                return;
+            }
+            pendingInviteActions[msgId] = true;
             stopMonitor(msgId);
-            disableInviteButtons(msgId);
             var callMode = params.mode || 'video';
 
             if (shouldUseMinimalAudio(callMode)) {
@@ -710,10 +778,12 @@
                     {},
                     {headers: {'Content-Type': 'application/x-www-form-urlencoded'}}
                 ).then(function () {
+                    delete pendingInviteActions[msgId];
                     if (!opAlreadyJoined) {
                         refreshMessage(msgId, chatId, hash, dispatch, getState, updateMessage);
                     }
                 }).catch(function () {
+                    delete pendingInviteActions[msgId];
                     if (!opAlreadyJoined) {
                         refreshMessage(msgId, chatId, hash, dispatch, getState, updateMessage);
                     }
@@ -725,7 +795,7 @@
                 openEmbeddedCall(chatId, hash, msgId, callMode);
             } else {
                 var joinUrl = joinBase + '/' + chatId + '/' + encodeURIComponent(hash) + '/' + msgId;
-                openPopupWindow(joinUrl, chatId);
+                openPopupWindow(joinUrl, chatId, msgId);
             }
 
             window.lhcAxios.post(
@@ -733,23 +803,30 @@
                 {},
                 {headers: {'Content-Type': 'application/x-www-form-urlencoded'}}
             ).then(function () {
+                delete pendingInviteActions[msgId];
                 refreshMessage(msgId, chatId, hash, dispatch, getState, updateMessage);
             }).catch(function () {
+                delete pendingInviteActions[msgId];
                 refreshMessage(msgId, chatId, hash, dispatch, getState, updateMessage);
             });
             return;
         }
 
         if (params.method === 'deny') {
+            if (pendingInviteActions[msgId]) {
+                return;
+            }
+            pendingInviteActions[msgId] = true;
             stopMonitor(msgId);
-            disableInviteButtons(msgId);
             window.lhcAxios.post(
                 denyBase + '/' + chatId + '/' + encodeURIComponent(hash) + '/' + msgId,
                 {},
                 {headers: {'Content-Type': 'application/x-www-form-urlencoded'}}
             ).then(function () {
+                delete pendingInviteActions[msgId];
                 refreshMessage(msgId, chatId, hash, dispatch, getState, updateMessage);
             }).catch(function () {
+                delete pendingInviteActions[msgId];
                 refreshMessage(msgId, chatId, hash, dispatch, getState, updateMessage);
             });
             return;
@@ -757,6 +834,7 @@
 
         if (params.method === 'end') {
             stopMonitor(msgId);
+            popupWindow = null;
             if (activeEmbed && String(activeEmbed.msgId) === String(msgId)) {
                 closeEmbeddedCall(true);
             }

@@ -3290,13 +3290,40 @@ function lh(){
         return false;
     };
 
+    this.jitsiPopupWindow = null;
+
     this.jitsiJoinOperator = function(chat_id, msg_id) {
         var url = this.wwwDir + 'jitsi/joinoperator/' + chat_id + '/' + msg_id;
-        var isMobile = (window.innerWidth && window.innerWidth <= 768) || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '');
-        if (isMobile) {
-            window.open(url, '_blank');
-        } else {
-            window.open(url, 'lhc_jitsi_call_' + chat_id, 'scrollbars=yes,menubar=0,resizable=1,width=960,height=680');
+        var windowName = 'lhc_jitsi_op';
+        var features = 'popup=yes,scrollbars=yes,menubar=0,resizable=1,width=960,height=680';
+
+        if (this.jitsiPopupWindow && this.jitsiPopupWindow.win && !this.jitsiPopupWindow.win.closed && this.jitsiPopupWindow.url === url) {
+            var refocused = window.open('', windowName, features);
+            if (refocused) {
+                this.jitsiPopupWindow.win = refocused;
+                try { refocused.focus(); } catch (e) {}
+                return false;
+            }
+            try { this.jitsiPopupWindow.win.focus(); } catch (e) {}
+            return false;
+        }
+
+        var popup = window.open('', windowName, features);
+        if (popup) {
+            var shouldNavigate = false;
+            try {
+                var currentHref = popup.location && popup.location.href ? String(popup.location.href) : '';
+                if (!currentHref || currentHref === 'about:blank' || (msg_id && currentHref.indexOf('/' + msg_id) === -1)) {
+                    shouldNavigate = true;
+                }
+            } catch (e) {
+                shouldNavigate = false;
+            }
+            if (shouldNavigate) {
+                popup.location.href = url;
+            }
+            try { popup.focus(); } catch (e) {}
+            this.jitsiPopupWindow = { win: popup, url: url };
         }
         return false;
     };

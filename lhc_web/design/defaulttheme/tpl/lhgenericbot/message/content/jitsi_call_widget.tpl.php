@@ -7,9 +7,6 @@ $jitsiUseMinimalAudio = erLhcoreClassJitsi::shouldUseMinimalWidgetAudio($jitsiCo
 $jitsiOpJoined = !empty($metaMessage['op_joined']);
 $jitsiViJoined = !empty($metaMessage['vi_joined']);
 $jitsiMsgId = (int)$msg['id'];
-$jitsiJoinUrl = isset($chat) && $chat instanceof erLhcoreClassModelChat
-    ? erLhcoreClassSystem::getHost() . erLhcoreClassDesign::baseurl('jitsi/join') . '/' . (int)$chat->id . '/' . rawurlencode((string)$chat->hash) . '/' . $jitsiMsgId
-    : '#';
 $jitsiDuration = erLhcoreClassJitsi::getDurationSeconds($metaMessage);
 $jitsiStateKey = erLhcoreClassJitsi::getStateKey($metaMessage);
 $jitsiChatInvalid = isset($chat) && $chat instanceof erLhcoreClassModelChat && !erLhcoreClassJitsi::isVisitorChatValid($chat, (string)$chat->hash, false);
@@ -64,11 +61,9 @@ $jitsiIsActive = !$jitsiChatInvalid && in_array($jitsiStatus, [erLhcoreClassJits
                 <?php endif; ?>
             </div>
             <div class="d-flex gap-2 justify-content-center">
+                <button type="button" data-no-change="true" data-bot-action="execute-js" data-bot-args='{"method":"open","msg_id":"<?php echo $jitsiMsgId; ?>","mode":"<?php echo $jitsiMode; ?>"}' data-bot-extension="jitsi-call" onclick="lhinst.executeJS()" class="btn btn-sm btn-primary flex-fill"><i class="material-icons fs14 me-1">&#xf117;</i><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('jitsi/visitor', 'Open call'); ?></button>
                 <?php if ($jitsiUseWidget) : ?>
-                    <button type="button" data-no-change="true" data-bot-action="execute-js" data-bot-args='{"method":"open","msg_id":"<?php echo $jitsiMsgId; ?>","mode":"<?php echo $jitsiMode; ?>"}' data-bot-extension="jitsi-call" onclick="lhinst.executeJS()" class="btn btn-sm btn-primary flex-fill"><i class="material-icons fs14 me-1">&#xf117;</i><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('jitsi/visitor', 'Open call'); ?></button>
-                    <a href="<?php echo htmlspecialchars($jitsiJoinUrl); ?>" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-secondary" title="<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('jitsi/visitor', 'Open in new window'); ?>"><i class="material-icons fs14 me-0">&#xf106;</i></a>
-                <?php else : ?>
-                    <a href="<?php echo htmlspecialchars($jitsiJoinUrl); ?>" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-primary flex-fill"><i class="material-icons fs14 me-1">&#xf117;</i><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('jitsi/visitor', 'Open call'); ?></a>
+                    <button type="button" data-no-change="true" data-bot-action="execute-js" data-bot-args='{"method":"open_popup","msg_id":"<?php echo $jitsiMsgId; ?>","mode":"<?php echo $jitsiMode; ?>"}' data-bot-extension="jitsi-call" onclick="lhinst.executeJS()" class="btn btn-sm btn-outline-secondary" title="<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('jitsi/visitor', 'Open in new window'); ?>"><i class="material-icons fs14 me-0">&#xf106;</i></button>
                 <?php endif; ?>
                 <button type="button" data-no-change="true" data-bot-action="execute-js" data-bot-args='{"method":"end","msg_id":"<?php echo $jitsiMsgId; ?>"}' data-bot-extension="jitsi-call" onclick="lhinst.executeJS()" class="btn btn-sm btn-outline-secondary"><i class="material-icons fs14 me-1">&#xf10a;</i><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('jitsi/visitor', 'End'); ?></button>
             </div>
