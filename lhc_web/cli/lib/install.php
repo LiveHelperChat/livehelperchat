@@ -28,8 +28,11 @@ class Install
             'var/storageform',
             'var/storagetheme',
             'var/storageadmintheme',
+            'var/storageinvitation',
             'var/tmpfiles',
             'var/userphoto',
+            'var/botphoto',
+            'var/bottrphoto',
         ];
         $this->file_is_writable(['var'],'', $Errors);
         $this->file_is_writable($var_directories, '', $Errors);
@@ -48,6 +51,9 @@ class Install
 
         if (!function_exists('json_encode'))
             $Errors[] = "json support not detected. Please install php extension";	
+
+        if (!function_exists('simplexml_load_string'))
+            $Errors[] = "XML support not detected. Please install php-xml extension";
 
         if (version_compare(PHP_VERSION, '5.4.0','<')) {
             $Errors[] = "Minimum 5.4.0 PHP version is required";	
@@ -90,7 +96,7 @@ class Install
             foreach ($database as $key => $value) {
                 $cfgSite->setSetting('db', $key, $value);
             }
-            $cfgSite->setSetting('site', 'secrethash', erLhcoreClassChat::generateHash(80));
+            $cfgSite->setSetting('site', 'secrethash', (!empty(getenv('LHC_SECRET_HASH')) ? getenv('LHC_SECRET_HASH') : erLhcoreClassChat::generateHash(80)));
             return true;
         } else {
             return $Errors;
@@ -449,11 +455,11 @@ class Install
   `close_image_path` varchar(250) COLLATE utf8mb4_unicode_ci NOT NULL,
   `popup_image` varchar(250) COLLATE utf8mb4_unicode_ci NOT NULL,
   `popup_image_path` varchar(250) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `hide_close` int(11) NOT NULL,
-  `hide_popup` int(11) NOT NULL,
-  `header_height` int(11) NOT NULL,
-  `header_padding` int(11) NOT NULL,
-  `widget_border_width` int(11) NOT NULL,
+  `hide_close` int(11) NOT NULL DEFAULT 0,
+  `hide_popup` int(11) NOT NULL DEFAULT 0,
+  `header_height` int(11) NOT NULL DEFAULT 0,
+  `header_padding` int(11) NOT NULL DEFAULT 0,
+  `widget_border_width` int(11) NOT NULL DEFAULT 0,
   `support_joined` text COLLATE utf8mb4_unicode_ci NOT NULL,
   `support_closed` text COLLATE utf8mb4_unicode_ci NOT NULL,
   `pending_join` text COLLATE utf8mb4_unicode_ci NOT NULL,
@@ -717,7 +723,7 @@ class Install
 				(2,	'Bahasa Indonesia',''),
 				(3,	'Bahasa Melayu',''),
 				(4,	'Català',''),
-				(5,	'Čeština',''),
+				(5,	'Čeština','cse'),
 				(6,	'Deutsch','ger'),
 				(7,	'English',''),
 				(8,	'Español','esp'),
@@ -734,7 +740,7 @@ class Install
 				(19,	'Polski','pol'),
 				(20,	'Português','por'),
 				(21,	'Română',''),
-				(22,	'Slovenčina',''),
+				(22,	'Slovenčina','svk'),
 				(23,	'Suomi','fin'),
 				(24,	'Svenska',''),
 				(25,	'Türkçe','tur'),
@@ -1301,7 +1307,7 @@ class Install
                 ('customer_site_url',	'http://livehelperchat.com',	0,	'Your site URL address',	0),
                 ('transfer_configuration','0','0','Transfer configuration','1'),
                 ('list_unread','0','0','List unread chats','0'),
-                ('autoclose_abandon_pending','0,0','0','Automatically close pending chats where visitor has left a chat. Timeout in minutes, last activity by visitor <desktop timeout>,<mobile timeout>,<status chat>.','0'),
+                ('autoclose_abandon_pending','0,0','0','Automatically close pending chats where visitor has left a chat. Timeout in minutes, last activity by visitor <desktop timeout>,<mobile timeout>,<status chat>','0'),
                 ('mobile_options',	'a:2:{s:13:\"notifications\";i:0;s:7:\"fcm_key\";s:152:\"AAAAiF8DeNk:APA91bFVHu2ybhBUTtlEtQrUEPpM2fb-5ovgo0FVNm4XxK3cYJtSwRcd-pqcBot_422yDOzHyw2p9ZFplkHrmNXjm8f5f-OIzfalGmpsypeXvnPxhU6Db1B2Z1Acc-TamHUn2F4xBJkP\";}',	0,	'',	1),
                 ('list_closed','0','0','List closed chats','0'),
                 ('autoclose_activity_timeout','0','0','Automatically close active chat if from last visitor/operator message passed. 0 - disabled, n > 0 time in minutes. Optional second argument: ,1 - close only when visitor sent the last message, ,2 - close only when operator sent the last message','0'),
@@ -2151,17 +2157,17 @@ class Install
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;");
 
                     $db->query("CREATE TABLE `lhc_mailconv_delete_filter` (
-                                              `id` int(11) NOT NULL AUTO_INCREMENT,
+                                              `id` int(11) unsigned NOT NULL AUTO_INCREMENT,
   `updated_at` bigint(20) unsigned NOT NULL,
   `created_at` bigint(20) unsigned NOT NULL,
-  `user_id` bigint(20) NOT NULL,
-  `archive_id` int(11) NOT NULL DEFAULT 0,
-  `status` tinyint(1) NOT NULL DEFAULT 0,
-  `last_id` bigint(20) NOT NULL DEFAULT 0,
-  `started_at` bigint(20) NOT NULL DEFAULT 0,
-  `finished_at` bigint(20) NOT NULL DEFAULT 0,
-  `processed_records` bigint(20) NOT NULL DEFAULT 0,
-  `delete_policy` tinyint(1) NOT NULL DEFAULT 0,
+  `user_id` bigint(20) unsigned NOT NULL,
+  `archive_id` int(11) unsigned NOT NULL DEFAULT 0,
+  `status` tinyint(1) unsigned NOT NULL DEFAULT 0,
+  `last_id` bigint(20) unsigned NOT NULL DEFAULT 0,
+  `started_at` bigint(20) unsigned NOT NULL DEFAULT 0,
+  `finished_at` bigint(20) unsigned NOT NULL DEFAULT 0,
+  `processed_records` bigint(20) unsigned NOT NULL DEFAULT 0,
+  `delete_policy` tinyint(1) unsigned NOT NULL DEFAULT 0,
   `filter` longtext NOT NULL,
   `filter_input` longtext NOT NULL,
   PRIMARY KEY (`id`),
@@ -2169,10 +2175,10 @@ class Install
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;");
 
                     $db->query("CREATE TABLE `lhc_mailconv_delete_item` (
-  `id` bigint(20) NOT NULL AUTO_INCREMENT,
-  `conversation_id` bigint(20) NOT NULL,
-  `filter_id` bigint(20) NOT NULL,
-  `status` tinyint(1) NOT NULL DEFAULT 0,
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `conversation_id` bigint(20) unsigned NOT NULL,
+  `filter_id` bigint(20) unsigned NOT NULL,
+  `status` tinyint(1) unsigned NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`),
   KEY `filter_id_status` (`filter_id`,`status`),
   KEY `status` (`status`)
@@ -2607,7 +2613,6 @@ class Install
   `chat_external_id` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
   `utime` bigint(20) NOT NULL,
   `payload` longtext COLLATE utf8mb4_unicode_ci NOT NULL,
-  `status` tinyint(1) unsigned NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`),
   UNIQUE KEY `incoming_ext_id_uniq` (`incoming_id`,`chat_external_id`),
   KEY `chat_id` (`chat_id`)
