@@ -165,6 +165,17 @@ const MailChat = props => {
         }
     }
 
+    const copySenderEmail = (e) => {
+        const button = $(e.currentTarget);
+        axios.post(WWW_DIR_JAVASCRIPT + "mailconv/apigetsenderemail/" + state.conv.id).then(result => {
+            if (result.data && result.data.email) {
+                button.attr('data-copy', result.data.email);
+                lhinst.copyContent(button);
+                button.removeAttr('data-copy');
+            }
+        }).catch((error) => processRestAPIError(error));
+    }
+
     const closeConversation = () => {
         let hasUnrespondedMessages = false;
         state.messages.forEach((message) => {
@@ -532,7 +543,7 @@ const MailChat = props => {
                                     <tr>
                                         <td>{t('mail.sender')}</td>
                                         <td>
-                                            {state.conv.lang && state.moptions.lang_dir && <img src={state.moptions.lang_dir + '/' + state.conv.lang + '.png'}/>} {state.conv.from_name} &lt;{state.conv.from_address}&gt;<button data-bs-title={t('mail.copied')} class="ms-0 btn btn-xs btn-link text-muted py-0" data-copy={state.conv.from_address} title={t('mail.copy_email')} onClick={(e) => lhinst.copyContent($(e.currentTarget))} type="button"><i class="material-icons me-0">content_copy</i></button>{(state.moptions.can_block || state.moptions.is_blocked) && <React.Fragment><span className="text-muted">|</span> <span className={"action-image" + (state.moptions.is_blocked ? " text-danger fw-bold" : "")} onClick={() => showModal({url: "mailconv/blocksender/" + props.chatId})}><span className="material-icons">block</span>{state.moptions.is_blocked ? t('mail.is_blocked') : t('mail.block')}</span></React.Fragment>}
+                                            {state.conv.lang && state.moptions.lang_dir && <img src={state.moptions.lang_dir + '/' + state.conv.lang + '.png'}/>} {state.conv.from_name} &lt;{state.conv.from_address}&gt;{state.moptions.can_copy_email && <button data-bs-title={t('mail.copied')} className="ms-0 btn btn-xs btn-link text-muted py-0" title={t('mail.copy_email')} onClick={(e) => copySenderEmail(e)} type="button"><i className="material-icons me-0">content_copy</i></button>}{(state.moptions.can_block || state.moptions.is_blocked) && <React.Fragment><span className="text-muted">|</span> <span className={"action-image" + (state.moptions.is_blocked ? " text-danger fw-bold" : "")} onClick={() => showModal({url: "mailconv/blocksender/" + props.chatId})}><span className="material-icons">block</span>{state.moptions.is_blocked ? t('mail.is_blocked') : t('mail.block')}</span></React.Fragment>}
                                         </td>
                                     </tr>
                                     {(state.conv.phone || state.conv.phone_front) && <tr>

@@ -228,6 +228,11 @@ $ViewList['apideleteconversation'] = array(
     'functions' => array( 'delete_conversation' )
 );
 
+$ViewList['apigetsenderemail'] = array(
+    'params' => array('id'),
+    'functions' => array( 'copy_email_address' )
+);
+
 $ViewList['loadmainconv'] = array(
     'params' => array('id'),
     'uparams' => array('mode'),
@@ -394,6 +399,11 @@ $ViewList['optionsgeneral'] = array(
     'functions' => array( 'mailbox_manage' )
 );
 
+$ViewList['optionsmasking'] = array(
+    'params' => array(),
+    'functions' => array( 'mailbox_manage' )
+);
+
 $ViewList['importtemplate'] = array(
     'params' => array(),
     'uparams' => array(),
@@ -450,6 +460,7 @@ $FunctionList['reply_to_all'] = array('explain' => 'Allow operators to set `Repl
 $FunctionList['merge_cross_departments'] = array('explain' => 'Allow operators to merge mails across different departments.');
 $FunctionList['block_sender'] = array('explain' => 'Allow operator to block mail sender.');
 $FunctionList['see_sensitive_information'] = array('explain' => 'Allow operator to see/send sensitive information in the messages');
+$FunctionList['copy_email_address'] = array('explain' => 'Allow operator to copy e-mail address even if operator does not have permission to see sensitive information.');
 $FunctionList['email_escalation'] = array('explain' => 'Allow operator to escalate chat ticket and send e-mail based on the chat.');
 
 ?>

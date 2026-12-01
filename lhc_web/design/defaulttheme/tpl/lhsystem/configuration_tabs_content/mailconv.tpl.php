@@ -24,6 +24,7 @@
                 <?php if ($currentUser->hasAccessTo('lhmailconv','mailbox_manage')) : ?>
                     <li><a title="<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('mailconv/module','Editor options')?>" href="<?php echo erLhcoreClassDesign::baseurl('mailconv/options')?>"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('mailconv/module','Editor options');?></a></li>
                     <li><a title="<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('mailconv/module','General options')?>" href="<?php echo erLhcoreClassDesign::baseurl('mailconv/optionsgeneral')?>"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('mailconv/module','General options');?></a></li>
+                    <li><a title="<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('mailconv/module','E-mail masking options')?>" href="<?php echo erLhcoreClassDesign::baseurl('mailconv/optionsmasking')?>"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('mailconv/module','E-mail masking options');?></a></li>
                 <?php endif; ?>
 
                 <?php if ($currentUser->hasAccessTo('lhmailconvoauth','manage_oauth')) : ?>
