@@ -116,9 +116,17 @@ class erLhcoreClassTranslate
         $stmt->execute();
         $rows = $stmt->fetchAll(PDO::FETCH_COLUMN);
 
+        $hasEnoughWords = false;
         foreach ($rows as &$row) {
             $row = preg_replace('#\[translation\](.*?)\[/translation\]#is', '', $row);
+            if (!$hasEnoughWords) {
+                $words = preg_split('/\s+/u', trim((string)$row), -1, PREG_SPLIT_NO_EMPTY);
+                if (is_array($words) && count($words) >= 3) {
+                    $hasEnoughWords = true;
+                }
+            }
         }
+        unset($row);
 
         $messageText = trim(implode("\n", $rows));
 
@@ -128,10 +136,8 @@ class erLhcoreClassTranslate
         }
 
         // Too short text is not reliable for language detection.
-        // Proceed only if there are more than 3 words or the text is longer than 20 characters.
-        $wordCount = count(preg_split('/\s+/u', $messageText, -1, PREG_SPLIT_NO_EMPTY));
-
-        if ($wordCount <= 3 && mb_strlen($messageText) <= 20) {
+        // Proceed only if at least one selected message has at least 3 words.
+        if (!$hasEnoughWords) {
             return null;
         }
 
