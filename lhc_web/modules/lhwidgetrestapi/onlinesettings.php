@@ -1264,6 +1264,11 @@ if (isset($start_data_fields['pre_conditions']) && !empty($start_data_fields['pr
 }
 
 
+if ($Params['user_parameters_unordered']['online'] == '0' && (!isset($start_data_fields['force_leave_a_message']) || $start_data_fields['force_leave_a_message'] != true)) {
+    $chat_ui['disabled'] = htmlspecialchars($chat_ui['chat_unavailable']);
+    $fields = array();
+}
+
 $outputResponse = array(
     'fields' => $fields,
     'fields_visible' => $visibleCount, // how many fields are visible one

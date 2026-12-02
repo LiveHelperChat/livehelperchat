@@ -74,6 +74,18 @@ if (is_numeric($inputData->departament_id) && $inputData->departament_id > 0 && 
     $startDataFields = (array)$startData->data;
 }
 
+if (!isset($startDataFields['force_leave_a_message']) || $startDataFields['force_leave_a_message'] != true) {
+    $optionsJson = JSON_FORCE_OBJECT;
+    $outputResponse = array (
+        'success' => false,
+        'errors' => array('offline_disabled' => erTranslationClassLhTranslation::getInstance()->getTranslation('chat/startchat','Offline messages are disabled!'))
+    );
+    erLhcoreClassRestAPIHandler::outputResponse($outputResponse, 'json', $optionsJson);
+    exit;
+}
+
+$originalDepartamentId = $inputData->departament_id;
+
 if (isset($requestPayload['theme']) && ($themeId = erLhcoreClassChat::extractTheme($requestPayload['theme'])) !== false) {
     $additionalParams['theme'] = erLhAbstractModelWidgetTheme::fetch($themeId);
 }
@@ -145,6 +157,22 @@ if (empty($Errors)) {
     // Because product can have different department than selected product, we reasign chat to correct department if required
     if ($chat->product_id > 0) {
         $chat->dep_id = $chat->product->departament_id;
+    }
+
+    if ($chat->dep_id > 0 && $chat->dep_id != $originalDepartamentId) {
+        $resolvedStartDataDepartment = erLhcoreClassModelChatStartSettings::findOne(array('customfilter' => array("((`dep_ids` != '' AND JSON_CONTAINS(`dep_ids`,'" . (int)$chat->dep_id . "','$')) OR department_id = " . (int)$chat->dep_id . ")" )));
+        if ($resolvedStartDataDepartment instanceof erLhcoreClassModelChatStartSettings) {
+            $resolvedStartDataFields = $resolvedStartDataDepartment->data_array;
+            if (!isset($resolvedStartDataFields['force_leave_a_message']) || $resolvedStartDataFields['force_leave_a_message'] != true) {
+                $optionsJson = JSON_FORCE_OBJECT;
+                $outputResponse = array (
+                    'success' => false,
+                    'errors' => array('offline_disabled' => erTranslationClassLhTranslation::getInstance()->getTranslation('chat/startchat','Offline messages are disabled!'))
+                );
+                erLhcoreClassRestAPIHandler::outputResponse($outputResponse, 'json', $optionsJson);
+                exit;
+            }
+        }
     }
 
     $attributePresend = erLhcoreClassChatEventDispatcher::getInstance()->dispatch('chat.chat_offline_request_presend', array(
