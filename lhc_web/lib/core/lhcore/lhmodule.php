@@ -123,29 +123,24 @@ class erLhcoreClassModule{
                         $cspConfig = is_array(self::$cspSettings) ? self::$cspSettings : array();
                         $moduleCsp = isset($Params['module']['csp']) && is_array($Params['module']['csp']) ? $Params['module']['csp'] : array();
 
-                        $scriptSrc = isset($cspConfig['script_src']) ? trim((string)$cspConfig['script_src']) : "'self' 'unsafe-inline' 'unsafe-eval' https://maps.googleapis.com";
-                        if ($scriptSrc !== '') {
-                            if (isset($moduleCsp['script_src']) && trim((string)$moduleCsp['script_src']) !== '') {
-                                $scriptSrc = rtrim($scriptSrc, ';') . ' ' . rtrim(trim((string)$moduleCsp['script_src']), ';');
+                        $cspDefaultDirectives = array(
+                            'script_src' => array('directive' => 'script-src', 'default' => "'self' 'unsafe-inline' 'unsafe-eval' https://maps.googleapis.com"),
+                            'style_src' => array('directive' => 'style-src', 'default' => "'self' 'unsafe-inline'"),
+                            'connect_src' => array('directive' => 'connect-src', 'default' => "'self' https://maps.googleapis.com"),
+                        );
+
+                        foreach ($cspDefaultDirectives as $cspKey => $cspDef) {
+                            $cspValue = isset($cspConfig[$cspKey]) ? trim((string)$cspConfig[$cspKey]) : $cspDef['default'];
+                            if ($cspValue !== '') {
+                                if (isset($moduleCsp[$cspKey]) && trim((string)$moduleCsp[$cspKey]) !== '') {
+                                    $cspValue = rtrim($cspValue, ';') . ' ' . rtrim(trim((string)$moduleCsp[$cspKey]), ';');
+                                }
+                                $cspDirectives[] = $cspDef['directive'] . ' ' . rtrim($cspValue, ';');
                             }
-                            $cspDirectives[] = 'script-src ' . rtrim($scriptSrc, ';');
                         }
 
-                        $styleSrc = isset($cspConfig['style_src']) ? trim((string)$cspConfig['style_src']) : "'self' 'unsafe-inline'";
-                        if ($styleSrc !== '') {
-                            if (isset($moduleCsp['style_src']) && trim((string)$moduleCsp['style_src']) !== '') {
-                                $styleSrc = rtrim($styleSrc, ';') . ' ' . rtrim(trim((string)$moduleCsp['style_src']), ';');
-                            }
-                            $cspDirectives[] = 'style-src ' . rtrim($styleSrc, ';');
-                        }
-
-                        $connectSrc = isset($cspConfig['connect_src']) ? trim((string)$cspConfig['connect_src']) : "'self' https://maps.googleapis.com";
-                        if ($connectSrc !== '') {
-                            if (isset($moduleCsp['connect_src']) && trim((string)$moduleCsp['connect_src']) !== '') {
-                                $connectSrc = rtrim($connectSrc, ';') . ' ' . rtrim(trim((string)$moduleCsp['connect_src']), ';');
-                            }
-                            $cspDirectives[] = 'connect-src ' . rtrim($connectSrc, ';');
-                        }
+                        $cspDirectives[] = "object-src 'none'";
+                        $cspDirectives[] = "base-uri 'self'";
                     }
 
                     header('Content-Security-Policy: ' . implode('; ', $cspDirectives));
