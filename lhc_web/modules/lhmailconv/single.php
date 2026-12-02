@@ -11,9 +11,13 @@ if (!($item instanceof \erLhcoreClassModelMailconvConversation)) {
     }
 }
 
-$tpl->setArray(array(
-    'item' => $item,
-));
+if ($item instanceof \erLhcoreClassModelMailconvConversation && erLhcoreClassChat::hasAccessToRead($item)) {
+    $tpl->setArray(array(
+        'item' => $item,
+    ));
+} else {
+    $tpl->setFile('lhchat/errors/adminchatnopermission.tpl.php');
+}
 
 $Result['content'] = $tpl->fetch();
 $Result['pagelayout'] = 'chattabs';

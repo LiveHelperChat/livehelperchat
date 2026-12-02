@@ -18,6 +18,12 @@ if (!is_object($chat)) {
     exit;
 }
 
+if (!erLhcoreClassChat::hasAccessToRead($chat)) {
+    $tpl->setFile('lhchat/errors/adminchatnopermission.tpl.php');
+    $Result['content'] = $tpl->fetch();
+    return;
+}
+
 $tpl->set('chat',$chat);
 $tpl->set('messages', erLhcoreClassModelChatArchiveMsg::getList(array('limit' => 1000,'filter' => array('chat_id' => $chat->id))));
 $tpl->set('archive',$archive);

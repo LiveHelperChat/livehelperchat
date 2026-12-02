@@ -18,7 +18,13 @@ if (!empty($id)) {
 
     $chats = erLhcoreClassModelChat::getList(array('sort' => 'id ASC', 'filterin' => array('id' => $id)));
 
-    if (!empty($icons_additional)) {
+    foreach ($chats as $chatKey => $chat) {
+        if (!erLhcoreClassChat::hasAccessToRead($chat)) {
+            unset($chats[$chatKey]);
+        }
+    }
+
+    if (!empty($icons_additional) && !empty($chats)) {
         erLhcoreClassChat::prefillGetAttributes($chats, array(), array(), array('additional_columns' => $icons_additional, 'do_not_clean' => true));
     }
 
@@ -104,7 +110,12 @@ if (is_array($id)) {
         }
 
         $idFound = [];
-        foreach ($chats as $chat) {
+        foreach ($chats as $chatKey => $chat) {
+            $idFound[] = $chat->id;
+            if (!erLhcoreClassChat::hasAccessToRead($chat)) {
+                unset($chats[$chatKey]);
+                continue;
+            }
             $item = array(
                 'id' => $chat->id,
                 'from_name' => $chat->from_name,
@@ -115,14 +126,13 @@ if (is_array($id)) {
                 'dep' => (string)$chat->department
             );
             $response[] = $item;
-            $idFound[] = $chat->id;
         }
 
         // Handle archive type mails
         foreach ($id as $idMail) {
             if (!in_array($idMail, $idFound)) {
                 $mailData = \LiveHelperChat\mailConv\Archive\Archive::fetchMailById($idMail);
-                if (isset($mailData['mail'])) {
+                if (isset($mailData['mail']) && erLhcoreClassChat::hasAccessToRead($mailData['mail'])) {
                     $item = array(
                         'id' => $mailData['mail']->id,
                         'from_name' => $mailData['mail']->from_name,

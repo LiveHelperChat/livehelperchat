@@ -44,6 +44,9 @@ if (isset($itemsGrouped['pmails'])) {
 
     foreach ($itemsMail as $itemMail)
     {
+        if (!erLhcoreClassChat::hasAccessToRead($itemMail)) {
+            continue;
+        }
         $mails[] = $itemMail->id;
         $returnArray[] = array(
             'nick' => erTranslationClassLhTranslation::getInstance()->getTranslation('chat/startchat','New mail') . ' - ' . $itemMail->from_address,
@@ -64,6 +67,9 @@ if (isset($itemsGrouped['amails'])) {
 
     foreach ($itemsMail as $itemMail)
     {
+        if (!erLhcoreClassChat::hasAccessToRead($itemMail)) {
+            continue;
+        }
         if (!in_array($itemMail->id,$mails)){
             $returnArray[] = array(
                 'nick' => erTranslationClassLhTranslation::getInstance()->getTranslation('chat/startchat','Unresponded mail') . ' - ' . $itemMail->from_address,
@@ -77,44 +83,63 @@ if (isset($itemsGrouped['amails'])) {
     }
 }
 
+$transferAllowedChatIds = [];
+
 if (isset($itemsGrouped['transfer_chat']) || isset($itemsGrouped['transfer_chat_dep'])) {
 
     $ids = array_merge((isset($itemsGrouped['transfer_chat']) ? $itemsGrouped['transfer_chat'] : []),(isset($itemsGrouped['transfer_chat_dep']) ? $itemsGrouped['transfer_chat_dep'] : []));
     erLhcoreClassChat::validateFilterIn($ids);
 
-    $db = ezcDbInstance::get();
-    $stmt = $db->prepare( "SELECT * FROM lh_transfer WHERE chat_id IN (".implode(',',$ids).")");
-    $stmt->setFetchMode(PDO::FETCH_ASSOC);
-    $stmt->execute();
-    $rows = $stmt->fetchAll();
+    if (!empty($ids)) {
+        $db = ezcDbInstance::get();
+        $stmt = $db->prepare( "SELECT * FROM lh_transfer WHERE chat_id IN (".implode(',',$ids).")");
+        $stmt->setFetchMode(PDO::FETCH_ASSOC);
+        $stmt->execute();
+        $rows = $stmt->fetchAll();
 
-    $itemsTransferedMailsID = [];
-    foreach ($rows as $row) {
-        // It was chat transfer it can continue as normal chat
-        if ($row['transfer_scope'] == 0) {
-            $itemsID[] = $row['chat_id'];
-        } else {
-            $itemsTransferedMailsID[] = $row['chat_id'];
+        $userData = $currentUser->getUserData(true);
+        $userDepartaments = ($userData->all_departments == 0) ? erLhcoreClassUserDep::getUserDepartaments($currentUser->getUserID(), $userData->cache_version) : [];
+
+        $itemsTransferedMailsID = [];
+        foreach ($rows as $row) {
+            $hasTransferAccess = false;
+            if ((int)$row['transfer_to_user_id'] > 0 && (int)$row['transfer_to_user_id'] == (int)$currentUser->getUserID()) {
+                $hasTransferAccess = true;
+            } elseif ((int)$row['dep_id'] > 0 && (int)$row['transfer_user_id'] != (int)$currentUser->getUserID() && ($userData->all_departments != 0 || in_array((int)$row['dep_id'], $userDepartaments))) {
+                $hasTransferAccess = true;
+            }
+
+            if (!$hasTransferAccess) {
+                continue;
+            }
+
+            // It was chat transfer it can continue as normal chat
+            if ($row['transfer_scope'] == 0) {
+                $itemsID[] = $row['chat_id'];
+                $transferAllowedChatIds[] = (int)$row['chat_id'];
+            } else {
+                $itemsTransferedMailsID[] = $row['chat_id'];
+            }
         }
-    }
 
-    if (!empty($itemsTransferedMailsID)){
-        $itemsMail = erLhcoreClassModelMailconvConversation::getList(array(
-            'filterin' => array(
-                'id' => $itemsTransferedMailsID
-            )
-        ));
+        if (!empty($itemsTransferedMailsID)){
+            $itemsMail = erLhcoreClassModelMailconvConversation::getList(array(
+                'filterin' => array(
+                    'id' => $itemsTransferedMailsID
+                )
+            ));
 
-        foreach ($itemsMail as $itemMail)
-        {
-            if (!in_array($itemMail->id,$mails)){
-                $returnArray[] = array(
-                    'nick' => erTranslationClassLhTranslation::getInstance()->getTranslation('chat/startchat','Transferred mail') . ' - ' . $itemMail->from_address,
-                    'msg' => $itemMail->subject,
-                    'nt' => $itemMail->subject,
-                    'last_id_identifier' => 'transferred_mail',
-                    'last_id' => $itemMail->id
-                );
+            foreach ($itemsMail as $itemMail)
+            {
+                if (!in_array($itemMail->id,$mails)){
+                    $returnArray[] = array(
+                        'nick' => erTranslationClassLhTranslation::getInstance()->getTranslation('chat/startchat','Transferred mail') . ' - ' . $itemMail->from_address,
+                        'msg' => $itemMail->subject,
+                        'nt' => $itemMail->subject,
+                        'last_id_identifier' => 'transferred_mail',
+                        'last_id' => $itemMail->id
+                    );
+                }
             }
         }
     }
@@ -136,6 +161,10 @@ if (!empty($itemsID)){
 }
 
 foreach ($items as $item) {
+
+    if (!erLhcoreClassChat::hasAccessToRead($item) && !in_array((int)$item->id, $transferAllowedChatIds)) {
+        continue;
+    }
     
     $nick = $item->nick;
     $department = (string)$item->department;

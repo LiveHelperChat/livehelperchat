@@ -42,9 +42,23 @@ if (is_array($filterParams['input_form']->subject_id) && !empty($filterParams['i
     $filterParams['filter']['filterin']['`' . $archiveChatSubjectTable . '`.`subject_id`'] = $filterParams['input_form']->subject_id;
 }
 
+/**
+ * Departments filter
+ * */
+$limitation = erLhcoreClassChat::getDepartmentLimitation('`' . $archiveTable . '`', ['check_list_permissions' => true]);
+
 $pages = new lhPaginator();
 $pages->serverURL = erLhcoreClassDesign::baseurl('chatarchive/listarchivechats').'/'.$archive->id.$append;
-$pages->items_total = erLhcoreClassModelChatArchive::getCount($filterParams['filter']);
+
+if ($limitation !== false) {
+    if ($limitation !== true) {
+        $filterParams['filter']['customfilter'][] = $limitation;
+    }
+    $pages->items_total = erLhcoreClassModelChatArchive::getCount($filterParams['filter']);
+} else {
+    $pages->items_total = 0;
+}
+
 $pages->setItemsPerPage(20);
 $pages->paginate();
 

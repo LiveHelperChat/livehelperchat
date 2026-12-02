@@ -14,6 +14,11 @@ try {
 
 $chat = erLhcoreClassModelChat::fetch($Params['user_parameters']['chat_id']);
 
+if (!($chat instanceof erLhcoreClassModelChat) || !erLhcoreClassChat::hasAccessToRead($chat)) {
+    echo json_encode(array());
+    exit;
+}
+
 $q = (isset($_GET['q']) ? $_GET['q'] : '');
 
 $canned_options = erLhcoreClassModelCannedMsg::groupItems(erLhcoreClassModelCannedMsg::getCannedMessages($chat->dep_id, erLhcoreClassUser::instance()->getUserID(), array(

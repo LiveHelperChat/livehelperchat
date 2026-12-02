@@ -1,6 +1,20 @@
 <?php
 
-$chat = erLhcoreClassChat::getSession()->load( 'erLhcoreClassModelChat', $Params['user_parameters']['chat_id']);
+$chat = erLhcoreClassModelChat::fetch($Params['user_parameters']['chat_id']);
+
+if (!($chat instanceof erLhcoreClassModelChat) || !erLhcoreClassChat::hasAccessToRead($chat) || !erLhcoreClassChat::hasAccessToWrite($chat)) {
+    if (is_numeric($Params['user_parameters']['survey_id'])) {
+        $tpl = erLhcoreClassTemplate::getInstance('lhkernel/validation_error.tpl.php');
+        $tpl->set('errors', [erTranslationClassLhTranslation::getInstance()->getTranslation('chat/transferchat', 'No permission to access this chat.')]);
+        echo json_encode(array('error' => 'true', 'chat_id' => 0, 'result' => $tpl->fetch()));
+        exit;
+    }
+
+    $tpl = erLhcoreClassTemplate::getInstance('lhkernel/error_modal.tpl.php');
+    $tpl->set('msg', erTranslationClassLhTranslation::getInstance()->getTranslation('chat/transferchat', 'No permission to access this chat.'));
+    print $tpl->fetch();
+    exit;
+}
 
 if (is_numeric($Params['user_parameters']['survey_id'])) {
     
