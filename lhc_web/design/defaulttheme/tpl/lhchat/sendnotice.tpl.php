@@ -10,7 +10,7 @@
 <script>
 <?php if (isset($start_chat)) : ?>
 $('#myModal').modal('hide');
-lhinst.startChat("<?php echo $chat->id?>",$('#tabs'),<?php echo json_encode((string)$chat->nick,JSON_HEX_APOS)?>);
+lhinst.startChat("<?php echo $chat->id?>",$('#tabs'),<?php echo json_encode(erLhcoreClassDesign::shrt($chat->nick,10,'...',30,ENT_QUOTES), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP)?>);
 <?php else : ?>
 setTimeout(function() {
     $('#myModal').modal('hide');
