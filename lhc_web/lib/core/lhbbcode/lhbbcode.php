@@ -1386,7 +1386,7 @@ class erLhcoreClassBBCode
         }
 
         if ((isset($paramsMessage['sender']) && $paramsMessage['sender'] == 0) || (isset($paramsMessage['user_id_raw']) && $paramsMessage['user_id_raw'] == 0)) {
-            $ret = preg_replace('/\[html\](.*?)\[\/html\]/ms','',$ret);
+            $ret = erLhcoreClassChatValidator::stripHtmlBBCode($ret);
         } else if (isset($paramsMessage['html_as_text']) && $paramsMessage['html_as_text'] == true) {
             $ret = preg_replace_callback('/\[html\](.*?)\[\/html\]/ms', function ($matches) {
                 $messageId = erLhcoreClassChat::generateHash(10);

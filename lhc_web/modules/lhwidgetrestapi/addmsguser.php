@@ -96,7 +96,7 @@ if (isset($payload['msg']) && trim($payload['msg']) != '' && mb_strlen($payload[
 
         if ($chat->hash === $payload['hash'] && (in_array($chat->status,$validStatuses)) && !in_array($chat->status_sub, array(erLhcoreClassModelChat::STATUS_SUB_SURVEY_COMPLETED, erLhcoreClassModelChat::STATUS_SUB_USER_CLOSED_CHAT, erLhcoreClassModelChat::STATUS_SUB_SURVEY_SHOW, erLhcoreClassModelChat::STATUS_SUB_CONTACT_FORM))) // Allow add messages only if chat is active
         {
-            $msgText = preg_replace('/\[html\](.*?)\[\/html\]/ms','',$payload['msg']);
+            $msgText = erLhcoreClassChatValidator::stripHtmlBBCode($payload['msg']);
    
             $msg = new erLhcoreClassModelmsg();
             $msg->msg = trim($msgText);

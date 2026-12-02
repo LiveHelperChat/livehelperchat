@@ -31,7 +31,8 @@ if ($form->hasValidData( 'msg' ) && trim($form->msg) != '' && trim(str_replace('
 
         if (((isset($_POST['hash']) && $chat->hash == $_POST['hash']) || erLhcoreClassRestAPIHandler::validateRequest()) && (in_array($chat->status,$validStatuses)) && !in_array($chat->status_sub, array(erLhcoreClassModelChat::STATUS_SUB_SURVEY_SHOW,erLhcoreClassModelChat::STATUS_SUB_CONTACT_FORM))) // Allow add messages only if chat is active
         {
-            $messagesToStore = explode('[[msgitm]]', trim($form->msg));
+            $msgText = erLhcoreClassChatValidator::stripHtmlBBCode($form->msg);
+            $messagesToStore = explode('[[msgitm]]', trim($msgText));
 
             foreach ($messagesToStore as $messageText)
             {
