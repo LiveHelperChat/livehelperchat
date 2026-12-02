@@ -1,6 +1,14 @@
 <div class="form-group">
     <label><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('module/fbmessenger','Token');?></label>
-    <input type="text" disabled maxlength="250" class="form-control form-control-sm" name="name" value="<?php echo htmlspecialchars($item->token)?>" />
+    <p class="mb-0">
+        <?php if ($item->token == '') : ?>
+            <span class="badge bg-secondary"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('module/fbmessenger','Revoked');?></span>
+        <?php elseif ($item->isExpired()) : ?>
+            <span class="badge bg-warning text-dark"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('module/fbmessenger','Expired');?></span>
+        <?php else : ?>
+            <span class="badge bg-success"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('module/fbmessenger','Active');?></span>
+        <?php endif; ?>
+    </p>
 </div>
 
 <div class="form-group">

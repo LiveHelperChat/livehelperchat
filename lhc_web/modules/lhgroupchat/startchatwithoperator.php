@@ -37,6 +37,10 @@ HAVING
 
         $operator = erLhcoreClassModelUser::fetch((int)$Params['user_parameters']['id']);
 
+        if (!($operator instanceof erLhcoreClassModelUser)) {
+            throw new Exception('Operator not found!');
+        }
+
         function getLetters($word) {
             $letters = '';
             $inviter = explode(' ',trim($word));
@@ -87,7 +91,7 @@ HAVING
 
         // Send invite message
         $msg = new erLhcoreClassModelGroupMsg();
-        $msg->msg = (string)$currentUser->getUserData(true)->name_official . ' ' . erTranslationClassLhTranslation::getInstance()->getTranslation('chat/adminchat','has invited') . ' ' . $operator->name_official . ' ' . erTranslationClassLhTranslation::getInstance()->getTranslation('chat/adminchat','for the private chat.');
+        $msg->msg = erLhcoreClassChatValidator::stripHtmlBBCode((string)$currentUser->getUserData(true)->name_official . ' ' . erTranslationClassLhTranslation::getInstance()->getTranslation('chat/adminchat','has invited') . ' ' . $operator->name_official . ' ' . erTranslationClassLhTranslation::getInstance()->getTranslation('chat/adminchat','for the private chat.'));
         $msg->chat_id = $groupChat->id;
         $msg->user_id = -1;
         $msg->time = time();

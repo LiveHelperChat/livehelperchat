@@ -2,6 +2,10 @@
 
 $user = erLhcoreClassModelUser::fetch((int)$Params['user_parameters']['user_id']);
 
+if (!($user instanceof erLhcoreClassModelUser)) {
+    exit;
+}
+
 $currentUser = erLhcoreClassUser::instance();
 
 if ($Params['user_parameters_unordered']['mode'] == 'check')
@@ -42,6 +46,10 @@ if ( isset($_POST['SendMessage']) ) {
 
     $form = new ezcInputForm( INPUT_POST, $validationFields );
     $Errors = array();
+
+    if (!isset($_POST['csfr_token']) || !$currentUser->validateCSFRToken($_POST['csfr_token'])) {
+        $Errors[] = erTranslationClassLhTranslation::getInstance()->getTranslation('chat/startchat','Invalid CSRF token!');
+    }
 
     if ( !$form->hasValidData( 'Message' ) || $form->Message == '' ) {
         $Errors[] = erTranslationClassLhTranslation::getInstance()->getTranslation('chat/startchat','Please enter your message');

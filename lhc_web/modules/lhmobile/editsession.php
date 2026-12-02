@@ -2,11 +2,16 @@
 
 $tpl = erLhcoreClassTemplate::getInstance('lhmobile/editsession.tpl.php');
 
-$item =  erLhcoreClassModelUserSession::fetch($Params['user_parameters']['id']);
+$item = erLhcoreClassModelUserSession::fetch($Params['user_parameters']['id']);
+
+if (!($item instanceof erLhcoreClassModelUserSession)) {
+    erLhcoreClassModule::redirect('mobile/sessions');
+    exit;
+}
 
 if (ezcInputForm::hasPostData()) {
 
-    if (isset($_POST['Cancel_action'])) {
+    if (isset($_POST['Cancel_action']) || isset($_POST['Cancel_page'])) {
         erLhcoreClassModule::redirect('mobile/sessions');
         exit ;
     }
@@ -25,8 +30,12 @@ if (ezcInputForm::hasPostData()) {
     }
 
     if (isset($_POST['Save_page'])) {
-        $item->notifications_status = isset($_POST['notifications_status']);
-        $item->saveThis();
+        if (!isset($_POST['csfr_token']) || !$currentUser->validateCSFRToken($_POST['csfr_token'])) {
+            $tpl->set('errors', array('Invalid CSRF token!'));
+        } else {
+            $item->notifications_status = isset($_POST['notifications_status']);
+            $item->saveThis();
+        }
     }
 
 }

@@ -6,7 +6,9 @@ if (!$currentUser->validateCSFRToken($Params['user_parameters_unordered']['csfr'
 }
 
 $usession = erLhcoreClassModelUserSession::fetch($Params['user_parameters']['id']);
-$usession->removeThis();
+if ($usession instanceof erLhcoreClassModelUserSession) {
+    $usession->removeThis();
+}
 
 erLhcoreClassModule::redirect('mobile/sessions');
 exit;
