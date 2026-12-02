@@ -57,12 +57,31 @@ class erLhcoreClassChatCommand
 
         if (is_numeric($URL)) {
             $URL = erLhcoreClassSystem::getHost() . erLhcoreClassDesign::baseurldirect('form/formwidget') . '/' . $URL;
+        } else {
+            $URL = erLhcoreClassChatValidator::sanitizeUrl($URL);
+            if ($URL === '') {
+                return array(
+                    'processed' => true,
+                    'process_status' => erTranslationClassLhTranslation::getInstance()->getTranslation('chat/chatcommand', 'Please provide valid modal URL!')
+                );
+            }
         }
 
         // Store as message to visitor
         $msg = new erLhcoreClassModelmsg();
         $msg->msg = !empty($paramsURL) ? implode(' ',$paramsURL) : erTranslationClassLhTranslation::getInstance()->getTranslation('chat/chatcommand','We will show a form in a moment!');
-        $msg->meta_msg = '{"content":{"execute_js":{"text":"","ext_execute":"modal_ext","ext_args":"{\"delay\":3,\"url\":\"' . $URL .'\"}"}}}';
+        if (erLhcoreClassChatValidator::hasHtmlBBCode($msg->msg) && !erLhcoreClassUser::instance()->hasAccessTo('lhchat','htmlbbcodeenabled')) {
+            $msg->msg = erLhcoreClassChatValidator::stripHtmlBBCode($msg->msg);
+        }
+        $msg->meta_msg = json_encode(array(
+            'content' => array(
+                'execute_js' => array(
+                    'text' => '',
+                    'ext_execute' => 'modal_ext',
+                    'ext_args' => json_encode(array('delay' => 3, 'url' => $URL))
+                )
+            )
+        ));
         $msg->chat_id = $params['chat']->id;
         $msg->user_id = $params['user']->id;
         $msg->time = time();
@@ -252,6 +271,9 @@ class erLhcoreClassChatCommand
         if (!isset($params['argument']) || $params['argument'] != 'no') {
             $msg = new erLhcoreClassModelmsg();
             $msg->msg = (isset($params['argument']) && $params['argument'] != '') ? $params['argument'] : erTranslationClassLhTranslation::getInstance()->getTranslation('chat/chatcommand', 'Files upload was disabled!');
+            if (erLhcoreClassChatValidator::hasHtmlBBCode($msg->msg) && !erLhcoreClassUser::instance()->hasAccessTo('lhchat','htmlbbcodeenabled')) {
+                $msg->msg = erLhcoreClassChatValidator::stripHtmlBBCode($msg->msg);
+            }
             $msg->chat_id = $params['chat']->id;
             $msg->user_id = $params['user']->id;
             $msg->time = time();
@@ -287,6 +309,9 @@ class erLhcoreClassChatCommand
         if (!isset($params['argument']) || $params['argument'] != 'no') {
             $msg = new erLhcoreClassModelmsg();
             $msg->msg = (isset($params['argument']) && $params['argument'] != '') ? $params['argument'] : erTranslationClassLhTranslation::getInstance()->getTranslation('chat/chatcommand','I have enabled files upload for you. [fupload]Upload a file[/fupload].');
+            if (erLhcoreClassChatValidator::hasHtmlBBCode($msg->msg) && !erLhcoreClassUser::instance()->hasAccessTo('lhchat','htmlbbcodeenabled')) {
+                $msg->msg = erLhcoreClassChatValidator::stripHtmlBBCode($msg->msg);
+            }
             $msg->chat_id = $params['chat']->id;
             $msg->user_id = $params['user']->id;
             $msg->time = time();
@@ -334,6 +359,9 @@ class erLhcoreClassChatCommand
             // Store as message to visitor
             $msg = new erLhcoreClassModelmsg();
             $msg->msg = erLhcoreClassGenericBotWorkflow::translateMessage(trim($defaultHoldMessage), array('chat' => $params['chat']));
+            if (erLhcoreClassChatValidator::hasHtmlBBCode($msg->msg) && !erLhcoreClassUser::instance()->hasAccessTo('lhchat','htmlbbcodeenabled')) {
+                $msg->msg = erLhcoreClassChatValidator::stripHtmlBBCode($msg->msg);
+            }
             $msg->chat_id = $params['chat']->id;
             $msg->user_id = $params['user']->id;
             $msg->time = time();

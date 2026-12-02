@@ -17,7 +17,7 @@ if ($Params['user_parameters']['type'] == 'msg')
         $parts = explode('_',$Params['user_parameters_unordered']['hash']);
         $chat = erLhcoreClassModelChat::fetch($parts[0]);
         $message = erLhcoreClassModelmsg::fetch($Params['user_parameters']['id']);
-        if ($chat instanceof erLhcoreClassModelChat && $chat->hash == $parts[1] && $chat->id == $message->chat_id) {
+        if ($canned instanceof erLhcoreClassModelCannedMsg && $message instanceof erLhcoreClassModelmsg && $chat instanceof erLhcoreClassModelChat && $chat->hash == $parts[1] && $chat->id == $message->chat_id && $message->user_id != 0 && preg_match('/\[html_snippet\]\s*' . (int)$canned->id . '\s*\[\/html_snippet\]/i', (string)$message->msg)) {
             $metaMsgArray = $message->meta_msg_array;
             $metaMsgArray['processed'] = true;
             $message->meta_msg = json_encode($metaMsgArray);

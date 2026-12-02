@@ -42,6 +42,11 @@ if (trim($form->msg) != '')
         $msg->time = time();
         $msg->name_support = $userData->name_support;
 
+        if (erLhcoreClassChatValidator::hasHtmlBBCode($msg->msg) && !$currentUser->hasAccessTo('lhchat','htmlbbcodeenabled')) {
+            $msg->msg = '[html] is disabled for you!';
+            $msg->user_id = -1;
+        }
+
         \LiveHelperChat\Models\Departments\UserDepAlias::getAlias(array('scope' => 'msg', 'msg' => & $msg, 'chat' => $Chat));
 
         erLhcoreClassChatEventDispatcher::getInstance()->dispatch('chat.before_msg_admin_saved',array('msg' => & $msg, 'chat' => & $Chat));

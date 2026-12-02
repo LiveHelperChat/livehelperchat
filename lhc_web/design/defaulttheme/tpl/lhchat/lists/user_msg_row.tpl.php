@@ -2,7 +2,7 @@
 
     $visitorRender = true;
 
-    $metaMessageDataByBBCode = erLhcoreClassBBCode::extractMetaByMessage($msg['msg']);
+    $metaMessageDataByBBCode = (isset($msg['user_id']) && $msg['user_id'] != 0) ? erLhcoreClassBBCode::extractMetaByMessage($msg['msg']) : array();
 
     $messageId = isset($triggerMessageId) ? $triggerMessageId : $msg['id'];
 

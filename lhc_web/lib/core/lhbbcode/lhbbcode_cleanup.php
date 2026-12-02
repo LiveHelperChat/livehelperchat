@@ -666,8 +666,11 @@ class erLhcoreClassBBCodePlain
 
         $prepend = '';
 
-        if (isset($matches[1]) && $matches[1] != '' && !empty(self::esc_url($matches[1]))) {
-            $prepend = $matches[1];
+        if (isset($matches[1]) && $matches[1] != '') {
+            $href = self::esc_url(htmlspecialchars_decode(trim($matches[1]), ENT_QUOTES));
+            if (!empty($href)) {
+                $prepend = $href;
+            }
         }
 
         if (strpos($url,'http://') === false && strpos($url,'https://') === false) {

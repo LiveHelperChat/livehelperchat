@@ -30,7 +30,7 @@ if ( erLhcoreClassChat::hasAccessToRead($Chat) && erLhcoreClassChat::hasAccessTo
             $db->beginTransaction();
 
             $Chat->syncAndLock();
-            $Chat->remarks = $form->data;
+            $Chat->remarks = $currentUser->hasAccessTo('lhchat','htmlbbcodeenabled') ? $form->data : erLhcoreClassChatValidator::stripHtmlBBCode($form->data);
             $Chat->updateThis(array('update' => array('remarks')));
 
             $db->commit();

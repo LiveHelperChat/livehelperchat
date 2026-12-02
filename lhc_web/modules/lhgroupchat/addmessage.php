@@ -46,6 +46,14 @@ try {
         throw new Exception('Please enter a message!');
     }
 
+    $hasHtmlPermission = (isset($restAPI) && $restAPI === true)
+        ? erLhcoreClassRestAPIHandler::hasAccessTo('lhchat', 'htmlbbcodeenabled')
+        : $currentUser->hasAccessTo('lhchat', 'htmlbbcodeenabled');
+
+    if (erLhcoreClassChatValidator::hasHtmlBBCode($payload['msg']) && !$hasHtmlPermission) {
+        throw new Exception('[html] is disabled for you!');
+    }
+
     $msg = new erLhcoreClassModelGroupMsg();
     $msg->time = time();
     $msg->user_id = $userData->id;

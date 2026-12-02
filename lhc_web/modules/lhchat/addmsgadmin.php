@@ -128,7 +128,7 @@ if ($form->hasValidData('msg') && trim($form->msg) != '')
                     $msg->name_support = $Chat->plain_user_name;
                 }
 
-                if (strpos($msg->msg,'[html]') !== false && !$currentUser->hasAccessTo('lhchat','htmlbbcodeenabled')) {
+                if (erLhcoreClassChatValidator::hasHtmlBBCode($msg->msg) && !$currentUser->hasAccessTo('lhchat','htmlbbcodeenabled')) {
                     $msg->msg = '[html] is disabled for you!';
                     $msg->user_id = -1;
                 }

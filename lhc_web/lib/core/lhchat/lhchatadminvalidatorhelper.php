@@ -300,16 +300,24 @@ class erLhcoreClassAdminChatValidatorHelper {
         $form = new ezcInputForm( INPUT_POST, $definition );
         $Errors = array();
         
+        $hasHtmlPermission = erLhcoreClassUser::instance()->hasAccessTo('lhchat', 'htmlbbcodeenabled');
+
         if ( !$form->hasValidData( 'Message' ) || $form->Message == '' )
         {
             $Errors[] =  erTranslationClassLhTranslation::getInstance()->getTranslation('chat/cannedmsg','Please enter a canned message');
+        } elseif (!$hasHtmlPermission && erLhcoreClassChatValidator::hasHtmlBBCode($form->Message)) {
+            $Errors[] = '[html] is disabled for you!';
         } else {
             $cannedMessage->msg = $form->Message;
         }
         
         if ( $form->hasValidData( 'FallbackMessage' ) )
         {
-            $cannedMessage->fallback_msg = $form->FallbackMessage;
+            if (!$hasHtmlPermission && erLhcoreClassChatValidator::hasHtmlBBCode($form->FallbackMessage)) {
+                $Errors[] = '[html] is disabled for you!';
+            } else {
+                $cannedMessage->fallback_msg = $form->FallbackMessage;
+            }
         }
 
         if ( $form->hasValidData( 'repetitiveness' ) ) {
@@ -386,6 +394,9 @@ class erLhcoreClassAdminChatValidatorHelper {
         if ( $form->hasValidData( 'languages' ) && !empty($form->languages) )
         {
             foreach ($form->languages as $index => $languages) {
+                if (!$hasHtmlPermission && (erLhcoreClassChatValidator::hasHtmlBBCode($form->message_lang[$index] ?? '') || erLhcoreClassChatValidator::hasHtmlBBCode($form->fallback_message_lang[$index] ?? ''))) {
+                    $Errors[] = '[html] is disabled for you!';
+                }
                 $languagesData[] = array(
                     'message' => $form->message_lang[$index],
                     'fallback_message' => $form->fallback_message_lang[$index],
@@ -402,10 +413,16 @@ class erLhcoreClassAdminChatValidatorHelper {
             $cannedMessage->title = $form->Title;
         }
 
-        if ( $form->hasValidData( 'HTMLSnippet' ) )
+        if ( $form->hasValidData( 'HTMLSnippet' ) && trim($form->HTMLSnippet) != '' )
         {
-            $cannedMessage->html_snippet = $form->HTMLSnippet;
-        } else {
+            if (!$hasHtmlPermission) {
+                if ($form->HTMLSnippet !== $cannedMessage->html_snippet) {
+                    $Errors[] = '[html] is disabled for you!';
+                }
+            } else {
+                $cannedMessage->html_snippet = $form->HTMLSnippet;
+            }
+        } elseif ($hasHtmlPermission) {
             $cannedMessage->html_snippet = '';
         }
         

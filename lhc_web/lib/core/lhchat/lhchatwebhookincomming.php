@@ -414,7 +414,12 @@ class erLhcoreClassChatWebhookIncoming {
         }
 
         if (is_string($payload)) {
-            return str_ireplace(array('[html]', '[/html]'), '', $payload);
+            do {
+                $previous = $payload;
+                $payload = str_ireplace(array('[html]', '[/html]'), '', $payload);
+            } while ($payload !== $previous);
+
+            return $payload;
         }
 
         return $payload;

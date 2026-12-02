@@ -52,6 +52,12 @@ if (trim($form->msg) != '' && $form->hasValidData('msgid'))
                 $originalMessage = $msg->msg;
 		        $msg->msg = trim($form->msg);
 
+                if (erLhcoreClassChatValidator::hasHtmlBBCode($msg->msg) && !$currentUser->hasAccessTo('lhchat','htmlbbcodeenabled')) {
+                    $db->rollback();
+                    echo erLhcoreClassChat::safe_json_encode(array('error' => 't', 'result' => '[html] is disabled for you!'));
+                    exit;
+                }
+
                 $contentChanged = $msg->msg !== $originalMessage;
 
 		        if ($Chat->chat_locale != '' && $Chat->chat_locale_to != '' && isset($Chat->chat_variables_array['lhc_live_trans']) && $Chat->chat_variables_array['lhc_live_trans'] === true) {

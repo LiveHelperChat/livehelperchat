@@ -13,7 +13,7 @@
 <?php if ($chat->remarks != '') : ?>
 <hr>
 <h4><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/adminchat','Remarks')?></h4>
-<p><?php echo erLhcoreClassBBCode::make_clickable(htmlspecialchars($chat->remarks))?></p>
+<p><?php echo erLhcoreClassBBCode::make_clickable(htmlspecialchars($chat->remarks), array('html_as_text' => true))?></p>
 <?php endif;?>
 
     <div class="msgBlock msgBlock-admin" style="height: auto;">

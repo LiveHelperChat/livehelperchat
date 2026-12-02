@@ -77,7 +77,7 @@ if (is_array($payload) && count($payload) > 0)
                     foreach ($Messages as $messageIndex => $message) {
                         $Messages[$messageIndex] = $message;
                         if ($restAPI == true) {
-                            $message['msg'] = str_replace('"//','"'. (erLhcoreClassSystem::$httpsMode == true ? 'https:' : 'http:') . '//' ,erLhcoreClassBBCode::make_clickable($message['msg'], array('sender' => $message['user_id'])));
+                            $message['msg'] = str_replace('"//','"'. (erLhcoreClassSystem::$httpsMode == true ? 'https:' : 'http:') . '//' ,erLhcoreClassBBCode::make_clickable(htmlspecialchars($message['msg']), array('sender' => $message['user_id'], 'html_as_text' => true)));
                             $message['is_owner'] = $message['user_id'] == $currentUserId ? 1 : 2;
                             $restAPIContent[] = $message;
                         }

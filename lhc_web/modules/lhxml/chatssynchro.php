@@ -53,7 +53,7 @@ if ($currentUser->isLogged() && isset($_POST['chats']))
                         if ($msgID < $msg['id']) {
 
                             if (strpos($_SERVER['HTTP_USER_AGENT'],'Dart/') !== false) {
-                                $msg['msg'] = str_replace('"//','"'. (erLhcoreClassSystem::$httpsMode == true ? 'https:' : 'http:') . '//' ,erLhcoreClassBBCode::make_clickable($msg['msg'], ['sender' => $msg['user_id']]));
+                                $msg['msg'] = str_replace('"//','"'. (erLhcoreClassSystem::$httpsMode == true ? 'https:' : 'http:') . '//' ,erLhcoreClassBBCode::make_clickable(htmlspecialchars($msg['msg']), ['sender' => $msg['user_id'], 'html_as_text' => true]));
                             } else {
                                 $msg['msg'] = erLhcoreClassBBCodePlain::make_clickable($msg['msg'], ['sender' => $msg['user_id']]);
                             }

@@ -46,7 +46,11 @@ if ( isset($_POST['SendMessage']) ) {
     if ( !$form->hasValidData( 'Message' ) || $form->Message == '' ) {
         $Errors[] = erTranslationClassLhTranslation::getInstance()->getTranslation('chat/startchat','Please enter your message');
     } elseif ($form->hasValidData( 'Message' )) {
-        $msg->msg = $form->Message;
+        if (erLhcoreClassChatValidator::hasHtmlBBCode($form->Message) && !$currentUser->hasAccessTo('lhchat','htmlbbcodeenabled')) {
+            $Errors[] = '[html] is disabled for you!';
+        } else {
+            $msg->msg = $form->Message;
+        }
     }
 
     if ($form->hasValidData( 'Message' ) && $form->Message != '' && mb_strlen($form->Message) > (int)erLhcoreClassModelChatConfig::fetch('max_message_length')->current_value) {

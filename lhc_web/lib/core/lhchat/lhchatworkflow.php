@@ -1381,15 +1381,14 @@ class erLhcoreClassChatWorkflow {
 
             $msg = new erLhcoreClassModelmsg();
             $msg->msg = $cannedMsg->msg_to_user;
-
-            if (strpos($msg->msg,'[html]') !== false && !erLhcoreClassUser::instance()->hasAccessTo('lhchat','htmlbbcodeenabled')) {
-                $msg->msg = '[html] is disabled for you!';
-                $msg->user_id = -1;
-            }
-
             $msg->chat_id = $chat->id;
             $msg->user_id = $chat->user_id;
             $msg->name_support = $chat->user->name_support;
+
+            if (erLhcoreClassChatValidator::hasHtmlBBCode($msg->msg) && !erLhcoreClassUser::instance()->hasAccessTo('lhchat','htmlbbcodeenabled')) {
+                $msg->msg = '[html] is disabled for you!';
+                $msg->user_id = -1;
+            }
 
             // This avoids triggering visitor not replying auto responder
             $chat->last_op_msg_time = $chat->last_user_msg_time = $msg->time = time();
