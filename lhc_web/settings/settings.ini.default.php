@@ -39,6 +39,12 @@ return array (
                     'site_address' => '',
                     'allow_iframe' => false,
                     'allow_iframe_domain' => '',
+                    'csp' => array(
+                        'enabled' => true,
+                        'script_src' => "'self' 'unsafe-inline' 'unsafe-eval' https://maps.googleapis.com",
+                        'style_src' => "'self' 'unsafe-inline'",
+                        'connect_src' => "'self' https://maps.googleapis.com",
+                    ),
                     'trusted_host_patterns' => [
                     ],
                     'rest_api_limit' => array(

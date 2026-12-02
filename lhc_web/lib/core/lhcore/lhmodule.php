@@ -115,7 +115,40 @@ class erLhcoreClassModule{
                         is_array(erConfigClassLhConfig::getInstance()->getSetting('site', 'default_admin_site_access', false)) &&
                         in_array(erLhcoreClassSystem::instance()->SiteAccess,erConfigClassLhConfig::getInstance()->getSetting('site', 'default_admin_site_access', false))
                     ) ) {
-                    header("Content-Security-Policy: frame-ancestors 'self' ". (self::$validIframeDomains === false ? '' : self::$validIframeDomains));
+                    $cspDirectives = array(
+                        "frame-ancestors 'self'" . (self::$validIframeDomains === false || trim((string)self::$validIframeDomains) === '' ? '' : ' ' . rtrim(trim((string)self::$validIframeDomains), ';'))
+                    );
+
+                    if (isset($currentUser) && (!is_array(self::$cspSettings) || !isset(self::$cspSettings['enabled']) || !empty(self::$cspSettings['enabled']))) {
+                        $cspConfig = is_array(self::$cspSettings) ? self::$cspSettings : array();
+                        $moduleCsp = isset($Params['module']['csp']) && is_array($Params['module']['csp']) ? $Params['module']['csp'] : array();
+
+                        $scriptSrc = isset($cspConfig['script_src']) ? trim((string)$cspConfig['script_src']) : "'self' 'unsafe-inline' 'unsafe-eval' https://maps.googleapis.com";
+                        if ($scriptSrc !== '') {
+                            if (isset($moduleCsp['script_src']) && trim((string)$moduleCsp['script_src']) !== '') {
+                                $scriptSrc = rtrim($scriptSrc, ';') . ' ' . rtrim(trim((string)$moduleCsp['script_src']), ';');
+                            }
+                            $cspDirectives[] = 'script-src ' . rtrim($scriptSrc, ';');
+                        }
+
+                        $styleSrc = isset($cspConfig['style_src']) ? trim((string)$cspConfig['style_src']) : "'self' 'unsafe-inline'";
+                        if ($styleSrc !== '') {
+                            if (isset($moduleCsp['style_src']) && trim((string)$moduleCsp['style_src']) !== '') {
+                                $styleSrc = rtrim($styleSrc, ';') . ' ' . rtrim(trim((string)$moduleCsp['style_src']), ';');
+                            }
+                            $cspDirectives[] = 'style-src ' . rtrim($styleSrc, ';');
+                        }
+
+                        $connectSrc = isset($cspConfig['connect_src']) ? trim((string)$cspConfig['connect_src']) : "'self' https://maps.googleapis.com";
+                        if ($connectSrc !== '') {
+                            if (isset($moduleCsp['connect_src']) && trim((string)$moduleCsp['connect_src']) !== '') {
+                                $connectSrc = rtrim($connectSrc, ';') . ' ' . rtrim(trim((string)$moduleCsp['connect_src']), ';');
+                            }
+                            $cspDirectives[] = 'connect-src ' . rtrim($connectSrc, ';');
+                        }
+                    }
+
+                    header('Content-Security-Policy: ' . implode('; ', $cspDirectives));
                 }
 
             	if (isset($currentUser) && $currentUser->isLogged() && ($timeZone = $currentUser->getUserTimeZone()) != '') {    
@@ -683,6 +716,7 @@ class erLhcoreClassModule{
         }
 
         self::$validIframeDomains = $cfg->getSetting('site', 'allow_iframe_domain', false);
+        self::$cspSettings = $cfg->getSetting('site', 'csp', false);
 
         $url = erLhcoreClassURL::getInstance();
 
@@ -756,6 +790,7 @@ class erLhcoreClassModule{
     public static $dateHourFormat = NULL;
     public static $dateDateHourFormat = NULL;
     public static $validIframeDomains = NULL;
+    public static $cspSettings = NULL;
 }
 
 ?>
