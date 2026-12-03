@@ -198,7 +198,6 @@ $transItems = array(
     // bbcode
     "bbcode.strike" => erTranslationClassLhTranslation::getInstance()->getTranslation('chat/adminchat','Strike'),
     "bbcode.quote" => erTranslationClassLhTranslation::getInstance()->getTranslation('chat/adminchat','Quote'),
-    "bbcode.youtube" => erTranslationClassLhTranslation::getInstance()->getTranslation('chat/adminchat','Youtube'),
     "bbcode.html_code" => erTranslationClassLhTranslation::getInstance()->getTranslation('chat/adminchat','HTML Code'),
     "bbcode.bold" => erTranslationClassLhTranslation::getInstance()->getTranslation('chat/adminchat','Bold'),
     "bbcode.italic" => erTranslationClassLhTranslation::getInstance()->getTranslation('chat/adminchat','Italic'),

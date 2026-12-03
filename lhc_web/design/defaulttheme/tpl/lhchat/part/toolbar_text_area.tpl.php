@@ -29,10 +29,6 @@
                 <button type="button" class="btn btn-outline-secondary" data-selector="<?php echo $bbcodeOptions['selector']?>" data-bbcode="quote" onclick="lhinst.handleBBCode($(this))" title="<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/adminchat','Quote')?>">&quot;</button>
                 <?php endif; ?>
 
-                <?php if (!isset($bbcodeOptions['disabled_options']) || !in_array('[youtube]',$bbcodeOptions['disabled_options'])) : ?>
-                <button type="button" class="btn btn-outline-secondary" data-selector="<?php echo $bbcodeOptions['selector']?>" data-bbcode="youtube" onclick="lhinst.handleBBCode($(this))" title="<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/adminchat','Youtube')?>"><i class="material-icons me-0">ondemand_video</i></button>
-                <?php endif; ?>
-
                 <?php if (erLhcoreClassUser::instance()->hasAccessTo('lhchat','htmlbbcodeenabled')) : ?>
                 <button type="button" class="btn btn-outline-secondary" data-selector="<?php echo $bbcodeOptions['selector']?>" data-bbcode="html" onclick="lhinst.handleBBCode($(this))" title="<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/adminchat','HTML Code')?>">HTML</button>
                 <?php endif; ?>

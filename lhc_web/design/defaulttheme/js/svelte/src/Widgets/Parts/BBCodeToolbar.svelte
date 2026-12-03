@@ -47,7 +47,6 @@
     <div class="btn-group btn-group-sm me-2" role="group">
         <button type="button" class="btn btn-outline-secondary" data-selector={selector} data-bbcode="s" onclick={(e) => lhinst.handleBBCode(jQuery(e.currentTarget))} title={$t("bbcode.strike")}><strike>S</strike></button>
         <button type="button" class="btn btn-outline-secondary" data-selector={selector} data-bbcode="quote" onclick={(e) => lhinst.handleBBCode(jQuery(e.currentTarget))} title={$t("bbcode.quote")}>&quot;</button>
-        <button type="button" class="btn btn-outline-secondary" data-selector={selector} data-bbcode="youtube" onclick={(e) => lhinst.handleBBCode(jQuery(e.currentTarget))} title={$t("bbcode.youtube")}><i class="material-icons me-0">ondemand_video</i></button>
         <button type="button" class="btn btn-outline-secondary" data-selector={selector} data-bbcode="html" onclick={(e) => lhinst.handleBBCode(jQuery(e.currentTarget))} title={$t("bbcode.html_code")}><i class="material-icons me-0">code</i></button>
         <button type="button" class="btn btn-outline-secondary" data-selector={selector} data-bbcode="b" onclick={(e) => lhinst.handleBBCode(jQuery(e.currentTarget))} title={$t("bbcode.bold")}><b>B</b></button>
         <button type="button" class="btn btn-outline-secondary" data-selector={selector} data-bbcode="i" onclick={(e) => lhinst.handleBBCode(jQuery(e.currentTarget))} title={$t("bbcode.italic")}><i>I</i></button>

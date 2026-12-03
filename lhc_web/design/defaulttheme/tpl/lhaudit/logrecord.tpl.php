@@ -13,6 +13,17 @@ $modalBodyClass = 'p-1'
         <button class="btn btn-xs btn-outline-secondary" onclick="lhc.revealModal({'url':'<?php echo erLhcoreClassDesign::baseurl('audit/copycurl')?>/<?php print $object->id?>/audit?json_view=1'});"  type="button">JSON View</button>
     <?php endif; ?>
 
+    <div class="form-group">
+        <label class="fw-bold"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('abstract/proactivechatinvitation', 'User ID');?></label>
+        <p ng-non-bindable>
+            <?php if ($object->user_id > 0) : ?>
+                <a target="_blank" href="<?php echo erLhcoreClassDesign::baseurl('user/edit')?>/<?php echo (int)$object->user_id;?>">[<?php echo (int)$object->user_id;?>]&nbsp;<?php if ($object->plain_user_name !== false && $object->plain_user_name !== '') : ?> <?php echo htmlspecialchars((string)$object->plain_user_name);?><?php elseif ($object->user !== false) : ?> <?php echo htmlspecialchars((string)$object->user);?><?php endif; ?></a>
+            <?php else : ?>
+                <?php echo (int)$object->user_id;?>
+            <?php endif; ?>
+        </p>
+    </div>
+
     <?php foreach ($object->getFields() as $fieldName => $attr) : ?>
         <?php if (!isset($attr['hide_edit'])) : ?>
             <?php if ($attr['type'] == 'title') : ?>

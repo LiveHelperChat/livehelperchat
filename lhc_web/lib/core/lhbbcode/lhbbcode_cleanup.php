@@ -65,6 +65,9 @@ class erLhcoreClassBBCodePlain
             $strip = array('%0d', '%0a', '%0D', '%0A');
             $url = self::_deep_replace($strip, $url);
         }
+        if ( '' === $url ) {
+            return $url;
+        }
         $url = str_replace(';//', '://', $url);
         /* If the URL doesn't appear to contain a scheme, we
          * presume it needs https:// prepended (unless a relative
@@ -126,7 +129,7 @@ class erLhcoreClassBBCodePlain
          * @param string $original_url      The URL prior to cleaning.
          * @param string $_context          If 'display', replace ampersands and single quotes only.
          */
-        return $url;
+        return $good_protocol_url;
     }
 
     /**
@@ -657,12 +660,12 @@ class erLhcoreClassBBCodePlain
 
     public static function _make_url_embed_image($matches) {
 
-        $in = htmlspecialchars_decode($matches[2]);
+        $in = htmlspecialchars_decode($matches[2], ENT_QUOTES);
         $in = trim($in);
 
         $url = self::esc_url($in);
         if ( empty($url) )
-            return $matches[2];
+            return '[img]' . $matches[2] . '[/img]';
 
         $prepend = '';
 
@@ -689,12 +692,12 @@ class erLhcoreClassBBCodePlain
             return "<div id='msg-location-".$id."' style='height:300px'><script>lhinst.showMessageLocation(" . $id . "," . (float)$parts[0] . "," . (float)$parts[1] . ")</script></div>";
         }
 
-        return ;
+        return $matches[0];
     }
 
     public static function _make_url_embed($matches){
 
-        $in = str_replace('"','',htmlspecialchars_decode($matches[1]));
+        $in = str_replace('"','',htmlspecialchars_decode($matches[1], ENT_QUOTES));
         $in = trim($in);
 
         $url = self::esc_url($in);
@@ -747,41 +750,6 @@ class erLhcoreClassBBCodePlain
         return $matches[1] . ' ' . $email;
     }
 
-
-    public static function _make_paypal_button($matches){
-
-        if (filter_var($matches[1],FILTER_VALIDATE_EMAIL)) {
-            return '<form action="https://www.paypal.com/cgi-bin/webscr" method="post">
-            <input type="hidden" name="cmd" value="_donations">
-            <input type="hidden" name="business" value="'.$matches[1].'">
-            <input type="hidden" name="lc" value="US">
-            <input type="hidden" name="no_note" value="0">
-            <input type="hidden" name="currency_code" value="USD">
-            <input type="hidden" name="bn" value="PP-DonationsBF:btn_donate_SM.gif:NonHostedGuest">
-            <input type="image" title="Support an artist" src="https://www.paypalobjects.com/WEBSCR-640-20110306-1/en_US/i/btn/btn_donate_SM.gif" border="0" name="submit" alt="PayPal - The safer, easier way to pay online!">
-            <img alt="" border="0" src="https://www.paypalobjects.com/WEBSCR-640-20110306-1/en_US/i/scr/pixel.gif" width="1" height="1">
-            </form>';
-        } else {
-            return $matches[0];
-        }
-    }
-
-    public static function _make_youtube_block($matches) {
-
-        $data = parse_url($matches[1]);
-
-        if (isset($data['query'])){
-            parse_str($data['query'],$query);
-            if (stristr($data['host'],'youtube.com') && isset($query['v']) && ($query['v'] != '')) {
-                return '<iframe class="youtube-frame" title="YouTube video player" width="480" height="300" src="https://www.youtube.com/embed/'.urlencode($query['v']).'" frameborder="0" allowfullscreen></iframe>';
-            } else {
-                return $matches[0];
-            }
-        } else {
-            return $matches[0];
-        }
-    }
-
     public static function _make_url_file($matches, $paramsMessage  = [])
     {
 
@@ -789,14 +757,15 @@ class erLhcoreClassBBCodePlain
             $mainData = explode(' ',$matches[1]);
             $parts = explode('_',$mainData[0]);
             $fileID = $parts[0];
-            $hash = $parts[1];
+            $hash = isset($parts[1]) ? $parts[1] : null;
             $displayType = isset($parts[2]) ? $parts[2] : null;
             try {
                 $file = erLhcoreClassModelChatFile::fetch($fileID);
 
                 if (is_object($file)) {
                     // Check that user has permission to see the chat. Let say if user purposely types file bbcode
-                    if ($hash == $file->security_hash) {
+                    if (is_string($hash) && $hash !== '' && is_string($file->security_hash) && $file->security_hash !== '' && hash_equals($file->security_hash, $hash)) {
+                        $safeHash = $file->security_hash;
 
                         $URLHash = '';
                         if ($file->chat_id > 0 && !isset($paramsMessage['operator_render'])) {
@@ -812,27 +781,27 @@ class erLhcoreClassBBCodePlain
                             $prepend = '';
                             $append = '';
                             if (isset($mainData[1])) {
-                                $subpartParts = explode('=',$mainData[1]);
-                                if ($subpartParts[0] == 'link') {
-                                    $url = self::esc_url($subpartParts[1]);
+                                $subpartParts = explode('=', $mainData[1], 2);
+                                if ($subpartParts[0] == 'link' && isset($subpartParts[1])) {
+                                    $url = self::esc_url(htmlspecialchars_decode($subpartParts[1], ENT_QUOTES));
                                     if ($url != ''){
-                                        $prepend = self::esc_url($subpartParts[1]);
+                                        $prepend = $url;
                                         $append = '';
                                     }
                                 }
                             } else {
                                 $prepend = '';
-                                $append = self::getHost() . erLhcoreClassDesign::baseurl('file/downloadfile') . "/{$file->id}/{$hash}{$URLHash}";
+                                $append = self::getHost() . erLhcoreClassDesign::baseurl('file/downloadfile') . "/{$file->id}/{$safeHash}{$URLHash}";
                             }
 
                             return $prepend . $append;
                         }
 
                         if ($fileExtension == 'mp3' || $fileExtension == 'wav' || $fileExtension == 'ogg') {
-                            return self::getHost() . erLhcoreClassDesign::baseurl('file/downloadfile') . "/{$file->id}/{$hash}{$URLHash}";
+                            return self::getHost() . erLhcoreClassDesign::baseurl('file/downloadfile') . "/{$file->id}/{$safeHash}{$URLHash}";
                         }
 
-                        return self::getHost() . erLhcoreClassDesign::baseurl('file/downloadfile') . "/{$file->id}/{$hash}{$URLHash} {$file->upload_name}" . ' [' . $file->extension . ']';
+                        return self::getHost() . erLhcoreClassDesign::baseurl('file/downloadfile') . "/{$file->id}/{$safeHash}{$URLHash} {$file->upload_name}" . ' [' . $file->extension . ']';
                     }
                 }
 
@@ -853,7 +822,11 @@ class erLhcoreClassBBCodePlain
     {
         if (isset($matches[1])){
 
-            list($surveyId, $surveyItemId) = explode('_',str_replace(array('"','&quot;'),'', $matches[1]));
+            $parts = explode('_', str_replace(array('"','&quot;'), '', $matches[1]));
+            if (count($parts) !== 2) {
+                return '';
+            }
+            list($surveyId, $surveyItemId) = $parts;
 
             try {
 
@@ -861,10 +834,12 @@ class erLhcoreClassBBCodePlain
 
                     $surveyItem = erLhAbstractModelSurveyItem::fetch($surveyItemId);
 
-                    if ($surveyId == $surveyItem->survey_id)
+                    if (is_object($surveyItem) && (int)$surveyId === (int)$surveyItem->survey_id)
                     {
                         $survey = erLhAbstractModelSurvey::fetch($surveyId);
-                        return self::getHost() . erLhcoreClassDesign::baseurl('survey/collected')."/{$survey->id}?show={$surveyItem->id}" . erTranslationClassLhTranslation::getInstance()->getTranslation('file/file','Collected survey data') . ' - ' . htmlspecialchars($survey->name);
+                        if (is_object($survey)) {
+                            return self::getHost() . erLhcoreClassDesign::baseurl('survey/collected')."/{$survey->id}?show={$surveyItem->id}" . erTranslationClassLhTranslation::getInstance()->getTranslation('file/file','Collected survey data') . ' - ' . htmlspecialchars($survey->name);
+                        }
                     }
                 }
 
@@ -880,13 +855,18 @@ class erLhcoreClassBBCodePlain
     public static function _make_url_mail_file($matches){
 
         if (isset($matches[1])){
-            list($fileID,$hash) = explode('_',$matches[1]);
+            $parts = explode('_', $matches[1]);
+            if (count($parts) < 2) {
+                return '';
+            }
+            $fileID = $parts[0];
+            $hash = $parts[1];
             try {
                 $file = erLhcoreClassModelChatFile::fetch($fileID);
 
                 // Check that user has permission to see the chat. Let say if user purposely types file bbcode
-                if ($hash == $file->security_hash) {
-                    return self::getHost() . erLhcoreClassDesign::baseurldirect('file/downloadfile')."/{$file->id}/{$hash}";
+                if (is_object($file) && is_string($hash) && $hash !== '' && is_string($file->security_hash) && $file->security_hash !== '' && hash_equals($file->security_hash, $hash)) {
+                    return self::getHost() . erLhcoreClassDesign::baseurldirect('file/downloadfile')."/{$file->id}/{$file->security_hash}";
                 }
             } catch (Exception $e) {
 
@@ -1030,12 +1010,25 @@ class erLhcoreClassBBCodePlain
         if ((isset($paramsMessage['sender']) && $paramsMessage['sender'] == 0) || (isset($paramsMessage['user_id_raw']) && $paramsMessage['user_id_raw'] == 0) || (isset($paramsMessage['html_as_text']) && $paramsMessage['html_as_text'] == true)) {
             $ret = erLhcoreClassChatValidator::stripHtmlBBCode($ret);
         } else {
-            $ret = preg_replace_callback('/\[html\]((?:[^[]++|\[(?!\/?html\])|(?R))*)\[\/html\]/ims', function ($matches) {
+            $ret = preg_replace_callback('/\[html\]((?:[^[]++|\[(?!\/?html\])|(?R))*)\[\/html\]/ims', function ($matches) use ($paramsMessage) {
                 $html = htmlspecialchars_decode(str_ireplace(['[html]', '[/html]'], '', $matches[1]));
 
                 $html = preg_replace_callback('/"window\.parent\.(.*)"/ms',function ($matches){
                     return "'lhinst.executeRemoteCommands([\"lhc_eval:" . $matches[1] . "\"])'";
                 },$html);
+
+                // Remove JS if it's not the first run
+                if (!isset($paramsMessage['render_js']) || $paramsMessage['render_js'] == false) {
+                    do {
+                        $prevHtml = $html;
+                        $replaced = preg_replace("/<script\b[^>]*>.*?<\/script\b[^>]*>/is", "", $html);
+                        if ($replaced === null) {
+                            break;
+                        }
+                        $html = $replaced;
+                    } while ($html !== $prevHtml);
+                    $html = preg_replace("/<script\b[^>]*>/is", "", $html) ?? $html;
+                }
 
                 return $html;
 
@@ -1048,19 +1041,13 @@ class erLhcoreClassBBCodePlain
 
         $ret = self::BBCode2Html($ret);
 
-        // Paypal button
-        $ret = preg_replace_callback('#\[paypal\](.*?)\[/paypal\]#is', 'erLhcoreClassBBCodePlain::_make_paypal_button', $ret);
-
-        // Youtube block
-        $ret = preg_replace_callback('#\[youtube\](.*?)\[/youtube\]#is', 'erLhcoreClassBBCodePlain::_make_youtube_block', $ret);
-
         // File block
-        $ret = preg_replace_callback('#\[file="?(.*?)"?\]#is', function($matches) use ($paramsMessage) {
+        $ret = preg_replace_callback('#\[file=(?:"|&quot;)?([0-9]+_[A-Za-z0-9-]+(?:_[A-Za-z0-9-]+)?(?:\s+(?:linkdirect|link(?:=[^\s\[\]<>"\']+?)?))?)(?:"|&quot;)?\]#i', function($matches) use ($paramsMessage) {
             return self::_make_url_file($matches, $paramsMessage);
         }, $ret);
 
         // Survey
-        $ret = preg_replace_callback('#\[survey="?(.*?)"?\]#is', 'erLhcoreClassBBCodePlain::_make_url_survey', $ret);
+        $ret = preg_replace_callback('#\[survey=(?:"|&quot;)?([0-9]+_[0-9]+)(?:"|&quot;)?\]#i', 'erLhcoreClassBBCodePlain::_make_url_survey', $ret);
 
         $ret = trim($ret);
 
@@ -1075,7 +1062,7 @@ class erLhcoreClassBBCodePlain
 
     public static function parseForMail($ret){
         // File block
-        $ret = preg_replace_callback('#\[file="?(.*?)"?\]#is', 'erLhcoreClassBBCodePlain::_make_url_mail_file', $ret);
+        $ret = preg_replace_callback('#\[file=(?:"|&quot;)?([0-9]+_[A-Za-z0-9-]+(?:_[A-Za-z0-9-]+)?)(?:"|&quot;)?\]#i', 'erLhcoreClassBBCodePlain::_make_url_mail_file', $ret);
         return trim($ret);
     }
 

@@ -194,7 +194,7 @@
     export function insertFormating(start,end) {
        if ([
            'b','i','u','s',
-           'quote','youtube','html','code',
+           'quote','html','code',
            'fs10','fs11','fs12','fs13','fs14','fs15','fs16',
        ].indexOf(start) !== -1 || start.indexOf('color=') === 0) {
            insertFormatingLHC(start, end, rangeRestore, myInput, html);

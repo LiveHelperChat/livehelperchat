@@ -114,7 +114,7 @@ class erLhAbstractModelAudit
                 return $this->message_array;
 
             case 'id_frontend':
-                $this->id_frontend = '[' . $this->id . '] [' . $this->user_id . '] ' . $this->object_id;
+                $this->id_frontend = '[' . $this->id . '] [🧑 ' . $this->user_id . '] ' . $this->object_id;
                 return $this->id_frontend;
 
             case 'user_name':
