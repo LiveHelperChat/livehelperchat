@@ -115,35 +115,53 @@ class erLhcoreClassModule{
                         is_array(erConfigClassLhConfig::getInstance()->getSetting('site', 'default_admin_site_access', false)) &&
                         in_array(erLhcoreClassSystem::instance()->SiteAccess,erConfigClassLhConfig::getInstance()->getSetting('site', 'default_admin_site_access', false))
                     ) ) {
+                    $validIframeDomains = self::$validIframeDomains === false ? '' : trim(str_replace(array("\r", "\n", ';'), '', (string)self::$validIframeDomains));
                     $cspDirectives = array(
-                        "frame-ancestors 'self'" . (self::$validIframeDomains === false || trim((string)self::$validIframeDomains) === '' ? '' : ' ' . rtrim(trim((string)self::$validIframeDomains), ';'))
+                        "frame-ancestors 'self'" . ($validIframeDomains === '' ? '' : ' ' . $validIframeDomains)
                     );
 
                     if (isset($currentUser) && (!is_array(self::$cspSettings) || !isset(self::$cspSettings['enabled']) || !empty(self::$cspSettings['enabled']))) {
                         $cspConfig = is_array(self::$cspSettings) ? self::$cspSettings : array();
                         $moduleCsp = isset($Params['module']['csp']) && is_array($Params['module']['csp']) ? $Params['module']['csp'] : array();
+                        $permissionCspDirectives = array();
 
                         $cspDefaultDirectives = array(
                             'script_src' => array('directive' => 'script-src', 'default' => "'self' 'unsafe-inline' 'unsafe-eval' https://maps.googleapis.com"),
-                            'style_src' => array('directive' => 'style-src', 'default' => "'self' 'unsafe-inline'"),
+                            'style_src' => array('directive' => 'style-src', 'default' => "'self' 'unsafe-inline' https://fonts.googleapis.com"),
                             'connect_src' => array('directive' => 'connect-src', 'default' => "'self' https://maps.googleapis.com"),
+                            'worker_src' => array('directive' => 'worker-src', 'default' => "'self' blob:"),
+                            'object_src' => array('directive' => 'object-src', 'default' => "'none'"),
+                            'base_uri' => array('directive' => 'base-uri', 'default' => "'self'"),
+                            'form_action' => array('directive' => 'form-action', 'default' => "'self'"),
                         );
 
                         foreach ($cspDefaultDirectives as $cspKey => $cspDef) {
-                            $cspValue = isset($cspConfig[$cspKey]) ? trim((string)$cspConfig[$cspKey]) : $cspDef['default'];
+                            $cspValue = isset($cspConfig[$cspKey]) ? trim(str_replace(array("\r", "\n", ';'), '', (string)$cspConfig[$cspKey])) : $cspDef['default'];
                             if ($cspValue !== '') {
-                                if (isset($moduleCsp[$cspKey]) && trim((string)$moduleCsp[$cspKey]) !== '') {
-                                    $cspValue = rtrim($cspValue, ';') . ' ' . rtrim(trim((string)$moduleCsp[$cspKey]), ';');
+                                if (isset($moduleCsp[$cspKey])) {
+                                    $moduleCspValue = trim(str_replace(array("\r", "\n", ';'), '', (string)$moduleCsp[$cspKey]));
+                                    if ($moduleCspValue !== '') {
+                                        $cspValue .= ' ' . $moduleCspValue;
+                                    }
                                 }
-                                $cspDirectives[] = $cspDef['directive'] . ' ' . rtrim($cspValue, ';');
+                                $permissionCspDirectives[] = $cspDef['directive'] . ' ' . $cspValue;
                             }
                         }
 
-                        $cspDirectives[] = "object-src 'none'";
-                        $cspDirectives[] = "base-uri 'self'";
+                        if (!isset($cspConfig['log_violations']) || !empty($cspConfig['log_violations'])) {
+                            $permissionCspDirectives[] = 'report-uri ' . erLhcoreClassDesign::baseurl('audit/logjserror');
+                        }
+
+                        if (!empty($cspConfig['report_only'])) {
+                            header('Content-Security-Policy-Report-Only: ' . implode('; ', $permissionCspDirectives));
+                        } else {
+                            $cspDirectives = array_merge($cspDirectives, $permissionCspDirectives);
+                        }
                     }
 
                     header('Content-Security-Policy: ' . implode('; ', $cspDirectives));
+                    header('X-Content-Type-Options: nosniff');
+                    header('Referrer-Policy: strict-origin-when-cross-origin');
                 }
 
             	if (isset($currentUser) && $currentUser->isLogged() && ($timeZone = $currentUser->getUserTimeZone()) != '') {    

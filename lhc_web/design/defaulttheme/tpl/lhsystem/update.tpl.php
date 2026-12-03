@@ -89,6 +89,22 @@ if ($security_check['iframe_enabled']) {
 }
 $lhSecAdd($security_check['iframe_enabled'] ? 'warning' : 'success', erTranslationClassLhTranslation::getInstance()->getTranslation('system/update','iFrame embedding'), $lhSecStatus);
 
+// Content Security Policy (CSP)
+if (!$security_check['csp_enabled']) {
+    $lhSecCspLevel = 'danger';
+    $lhSecStatus = $lhSecBadge('danger', erTranslationClassLhTranslation::getInstance()->getTranslation('system/update','Disabled'));
+} elseif (!empty($security_check['csp_report_only'])) {
+    $lhSecCspLevel = 'warning';
+    $lhSecStatus = $lhSecBadge('warning', erTranslationClassLhTranslation::getInstance()->getTranslation('system/update','Report-only'));
+} else {
+    $lhSecCspLevel = 'success';
+    $lhSecStatus = $lhSecBadge('success', erTranslationClassLhTranslation::getInstance()->getTranslation('system/update','Enabled'));
+}
+if ($security_check['csp_enabled'] && !empty($security_check['csp_log_violations'])) {
+    $lhSecStatus .= $lhSecBadge('secondary', erTranslationClassLhTranslation::getInstance()->getTranslation('system/update','Logging violations'));
+}
+$lhSecAdd($lhSecCspLevel, erTranslationClassLhTranslation::getInstance()->getTranslation('system/update','Content Security Policy (CSP)'), $lhSecStatus, $lhSecLink('https://doc.livehelperchat.com/docs/security#content-security-policy-csp', erTranslationClassLhTranslation::getInstance()->getTranslation('system/update','More information'), true));
+
 // Password policy
 if ($security_check['password_length'] < 8 || $security_check['password_max_attempts'] <= 0) {
     $lhSecPasswordLevel = 'danger';

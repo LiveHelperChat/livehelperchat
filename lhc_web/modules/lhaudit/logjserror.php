@@ -44,6 +44,50 @@ if (isset($_POST['data'])) {
             )
         );
     }
+} else {
+    $cspSettings = erConfigClassLhConfig::getInstance()->getSetting('site', 'csp', false);
+    $cspEnabled = !is_array($cspSettings) || !isset($cspSettings['enabled']) || !empty($cspSettings['enabled']);
+    $logViolations = !is_array($cspSettings) || !isset($cspSettings['log_violations']) || !empty($cspSettings['log_violations']);
+
+    if ($cspEnabled && $logViolations) {
+        $rawInput = file_get_contents('php://input', false, null, 0, 16384);
+        $reportData = $rawInput !== false && $rawInput !== '' ? json_decode($rawInput, true) : null;
+
+        if (is_array($reportData) && isset($reportData['csp-report']) && is_array($reportData['csp-report'])) {
+            $report = $reportData['csp-report'];
+            $user_id = 0;
+
+            if (session_status() == 2 && erLhcoreClassUser::instance()->isLogged()) {
+                $user_id = erLhcoreClassUser::instance()->getUserID();
+            }
+
+            $file = '';
+            if (isset($report['source-file']) && $report['source-file'] !== '') {
+                $file = (string)$report['source-file'];
+            } elseif (isset($report['document-uri']) && $report['document-uri'] !== '') {
+                $file = (string)$report['document-uri'];
+            }
+
+            erLhcoreClassLog::write(
+                json_encode(array(
+                    'ip' => erLhcoreClassIPDetect::getIP(),
+                    'user_agent' => isset($_SERVER['HTTP_USER_AGENT']) ? $_SERVER['HTTP_USER_AGENT'] : '',
+                    'csp-report' => $report,
+                ), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES),
+                ezcLog::SUCCESS_AUDIT,
+                array(
+                    'source' => 'lhc',
+                    'category' => 'csp',
+                    'line' => isset($report['line-number']) ? (int)$report['line-number'] : 0,
+                    'file' => $file,
+                    'object_id' => isset($report['column-number']) ? (int)$report['column-number'] : 0,
+                    'user_id' => $user_id
+                )
+            );
+        }
+
+        http_response_code(204);
+    }
 }
 
 exit;

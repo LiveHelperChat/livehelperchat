@@ -155,7 +155,14 @@
 </ul>
 
 <?php if (!class_exists('erLhcoreClassInstance') && erLhcoreClassUser::instance()->hasAccessTo('lhaudit','see_system')) : ?>
+<?php
+$exposeEnvConfig = erConfigClassLhConfig::getInstance()->getSetting('site', 'expose_env', false);
+$exposeEnvIps = is_array($exposeEnvConfig) ? $exposeEnvConfig : (is_string($exposeEnvConfig) && trim($exposeEnvConfig) !== '' ? explode(',', $exposeEnvConfig) : array());
+$exposeEnvIps = array_filter(array_map('trim', $exposeEnvIps), function ($ip) { return $ip !== ''; });
+$exposeEnv = !empty($exposeEnvIps) && erLhcoreClassIPDetect::isIgnored(erLhcoreClassIPDetect::getIP(), $exposeEnvIps);
+?>
 
+<?php if ($exposeEnv) : ?>
 <hr>
 
 <h4>Database variables</h4>
@@ -196,6 +203,7 @@ try {
 </table>
 
 </div>
+<?php endif; ?>
 
 <hr>
 
@@ -258,6 +266,7 @@ try {
     </div>
 </div>
 
+<?php if ($exposeEnv) : ?>
 <h4>Server info</h4>
 <ul>
     <li>Server address (SERVER_ADDR) - <b><?php echo isset($_SERVER['SERVER_ADDR']) ? htmlspecialchars($_SERVER['SERVER_ADDR']) : '<span class="text-muted">N/A</span>'; ?></b></li>
@@ -292,6 +301,7 @@ try {
 <pre style="max-width: 1000px; overflow: auto">
 <?php print_r(htmlspecialchars(json_encode($_SERVER, JSON_PRETTY_PRINT)))?>
 </pre>
+<?php endif; ?>
 
 <h4>Extensions check</h4>
 <ul>
@@ -363,6 +373,7 @@ if (!empty($availableLogs)) : ?>
 
 
 
+<?php if ($exposeEnv) : ?>
 <h4>phpinfo</h4>
     <?php
 
@@ -400,5 +411,6 @@ if (!empty($availableLogs)) : ?>
         ";
     }
     embedded_phpinfo();
+    endif;
     endif;
     ?>

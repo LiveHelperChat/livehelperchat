@@ -136,6 +136,11 @@ foreach ($logFiles as $logFile) {
     );
 }
 
+$cspSettings = $configInstance->getSetting('site', 'csp', false);
+$cspEnabled = !is_array($cspSettings) || !isset($cspSettings['enabled']) || !empty($cspSettings['enabled']);
+$cspReportOnly = is_array($cspSettings) && !empty($cspSettings['report_only']);
+$cspLogViolations = !is_array($cspSettings) || !isset($cspSettings['log_violations']) || !empty($cspSettings['log_violations']);
+
 $tpl->set('security_check', array(
     // Signed URL login bypassing password
     'autologin_enabled' => isset($autologinData['enabled']) && $autologinData['enabled'] == 1,
@@ -148,6 +153,10 @@ $tpl->set('security_check', array(
     // Embedding forces SameSite=None session cookie
     'iframe_enabled' => $configInstance->getSetting( 'site', 'allow_iframe', false ) === true,
     'iframe_domain' => (string)$configInstance->getSetting( 'site', 'allow_iframe_domain', false ),
+    // Content Security Policy (CSP)
+    'csp_enabled' => $cspEnabled,
+    'csp_report_only' => $cspReportOnly,
+    'csp_log_violations' => $cspLogViolations,
     // Password policy and brute force protection
     'password_length' => (int)(isset($passwordData['length']) ? $passwordData['length'] : 0),
     'password_max_attempts' => (int)(isset($passwordData['max_attempts']) ? $passwordData['max_attempts'] : 0),

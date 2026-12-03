@@ -120,6 +120,7 @@
             <option value="mail_export">Mail export</option>
             <option value="mail_export_elastic">Mail export ElasticSearch</option>
             <option value="js">js</option>
+            <option value="csp">CSP violations</option>
             <option value="block">block</option>
             <option value="store">store</option>
             <option value="cronjob_exception">cronjob_exception</option>

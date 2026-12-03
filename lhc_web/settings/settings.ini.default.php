@@ -13,6 +13,7 @@ return array (
                     'debug_output' => false,
                     'log_errors' => false,
                     'debug_view' => false,
+                    'expose_env' => '', // Comma separated IPs or IP ranges (e.g. '127.0.0.1,192.168.1.0/24') allowed to view database variables, server info, $_SERVER and phpinfo in audit/configuration
                     'static_version' => 0,
                     'log_slow_request' => false,
                     'templatecache' => false,
@@ -41,9 +42,15 @@ return array (
                     'allow_iframe_domain' => '',
                     'csp' => array(
                         'enabled' => true,
+                        'report_only' => false,
+                        'log_violations' => true,
                         'script_src' => "'self' 'unsafe-inline' 'unsafe-eval' https://maps.googleapis.com",
-                        'style_src' => "'self' 'unsafe-inline'",
+                        'style_src' => "'self' 'unsafe-inline' https://fonts.googleapis.com",
                         'connect_src' => "'self' https://maps.googleapis.com",
+                        'worker_src' => "'self' blob:",
+                        'object_src' => "'none'",
+                        'base_uri' => "'self'",
+                        'form_action' => "'self'",
                     ),
                     'trusted_host_patterns' => [
                     ],
