@@ -1030,8 +1030,8 @@ class erLhcoreClassBBCodePlain
         if ((isset($paramsMessage['sender']) && $paramsMessage['sender'] == 0) || (isset($paramsMessage['user_id_raw']) && $paramsMessage['user_id_raw'] == 0) || (isset($paramsMessage['html_as_text']) && $paramsMessage['html_as_text'] == true)) {
             $ret = erLhcoreClassChatValidator::stripHtmlBBCode($ret);
         } else {
-            $ret = preg_replace_callback('/\[html\](.*?)\[\/html\]/ms', function ($matches) {
-                $html = htmlspecialchars_decode($matches[1]);
+            $ret = preg_replace_callback('/\[html\]((?:[^[]++|\[(?!\/?html\])|(?R))*)\[\/html\]/ims', function ($matches) {
+                $html = htmlspecialchars_decode(str_ireplace(['[html]', '[/html]'], '', $matches[1]));
 
                 $html = preg_replace_callback('/"window\.parent\.(.*)"/ms',function ($matches){
                     return "'lhinst.executeRemoteCommands([\"lhc_eval:" . $matches[1] . "\"])'";
@@ -1039,7 +1039,7 @@ class erLhcoreClassBBCodePlain
 
                 return $html;
 
-            }, $ret);
+            }, $ret) ?? $ret;
         }
 
         if ($makeLinksClickable) {

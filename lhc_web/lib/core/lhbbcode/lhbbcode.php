@@ -1393,13 +1393,14 @@ class erLhcoreClassBBCode
         if ((isset($paramsMessage['sender']) && $paramsMessage['sender'] == 0) || (isset($paramsMessage['user_id_raw']) && $paramsMessage['user_id_raw'] == 0)) {
             $ret = erLhcoreClassChatValidator::stripHtmlBBCode($ret);
         } else if (isset($paramsMessage['html_as_text']) && $paramsMessage['html_as_text'] == true) {
-            $ret = preg_replace_callback('/\[html\](.*?)\[\/html\]/ims', function ($matches) {
+            $ret = preg_replace_callback('/\[html\]((?:[^[]++|\[(?!\/?html\])|(?R))*)\[\/html\]/ims', function ($matches) {
                 $messageId = erLhcoreClassChat::generateHash(10);
-                return '<button class="btn btn-xs btn-secondary fs13 btn-sm p-1 mb-1" onclick="$(\'#message-more-'. $messageId.'\').toggleClass(\'hide\')" >'.erTranslationClassLhTranslation::getInstance()->getTranslation('chat/syncuser', 'Hide/Show HTML Code').'</button><span id="message-more-'. $messageId.'" class="hide"><br/><code class="rounded mx170 text-dark">'.trim($matches[1]).'</code></span>';
-            }, $ret);
+                $content = str_ireplace(['[html]', '[/html]'], '', $matches[1]);
+                return '<button class="btn btn-xs btn-secondary fs13 btn-sm p-1 mb-1" onclick="$(\'#message-more-'. $messageId.'\').toggleClass(\'hide\')" >'.erTranslationClassLhTranslation::getInstance()->getTranslation('chat/syncuser', 'Hide/Show HTML Code').'</button><span id="message-more-'. $messageId.'" class="hide"><br/><code class="rounded mx170 text-dark">'.trim($content).'</code></span>';
+            }, $ret) ?? $ret;
         } else {
-            $ret = preg_replace_callback('/\[html\](.*?)\[\/html\]/ms', function ($matches) use ($paramsMessage) {
-                $html = htmlspecialchars_decode($matches[1]);
+            $ret = preg_replace_callback('/\[html\]((?:[^[]++|\[(?!\/?html\])|(?R))*)\[\/html\]/ims', function ($matches) use ($paramsMessage) {
+                $html = htmlspecialchars_decode(str_ireplace(['[html]', '[/html]'], '', $matches[1]));
 
                 $html = preg_replace_callback('/"window\.parent\.(.*)"/ms',function ($matches){
                     return "'lhinst.executeRemoteCommands([\"lhc_eval:" . $matches[1] . "\"])'";
@@ -1412,7 +1413,7 @@ class erLhcoreClassBBCode
 
                 return $html;
 
-            }, $ret);
+            }, $ret) ?? $ret;
         }
 
         if ($makeLinksClickable == true) {
