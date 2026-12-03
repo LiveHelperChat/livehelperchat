@@ -32,7 +32,7 @@
                 <?php if ($file->type == 'image/jpeg' ||  $file->type == 'image/png' || $file->type == 'image/gif') : ?>
                     <img style="max-width: 100px;max-height: 100px" src="<?php echo erLhcoreClassDesign::baseurl('file/downloadfile')?>/<?php echo $file->id?>/<?php echo $file->security_hash?>" alt="" />
                 <?php else : ?>
-                <?php echo $file->extension;?>
+                <?php echo htmlspecialchars((string)$file->extension);?>
                 <?php endif; ?>
             </td>
             <td>

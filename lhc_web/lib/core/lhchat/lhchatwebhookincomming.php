@@ -2568,14 +2568,19 @@ class erLhcoreClassChatWebhookIncoming {
                 }
             }
 
+            $file_extension = strtolower(preg_replace('/[^a-zA-Z0-9]/', '', (string)$file_extension));
+
             // We want to validate is extension valid one from our defined one
-            if (self::getExtensionByMime($file_extension, true) === false) {
+            if ($file_extension === '' || self::getExtensionByMime($file_extension, true) === null) {
                 $file_extension = 'bin';
             }
 
         } else {
             $mediaContent = $url['body'];
-            $file_extension = isset($url['ext']) ? (string)$url['ext'] : '';
+            $file_extension = isset($url['ext']) ? strtolower(preg_replace('/[^a-zA-Z0-9]/', '', (string)$url['ext'])) : '';
+            if ($file_extension === '' || self::getExtensionByMime($file_extension, true) === null) {
+                $file_extension = 'bin';
+            }
             $upload_name = isset($url['upload_name']) ? (string)$url['upload_name'] : '';
         }
 
@@ -2737,8 +2742,8 @@ class erLhcoreClassChatWebhookIncoming {
 
     public static function parseFilesBase64($params, $chat) {
 
-        $fileParts = explode('.',$params['file_name']);
-        $extension = array_pop($fileParts);
+        $fileParts = explode('.', (string)$params['file_name']);
+        $extension = strtolower(preg_replace('/[^a-zA-Z0-9]/', '', (string)array_pop($fileParts)));
 
         $returnArray = array();
         $returnArray['mime'] = self::getExtensionByMime($extension, true);

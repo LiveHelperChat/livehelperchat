@@ -45,6 +45,16 @@ class erLhcoreClassModelChatFile
         }
     }
 
+    public function beforeSave($params = array())
+    {
+        $this->extension = substr(strtolower(preg_replace('/[^a-zA-Z0-9]/', '', (string)$this->extension)), 0, 10);
+    }
+
+    public function beforeUpdate($params = array())
+    {
+        $this->extension = substr(strtolower(preg_replace('/[^a-zA-Z0-9]/', '', (string)$this->extension)), 0, 10);
+    }
+
     public function beforeRemove()
     {
         if (file_exists($this->file_path_server)) {

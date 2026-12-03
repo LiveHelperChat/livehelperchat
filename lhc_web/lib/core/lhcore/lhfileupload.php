@@ -75,6 +75,7 @@ class erLhcoreClassFileUpload extends UploadHandler
                 $partsFile = explode('.', $fileUpload->upload_name);
                 $fileUpload->extension = strtolower(end($partsFile));
             }
+            $fileUpload->extension = substr(preg_replace('/[^a-zA-Z0-9]/', '', (string)$fileUpload->extension), 0, 10);
 
             if ($fileUpload->extension == 'svg') {
                 erLhcoreClassFileUploadAdmin::cleanSVG($fileUpload->file_path_server);
@@ -155,7 +156,8 @@ class erLhcoreClassFileUpload extends UploadHandler
                 }
             }
 
-            if (\erLhcoreClassChatWebhookIncoming::getExtensionByMime($fileUpload->extension, true) != $fileUpload->type) {
+            $expectedMime = \erLhcoreClassChatWebhookIncoming::getExtensionByMime($fileUpload->extension, true);
+            if ($expectedMime === null || $expectedMime !== $fileUpload->type) {
                 $fileUpload->beforeRemove();
                 throw new Exception('Mime type does not match!');
             }

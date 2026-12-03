@@ -189,7 +189,8 @@ try {
         } // Non chat based files, those are always public
 
         // Verify mime type for old files
-        if (\erLhcoreClassChatWebhookIncoming::getExtensionByMime($file->extension, true) != $file->type) {
+        $expectedMime = \erLhcoreClassChatWebhookIncoming::getExtensionByMime($file->extension, true);
+        if ($expectedMime === null || $expectedMime !== $file->type) {
             if (in_array($file->extension,['jpg','jpeg','png'])) {
                 $denyImage = 'design/defaulttheme/images/general/denied.png';
                 header('Content-type: image/png; charset=binary');
@@ -206,7 +207,9 @@ try {
             header('Content-type: '.$file->type);
             if (!isset($Params['user_parameters_unordered']['inline']) || $Params['user_parameters_unordered']['inline'] != 'true' || (isset($Params['user_parameters_unordered']['inline']) && $Params['user_parameters_unordered']['inline'] === 'true' && !in_array($file->type,['image/png','image/bmp','image/gif','image/jpeg','image/webp','image/heic']))) {
                 // Download with file name
-                header('Content-Disposition: attachment; filename="'.$file->id.'-'.pathinfo($file->upload_name, PATHINFO_FILENAME).'.'.$file->extension.'"');
+                $safeFilename = str_replace(array('"', "\r", "\n", '\\'), '', pathinfo((string)$file->upload_name, PATHINFO_FILENAME));
+                $safeExtension = preg_replace('/[^a-zA-Z0-9]/', '', (string)$file->extension);
+                header('Content-Disposition: attachment; filename="'.$file->id.'-'.$safeFilename.'.'.$safeExtension.'"');
                 header('Referrer-Policy: no-referrer');
                 if ($file->chat_id > 0) {
                     header("Cache-Control: private, max-age=3600");

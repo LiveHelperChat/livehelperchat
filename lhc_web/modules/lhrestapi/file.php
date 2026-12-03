@@ -129,7 +129,8 @@ try {
             echo json_encode($file);
         } else {
             header('Content-type: '.$file->type);
-            header('Content-Disposition: attachment; filename="'.$file->id.'-'.$file->chat_id.'.'.$file->extension.'"');
+            $safeExtension = preg_replace('/[^a-zA-Z0-9]/', '', (string)$file->extension);
+            header('Content-Disposition: attachment; filename="'.$file->id.'-'.$file->chat_id.'.'.$safeExtension.'"');
             header('X-Content-Type-Options: nosniff');
             header('Referrer-Policy: no-referrer');
 
@@ -137,7 +138,8 @@ try {
 
             // There was no callbacks or file not found etc, we try to download from standard location
             if ($response === false && str_starts_with($file->file_path_server, 'var/')) {
-                if (\erLhcoreClassChatWebhookIncoming::getExtensionByMime($file->extension, true) != $file->type) {
+                $expectedMime = \erLhcoreClassChatWebhookIncoming::getExtensionByMime($file->extension, true);
+                if ($expectedMime === null || $expectedMime !== $file->type) {
                     if (in_array($file->extension,['jpg','jpeg','png'])) {
                         $denyImage = 'design/defaulttheme/images/general/denied.png';
                         header('Content-type: image/png; charset=binary');
