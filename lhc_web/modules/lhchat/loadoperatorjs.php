@@ -8,9 +8,14 @@ header('Cache-Control: no-store, no-cache, must-revalidate' );
 header('Cache-Control: post-check=0, pre-check=0', false );
 header('Pragma: no-cache' );
 
+if (!isset($Params['user_parameters_unordered']['csfr']) || !$currentUser->validateCSFRToken($Params['user_parameters_unordered']['csfr'])) {
+    http_response_code(403);
+    exit;
+}
+
 if (isset($Params['user_parameters_unordered']['type']) && $Params['user_parameters_unordered']['type'] == 'chat') {
     $chat = erLhcoreClassModelChat::fetch($Params['user_parameters_unordered']['id']);
-    if ($chat instanceof erLhcoreClassModelChat) {
+    if ($chat instanceof erLhcoreClassModelChat && erLhcoreClassChat::hasAccessToRead($chat)) {
         echo $chat->operation_admin;
         $chat->operation_admin = '';
         $chat->updateThis(array('update' => array('operation_admin')));

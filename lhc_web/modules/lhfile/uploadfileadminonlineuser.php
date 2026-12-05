@@ -1,5 +1,12 @@
 <?php
 
+$csrfToken = $_SERVER['HTTP_X_CSRFTOKEN'] ?? ($_POST['csfr_token'] ?? '');
+if ($csrfToken === '' || !$currentUser->validateCSFRToken($csrfToken)) {
+    http_response_code(403);
+    echo json_encode(array('error' => 'true', 'result' => 'Invalid CSRF token!'));
+    exit;
+}
+
 $onlineUser = erLhcoreClassModelChatOnlineUser::fetch($Params['user_parameters']['online_user_id']);
 
 if (!($onlineUser instanceof erLhcoreClassModelChatOnlineUser)) {

@@ -6,7 +6,7 @@ $ViewList = array();
 
 $ViewList['adminchat'] = array(
     'params' => array('chat_id'),
-    'uparams' => array('remember','arg','ol'),
+    'uparams' => array('remember','arg','ol','csfr'),
     'functions' => array( 'use' ),
     'multiple_arguments' => array('arg','ol')
 );
@@ -60,7 +60,7 @@ $ViewList['subjectwidget'] = array(
 
 $ViewList['loadoperatorjs'] = array(
     'params' => array(),
-    'uparams' => array('type','id'),
+    'uparams' => array('type','id','csfr'),
     'functions' => array( 'use' ),
 );
 
@@ -199,6 +199,7 @@ $ViewList['abstractclick'] = array(
 
 $ViewList['setsubstatus'] = array(
     'params' => array('chat_id','substatus'),
+    'uparams' => array('csfr'),
     'functions' => array( 'use' )
 );
 
@@ -237,7 +238,7 @@ $ViewList['transferchat'] = array(
 
 $ViewList['accepttransfer'] = array(
     'params' => array('transfer_id'),
-    'uparams' => array('postaction','mode','scope'),
+    'uparams' => array('postaction','mode','scope','csfr'),
     'functions' => array( 'use' )
 );
 

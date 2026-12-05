@@ -9,6 +9,7 @@
                 'id' => $chat->id,
                 'hash' => $chat->hash,
                 'isVisitor' => false,
+                'csrf_token' => erLhcoreClassUser::instance()->getCSFRToken(),
                 'appid' => $voice_data['agora_app_id'],
                 'options' => array(
                     'video' => ($voice_data['video'] && $voice_data['video'] == 1),

@@ -198,6 +198,11 @@ if ($tab == 'cannedmsg') {
         $tpl->set('update_records',erLhcoreClassModelCannedMsg::getCount(array_merge_recursive($filterParams['filter'],array('offset' => 0, 'limit' => false),$departmentParams), 'count',false,false,true,false,false, $countAlias));
 
         if (ezcInputForm::hasPostData()) {
+            $csrfToken = $_SERVER['HTTP_X_CSRFTOKEN'] ?? ($_POST['csfr_token'] ?? '');
+            if ($csrfToken === '' || !$currentUser->validateCSFRToken($csrfToken)) {
+                http_response_code(403);
+                die('Invalid CSRF Token');
+            }
             if ((isset($_POST['disable_canned']) && $_POST['disable_canned'] == 'on') ||
                 (isset($_POST['enable_canned']) && $_POST['enable_canned'] == 'on')
             ) {
@@ -247,11 +252,18 @@ if ($tab == 'cannedmsg') {
         exit;
     }
 
-    if (isset($Params['user_parameters_unordered']['export']) && $Params['user_parameters_unordered']['export'] == 4) {
+    if ($currentUser->hasAccessTo('lhchat','administratecannedmsg') && isset($Params['user_parameters_unordered']['export']) && $Params['user_parameters_unordered']['export'] == 4) {
         $tpl = erLhcoreClassTemplate::getInstance('lhchat/cannedmsg/delete_cannedmsg.tpl.php');
         $tpl->set('action_url', erLhcoreClassDesign::baseurl('chat/cannedmsg') . erLhcoreClassSearchHandler::getURLAppendFromInput($filterParams['input_form']));
 
         if (ezcInputForm::hasPostData()) {
+            $csrfToken = $_SERVER['HTTP_X_CSRFTOKEN'] ?? ($_POST['csfr_token'] ?? '');
+            if ($csrfToken === '' || !$currentUser->validateCSFRToken($csrfToken)) {
+                http_response_code(403);
+                erLhcoreClassRestAPIHandler::setHeaders();
+                echo json_encode(['error' => 'Invalid CSRF token!']);
+                exit;
+            }
             session_write_close();
             $filterParams['filter']['limit'] = 20;
             $filterParams['filter']['offset'] = 0;

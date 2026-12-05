@@ -1,6 +1,7 @@
 <h1><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhproduct/index','Products');?></h1>
 
 <form action="" method="post">
+    <?php include(erLhcoreClassDesign::designtpl('lhkernel/csfr_token.tpl.php'));?>
     <div class="row">
         <div class="col-6">
             <?php $attribute = 'product_enabled_module'; $boolValue = true; ?>

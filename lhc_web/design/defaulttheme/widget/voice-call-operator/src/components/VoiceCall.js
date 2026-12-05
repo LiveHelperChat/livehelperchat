@@ -128,9 +128,11 @@ const VoiceCall = props => {
             url = WWW_DIR_JAVASCRIPT  + "voicevideo/joinop/" + props.initParams.id + '/(action)/join';
         }
 
+        var reqConfig = props.isVisitor === true ? {} : { headers: { 'X-CSRFToken': props.initParams.csrf_token } };
+
         axios.post(url, {
             "type" : type
-        }).then(result => {
+        }, reqConfig).then(result => {
             dispatch({
                 type: 'update',
                 value: {
@@ -152,7 +154,11 @@ const VoiceCall = props => {
             url = WWW_DIR_JAVASCRIPT  + "voicevideo/joinop/" + props.initParams.id + '/' + '/(action)/' + type;
         }
 
-        axios.get(url).then(result => {
+        var cancelReq = props.isVisitor === true
+            ? axios.get(url)
+            : axios.post(url, {}, { headers: { 'X-CSRFToken': props.initParams.csrf_token } });
+
+        cancelReq.then(result => {
             dispatch({
                 type: 'update',
                 value: {
@@ -404,7 +410,11 @@ const VoiceCall = props => {
             url = WWW_DIR_JAVASCRIPT  + "voicevideo/joinop/" + props.initParams.id + '/' + '/(action)/token';
         }
 
-        axios.get(url).then( result => {
+        var tokenReq = props.isVisitor === true
+            ? axios.get(url)
+            : axios.post(url, {}, { headers: { 'X-CSRFToken': props.initParams.csrf_token } });
+
+        tokenReq.then( result => {
             dispatch({
                 type: 'update',
                 value: {

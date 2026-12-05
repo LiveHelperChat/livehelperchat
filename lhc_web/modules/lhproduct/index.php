@@ -7,6 +7,11 @@ $attr2 = erLhcoreClassModelChatConfig::fetch('product_show_departament');
 
 if ( ezcInputForm::hasPostData() ) {
 
+    if (!isset($_POST['csfr_token']) || !$currentUser->validateCSFRToken($_POST['csfr_token'])) {
+        erLhcoreClassModule::redirect('product/index');
+        exit;
+    }
+
     $definition = array(
         'product_enabled_moduleValueParam' => new ezcInputFormDefinitionElement(
             ezcInputFormDefinitionElement::OPTIONAL, 'boolean'

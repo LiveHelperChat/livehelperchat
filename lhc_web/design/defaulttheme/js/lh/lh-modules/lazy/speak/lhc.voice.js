@@ -203,6 +203,7 @@ module.exports = (function() {
         const formData = new FormData();
         formData.append("files[]", this.recording, "record.mp3");
         req.open("POST", WWW_DIR_JAVASCRIPT + '/file/uploadfileadmin/' + this.chat_id);
+        req.setRequestHeader("X-CSRFToken", confLH.csrf_token);
         req.responseType = 'json';
         req.onreadystatechange = () => {
             if (req.readyState == 4) {

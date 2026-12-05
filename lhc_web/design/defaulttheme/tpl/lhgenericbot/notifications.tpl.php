@@ -20,6 +20,7 @@
             <?php endif; ?>
 
             <form action="<?php echo erLhcoreClassDesign::baseurl('genericbot/notifications')?>" method="post" onsubmit="return lhinst.submitModalForm($(this))">
+            <?php include(erLhcoreClassDesign::designtpl('lhkernel/csfr_token.tpl.php'));?>
 
             <p><small><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/dashboardwidgets','To receive browser notifications you have to enable them in your account Notifications settings.')?></small></p>
 

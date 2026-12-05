@@ -7,6 +7,7 @@ $modalBodyClass = 'p-1';
 <?php include(erLhcoreClassDesign::designtpl('lhkernel/modal_header.tpl.php'));?>
 
     <form action="<?php echo htmlspecialchars($action_url)?>/?quick_action=1" method="post" target="_blank" onsubmit="return lhinst.submitModalForm($(this))">
+        <?php include(erLhcoreClassDesign::designtpl('lhkernel/csfr_token.tpl.php'));?>
 
         <?php if (isset($errors)) : ?>
             <?php include(erLhcoreClassDesign::designtpl('lhkernel/validation_error.tpl.php'));?>

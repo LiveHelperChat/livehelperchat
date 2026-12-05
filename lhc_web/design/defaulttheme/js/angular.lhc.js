@@ -1567,7 +1567,7 @@ lhcAppControllers.controller('LiveHelperChatCtrl',['$scope','$http','$location',
                     var s = document.createElement('script');
                     s.setAttribute('id','lhc_op_operation');
                     s.setAttribute('type','text/javascript');
-                    s.setAttribute('src',WWW_DIR_JAVASCRIPT + 'chat/loadoperatorjs');
+                    s.setAttribute('src',WWW_DIR_JAVASCRIPT + 'chat/loadoperatorjs/(csfr)/'+confLH.csrf_token);
                     th.appendChild(s);
 				}
 		

@@ -1,5 +1,11 @@
 <?php
 
+$csrfToken = $_SERVER['HTTP_X_CSRFTOKEN'] ?? ($Params['user_parameters_unordered']['csfr'] ?? '');
+if ($csrfToken === '' || !$currentUser->validateCSFRToken($csrfToken)) {
+    http_response_code(403);
+    die('Invalid CSFR Token');
+}
+
 $tpl = erLhcoreClassTemplate::getInstance('lhchat/adminchat.tpl.php');
 
 $db = ezcDbInstance::get();

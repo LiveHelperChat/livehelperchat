@@ -11,6 +11,14 @@ if (is_numeric($Params['user_parameters']['id']))
 
         $updateStatus = false;
 
+        if (!empty($Params['user_parameters_unordered']['action'])) {
+            if (!isset($_SERVER['HTTP_X_CSRFTOKEN']) || !$currentUser->validateCSFRToken($_SERVER['HTTP_X_CSRFTOKEN'])) {
+                http_response_code(403);
+                echo json_encode(array('error' => true, 'msg' => 'Invalid CSRF token!'));
+                exit;
+            }
+        }
+
         if ($Params['user_parameters_unordered']['action'] == 'end') {
             $vvcall->op_status = erLhcoreClassModelChatVoiceVideo::STATUS_OP_PENDING;
             $vvcall->vi_status = erLhcoreClassModelChatVoiceVideo::STATUS_VI_PENDING;
@@ -82,8 +90,10 @@ if (is_numeric($Params['user_parameters']['id']))
             $updateStatus = true;
         }
 
-        $chat->operation_admin = "lhinst.updateVoteStatus(".$chat->id.");";
-        $chat->updateThis(array('update' => array('operation_admin')));
+        if ($updateStatus === true) {
+            $chat->operation_admin = "lhinst.updateVoteStatus(".$chat->id.");";
+            $chat->updateThis(array('update' => array('operation_admin')));
+        }
 
         echo json_encode($vvcall->getState());
     }

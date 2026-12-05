@@ -13,6 +13,7 @@
 			<?php endif; ?>
 
 			<form action="<?php echo erLhcoreClassDesign::baseurl('statistic/onlineopsettings')?>" method="post" onsubmit="return lhinst.submitModalForm($(this))">
+				<?php include(erLhcoreClassDesign::designtpl('lhkernel/csfr_token.tpl.php'));?>
 				<div class="table-responsive">
 					<table class="table table-sm table-striped">
 						<thead>

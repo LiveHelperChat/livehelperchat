@@ -1,5 +1,12 @@
 <?php
 
+$csrfToken = $_SERVER['HTTP_X_CSRFTOKEN'] ?? ($_POST['csfr_token'] ?? '');
+if ($csrfToken === '' || !$currentUser->validateCSFRToken($csrfToken)) {
+    http_response_code(403);
+    echo json_encode(array('error' => 'true', 'error_msg' => 'Invalid CSRF token!'));
+    exit;
+}
+
 $chat = erLhcoreClassChat::getSession()->load( 'erLhcoreClassModelChat', $Params['user_parameters']['chat_id']);
 
 if ( erLhcoreClassChat::hasAccessToRead($chat) && $currentUser->hasAccessTo('lhfile','use_operator') === true )

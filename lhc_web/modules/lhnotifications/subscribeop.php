@@ -2,6 +2,12 @@
 
 erLhcoreClassRestAPIHandler::setHeaders();
 
+if (!isset($_SERVER['HTTP_X_CSRFTOKEN']) || !$currentUser->validateCSFRToken($_SERVER['HTTP_X_CSRFTOKEN'])) {
+    http_response_code(403);
+    echo json_encode(array('error' => true, 'msg' => 'Invalid CSRF token!'));
+    exit;
+}
+
 $subscription = file_get_contents('php://input');
 
 $db = ezcDbInstance::get();

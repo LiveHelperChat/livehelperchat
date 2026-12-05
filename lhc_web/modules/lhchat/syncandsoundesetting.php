@@ -12,7 +12,11 @@ $data = (array)$soundData->data;
 
 if (isset($_POST['UpdateConfig']) || isset($_POST['SaveConfig']))
 {
-    
+    if (!isset($_POST['csfr_token']) || !$currentUser->validateCSFRToken($_POST['csfr_token'])) {
+        erLhcoreClassModule::redirect('chat/syncandsoundesetting');
+        exit;
+    }
+
     $definition = array(
         'OnlineTimeout' => new ezcInputFormDefinitionElement(
             ezcInputFormDefinitionElement::OPTIONAL, 'float'

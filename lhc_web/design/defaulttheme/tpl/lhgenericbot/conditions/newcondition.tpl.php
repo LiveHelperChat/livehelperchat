@@ -6,6 +6,8 @@
 
 <form action="<?php echo erLhcoreClassDesign::baseurl('genericbot/newcondition')?>" method="post" enctype="multipart/form-data">
 
+    <?php include(erLhcoreClassDesign::designtpl('lhkernel/csfr_token.tpl.php'));?>
+
     <?php include(erLhcoreClassDesign::designtpl('lhgenericbot/conditions/form.tpl.php'));?>
 
     <div class="btn-group btn-group-sm" role="group" aria-label="...">

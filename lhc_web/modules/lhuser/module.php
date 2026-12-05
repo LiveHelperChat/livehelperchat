@@ -26,6 +26,7 @@ $ViewList['logout'] = array(
 
 $ViewList['loginas'] = array(
     'params' => array('id'),
+    'uparams' => array('csfr'),
     'functions' => array( 'loginas' )
 );
 

@@ -6,6 +6,8 @@
 
 <form ng-non-bindable action="<?php echo erLhcoreClassDesign::baseurl('genericbot/newcommand')?>" method="post" enctype="multipart/form-data">
 
+    <?php include(erLhcoreClassDesign::designtpl('lhkernel/csfr_token.tpl.php'));?>
+
     <?php include(erLhcoreClassDesign::designtpl('lhgenericbot/form_command.tpl.php'));?>
 
     <div class="btn-group" role="group" aria-label="...">

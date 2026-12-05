@@ -40,6 +40,7 @@ var LHCOperatorNotifications = (function() {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
+                        'X-CSRFToken': confLH.csrf_token
                     },
                     body: JSON.stringify(subscription),
                     credentials: 'same-origin'

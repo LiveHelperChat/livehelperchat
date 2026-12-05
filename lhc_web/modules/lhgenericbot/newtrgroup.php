@@ -14,6 +14,11 @@ erLhcoreClassChatEventDispatcher::getInstance()->dispatch('chat.genericbot_excep
 
 if (isset($_POST['Save_bot']) || isset($_POST['Update_bot']))
 {
+    if (!isset($_POST['csfr_token']) || !$currentUser->validateCSFRToken($_POST['csfr_token'])) {
+        erLhcoreClassModule::redirect('genericbot/listtranslations');
+        exit;
+    }
+
     $Errors = erLhcoreClassGenericBot::validateBotTranslationGroup($botTranslationGroup);
 
     if (count($Errors) == 0)

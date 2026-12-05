@@ -29,6 +29,12 @@ foreach ($defaultColumns as $index => $columnIdentifier) {
 }
 
 if (ezcInputForm::hasPostData()) {
+	$csrfToken = $_SERVER['HTTP_X_CSRFTOKEN'] ?? ($_POST['csfr_token'] ?? '');
+	if ($csrfToken === '' || !$currentUser->validateCSFRToken($csrfToken)) {
+		http_response_code(403);
+		die('Invalid CSRF Token');
+	}
+
 	$postedColumns = isset($_POST['online_op_columns']) && is_array($_POST['online_op_columns']) ? $_POST['online_op_columns'] : array();
 	$postedColumns = array_values(array_unique(array_intersect($postedColumns, $defaultColumns)));
 	$postedPositions = isset($_POST['online_op_position']) && is_array($_POST['online_op_position']) ? $_POST['online_op_position'] : array();

@@ -10,6 +10,10 @@ if ( isset($_POST['Cancel_bot']) ) {
 
 if (isset($_POST['Save_bot']) || isset($_POST['Update_bot']))
 {
+    if (!isset($_POST['csfr_token']) || !$currentUser->validateCSFRToken($_POST['csfr_token'])) {
+        erLhcoreClassModule::redirect('genericbot/conditions');
+        exit;
+    }
 
     $Errors = LiveHelperChat\Helpers\Bot\ConditionValidator::validate($condition);
 

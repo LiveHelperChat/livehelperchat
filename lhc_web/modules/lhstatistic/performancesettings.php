@@ -59,6 +59,12 @@ $updateInterval = isset($storedConfig['update_interval']) && in_array((int)$stor
 
 if (ezcInputForm::hasPostData()) {
 
+    $csrfToken = $_SERVER['HTTP_X_CSRFTOKEN'] ?? ($_POST['csfr_token'] ?? '');
+    if ($csrfToken === '' || !$currentUser->validateCSFRToken($csrfToken)) {
+        http_response_code(403);
+        die('Invalid CSRF Token');
+    }
+
     $postedColumns = isset($_POST['dep_performance_columns']) && is_array($_POST['dep_performance_columns']) ? $_POST['dep_performance_columns'] : array();
     $postedColumns = array_values(array_intersect($postedColumns, $defaultColumns));
 

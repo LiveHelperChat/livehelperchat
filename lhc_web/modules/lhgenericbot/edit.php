@@ -22,6 +22,10 @@ if ( isset($_POST['Delete_bot']) ) {
 }
 
 if (isset($_POST['DeletePhoto'])) {
+    if (!isset($_POST['csfr_token']) || !$currentUser->validateCSFRToken($_POST['csfr_token'])) {
+        erLhcoreClassModule::redirect('genericbot/list');
+        exit;
+    }
     $bot->removeFile();
 }
 

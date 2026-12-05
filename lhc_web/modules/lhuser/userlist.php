@@ -52,6 +52,12 @@ if ($Params['user_parameters_unordered']['export'] == 'quick_actions' && erLhcor
 
     if (ezcInputForm::hasPostData()) {
 
+        $csrfToken = $_SERVER['HTTP_X_CSRFTOKEN'] ?? ($_POST['csfr_token'] ?? '');
+        if ($csrfToken === '' || !$currentUser->validateCSFRToken($csrfToken)) {
+            http_response_code(403);
+            die('Invalid CSRF Token');
+        }
+
         $directUserActions = [
             'disable_operators' => ['column' => 'disabled',      'value' => 1],
             'force_logout'      => ['column' => 'force_logout',   'value' => 1],

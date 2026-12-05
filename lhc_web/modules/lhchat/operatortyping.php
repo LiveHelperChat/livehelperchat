@@ -1,6 +1,12 @@
 <?php
 header('content-type: application/json; charset=utf-8');
 
+if (!isset($_SERVER['HTTP_X_CSRFTOKEN']) || !$currentUser->validateCSFRToken($_SERVER['HTTP_X_CSRFTOKEN'])) {
+    http_response_code(403);
+    echo json_encode(array('error' => 'Invalid CSRF token!'));
+    exit;
+}
+
 if (is_numeric($Params['user_parameters']['chat_id']))
 {
     $chat = erLhcoreClassChat::getSession()->load( 'erLhcoreClassModelChat', $Params['user_parameters']['chat_id']);

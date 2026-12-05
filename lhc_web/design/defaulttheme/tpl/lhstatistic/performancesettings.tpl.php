@@ -37,6 +37,7 @@
             <?php endif; ?>
 
             <form action="<?php echo erLhcoreClassDesign::baseurl('statistic/performancesettings')?>/<?php if (isset($scope)) : ?>op<?php endif;?>" method="post" onsubmit="return lhinst.submitModalForm($(this))">
+                <?php include(erLhcoreClassDesign::designtpl('lhkernel/csfr_token.tpl.php'));?>
 
                 <h5><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/dashboardwidgets','Performance options')?></h4>
             

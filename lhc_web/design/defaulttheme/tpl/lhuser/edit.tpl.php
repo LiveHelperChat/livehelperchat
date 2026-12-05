@@ -155,7 +155,7 @@
 
                <?php if (erLhcoreClassUser::instance()->hasAccessTo('lhuser','loginas')) : ?>
                <div class="col-4">
-                   <a class="btn btn-secondary btn-xs" href="<?php echo erLhcoreClassDesign::baseurl('user/loginas')?>/<?php echo $user->id?>"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('user/userlist','Login As');?></a>
+                   <a class="btn btn-secondary btn-xs csfr-required" href="<?php echo erLhcoreClassDesign::baseurl('user/loginas')?>/<?php echo $user->id?>"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('user/userlist','Login As');?></a>
                </div>
                <?php endif; ?>
 
@@ -553,6 +553,7 @@
 
 </div>
 
+<?php include(erLhcoreClassDesign::designtpl('lhkernel/secure_links.tpl.php')); ?>
 <script>
     $(function() {
         $('.team-lead-dropdown').makeDropdown();

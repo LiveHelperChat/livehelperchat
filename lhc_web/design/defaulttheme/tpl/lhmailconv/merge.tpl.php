@@ -1,6 +1,7 @@
 <div class="modal-dialog modal-xl">
     <div class="modal-content">
         <form action="<?php echo erLhcoreClassDesign::baseurl('mailconv/merge')?>/<?php echo $mail->id?>" method="post" onsubmit="return lhinst.submitModalForm($(this))">
+            <?php include(erLhcoreClassDesign::designtpl('lhkernel/csfr_token.tpl.php'));?>
             <div class="modal-body">
                 <?php if (isset($errors)) : ?>
                     <?php include(erLhcoreClassDesign::designtpl('lhkernel/validation_error.tpl.php'));?>

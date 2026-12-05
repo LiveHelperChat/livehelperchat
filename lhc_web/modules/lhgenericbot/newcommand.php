@@ -10,6 +10,11 @@ if ( isset($_POST['Cancel_bot']) ) {
 
 if (isset($_POST['Save_bot']) || isset($_POST['Update_bot']))
 {
+    if (!isset($_POST['csfr_token']) || !$currentUser->validateCSFRToken($_POST['csfr_token'])) {
+        erLhcoreClassModule::redirect('genericbot/commands');
+        exit;
+    }
+
     $Errors = erLhcoreClassGenericBot::validateBotCommand($command);
 
     if (count($Errors) == 0)

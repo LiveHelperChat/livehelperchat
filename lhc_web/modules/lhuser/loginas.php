@@ -1,5 +1,10 @@
 <?php
 
+if (!isset($Params['user_parameters_unordered']['csfr']) || !$currentUser->validateCSFRToken($Params['user_parameters_unordered']['csfr'])) {
+    http_response_code(403);
+    die('Invalid CSFR Token');
+}
+
 $user = erLhcoreClassModelUser::fetch((int)$Params['user_parameters']['id']);
 
 $ts = time();

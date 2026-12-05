@@ -3,6 +3,12 @@ $tpl = erLhcoreClassTemplate::getInstance('lhgenericbot/notifications.tpl.php');
 
 if (ezcInputForm::hasPostData()) {
 
+    $csrfToken = $_SERVER['HTTP_X_CSRFTOKEN'] ?? ($_POST['csfr_token'] ?? '');
+    if ($csrfToken === '' || !$currentUser->validateCSFRToken($csrfToken)) {
+        http_response_code(403);
+        die('Invalid CSRF Token');
+    }
+
     $definition = array(
         'bot_notifications' => new ezcInputFormDefinitionElement(ezcInputFormDefinitionElement::OPTIONAL, 'boolean'),
         'bot_msg_nm' => new ezcInputFormDefinitionElement(ezcInputFormDefinitionElement::OPTIONAL, 'int')

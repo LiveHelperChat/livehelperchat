@@ -1,6 +1,13 @@
 <?php
 header('content-type: application/json; charset=utf-8');
 
+$csrfToken = $_SERVER['HTTP_X_CSRFTOKEN'] ?? ($Params['user_parameters_unordered']['csfr'] ?? '');
+if ($csrfToken === '' || !$currentUser->validateCSFRToken($csrfToken)) {
+    http_response_code(403);
+    echo erLhcoreClassChat::safe_json_encode(array('error' => 'true', 'msg' => 'Invalid CSRF token'));
+    exit;
+}
+
 $db = ezcDbInstance::get();
 $db->beginTransaction();
 $chatId = 0;

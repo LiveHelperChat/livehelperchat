@@ -4,6 +4,12 @@
 $currentUser = erLhcoreClassUser::instance();
 $currentUser->getUserID();
 
+$csrfToken = $_SERVER['HTTP_X_CSRFTOKEN'] ?? ($Params['user_parameters_unordered']['csfr'] ?? '');
+if ($csrfToken === '' || !$currentUser->validateCSFRToken($csrfToken)) {
+    http_response_code(403);
+    die('Invalid CSFR Token');
+}
+
 $chat = erLhcoreClassChat::getSession()->load( 'erLhcoreClassModelChat', $Params['user_parameters']['chat_id']);
 
 // Chat can be closed only by owner

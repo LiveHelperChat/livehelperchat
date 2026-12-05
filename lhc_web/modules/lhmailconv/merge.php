@@ -23,6 +23,12 @@ $inputData = [
 
 if (ezcInputForm::hasPostData($mail)) {
 
+    $csrfToken = $_SERVER['HTTP_X_CSRFTOKEN'] ?? ($_POST['csfr_token'] ?? '');
+    if ($csrfToken === '' || !$currentUser->validateCSFRToken($csrfToken)) {
+        http_response_code(403);
+        die('Invalid CSRF Token');
+    }
+
     $definition = array(
         'merge_destination' => new ezcInputFormDefinitionElement(
             ezcInputFormDefinitionElement::OPTIONAL, 'int',array('min_range' => 1)

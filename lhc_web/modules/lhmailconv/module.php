@@ -281,6 +281,7 @@ $ViewList['newmailbox'] = array(
 
 $ViewList['syncmailbox'] = array(
     'params' => array('id'),
+    'uparams' => array('csfr'),
     'functions' => array( 'use_admin' )
 );
 

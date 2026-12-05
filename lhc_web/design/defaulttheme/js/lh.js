@@ -158,7 +158,7 @@ function lh(){
         this.removeBackgroundChat(chat_id);
         this.hideNotification(chat_id);
         var inst = this;
-        $.get(this.wwwDir +'chat/adminchat/'+chat_id+'/(remember)/true', function(data) {
+        $.post(this.wwwDir +'chat/adminchat/'+chat_id+'/(remember)/true', function(data) {
             $('#chat-id-'+chat_id).html(data);
             inst.setFocus(chat_id);
             inst.rememberTab(chat_id);
@@ -640,7 +640,7 @@ function lh(){
             lhinst.logOpenTrace = [];
         }
 
-    	$.get(url + logOpen, function(data) {
+    	$.post(url + logOpen, function(data) {
 
     	    if (data == '') {
                 inst.removeDialogTab(chat_id,tabs,true);
@@ -970,7 +970,7 @@ function lh(){
 
     this.buttonAction = function(inst,payload) {
         var row = inst.closest('.message-row');
-        $.getJSON(this.wwwDir + 'chat/abstractclick/' + row.attr('id').replace('msg-','') + '/' + payload, function(data) {
+        $.postJSON(this.wwwDir + 'chat/abstractclick/' + row.attr('id').replace('msg-','') + '/' + payload, {}, function(data) {
             if (data.error) {
                 alert(data.error);
             } else if (data.replace_id && data.html) {
@@ -1150,7 +1150,7 @@ function lh(){
             	inst.typing_timeout = setTimeout(function(){inst.typingStoppedOperator(chat_id);},3000);
             	ee.emitEvent('operatorTyping', [{'chat_id':chat_id,'status':true}]);
             } else {                
-                $.getJSON(www_dir + 'chat/operatortyping/' + chat_id+'/true',{ }, function(data){
+                $.postJSON(www_dir + 'chat/operatortyping/' + chat_id+'/true',{ }, function(data){
                    inst.typing_timeout = setTimeout(function(){inst.typingStoppedOperator(chat_id);},3000);                   
                    if (LHCCallbacks.initTypingMonitoringAdmin) {
                    		LHCCallbacks.initTypingMonitoringAdmin(chat_id,true);
@@ -1228,7 +1228,7 @@ function lh(){
         		inst.is_typing = false;
            		ee.emitEvent('operatorTyping', [{'chat_id':chat_id,'status':false}]);
             } else {        	
-	            $.getJSON(this.wwwDir + 'chat/operatortyping/' + chat_id+'/false',{ }, function(data){
+	            $.postJSON(this.wwwDir + 'chat/operatortyping/' + chat_id+'/false',{ }, function(data){
 	                inst.is_typing = false;                
 	                if (LHCCallbacks.initTypingMonitoringAdmin) {
 	               		LHCCallbacks.initTypingMonitoringAdmin(chat_id,false);
@@ -1623,7 +1623,7 @@ function lh(){
 
 	this.startChatTransfer = function(chat_id,tabs,name,transfer_id, background) {
 		var inst = this;
-	    $.getJSON(this.wwwDir + this.accepttransfer + transfer_id ,{}, function(data) {
+	    $.postJSON(this.wwwDir + this.accepttransfer + transfer_id ,{}, function(data) {
 
 	        if (data.scope == 1) {
                 inst.startMailChat(chat_id,tabs,name);
@@ -1651,7 +1651,7 @@ function lh(){
 
 	this.startChatNewWindowTransfer = function(chat_id, name, transfer_id, transfer_scope)
 	{
-		$.getJSON(this.wwwDir + this.accepttransfer + transfer_id ,{}, function(data){
+		$.postJSON(this.wwwDir + this.accepttransfer + transfer_id ,{}, function(data){
 			if (LHCCallbacks.operatorAcceptedTransfer) {
 	       		LHCCallbacks.operatorAcceptedTransfer(chat_id);
 	    	};
@@ -1668,7 +1668,7 @@ function lh(){
 	{
 		var inst = this;
 		$.ajax({
-	        type: "GET",
+	        type: "POST",
 	        url: this.wwwDir + this.accepttransfer + chat_id+'/(mode)/chat/(scope)/' + transferScope,
 	        cache: false,
 	        dataType: 'json'
@@ -1971,7 +1971,7 @@ function lh(){
                		LHCCallbacks.initTypingMonitoringAdminInform({'chat_id':chat_id,'status':true});
                 };
 
-	            $.getJSON(www_dir + 'chat/operatortyping/' + chat_id+'/true',{ }, function(data){
+	            $.postJSON(www_dir + 'chat/operatortyping/' + chat_id+'/true',{ }, function(data){
 	               if (LHCCallbacks.initTypingMonitoringAdmin) {
                    		LHCCallbacks.initTypingMonitoringAdmin(chat_id,true);
                    };
@@ -2378,7 +2378,7 @@ function lh(){
                                           var s = document.createElement('script');
                                           s.setAttribute('id','lhc_sync_operation');
                                           s.setAttribute('type','text/javascript');
-                                          s.setAttribute('src',WWW_DIR_JAVASCRIPT + 'chat/loadoperatorjs/(type)/chat/(id)/'+item.chat_id);
+                                          s.setAttribute('src',WWW_DIR_JAVASCRIPT + 'chat/loadoperatorjs/(type)/chat/(id)/'+item.chat_id+'/(csfr)/'+confLH.csrf_token);
                                           th.appendChild(s);
 	        	                      };
 	                            });

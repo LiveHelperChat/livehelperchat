@@ -2,6 +2,12 @@
 
 header('content-type: application/json; charset=utf-8');
 
+if (!isset($_SERVER['HTTP_X_CSRFTOKEN']) || !$currentUser->validateCSFRToken($_SERVER['HTTP_X_CSRFTOKEN'])) {
+    http_response_code(403);
+    echo json_encode(['error' => 'Invalid CSRF token!']);
+    exit;
+}
+
 $db = ezcDbInstance::get();
 $db->beginTransaction();
 try {
