@@ -9810,6 +9810,10 @@
       <translation type="unfinished"/>
     </message>
     <message>
+      <source>Use https://internetdata.io</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
       <source>Use MaxMind, does not depend on any third party remote service</source>
       <translation type="unfinished"/>
     </message>
