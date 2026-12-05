@@ -541,6 +541,12 @@ class erLhcoreClassModelChatOnlineUser
                 FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) === false) {
             throw new \Exception('Blocked: private/reserved IP');
         }
+
+        return [
+            'host' => $host,
+            'port' => $port,
+            'ip' => $resolvedIp,
+        ];
     }
 
     public static function executeRequest($url, $headers = [], $paramsExecution = [])
@@ -555,10 +561,7 @@ class erLhcoreClassModelChatOnlineUser
 
         // Resolve hostname and reject private/loopback destinations
         if ($denyLocal === true) {
-            self::validateRequestUrl($url);
-            $host = $urlParts['host'] ?? '';
-            $port = isset($urlParts['port']) ? (int)$urlParts['port'] : (strtolower($urlParts['scheme']) === 'https' ? 443 : 80);
-            $resolvedIp = filter_var($host, FILTER_VALIDATE_IP) !== false ? $host : gethostbyname($host);
+            $validated = self::validateRequestUrl($url);
         }
 
         $ch = curl_init();
@@ -572,7 +575,7 @@ class erLhcoreClassModelChatOnlineUser
 
         if ($denyLocal === true) {
             // Pin DNS to the validated IP to prevent DNS rebinding / multi-record bypass
-            curl_setopt($ch, CURLOPT_RESOLVE, [$host . ':' . $port . ':' . $resolvedIp]);
+            curl_setopt($ch, CURLOPT_RESOLVE, [$validated['host'] . ':' . $validated['port'] . ':' . $validated['ip']]);
         }
 
         // Disable automatic follow to prevent SSRF via redirects
@@ -598,11 +601,10 @@ class erLhcoreClassModelChatOnlineUser
 
             // Re-validate redirect URL to prevent SSRF
             if ($denyLocal === true) {
-                try {
-                    self::validateRequestUrl($redirectUrl);
-                } catch (\Exception $e) {
-                    throw $e;
-                }
+                $redirectValidated = self::validateRequestUrl($redirectUrl);
+
+                // Pin DNS of the redirect host to the validated IP as well
+                curl_setopt($ch, CURLOPT_RESOLVE, [$redirectValidated['host'] . ':' . $redirectValidated['port'] . ':' . $redirectValidated['ip']]);
             }
 
             // Clear headers on redirect to avoid conflicts (e.g., with S3 presigned URLs)
