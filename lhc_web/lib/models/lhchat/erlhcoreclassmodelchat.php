@@ -694,6 +694,8 @@ class erLhcoreClassModelChat {
                    $params['api_key'] = $geo_data['ipapi_key'];
                } elseif ($geo_data['geo_service_identifier'] == 'abstractapi') {
                    $params['abstractapi_key'] = $geo_data['abstractapi_key'];
+               } elseif ($geo_data['geo_service_identifier'] == 'internetdata') {
+                   $params['internetdata_key'] = isset($geo_data['internetdata_key']) ? $geo_data['internetdata_key'] : '';
                }
 
                $location = erLhcoreClassModelChatOnlineUser::getUserData($geo_data['geo_service_identifier'],$instance->ip,$params);

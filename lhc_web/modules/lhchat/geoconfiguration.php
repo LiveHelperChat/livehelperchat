@@ -131,6 +131,9 @@ if ( isset($_POST['StoreGeoIPConfiguration']) ) {
         ),
         'abstractapi_key' => new ezcInputFormDefinitionElement(
             ezcInputFormDefinitionElement::OPTIONAL, 'string'
+        ),
+        'internetdata_key' => new ezcInputFormDefinitionElement(
+            ezcInputFormDefinitionElement::OPTIONAL, 'string'
         )
     );
 
@@ -310,6 +313,21 @@ if ( isset($_POST['StoreGeoIPConfiguration']) ) {
                 }
 
                 $responseDetection = erLhcoreClassModelChatOnlineUser::getUserData('abstractapi','8.8.8.8', array('abstractapi_key' => $data['abstractapi_key']));
+
+                if ($responseDetection == false || !isset($responseDetection->country_code)){
+                    $Errors[] = erTranslationClassLhTranslation::getInstance()->getTranslation('chat/onlineusers','Setting service provider failed, please check that your service provider allows you to make requests to remote pages and your API key is correct!');
+                }
+
+            } elseif ($form->UseGeoIP == 'internetdata') {
+                $data['geo_service_identifier'] = 'internetdata';
+
+                if ( $form->hasValidData( 'internetdata_key' ) && trim($form->internetdata_key) != '' ) {
+                    $data['internetdata_key'] = trim($form->internetdata_key);
+                } else {
+                    $data['internetdata_key'] = '';
+                }
+
+                $responseDetection = erLhcoreClassModelChatOnlineUser::getUserData('internetdata','8.8.8.8', array('internetdata_key' => $data['internetdata_key']));
 
                 if ($responseDetection == false || !isset($responseDetection->country_code)){
                     $Errors[] = erTranslationClassLhTranslation::getInstance()->getTranslation('chat/onlineusers','Setting service provider failed, please check that your service provider allows you to make requests to remote pages and your API key is correct!');

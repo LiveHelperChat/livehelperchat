@@ -39,6 +39,7 @@
 						<li role="presentation" class="nav-item <?php isset($geo_data['geo_detection_enabled']) && ($geo_data['geo_service_identifier'] == 'locatorhq') ? print 'active' : ''?>"><a class="nav-link" href="#panel4" aria-controls="panel4" role="tab" data-bs-toggle="tab">http://www.locatorhq.com</a></li>
 						<li role="presentation" class="nav-item <?php isset($geo_data['geo_detection_enabled']) && ($geo_data['geo_service_identifier'] == 'ipapi') ? print 'active' : ''?>"><a class="nav-link" href="#ipapi" aria-controls="ipapi" role="tab" data-bs-toggle="tab">https://ip-api.com</a></li>
 						<li role="presentation" class="nav-item <?php isset($geo_data['geo_detection_enabled']) && ($geo_data['geo_service_identifier'] == 'abstractapi') ? print 'active' : ''?>"><a class="nav-link" href="#abstractapi" aria-controls="abstractapi" role="tab" data-bs-toggle="tab">https://www.abstractapi.com</a></li>
+						<li role="presentation" class="nav-item <?php isset($geo_data['geo_detection_enabled']) && ($geo_data['geo_service_identifier'] == 'internetdata') ? print 'active' : ''?>"><a class="nav-link" href="#internetdata" aria-controls="internetdata" role="tab" data-bs-toggle="tab">https://internetdata.io</a></li>
 					</ul>
 
 					<!-- Tab panes -->
@@ -113,6 +114,20 @@
                                 <div class="form-group">
                                     <label><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/onlineusers','API Key'); ?></label>
                                     <input class="form-control" type="text" name="abstractapi_key" value="<?php isset($geo_data['abstractapi_key']) ? print $geo_data['abstractapi_key'] : print '' ?>">
+                                </div>
+
+							</div>
+						</div>
+
+                        <div role="tabpanel" class="tab-pane <?php isset($geo_data['geo_detection_enabled']) && ($geo_data['geo_service_identifier'] == 'internetdata') ? print 'active' : ''?>" id="internetdata">
+						    <div>
+						        <label><input type="radio" name="UseGeoIP" value="internetdata" <?php isset($geo_data['geo_detection_enabled']) && ($geo_data['geo_service_identifier'] == 'internetdata') ? print 'checked="checked"' : '' ?> /><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/onlineusers','Use https://internetdata.io'); ?></label>
+
+                                <p>Works without an API key. City and coordinates come with a paid key. <a href="https://internetdata.io/terms">Terms</a>, <a href="https://internetdata.io/privacy">Privacy</a>.</p>
+
+                                <div class="form-group">
+                                    <label><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/onlineusers','API Key'); ?> (Optional)</label>
+                                    <input class="form-control" type="text" name="internetdata_key" value="<?php isset($geo_data['internetdata_key']) ? print htmlspecialchars($geo_data['internetdata_key']) : print '' ?>">
                                 </div>
 
 							</div>

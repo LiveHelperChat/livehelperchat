@@ -805,6 +805,37 @@ class erLhcoreClassModelChatOnlineUser
                 }
                 return false;
             }
+        } elseif ($service == 'internetdata') {
+
+            // API key is optional, it works without one
+            $headers = array();
+
+            if (isset($params['internetdata_key']) && $params['internetdata_key'] != '') {
+                $headers[] = 'Authorization: Bearer ' . $params['internetdata_key'];
+            }
+
+            $response = self::executeRequest('https://api.internetdata.io/' . rawurlencode($ip), $headers);
+
+            if (!empty($response)) {
+                $responseData = json_decode($response,true);
+                if (is_array($responseData)) {
+                    if (isset($responseData['location']['country']) && $responseData['location']['country'] != '') {
+                        $normalizedObject = new stdClass();
+                        $normalizedObject->country_code = strtolower($responseData['location']['country']);
+                        $normalizedObject->country_name = isset($responseData['location']['country_name']) ? $responseData['location']['country_name'] : '';
+
+                        // City, region and coordinates are answered with a paid API key only
+                        $city = isset($responseData['location']['city']) ? $responseData['location']['city'] : '';
+                        $region = isset($responseData['location']['region']) ? $responseData['location']['region'] : '';
+                        $normalizedObject->lat = isset($responseData['location']['latitude']) ? substr((string)$responseData['location']['latitude'],0,10) : '';
+                        $normalizedObject->lon = isset($responseData['location']['longitude']) ? substr((string)$responseData['location']['longitude'],0,10) : '';
+                        $normalizedObject->city = $city . ($region != '' ? ' || ' . $region : '');
+
+                        return $normalizedObject;
+                    }
+                }
+                return false;
+            }
         }
 
         return false;
@@ -839,6 +870,8 @@ class erLhcoreClassModelChatOnlineUser
                 $params['api_key'] = $geo_data['ipapi_key'];
             }  elseif ($geo_data['geo_service_identifier'] == 'abstractapi') {
                 $params['abstractapi_key'] = $geo_data['abstractapi_key'];
+            } elseif ($geo_data['geo_service_identifier'] == 'internetdata') {
+                $params['internetdata_key'] = isset($geo_data['internetdata_key']) ? $geo_data['internetdata_key'] : '';
             }
 
             $location = self::getUserData($geo_data['geo_service_identifier'], $instance->ip, $params);
