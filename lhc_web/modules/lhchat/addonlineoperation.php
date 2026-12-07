@@ -33,8 +33,7 @@ if (trim($form->operation) != '')
 	        exit;
 	    }
 
-	    $userDepartments = erLhcoreClassUserDep::parseUserDepartmetnsForFilter($currentUser->getUserID(), $currentUser->cache_version);
-	    if ($userDepartments !== true && !$currentUser->hasAccessTo('lhchat','sees_all_online_visitors') && !in_array($onlineuser->dep_id, $userDepartments)) {
+	    if (!\LiveHelperChat\Helpers\Chat\OnlineUser::hasAccessToOnlineVisitor($onlineuser, array('current_user' => $currentUser, 'write' => true))) {
 	        echo json_encode(array('error' => 'true', 'result' => 'No permission to access this visitor'));
 	        exit;
 	    }
@@ -45,7 +44,7 @@ if (trim($form->operation) != '')
 
 	    if ($onlineuser->chat_id > 0) {
 	        $chat = erLhcoreClassModelChat::fetch($onlineuser->chat_id);
-	        if ($chat instanceof erLhcoreClassModelChat) {
+	        if ($chat instanceof erLhcoreClassModelChat && erLhcoreClassChat::hasAccessToRead($chat) && erLhcoreClassChat::hasAccessToWrite($chat)) {
                 $chat->operation .= $form->operation . "\n";
                 $chat->updateThis(array('update' => array('operation')));
                 erLhcoreClassChatEventDispatcher::getInstance()->dispatch('chat.added_operation',array('chat' => & $chat));

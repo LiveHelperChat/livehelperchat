@@ -5,8 +5,17 @@ $tpl = erLhcoreClassTemplate::getInstance('lhchat/sendnotice.tpl.php');
 $visitor = erLhcoreClassModelChatOnlineUser::fetch((int)$Params['user_parameters']['online_id']);
 
 $userDepartments = erLhcoreClassUserDep::parseUserDepartmetnsForFilter($currentUser->getUserID(), $currentUser->cache_version);
+$userReadDepartments = erLhcoreClassUserDep::getUserReadDepartments($currentUser->getUserID(), $currentUser->cache_version);
+$userReadDepartmentIds = array_map('intval', is_array($userReadDepartments) ? $userReadDepartments : array());
+$startChatMode = isset($_POST['SendMessage']) && $_POST['SendMessage'] == 2;
 
-if (!($visitor instanceof erLhcoreClassModelChatOnlineUser) || ($userDepartments !== true && !$currentUser->hasAccessTo('lhchat','sees_all_online_visitors') && !in_array($visitor->dep_id, $userDepartments))) {
+if (!\LiveHelperChat\Helpers\Chat\OnlineUser::hasAccessToOnlineVisitor($visitor, [
+    'user_departments' => $userDepartments,
+    'user_read_departments' => $userReadDepartments,
+    'current_user' => $currentUser,
+    'write' => true,
+    'start_chat' => $startChatMode
+])) {
     $tpl->setFile('lhchat/errors/adminchatnopermission.tpl.php');
     $Result['content'] = $tpl->fetch();
     $Result['modal_header_title'] = erTranslationClassLhTranslation::getInstance()->getTranslation('chat/adminchat', 'No permission');
@@ -119,9 +128,23 @@ if ( isset($_POST['SendMessage']) ) {
         $Errors[] = 'Invalid CSRF token!';
     }
 
+    $requestedDepId = isset($_POST['DepartmentID']) ? (int)$_POST['DepartmentID'] : 0;
+
+    if (count($Errors) == 0 && $startChatMode && $requestedDepId > 0) {
+        if ($userDepartments !== true) {
+            $allowedDepartmentIds = array_map('intval', is_array($userDepartments) ? $userDepartments : array());
+            if (!in_array($requestedDepId, $allowedDepartmentIds, true) || in_array($requestedDepId, $userReadDepartmentIds, true)) {
+                $Errors[] = erTranslationClassLhTranslation::getInstance()->getTranslation('chat/adminchat', 'You do not have permission to access the selected department!');
+            }
+        } elseif (in_array($requestedDepId, $userReadDepartmentIds, true)) {
+            $Errors[] = erTranslationClassLhTranslation::getInstance()->getTranslation('chat/adminchat', 'You do not have permission to access the selected department!');
+        }
+    }
+
     if (count($Errors) == 0) { 
                
-        $currentUser = erLhcoreClassUser::instance();   
+        $currentUser = erLhcoreClassUser::instance();
+        $userData = $currentUser->getUserData();
         $visitor->message_seen = 0;
         $visitor->invitation_id = -1;
         $visitor->operator_user_id = $currentUser->getUserID();
@@ -155,14 +178,14 @@ if ( isset($_POST['SendMessage']) ) {
         $visitor->conversion_id = $campaign->id;
 
         // Operator want's to start a chat
-        if (isset($_POST['SendMessage']) && $_POST['SendMessage'] == 2) {
+        if ($startChatMode) {
             $chatPast = erLhcoreClassModelChat::fetch($visitor->chat_id);
             if (!($chatPast instanceof erLhcoreClassModelChat) || !in_array($chatPast->status,array(erLhcoreClassModelChat::STATUS_ACTIVE_CHAT,erLhcoreClassModelChat::STATUS_PENDING_CHAT)) || in_array($chatPast->status_sub,array(erLhcoreClassModelChat::STATUS_SUB_SURVEY_COMPLETED, erLhcoreClassModelChat::STATUS_SUB_SURVEY_SHOW,erLhcoreClassModelChat::STATUS_SUB_USER_CLOSED_CHAT,erLhcoreClassModelChat::STATUS_SUB_CONTACT_FORM))) {
 
                 $chat = new erLhcoreClassModelChat();
                 $chat->hash = erLhcoreClassChat::generateHash();
 
-                if ($chatPast instanceof erLhcoreClassModelChat) {
+                if ($chatPast instanceof erLhcoreClassModelChat && erLhcoreClassChat::hasAccessToRead($chatPast)) {
                     $chat->nick = $chatPast->nick;
                     if (erLhcoreClassModelChatConfig::fetch('remember_phone_email')->current_value == 1) {
                         $chat->phone = $chatPast->phone;
@@ -210,15 +233,29 @@ if ( isset($_POST['SendMessage']) ) {
                 $visitor->chat_id = $chat->id;
             }
 
-            $chatPast->user_id = $chatPast->user_id > 0 ? $chatPast->user_id : erLhcoreClassUser::instance()->getUserID();
+            $chatPast->user_id = $chatPast->user_id > 0 ? $chatPast->user_id : $currentUser->getUserID();
 
             if ($chatPast->dep_id == 0) {
-                $chatPast->dep_id = (int)$_POST['DepartmentID'];
+                $chatPast->dep_id = $requestedDepId;
             }
 
             if (erLhcoreClassModelDepartament::getCount(array('filter' => array('id' => $chatPast->dep_id))) == 0) {
-                $department = erLhcoreClassModelDepartament::findOne(array('sort' => 'hidden ASC, priority ASC', 'limit' => 1,'filter' => array('disabled' => 0)));
-                $chatPast->dep_id = $department->id;
+                $fallbackFilter = array('sort' => 'hidden ASC, priority ASC', 'limit' => 1,'filter' => array('disabled' => 0));
+                if ($userDepartments !== true) {
+                    $writableDepartments = array_values(array_diff(
+                        array_filter(array_map('intval', is_array($userDepartments) ? $userDepartments : array()), function ($depId) {
+                            return $depId > 0;
+                        }),
+                        $userReadDepartmentIds
+                    ));
+                    $fallbackFilter['filterin']['id'] = !empty($writableDepartments) ? $writableDepartments : array(-1);
+                } elseif (!empty($userReadDepartmentIds)) {
+                    $fallbackFilter['filternot']['id'] = $userReadDepartmentIds;
+                }
+                $department = erLhcoreClassModelDepartament::findOne($fallbackFilter);
+                if ($department instanceof erLhcoreClassModelDepartament) {
+                    $chatPast->dep_id = $department->id;
+                }
             }
 
             // Save message as a chat message
@@ -226,8 +263,8 @@ if ( isset($_POST['SendMessage']) ) {
             $msg->msg = $visitor->operator_message;
             $msg->time = time() - 1;
             $msg->chat_id = $chatPast->id;
-            $msg->user_id = $chatPast->user_id;
-            $msg->name_support = (string)$chatPast->plain_user_name;
+            $msg->user_id = $currentUser->getUserID();
+            $msg->name_support = (string)$userData->name_support;
             $msg->saveThis();
 
             $chatPast->status_sub = erLhcoreClassModelChat::STATUS_SUB_DEFAULT;

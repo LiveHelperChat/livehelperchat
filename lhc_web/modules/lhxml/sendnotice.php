@@ -18,6 +18,10 @@ try {
 	exit;
 }
 
+if (!\LiveHelperChat\Helpers\Chat\OnlineUser::hasAccessToOnlineVisitor($visitor, array('current_user' => $currentUser, 'write' => true))) {
+	exit;
+}
+
 if (isset($_POST['msg']) && trim($_POST['msg']) != '') {
 
 	$validationFields = [];

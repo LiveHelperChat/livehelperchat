@@ -21,8 +21,7 @@ if (!($onlineUser instanceof erLhcoreClassModelChatOnlineUser)) {
     exit;
 }
 
-$userDepartments = erLhcoreClassUserDep::parseUserDepartmetnsForFilter($currentUser->getUserID(), $currentUser->cache_version);
-if ($userDepartments !== true && !$currentUser->hasAccessTo('lhchat','sees_all_online_visitors') && !in_array($onlineUser->dep_id, $userDepartments)) {
+if (!\LiveHelperChat\Helpers\Chat\OnlineUser::hasAccessToOnlineVisitor($onlineUser, array('current_user' => $currentUser, 'write' => true))) {
     echo json_encode(array('error' => 'true', 'result' => 'No permission to access this visitor'));
     exit;
 }
