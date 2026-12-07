@@ -16,7 +16,7 @@ $archive->setTables();
 
 $chat = erLhcoreClassModelChatArchive::fetch($Params['user_parameters']['chat_id']);
 
-if (!is_object($chat)) {
+if (!is_object($chat) || !erLhcoreClassChat::hasAccessToRead($chat) || !erLhcoreClassChat::hasAccessToWrite($chat)) {
     erLhcoreClassModule::redirect('chatarchive/listarchivechats','/'.$archive->id);
     exit;
 }

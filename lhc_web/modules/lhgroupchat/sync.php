@@ -65,6 +65,13 @@ if (is_array($payload) && count($payload) > 0)
                 continue;
             }
 
+            if ($Chat->type == erLhcoreClassModelGroupChat::SUPPORT_CHAT && erLhcoreClassModelGroupChatMember::getCount(array('filter' => array('group_id' => $Chat->id, 'user_id' => $currentUserId))) == 0) {
+                $linkedChat = (int)$Chat->chat_id > 0 ? erLhcoreClassModelChat::fetch((int)$Chat->chat_id) : false;
+                if ($restAPI == true || !($linkedChat instanceof erLhcoreClassModelChat) || !erLhcoreClassChat::hasAccessToRead($linkedChat)) {
+                    continue;
+                }
+            }
+
             $Chat->updateIgnoreColumns = array('last_msg_id');
 
                 $hasAccessToReadArray[$chat_id] = true;

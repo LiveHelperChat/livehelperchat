@@ -21,27 +21,30 @@ try {
 	exit;
 }
 
-// Set new chat owner
 $currentUser = erLhcoreClassUser::instance();
-$chat->user_id = $currentUser->getUserID();
 
-if  ($chatTransfer->dep_id > 0) {
+if ($chatTransfer->dep_id > 0) {
 	$chat->dep_id = $chatTransfer->dep_id;
 
 	// User does not have access to chat in this department, that mean we do not have to do anything
-	if (!erLhcoreClassChat::hasAccessToRead($chat)){
+	if (!erLhcoreClassChat::hasAccessToRead($chat, array('scope' => 'dep')) || !erLhcoreClassChat::hasAccessToWrite($chat)) {
+		echo json_encode(array('error' => 'true'));
 		exit;
 	}
+} elseif ((int)$chatTransfer->transfer_to_user_id === (int)$currentUser->getUserID()) {
+	if (!erLhcoreClassChat::hasAccessToRead($chat, array('scope' => 'dep'))) {
+		$defaultDep = erLhcoreClassUserDep::getDefaultUserDepartment($currentUser->getUserID());
+		if ($defaultDep > 0) {
+			$chat->dep_id = $defaultDep;
+		}
+	}
+} else {
+	echo json_encode(array('error' => 'true'));
+	exit; // User does not have permission to assign chat to himself
 }
 
-if ( !erLhcoreClassChat::hasAccessToRead($chat) )
-{
-	if ($currentUser->getUserID() == $chatTransfer->transfer_to_user_id) {
-		$chat->dep_id = erLhcoreClassUserDep::getDefaultUserDepartment();
-	} else {
-		exit; // User does not have permission to assign chat to himself
-	}
-}
+// Set new chat owner only after authorization succeeds
+$chat->user_id = $currentUser->getUserID();
 
 // All ok, we can make changes
 erLhcoreClassChat::getSession()->update($chat);

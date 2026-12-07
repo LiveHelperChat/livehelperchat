@@ -26,6 +26,15 @@ if ($search->scope == 'chat') {
 
     $filterSearch = $search->params_array['filter'];
 
+    $limitation = erLhcoreClassChat::getDepartmentLimitation('lh_chat', ['check_list_permissions' => true]);
+    if ($limitation !== false) {
+        if ($limitation !== true) {
+            $filterSearch['customfilter'][] = $limitation;
+        }
+    } else {
+        $filterSearch['customfilter'][] = '1 = -1';
+    }
+
     if ($search->days > 0) {
         $filterSearch['filtergtefields'][]['time'] = time() - $search->days * 24 * 3600;
     }
@@ -84,6 +93,15 @@ if ($search->scope == 'chat') {
     $tpl->set('search',$search);
 
     $filterSearch = $search->params_array['filter'];
+
+    $limitation = erLhcoreClassChat::getDepartmentLimitation('lhc_mailconv_conversation', ['check_list_permissions' => true, 'check_list_scope' => 'mails']);
+    if ($limitation !== false) {
+        if ($limitation !== true) {
+            $filterSearch['customfilter'][] = $limitation;
+        }
+    } else {
+        $filterSearch['customfilter'][] = '1 = -1';
+    }
 
     if ($search->days > 0) {
         $filterSearch['filtergtefields'][]['udate'] = time() - $search->days * 24 * 3600;

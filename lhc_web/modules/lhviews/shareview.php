@@ -3,6 +3,13 @@
 $tpl = erLhcoreClassTemplate::getInstance('lhviews/shareview.tpl.php');
 
 $search = erLhAbstractModelSavedSearch::fetch($Params['user_parameters']['id']);
+
+if (!($search instanceof erLhAbstractModelSavedSearch) || (int)$search->user_id != (int)$currentUser->getUserID()) {
+    $tpl->setFile('lhchat/errors/adminchatnopermission.tpl.php');
+    echo $tpl->fetch();
+    exit;
+}
+
 $user_id = [];
 
 if (ezcInputForm::hasPostData()) {

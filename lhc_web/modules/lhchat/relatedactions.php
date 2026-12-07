@@ -19,6 +19,15 @@ if ( erLhcoreClassChat::hasAccessToRead($chat) ) {
         ],
     ];
 
+    $limitation = erLhcoreClassChat::getDepartmentLimitation('lhc_mailconv_conversation', ['check_list_permissions' => true, 'check_list_scope' => 'mails']);
+    if ($limitation !== false) {
+        if ($limitation !== true) {
+            $filter['customfilter'][] = $limitation;
+        }
+    } else {
+        $filter['customfilter'][] = '1 = -1';
+    }
+
     erLhcoreClassChatEventDispatcher::getInstance()->dispatch('chat.related_actions', array('chat' => $chat, 'filter' => & $filter));
 
     $mails = erLhcoreClassModelMailconvConversation::getList($filter);

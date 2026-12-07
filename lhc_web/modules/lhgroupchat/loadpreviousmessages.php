@@ -10,6 +10,15 @@ if ($chat instanceof erLhcoreClassModelGroupChat)
         exit;
     }
 
+    // Support group chats are readable only by their members or operators with read access to the linked chat
+    if ($chat->type == erLhcoreClassModelGroupChat::SUPPORT_CHAT && erLhcoreClassModelGroupChatMember::getCount(array('filter' => array('group_id' => $chat->id, 'user_id' => $currentUser->getUserID()))) == 0) {
+        $linkedChat = (int)$chat->chat_id > 0 ? erLhcoreClassModelChat::fetch((int)$chat->chat_id) : false;
+        if (!($linkedChat instanceof erLhcoreClassModelChat) || !erLhcoreClassChat::hasAccessToRead($linkedChat)) {
+            echo json_encode(array('error' => true));
+            exit;
+        }
+    }
+
     $result = erLhcoreClassGroupChat::getChatHistory($chat, $Params['user_parameters']['msg_id']);
 
     $tpl = erLhcoreClassTemplate::getInstance('lhchat/loadpreviousmessages.tpl.php');

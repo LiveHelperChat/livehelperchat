@@ -42,6 +42,13 @@ try {
         throw new Exception('You are not a member of this private group!');
     }
 
+    if ($groupChat instanceof erLhcoreClassModelGroupChat && $groupChat->type == erLhcoreClassModelGroupChat::SUPPORT_CHAT && erLhcoreClassModelGroupChatMember::getCount(array('filter' => array('group_id' => $groupChat->id, 'user_id' => $userData->id))) == 0) {
+        $linkedChat = (int)$groupChat->chat_id > 0 ? erLhcoreClassModelChat::fetch((int)$groupChat->chat_id) : false;
+        if ((isset($restAPI) && $restAPI === true) || !($linkedChat instanceof erLhcoreClassModelChat) || !erLhcoreClassChat::hasAccessToRead($linkedChat)) {
+            throw new Exception('You do not have permission to post to this support chat!');
+        }
+    }
+
     if (!isset($payload['msg']) || trim($payload['msg']) == '') {
         throw new Exception('Please enter a message!');
     }

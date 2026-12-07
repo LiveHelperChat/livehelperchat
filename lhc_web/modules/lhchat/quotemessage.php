@@ -4,9 +4,9 @@ header ( 'content-type: application/json; charset=utf-8' );
 
 try {
     $msg = erLhcoreClassModelmsg::fetch($Params['user_parameters']['id']);
-    $chat = erLhcoreClassModelChat::fetch($msg->chat_id);
+    $chat = ($msg instanceof erLhcoreClassModelmsg) ? erLhcoreClassModelChat::fetch($msg->chat_id) : false;
 
-    if ( erLhcoreClassChat::hasAccessToRead($chat) )
+    if ( $chat instanceof erLhcoreClassModelChat && erLhcoreClassChat::hasAccessToRead($chat) )
     {
         $array = array();
         $maskMessage = (int)erLhcoreClassModelChatConfig::fetch('guardrails_enabled')->current_value == 1 && !$currentUser->hasAccessTo('lhchat','see_sensitive_information');
@@ -14,7 +14,7 @@ try {
 
         if ($Params['user_parameters_unordered']['type'] == 'group') {
 
-            $previousMessages = erLhcoreClassModelmsg::getList(array('limit' => 10, 'sort' => 'id DESC','filterlt' => array('id' => $msg->id)));
+            $previousMessages = erLhcoreClassModelmsg::getList(array('limit' => 10, 'sort' => 'id DESC','filter' => array('chat_id' => $msg->chat_id),'filterlt' => array('id' => $msg->id)));
             $groupMessages = [];
             foreach ($previousMessages as $prevMessage) {
                 if ($prevMessage->user_id == $msg->user_id || $prevMessage->user_id == -1) {
@@ -37,7 +37,7 @@ try {
             }
             $groupMessages[] = $msgBody;
 
-            $previousMessages = erLhcoreClassModelmsg::getList(array('limit' => 10, 'sort' => 'id ASC','filtergt' => array('id' => $msg->id)));
+            $previousMessages = erLhcoreClassModelmsg::getList(array('limit' => 10, 'sort' => 'id ASC','filter' => array('chat_id' => $msg->chat_id),'filtergt' => array('id' => $msg->id)));
             foreach ($previousMessages as $prevMessage) {
                 if ($prevMessage->user_id == $msg->user_id || $prevMessage->user_id == -1) {
                     if ($prevMessage->user_id == $msg->user_id && trim($prevMessage->msg) != '') {

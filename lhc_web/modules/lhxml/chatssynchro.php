@@ -73,22 +73,22 @@ if ($currentUser->isLogged() && isset($_POST['chats']))
                 	$Chat->saveThis();
                 }                
             }
-        }
 
-        if ($Chat->is_user_typing) {
-            $chatStatusMessage = $Chat->user_typing_txt;
-        } elseif ($Chat->user_status_front == 1) {
-            $chatStatusMessage = erTranslationClassLhTranslation::getInstance()->getTranslation('chat/userleftchat','Visitor has left the chat!');
-        } elseif ($Chat->user_status_front == 0) {
-            $chatStatusMessage = erTranslationClassLhTranslation::getInstance()->getTranslation('chat/userjoined','Visitor has joined the chat!');
-        }
+            if ($Chat->is_user_typing) {
+                $chatStatusMessage = $Chat->user_typing_txt;
+            } elseif ($Chat->user_status_front == 1) {
+                $chatStatusMessage = erTranslationClassLhTranslation::getInstance()->getTranslation('chat/userleftchat','Visitor has left the chat!');
+            } elseif ($Chat->user_status_front == 0) {
+                $chatStatusMessage = erTranslationClassLhTranslation::getInstance()->getTranslation('chat/userjoined','Visitor has joined the chat!');
+            }
 
-        $arrayReturn[$chat_id]['messages'] = $chatsMessages;
-        $arrayReturn[$chat_id]['chat_status'] = $chatStatusMessage;
-        $arrayReturn[$chat_id]['chat_scode'] = (int)$Chat->user_status_front;
+            $arrayReturn[$chat_id]['messages'] = $chatsMessages;
+            $arrayReturn[$chat_id]['chat_status'] = $chatStatusMessage;
+            $arrayReturn[$chat_id]['chat_scode'] = (int)$Chat->user_status_front;
 
-        if ($Chat->user_typing_txt != '') {
-            $arrayReturn[$chat_id]['tt'] = $Chat->user_typing_txt;
+            if ($Chat->user_typing_txt != '') {
+                $arrayReturn[$chat_id]['tt'] = $Chat->user_typing_txt;
+            }
         }
     }
 

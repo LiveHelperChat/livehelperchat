@@ -111,7 +111,7 @@ try {
             $operatorRequest = false;
 
             // Perhaps it was operator request
-            if ($validRequest === false && (!isset($fileData['chat_file_policy_o']) || $fileData['chat_file_policy_o'] == 0) && erLhcoreClassUser::instance()->isLogged() && erLhcoreClassUser::instance()->hasAccessTo('lhfile','use_operator')) {
+            if ($validRequest === false && (!isset($fileData['chat_file_policy_o']) || $fileData['chat_file_policy_o'] == 0) && erLhcoreClassUser::instance()->isLogged() && erLhcoreClassUser::instance()->hasAccessTo('lhfile','use_operator') && ($file->persistent == 1 || !is_object($chat) || (int)$file->user_id === (int)erLhcoreClassUser::instance()->getUserID() || erLhcoreClassChat::hasAccessToRead($chat))) {
                 $validRequest = true;
                 $operatorRequest = true;
             }

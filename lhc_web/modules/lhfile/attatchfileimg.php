@@ -15,6 +15,8 @@ if (isset($_GET['doSearch'])) {
 
 $append = erLhcoreClassSearchHandler::getURLAppendFromInput($filterParams['input_form']);
 
+\LiveHelperChat\Helpers\Chat\File::appendDepartmentFilter($filterParams['filter'], $currentUser);
+
 $pages = new lhPaginator();
 $pages->serverURL = erLhcoreClassDesign::baseurl('file/attatchfileimg').$append;
 $pages->items_total = erLhcoreClassChat::getCount($filterParams['filter'],'lh_chat_file');

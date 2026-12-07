@@ -4,6 +4,11 @@ $tpl = erLhcoreClassTemplate::getInstance( 'lhfile/edit.tpl.php');
 
 $file = erLhcoreClassModelChatFile::fetch((int)$Params['user_parameters']['file_id']);
 
+if (!\LiveHelperChat\Helpers\Chat\File::hasAccessToFile($file, array('current_user' => $currentUser, 'write' => true))) {
+    erLhcoreClassModule::redirect('file/list');
+    exit;
+}
+
 if (ezcInputForm::hasPostData()) {
 
     if (!isset($_POST['csfr_token']) || !$currentUser->validateCSFRToken($_POST['csfr_token'])) {
