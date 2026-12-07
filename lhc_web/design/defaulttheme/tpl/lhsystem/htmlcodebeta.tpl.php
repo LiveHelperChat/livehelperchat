@@ -256,7 +256,7 @@
 
             <div>
                 <label><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('system/htmlcode','Sample image')?></label><br/>
-                <img id="static-image-url" src="<?php echo erLhcoreClassDesign::baseurl('restapi/onlineimage')?>">
+                <img id="static-image-url" src="<?php echo erLhcoreClassDesign::baseurl('restapipublic/onlineimage')?>">
             </div>
 
             <label><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('system/htmlcode','Source code with a link')?></label>
@@ -271,7 +271,7 @@
                     var operator = $('#id_operator').val() > 0 ? '/(operator)/'+$('#id_operator').val() : '';
                     var theme = $('#ThemeID').val() != 0 ? '/(theme)/'+$('#ThemeID').val() : '';
 
-                    var baseURL = '<?php echo erLhcoreClassSystem::getHost()?><?php echo erLhcoreClassDesign::baseurl('restapi/onlineimage')?>' + department + operator + theme + '?' + onlineText + offlineText + width;
+                    var baseURL = '<?php echo erLhcoreClassSystem::getHost()?><?php echo erLhcoreClassDesign::baseurl('restapipublic/onlineimage')?>' + department + operator + theme + '?' + onlineText + offlineText + width;
 
                     $('#static-image-url').attr('src', baseURL);
                     $('#static-image-code').val('<a href="'+$('#static-url-generated').val()+'">'+'<img src="' + baseURL + '" alt="" /></a>');

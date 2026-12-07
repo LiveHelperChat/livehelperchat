@@ -1619,7 +1619,7 @@
         ]
       }
     },
-    "/restapi/addmsguser": {
+    "/restapipublic/addmsguser": {
       "post": {
         "tags": [
           "chat"
@@ -2652,7 +2652,7 @@
         ]
       }
     },
-    "/restapi/isonline": {
+    "/restapipublic/isonline": {
       "get": {
         "tags": [
           "online"
@@ -2770,7 +2770,7 @@
         ]
       }
     },
-    "/restapi/isonlinedepartment/{department_id}": {
+    "/restapipublic/isonlinedepartment/{department_id}": {
       "get": {
         "tags": [
           "online"
@@ -2832,7 +2832,7 @@
         }
       }
     },
-    "/restapi/isonlineuser/{user_id}": {
+    "/restapipublic/isonlineuser/{user_id}": {
       "get": {
         "tags": [
           "online"
@@ -2866,7 +2866,7 @@
         }
       }
     },
-    "/restapi/isonlinechat/{chat_id}": {
+    "/restapipublic/isonlinechat/{chat_id}": {
       "get": {
         "tags": [
           "online"
