@@ -18,6 +18,15 @@ if ($groupChat->type == erLhcoreClassModelGroupChat::PRIVATE_CHAT && $groupChat-
     exit;
 }
 
+// Support group chat members list is available only to its members or operators with read access to the linked chat
+if ($groupChat->type == erLhcoreClassModelGroupChat::SUPPORT_CHAT && erLhcoreClassModelGroupChatMember::getCount(array('filter' => array('group_id' => $groupChat->id, 'user_id' => $currentUser->getUserID()))) == 0) {
+    $linkedChat = (int)$groupChat->chat_id > 0 ? erLhcoreClassModelChat::fetch((int)$groupChat->chat_id) : false;
+    if (!($linkedChat instanceof erLhcoreClassModelChat) || !erLhcoreClassChat::hasAccessToRead($linkedChat)) {
+        echo json_encode(array());
+        exit;
+    }
+}
+
 $session = erLhcoreClassUser::getSession();
 $q = $session->createFindQuery( 'erLhcoreClassModelUser' );
 

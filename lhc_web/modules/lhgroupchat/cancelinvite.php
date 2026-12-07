@@ -22,6 +22,13 @@ try {
         throw new Exception('You are not a member of this private group!');
     }
 
+    if ($item->type == erLhcoreClassModelGroupChat::SUPPORT_CHAT && erLhcoreClassModelGroupChatMember::getCount(array('filter' => array('group_id' => $item->id, 'user_id' => $currentUser->getUserID()))) == 0) {
+        $linkedChat = (int)$item->chat_id > 0 ? erLhcoreClassModelChat::fetch((int)$item->chat_id) : false;
+        if (!($linkedChat instanceof erLhcoreClassModelChat) || !erLhcoreClassChat::hasAccessToRead($linkedChat)) {
+            throw new Exception('You do not have permission to cancel invitations for this support chat!');
+        }
+    }
+
     erLhcoreClassGroupChat::cancelInvite($item->id, $Params['user_parameters']['op_id']);
 
     $item->updateMembersCount();
