@@ -225,7 +225,7 @@ class erLhcoreClassChat {
         }
 
         if (!empty($filterSubject)){
-            $filter['customfilter'][] = "(`lhc_mailconv_conversation`.`id` IN (SELECT `id` FROM (SELECT `conversation_id` AS `id` FROM `lhc_mailconv_msg_subject` {$filterSubject} ORDER BY `id` DESC LIMIT 150 ) AS `sq`))";
+            $filter['customfilter'][] = "(`lhc_mailconv_conversation`.`id` IN (SELECT `conversation_id` FROM (SELECT `conversation_id`, `subject_id` FROM `lhc_mailconv_msg_subject` ORDER BY `id` DESC LIMIT 150) AS `sq`{$filterSubject}))";
         }
 
         if (empty($filter)) {
@@ -313,10 +313,8 @@ class erLhcoreClassChat {
             $filterSubject = ' WHERE `subject_id` IN (' . implode(',',$subjectIds) . ')';
         }
 
-        // Optimization - we get these stats only from last 200 chats
-        $filter['customfilter'][] = "(`lh_chat`.`id` IN (SELECT `id` FROM (SELECT `chat_id` AS `id` FROM `lh_abstract_subject_chat` {$filterSubject} ORDER BY `id` DESC LIMIT 150) AS `sq`))";
-
-        //echo "SELECT `id` FROM (SELECT `chat_id` AS `id` FROM `lh_abstract_subject_chat` {$filterSubject} ORDER BY `id` DESC LIMIT 150";
+        // Optimization - strictly select the latest 150 records first, then apply subject filter
+        $filter['customfilter'][] = "(`lh_chat`.`id` IN (SELECT `chat_id` FROM (SELECT `chat_id`, `subject_id` FROM `lh_abstract_subject_chat` ORDER BY `id` DESC LIMIT 150) AS `sq`{$filterSubject}))";
 
         if ($limitation !== true) {
             $filter['customfilter'][] = $limitation;
