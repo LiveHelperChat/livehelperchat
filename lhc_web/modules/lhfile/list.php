@@ -18,8 +18,6 @@ if (!empty($userFilterDefault)) {
     $filterParams['filter']['filterin']['user_id'] = $userFilterDefault['filterin']['id'];
 }
 
-\LiveHelperChat\Helpers\Chat\File::appendDepartmentFilter($filterParams['filter'], $currentUser);
-
 $append = erLhcoreClassSearchHandler::getURLAppendFromInput($filterParams['input_form']);
 
 $pages = new lhPaginator();
