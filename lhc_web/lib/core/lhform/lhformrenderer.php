@@ -122,7 +122,7 @@ class erLhcoreClassFormRenderer {
                     $valueStore = $customField['value'];
                     if (isset($customField['encrypted']) && $customField['encrypted'] == true) {
                         try {
-                            $valueStore = erLhcoreClassChatValidator::decryptAdditionalField($valueStore);
+                            $valueStore = erLhcoreClassChatValidator::decryptAdditionalField($valueStore, null, isset($customField['name']) ? (string)$customField['name'] : '');
                         } catch (Exception $e) {
                             $valueStore = $e->getMessage();
                         }
@@ -150,7 +150,7 @@ class erLhcoreClassFormRenderer {
                         $val = (float)$val;
                     } elseif ($jsVar->type == 3) {
                         try {
-                            $val = erLhcoreClassChatValidator::decryptAdditionalField($val);
+                            $val = erLhcoreClassChatValidator::decryptAdditionalField($val, null, $jsVar->var_identifier, erLhcoreClassChatValidator::getChatVariableDecryptOptions($jsVar));
                         } catch (Exception $e) {
                             $val = $e->getMessage();
                         }

@@ -1118,7 +1118,7 @@ class erLhcoreClassModelChatOnlineUser
                                 try {
                                     $chatContext = new stdClass();
                                     $chatContext->dep_id = $item->dep_id;
-                                    $val = erLhcoreClassChatValidator::decryptAdditionalField($val, $chatContext);
+                                    $val = erLhcoreClassChatValidator::decryptAdditionalField($val, $chatContext, $jsVar->var_identifier, erLhcoreClassChatValidator::getChatVariableDecryptOptions($jsVar));
                                     $secure = true;
                                 } catch (Exception $e) {
                                     $decryptFailed = true;
@@ -1150,7 +1150,7 @@ class erLhcoreClassModelChatOnlineUser
                             try {
                                 $chat = new stdClass();
                                 $chat->dep_id = $item->dep_id;
-                                $valueStore = erLhcoreClassChatValidator::decryptAdditionalField($valueStore, $chat);
+                                $valueStore = erLhcoreClassChatValidator::decryptAdditionalField($valueStore, $chat, is_string($name_item) ? $name_item : '');
                                 $secure = true;
                             } catch (Exception $e) {
                                 $valueStore = $e->getMessage();

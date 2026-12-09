@@ -27,6 +27,9 @@ class erLhAbstractModelChatVariable
             'old_js_id' => $this->old_js_id,
             'content_field' => $this->content_field,
             'try_decrypt' => $this->try_decrypt,
+            'require_auth_enc' => $this->require_auth_enc,
+            'require_varexp' => $this->require_varexp,
+            'require_key_binding' => $this->require_key_binding,
             'case_insensitive' => $this->case_insensitive,
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
@@ -142,6 +145,9 @@ class erLhAbstractModelChatVariable
     public $persistent = 0;
     public $inv = 0;
     public $try_decrypt = 0;
+    public $require_auth_enc = 0;
+    public $require_varexp = 0;
+    public $require_key_binding = 0;
     public $case_insensitive = 0;
     public $change_message = '';
     public $old_js_id = '';

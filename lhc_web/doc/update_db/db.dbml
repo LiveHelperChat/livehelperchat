@@ -633,6 +633,9 @@ Table "lh_abstract_chat_variable" {
   "js_variable" varchar(255) [not null]
   "dep_id" int(11) [not null]
   "try_decrypt" tinyint(1) [not NULL, DEFAULT: 0]
+  "require_auth_enc" tinyint(1) [not NULL, DEFAULT: 0]
+  "require_varexp" tinyint(1) [not NULL, DEFAULT: 0]
+  "require_key_binding" tinyint(1) [not NULL, DEFAULT: 0]
 
   Indexes {
     dep_id [name: "dep_id"]

@@ -1,3 +1,16 @@
+5.06v
+
+
+🔐 Add authenticated `AES-256-GCM` encryption with per-variable security rules, harden encrypted chat variables, add public REST API module, and improve translation & mail workflows
+
+- 🗄️ Add `require_auth_enc`, `require_varexp`, and `require_key_binding` columns to `lh_abstract_chat_variable` via `update_368.sql`, both install scripts, `structure.json`, `db.dbml`, POS definition, and `erLhAbstractModelChatVariable` model/fields
+- 🔐 Upgrade `lhSecurity` to authenticated `AES-256-GCM` (`v2:` format with SHA-256 key derivation and optional variable-identifier AAD binding) while keeping backwards-compatible legacy `AES-256-CBC` support (`encryptLegacy()` and strict base64 decoding), update `chatsettings/testencryption` and the Additional form settings test widget (with AAD, `__varex` TTL, format selector, and test toggles), and update `doc/autologin/lhsecurity.php`
+- 🛡️ Harden encrypted variable validation in `erLhcoreClassChatValidator` and `erLhcoreClassModelChatOnlineUser`: fail closed when no encryption key is configured (with department-to-default key fallback), pass visitor department context in `validateJSVarsVisitor()`, reject expired `__varex` tokens, stop failed decryption from overwriting verified values or setting `*_secure`, clean up `*_secure` on removed non-persistent variables, strip spoofed `secure` / `*_secure` keys from untrusted `onattr` input, and transfer pre-validated visitor attributes without double-decryption via `copyVisitorJSVarsToChat()` in `sendnotice.php` and `sendmassmessage.php`
+- 🌐 Add public REST API module, deprecation audit logging for legacy REST API endpoints, and quick actions / batch update options for generic bot translations
+- 🔧 Enforce support group chat permission checks, mask device tokens in mobile form template, fix PII handling in mail modal preview, restrict `from_name` / `from_address` reset logic in `mailconv/sendemail`, optimize subject filter subqueries, remove redundant department filter in file list, and add direct message ID copy
+
+execute doc/update_db/update_368.sql for update
+
 5.05v
 
 

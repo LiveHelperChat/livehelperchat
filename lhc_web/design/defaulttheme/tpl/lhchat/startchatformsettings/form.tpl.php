@@ -450,20 +450,73 @@
                 <div class="col-8">
                     <div class="form-group" ng-non-bindable>
                         <label><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/startchatformsettings','Test encrypt/decrypt');?></label>
-                        <div class="input-group mb-3">
+                        <div class="input-group mb-2">
                             <input type="text" class="form-control" id="encrypted-val" placeholder="<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/startchatformsettings','Encrypted text or text to encrypt');?>" aria-describedby="basic-addon2">
+                            <input type="text" class="form-control" id="encrypted-aad" list="encrypted-aad-list" autocomplete="off" placeholder="<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/startchatformsettings','Variable identifier (optional key binding)');?>" aria-describedby="basic-addon2">
+                            <datalist id="encrypted-aad-list">
+                                <?php
+                                $chatVarsFilter = array('limit' => false, 'sort' => 'var_identifier ASC');
+                                if (isset($start_chat_item) && $start_chat_item instanceof erLhcoreClassModelChatStartSettings) {
+                                    $allowedDepIds = array(0);
+                                    if ($start_chat_item->department_id > 0) {
+                                        $allowedDepIds[] = (int)$start_chat_item->department_id;
+                                    }
+                                    foreach ($start_chat_item->dep_ids_array as $depIdItem) {
+                                        if ((int)$depIdItem > 0) {
+                                            $allowedDepIds[] = (int)$depIdItem;
+                                        }
+                                    }
+                                    $chatVarsFilter['filterin'] = array('dep_id' => array_unique($allowedDepIds));
+                                }
+                                $seenAadIdentifiers = array();
+                                foreach (erLhAbstractModelChatVariable::getList($chatVarsFilter) as $chatVarItem) :
+                                    if ($chatVarItem->var_identifier != '' && !isset($seenAadIdentifiers[$chatVarItem->var_identifier])) :
+                                        $seenAadIdentifiers[$chatVarItem->var_identifier] = true;
+                                ?>
+                                    <option value="<?php echo htmlspecialchars($chatVarItem->var_identifier)?>" data-require-auth="<?php echo (int)$chatVarItem->require_auth_enc?>" data-require-varexp="<?php echo (int)$chatVarItem->require_varexp?>" data-require-key-binding="<?php echo (int)$chatVarItem->require_key_binding?>"><?php echo htmlspecialchars($chatVarItem->var_name)?></option>
+                                <?php endif; endforeach; ?>
+                            </datalist>
+                            <input type="number" min="0" class="form-control" id="encrypted-ttl" style="max-width: 160px;" placeholder="<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/startchatformsettings','TTL sec (__varex)');?>" aria-describedby="basic-addon2">
+                            <select class="form-select" id="encrypted-mode" style="max-width: 190px;">
+                                <option value="v2"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/startchatformsettings','AES-256-GCM (v2)');?></option>
+                                <option value="legacy"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/startchatformsettings','Legacy AES-256-CBC');?></option>
+                            </select>
+                        </div>
+                        <div class="input-group mb-2">
                             <button id="decrypt-action" class="btn btn-outline-secondary border-secondary-control" type="button"><span class="material-icons">key</span><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/startchatformsettings','Decrypt');?></button>
                             <button id="encrypt-action" class="btn btn-outline-secondary border-secondary-control" type="button"><span class="material-icons">encrypted</span><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/startchatformsettings','Encrypt');?></button>
                             <input type="text" readonly="readonly" id="encrypted-output" class="form-control bg-light" placeholder="<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/startchatformsettings','Result');?>..." aria-describedby="basic-addon2">
                         </div>
+                        <div class="small text-muted">
+                            <label class="me-3"><input type="checkbox" id="test-require-authenticated-encryption" /> <?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/startchatformsettings','Test: Require AES-256-GCM (v2)');?></label>
+                            <label class="me-3"><input type="checkbox" id="test-require-varexp" /> <?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/startchatformsettings','Test: Require __varex');?></label>
+                            <label><input type="checkbox" id="test-require-key-binding" /> <?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/startchatformsettings','Test: Require key binding');?></label>
+                        </div>
                         <script>
                             (function(){
+                                $('#encrypted-aad').on('change input', function(){
+                                    var val = $(this).val();
+                                    var match = $('#encrypted-aad-list option').filter(function(){
+                                        return $(this).val() === val;
+                                    }).first();
+                                    if (match.length) {
+                                        $('#test-require-authenticated-encryption').prop('checked', match.attr('data-require-auth') === '1');
+                                        $('#test-require-varexp').prop('checked', match.attr('data-require-varexp') === '1');
+                                        $('#test-require-key-binding').prop('checked', match.attr('data-require-key-binding') === '1');
+                                    }
+                                });
                                 $('#decrypt-action, #encrypt-action').click(function(){
                                     var operation = $(this).attr('id').split('-')[0]; // 'decrypt' or 'encrypt'
                                     $.post(WWW_DIR_JAVASCRIPT + 'chatsettings/testencryption', {
                                         'op': operation,
                                         'key': $('#encryption-key').val(),
-                                        'val': $('#encrypted-val').val()
+                                        'val': $('#encrypted-val').val(),
+                                        'aad': $('#encrypted-aad').val(),
+                                        'ttl': $('#encrypted-ttl').val(),
+                                        'mode': $('#encrypted-mode').val(),
+                                        'require_auth': $('#test-require-authenticated-encryption').is(':checked') ? 1 : 0,
+                                        'require_varexp': $('#test-require-varexp').is(':checked') ? 1 : 0,
+                                        'require_key_binding': $('#test-require-key-binding').is(':checked') ? 1 : 0
                                     }, function(data){
                                         $('#encrypted-output').val(data);
                                     });

@@ -2,8 +2,8 @@
 
 class erLhcoreClassUpdate
 {
-	const DB_VERSION = 367;
-    const LHC_RELEASE = 505;
+	const DB_VERSION = 368;
+    const LHC_RELEASE = 506;
 
 	public static function doTablesUpdate($definition){
 		$updateInformation = self::getTablesStatus($definition);
