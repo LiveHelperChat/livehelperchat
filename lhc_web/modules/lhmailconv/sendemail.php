@@ -64,7 +64,10 @@ if ($copyRequest) {
 
         if (is_array($copyData)) {
             $item->subject = (string)($copyData['subject'] ?? '');
-            $item->from_name = (string)($copyData['from_name'] ?? '');
+            $item->from_name = '';
+            if ($chat === null || $isEscalate || erLhcoreClassUser::instance()->hasAccessTo('lhchat','chat_see_unhidden_email')) {
+                $item->from_address = '';
+            }
             $item->to_data = (string)($copyData['to_data'] ?? '');
             $item->reply_to_data = (string)($copyData['reply_to_data'] ?? '');
             $item->body = (string)($copyData['body'] ?? '');
@@ -76,10 +79,6 @@ if ($copyRequest) {
 
             if ($currentUser->hasAccessTo('lhmailconv','send_mail_bcc_cc') && isset($copyData['bcc']) && is_array($copyData['bcc'])) {
                 $item->bcc_data = json_encode(array_fill_keys($copyData['bcc'], ''));
-            }
-
-            if (isset($copyData['from_address'])) {
-                $item->from_address = (string)$copyData['from_address'];
             }
         }
     }
@@ -135,7 +134,6 @@ if (ezcInputForm::hasPostData() && $copyRequest === false) {
         // Remember sent content, so operator could reuse it in a new e-mail
         $copyParams = array(
             'subject' => (string)$item->subject,
-            'from_name' => (string)$item->from_name,
             'to_data' => (string)$item->to_data,
             'reply_to_data' => (string)$item->reply_to_data,
             'cc' => array_column($item->cc_data_array, 'email'),
@@ -143,10 +141,6 @@ if (ezcInputForm::hasPostData() && $copyRequest === false) {
             'body' => (string)$item->body,
             'mailbox_front' => (string)$item->mailbox_front,
         );
-
-        if ($chat === null || $isEscalate || erLhcoreClassUser::instance()->hasAccessTo('lhchat','chat_see_unhidden_email')) {
-            $copyParams['from_address'] = (string)$item->from_address;
-        }
 
         try {
             if ($chat instanceof erLhcoreClassModelChat && $chat->id > 0) {
