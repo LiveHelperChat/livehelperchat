@@ -18,7 +18,16 @@
 
 <div class="form-group">
     <label><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('module/fbmessenger','Device');?></label>
-    <input type="text" disabled maxlength="250" class="form-control form-control-sm" name="device_token" value="<?php echo htmlspecialchars($item->device_token)?>" />
+    <?php
+        // The push notification device token is a device identifier, not something an
+        // operator needs in full here. Show only a short prefix so the row stays
+        // recognisable without exposing the whole value to page scraping.
+        $deviceTokenMasked = '';
+        if ($item->device_token !== '') {
+            $deviceTokenMasked = substr($item->device_token, 0, 8) . '...';
+        }
+    ?>
+    <input type="text" disabled maxlength="250" class="form-control form-control-sm" name="device_token" value="<?php echo htmlspecialchars($deviceTokenMasked)?>" />
 </div>
 
 <div class="form-group">
