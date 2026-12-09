@@ -36,10 +36,10 @@ if (isset($_GET['quick_action'])) {
             );
 
             foreach ($directItemActions as $postKey => $column) {
-                if (isset($_POST[$postKey]) && $_POST[$postKey] == 'on') {
+                if (isset($_POST[$postKey]) && in_array($_POST[$postKey], array('check', 'uncheck'), true)) {
                     $q = ezcDbInstance::get()->createUpdateQuery();
                     $conditions = erLhcoreClassModelGenericBotTrItem::getConditions($filterParams['filter'], $q);
-                    $q->update('lh_generic_bot_tr_item')->set($column, 1);
+                    $q->update('lh_generic_bot_tr_item')->set($column, $_POST[$postKey] === 'check' ? 1 : 0);
                     if (!empty($conditions)) {
                         $q->where($conditions);
                     }

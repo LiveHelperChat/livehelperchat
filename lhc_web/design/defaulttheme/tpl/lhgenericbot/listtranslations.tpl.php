@@ -35,4 +35,10 @@
 
 <?php endif; ?>
 
-<a class="btn btn-sm btn-secondary" href="<?php echo erLhcoreClassDesign::baseurl('genericbot/newtrgroup')?>"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('genericbot/list','New')?></a>
+<div class="btn-group" role="group" aria-label="...">
+    <a class="btn btn-sm btn-secondary" href="<?php echo erLhcoreClassDesign::baseurl('genericbot/newtrgroup')?>"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('genericbot/list','New')?></a>
+
+    <?php if (isset($pages)) : ?>
+        <button type="button" onclick="return lhc.revealModal({'title' : '<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/lists/search_panel','Quick actions')?>', 'height':350, backdrop:true, 'url':'<?php echo $pages->serverURL?>?quick_action=1'})" class="btn btn-outline-secondary btn-sm"><span class="material-icons">sync_alt</span><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/lists/search_panel','Quick actions')?></button>
+    <?php endif; ?>
+</div>
