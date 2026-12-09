@@ -135,7 +135,7 @@ if ($Params['user_parameters']['scope'] == 'depbydepgroup') {
         $filter['filter']['disabled'] = 0;
     }
 
-    $items = erLhcoreClassModelUser::getList($filter);
+    $items = erLhcoreClassModelUser::getList(array_merge_recursive(erLhcoreClassGroupUser::getConditionalUserFilter(), $filter));
     foreach ($items as $item) {
         $return[] = array('id' => $item->id, 'name' => $item->name_official, 'nick' => $item->chat_nickname);
     }
@@ -145,9 +145,15 @@ if ($Params['user_parameters']['scope'] == 'depbydepgroup') {
     $userIDS = explode(',',str_replace(',,',',',$search));
     erLhcoreClassChat::validateFilterIn($userIDS);
     if (!empty($userIDS)){
-        $items = erLhcoreClassModelUser::getList(array('sort' => 'name ASC', 'limit' => false, 'filterin' => array('id' => $userIDS)));
-        foreach ($items as $item) {
-            $return[] = array('id' => $item->id, 'name' => $item->name_official);
+        $userFilter = erLhcoreClassGroupUser::getConditionalUserFilter();
+        if (isset($userFilter['filterin']['id'])) {
+            $userIDS = array_values(array_intersect($userIDS, $userFilter['filterin']['id']));
+        }
+        if (!empty($userIDS)) {
+            $items = erLhcoreClassModelUser::getList(array('sort' => 'name ASC', 'limit' => false, 'filterin' => array('id' => $userIDS)));
+            foreach ($items as $item) {
+                $return[] = array('id' => $item->id, 'name' => $item->name_official);
+            }
         }
     }
 } else if ($Params['user_parameters']['scope'] == 'mailbox' || $Params['user_parameters']['scope'] == 'mailboxall') {

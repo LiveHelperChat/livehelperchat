@@ -74,17 +74,29 @@
 
     <?php $dataChatTranslation = !isset($dataChatTranslation) ? erLhcoreClassModelChatConfig::fetch('translation_data')->data_value : $dataChatTranslation; ?>
     <?php include(erLhcoreClassDesign::designtpl('lhchat/chat_tabs/chat_translation_pre.tpl.php')); ?>
-    <?php if ($chat_translation_enabled == true && erLhcoreClassUser::instance()->hasAccessTo('lhtranslation','use')) : 
-
-        // Detect chat language with translation service if it's enabled in automatic translations configuration
-        if (isset($dataChatTranslation['detect_chat_language']) && $dataChatTranslation['detect_chat_language'] == true) {
-            erLhcoreClassTranslate::detectChatLanguage($chat);
-        }
-        
-        ?>
+    <?php if ($chat_translation_enabled == true && erLhcoreClassUser::instance()->hasAccessTo('lhtranslation','use')) : ?>
         <?php
         // This values comes from tab template
-        if ($dataChatTranslation['enable_translations'] && $dataChatTranslation['enable_translations'] == true) : ?>
+        if (isset($dataChatTranslation['enable_translations']) && $dataChatTranslation['enable_translations'] == true) :
+            // Detect chat language with translation service if it's enabled in automatic translations configuration
+            if (isset($dataChatTranslation['detect_chat_language']) && $dataChatTranslation['detect_chat_language'] == true) {
+                try {
+                    erLhcoreClassTranslate::detectChatLanguage($chat);
+                } catch (Exception $e) {
+                    erLhcoreClassLog::write(
+                        $e->getMessage() . "\n" . $e->getTraceAsString(),
+                        ezcLog::SUCCESS_AUDIT,
+                        array(
+                            'source' => 'lhc',
+                            'category' => 'translation',
+                            'line' => $e->getLine(),
+                            'file' => $e->getFile(),
+                            'object_id' => (int) $chat->id
+                        )
+                    );
+                }
+            }
+            ?>
             <div id="main-user-info-translation-<?php echo $chat->id?>">
                 <div class="row">
                     <div class="col-6">

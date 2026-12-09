@@ -20,15 +20,36 @@ class erLhcoreClassTranslateAWS {
             ];
         }
 
-        $awsTranslate = new Aws\Translate\TranslateClient($params);
+        try {
+            $awsTranslate = new Aws\Translate\TranslateClient($params);
 
-        $result = $awsTranslate->translateText([
-            'SourceLanguageCode' => 'auto', // REQUIRED
-            'TargetLanguageCode' => 'de', // REQUIRED
-            'Text' => $text, // REQUIRED
-        ]);
+            $result = $awsTranslate->translateText([
+                'SourceLanguageCode' => 'auto', // REQUIRED
+                'TargetLanguageCode' => 'de', // REQUIRED
+                'Text' => $text, // REQUIRED
+            ]);
 
-        return $result->get('SourceLanguageCode');
+            $languageCode = $result->get('SourceLanguageCode');
+
+            if (empty($languageCode)) {
+                throw new Exception(erTranslationClassLhTranslation::getInstance()->getTranslation('chat/translation','Could not detect language'));
+            }
+
+            return $languageCode;
+        } catch (Exception $e) {
+            erLhcoreClassLog::write(
+                'AWS detectLanguage failed: ' . $e->getMessage(),
+                ezcLog::SUCCESS_AUDIT,
+                array(
+                    'source' => 'lhc',
+                    'category' => 'translation',
+                    'line' => __LINE__,
+                    'file' => __FILE__,
+                    'object_id' => 0
+                )
+            );
+            throw $e;
+        }
     }
 
     public static function translate($paramsExecution, $text, $from, $to)

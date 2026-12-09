@@ -23,13 +23,25 @@ class erLhcoreClassTranslateYandex {
         curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
         curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
         $rsp = curl_exec($ch);
+        $curlError = $rsp === false ? curl_error($ch) : '';
         
         $data = json_decode($rsp, true);
 
         if((isset($data['code']) && ($data['code'] == 200) && (isset($data['lang'])))) {
             return $data['lang'];
         } else {
-            throw new Exception(erTranslationClassLhTranslation::getInstance()->getTranslation('chat/translation','Could not detect language').' - '.$data['code'] . ' ' . $data['message']);
+            erLhcoreClassLog::write(
+                'Yandex detectLanguage failed: ' . ($rsp !== false ? $rsp : $curlError),
+                ezcLog::SUCCESS_AUDIT,
+                array(
+                    'source' => 'lhc',
+                    'category' => 'translation',
+                    'line' => __LINE__,
+                    'file' => __FILE__,
+                    'object_id' => 0
+                )
+            );
+            throw new Exception(erTranslationClassLhTranslation::getInstance()->getTranslation('chat/translation','Could not detect language').' - '.($data['code'] ?? '') . ' ' . ($data['message'] ?? ''));
         }
     }
 

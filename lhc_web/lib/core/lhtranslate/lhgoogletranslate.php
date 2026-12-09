@@ -58,6 +58,18 @@ class erLhcoreClassTranslateGoogle {
             if (isset($data['data']['detections'][0][0]['language'])){
                 return $data['data']['detections'][0][0]['language'];
             };
+
+            erLhcoreClassLog::write(
+                'Google detectLanguage failed: ' . $rsp,
+                ezcLog::SUCCESS_AUDIT,
+                array(
+                    'source' => 'lhc',
+                    'category' => 'translation',
+                    'line' => __LINE__,
+                    'file' => __FILE__,
+                    'object_id' => 0
+                )
+            );
             
             throw new Exception(erTranslationClassLhTranslation::getInstance()->getTranslation('chat/translation','Could not detect language').' - '.$rsp);
         }

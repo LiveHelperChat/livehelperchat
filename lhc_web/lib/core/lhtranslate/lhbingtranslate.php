@@ -44,19 +44,42 @@ class erLhcoreClassTranslateBing {
             curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
             curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
             $rsp = curl_exec($ch);
+            $curlError = $rsp === false ? curl_error($ch) : '';
             $data = json_decode($rsp, true);
                         
             $languageCode = '';
 
             if (isset($data['error']['message'])) {
+                erLhcoreClassLog::write(
+                    'Bing detectLanguage failed: ' . $rsp,
+                    ezcLog::SUCCESS_AUDIT,
+                    array(
+                        'source' => 'lhc',
+                        'category' => 'translation',
+                        'line' => __LINE__,
+                        'file' => __FILE__,
+                        'object_id' => 0
+                    )
+                );
                 throw new Exception($data['error']['message']);
             }
 
-            if(array_key_exists('language', $data[0]) && $data[0]['language'] != ''){
+            if (isset($data[0]) && is_array($data[0]) && array_key_exists('language', $data[0]) && $data[0]['language'] != '') {
                 $languageCode = $data[0]['language'];
             }
 
-            if ($languageCode == ''){
+            if ($languageCode == '') {
+                erLhcoreClassLog::write(
+                    'Bing detectLanguage failed: ' . ($rsp !== false ? $rsp : $curlError),
+                    ezcLog::SUCCESS_AUDIT,
+                    array(
+                        'source' => 'lhc',
+                        'category' => 'translation',
+                        'line' => __LINE__,
+                        'file' => __FILE__,
+                        'object_id' => 0
+                    )
+                );
                 throw new Exception(erTranslationClassLhTranslation::getInstance()->getTranslation('chat/translation','Could not detect a language'));
             }
             

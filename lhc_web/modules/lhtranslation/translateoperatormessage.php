@@ -11,6 +11,11 @@ if ( erLhcoreClassChat::hasAccessToRead($chat) && erLhcoreClassChat::hasAccessTo
         exit;
     }
 
+    if (!erLhcoreClassTranslate::isEnabled()) {
+        echo json_encode(array('error' => true, 'msg' => erTranslationClassLhTranslation::getInstance()->getTranslation('chat/translation','Translation service is not enabled')));
+        exit;
+    }
+
     if ($_POST['msg'] != '') {
         try {
             $translatedMessage = erLhcoreClassTranslate::translateTo( preg_replace('#\[translation\](.*?)\[/translation\]#is', '',$_POST['msg']), ($chat->chat_locale_to != '' ? $chat->chat_locale_to : substr(erLhcoreClassSystem::instance()->Language, 0, 2)), $chat->chat_locale);

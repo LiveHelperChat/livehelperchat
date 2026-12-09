@@ -35,6 +35,10 @@ class erLhcoreClassTranslate
      */
     public static function setChatLanguages(erLhcoreClassModelChat $chat, $visitorLanguage, $operatorLanguage, $params = array())
     {
+        if (!self::isEnabled()) {
+            throw new Exception(erTranslationClassLhTranslation::getInstance()->getTranslation('chat/translation', 'Translation service is not enabled'));
+        }
+
         $originalLanguages = array(
             'chat_locale' => $chat->chat_locale,
             'chat_locale_to' => $chat->chat_locale_to
@@ -92,6 +96,10 @@ class erLhcoreClassTranslate
      */
     public static function detectChatLanguage(erLhcoreClassModelChat $chat)
     {
+        if (!self::isEnabled()) {
+            return null;
+        }
+
         $chatVariables = $chat->chat_variables_array;
 
         if (!is_array($chatVariables)) {
@@ -210,7 +218,7 @@ class erLhcoreClassTranslate
             $translationData = $translationConfig->data;
         }
 
-        if (isset($translationData['translation_handler'])) {
+        if (isset($translationData['enable_translations']) && $translationData['enable_translations'] == true && isset($translationData['translation_handler'])) {
 
             if ($translationData['translation_handler'] == 'bing') {
 
@@ -531,6 +539,15 @@ class erLhcoreClassTranslate
         }
 
         return $config;
+    }
+
+    /**
+     * Checks if translation service is enabled in general
+     */
+    public static function isEnabled()
+    {
+        $translationData = self::getTranslationConfig();
+        return isset($translationData['enable_translations']) && $translationData['enable_translations'] == true;
     }
 
     /**
@@ -988,7 +1005,7 @@ class erLhcoreClassTranslate
             $translationData = $translationConfig->data;
         }
 
-        if (isset($translationData['translation_handler'])) {
+        if (isset($translationData['enable_translations']) && $translationData['enable_translations'] == true && isset($translationData['translation_handler'])) {
             if ($translationData['translation_handler'] == 'bing') {
 
                 $response = erLhcoreClassChatEventDispatcher::getInstance()->dispatch('translation.get_bing_token', array(
@@ -1041,6 +1058,10 @@ class erLhcoreClassTranslate
         } else {
             $translationConfig = erLhcoreClassModelChatConfig::fetch('translation_data');
             $translationData = $translationConfig->data;
+        }
+
+        if (!isset($translationData['enable_translations']) || $translationData['enable_translations'] != true) {
+            return $text;
         }
 
         if (isset($translationData['translation_handler'])) {
@@ -1302,7 +1323,7 @@ class erLhcoreClassTranslate
     {
         try {
 
-            if (empty($msg->msg)) {
+            if (empty($msg->msg) || !self::isEnabled()) {
                 return;
             }
 
@@ -1360,7 +1381,7 @@ class erLhcoreClassTranslate
     {
         try {
 
-            if (empty($msg->msg)) {
+            if (empty($msg->msg) || !self::isEnabled()) {
                 return;
             }
 
@@ -1406,11 +1427,29 @@ class erLhcoreClassTranslate
 
     public static function translateBotMessage(erLhcoreClassModelChat $chat, erLhcoreClassModelmsg &$msg, erLhcoreClassModelGenericBotTrGroup $translationGroup)
     {
+        if (!self::isEnabled()) {
+            return;
+        }
+
         $translationGroupConfiguration = $translationGroup->configuration_array;
 
         // Detect chat language with translation service instead of relying on chat locale
         if (!empty($translationGroupConfiguration['detect_chat_language'])) {
-            self::detectChatLanguage($chat);
+            try {
+                self::detectChatLanguage($chat);
+            } catch (Exception $e) {
+                erLhcoreClassLog::write(
+                    $e->getMessage() . "\n" . $e->getTraceAsString(),
+                    ezcLog::SUCCESS_AUDIT,
+                    array(
+                        'source' => 'lhc',
+                        'category' => 'translation',
+                        'line' => $e->getLine(),
+                        'file' => $e->getFile(),
+                        'object_id' => (int) $chat->id
+                    )
+                );
+            }
         }
 
         $supportedLanguages = self::getSupportedLanguages(true);

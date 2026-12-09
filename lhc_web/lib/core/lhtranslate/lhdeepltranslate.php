@@ -25,8 +25,23 @@ class erLhcoreClassTranslateDeepL {
             throw new Exception(erTranslationClassLhTranslation::getInstance()->getTranslation('chat/translation','Missing DeepL API key'));
         }
         try{
-            return self::getTranslator($apiKey)->translateText($text, null, 'en-US')->detectedSourceLang;
-        } catch (DeepL\DeepLException $e){
+            $languageCode = self::getTranslator($apiKey)->translateText($text, null, 'en-US')->detectedSourceLang;
+            if (empty($languageCode)) {
+                throw new Exception(erTranslationClassLhTranslation::getInstance()->getTranslation('chat/translation','Could not detect language'));
+            }
+            return $languageCode;
+        } catch (Exception $e){
+            erLhcoreClassLog::write(
+                'DeepL detectLanguage failed: ' . $e->getMessage(),
+                ezcLog::SUCCESS_AUDIT,
+                array(
+                    'source' => 'lhc',
+                    'category' => 'translation',
+                    'line' => __LINE__,
+                    'file' => __FILE__,
+                    'object_id' => 0
+                )
+            );
             throw new Exception(erTranslationClassLhTranslation::getInstance()->getTranslation('chat/translation','Could not detect language'));
         }
     }

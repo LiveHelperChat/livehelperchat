@@ -11,6 +11,10 @@ if (erLhcoreClassChat::hasAccessToRead($chat) && erLhcoreClassChat::hasAccessToW
             throw new Exception('Invalid CSRF token!');
         }
 
+        if (!erLhcoreClassTranslate::isEnabled()) {
+            throw new Exception(erTranslationClassLhTranslation::getInstance()->getTranslation('chat/translation', 'Translation service is not enabled'));
+        }
+
         $msg = erLhcoreClassModelmsg::fetch($Params['user_parameters']['msg_id']);
         $msg->msg = preg_replace('#\[translation\](.*?)\[/translation\]#is', '', $msg->msg);
 

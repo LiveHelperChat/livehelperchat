@@ -53,16 +53,20 @@ class erLhcoreClassGroupUser{
        $groups = erLhcoreClassGroupRole::getGroupsAccessedByUser($user)['groups'];
 
        if ($groupsLimit === true) {
-           return array('filterin' => array($column => $groups));
+           return array('filterin' => array($column => empty($groups) ? [-1] : $groups));
        }
 
        if ($groupsLimit === false && !erLhcoreClassRole::hasAccessTo($userID, 'lhuser', 'see_all_group_users') === true) {
            return array('filterin' => array($column => [$userID]));
        }
 
-       $userID = erLhcoreClassModelGroupUser::getCount(array('filterin' => array('group_id' => $groups)), '', false, '`user_id`', false, true, true);
+       if (empty($groups)) {
+           return array('filterin' => array($column => [$userID]));
+       }
 
-       return array('filterin' => array($column => $userID));
+       $userIDs = erLhcoreClassModelGroupUser::getCount(array('filterin' => array('group_id' => $groups)), '', false, '`user_id`', false, true, true);
+
+       return array('filterin' => array($column => empty($userIDs) ? [$userID] : $userIDs));
    }
 
 

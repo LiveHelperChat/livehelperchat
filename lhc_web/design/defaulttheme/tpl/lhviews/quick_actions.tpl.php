@@ -37,7 +37,7 @@ $appendPrintExportURL = '';
                                 'display_name'   => function($item){return $item->name_official . ($item->chat_nickname != '' ? ' | '.$item->chat_nickname : '');},
                                 'size' => 10,
                                 'list_function'  => 'erLhcoreClassModelUser::getUserList',
-                                'list_function_params'  => array('limit' => 50, 'filter' => array('disabled' => 0))
+                                'list_function_params'  => array_merge(erLhcoreClassGroupUser::getConditionalUserFilter(), array('limit' => 50, 'filter' => array('disabled' => 0)))
                             )); ?>
                         </div>
                     </div>
