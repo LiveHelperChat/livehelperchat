@@ -445,6 +445,7 @@
                     <div class="form-group" ng-non-bindable>
                         <label><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/startchatformsettings','Encryption key, min length 40');?></label>
                         <input class="form-control" type="text" id="encryption-key" name="CustomFieldsEncryption" value="<?php (isset($start_chat_data['custom_fields_encryption'])) ? print htmlspecialchars($start_chat_data['custom_fields_encryption']) : ''?>" />
+                        <label class="mt-2 small"><input type="checkbox" value="on" id="custom-fields-require-auth-enc" name="CustomFieldsRequireAuthEnc" <?php (isset($start_chat_data['custom_fields_require_auth_enc']) && $start_chat_data['custom_fields_require_auth_enc'] == true) ? print 'checked="checked"' : ''?> /> <?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/startchatformsettings','Require AES-256-GCM (v2) for custom/legacy encrypted fields');?></label>
                     </div>
                 </div>
                 <div class="col-8">
@@ -488,7 +489,7 @@
                             <input type="text" readonly="readonly" id="encrypted-output" class="form-control bg-light" placeholder="<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/startchatformsettings','Result');?>..." aria-describedby="basic-addon2">
                         </div>
                         <div class="small text-muted">
-                            <label class="me-3"><input type="checkbox" id="test-require-authenticated-encryption" /> <?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/startchatformsettings','Test: Require AES-256-GCM (v2)');?></label>
+                            <label class="me-3"><input type="checkbox" id="test-require-authenticated-encryption" <?php (isset($start_chat_data['custom_fields_require_auth_enc']) && $start_chat_data['custom_fields_require_auth_enc'] == true) ? print 'checked="checked"' : ''?> /> <?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/startchatformsettings','Test: Require AES-256-GCM (v2)');?></label>
                             <label class="me-3"><input type="checkbox" id="test-require-varexp" /> <?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/startchatformsettings','Test: Require __varex');?></label>
                             <label><input type="checkbox" id="test-require-key-binding" /> <?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/startchatformsettings','Test: Require key binding');?></label>
                         </div>

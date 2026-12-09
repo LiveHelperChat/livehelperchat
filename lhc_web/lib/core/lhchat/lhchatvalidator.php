@@ -1980,7 +1980,9 @@ class erLhcoreClassChatValidator {
             throw new Exception('Encryption key is not configured');
         }
 
-        $requireAuthEnc = isset($options['require_authenticated_encryption']) && $options['require_authenticated_encryption'] == true;
+        $requireAuthEnc = array_key_exists('require_authenticated_encryption', $options)
+            ? ($options['require_authenticated_encryption'] == true)
+            : (isset($startData['custom_fields_require_auth_enc']) && $startData['custom_fields_require_auth_enc'] == true);
         $requireVarExp = isset($options['require_varexp']) && $options['require_varexp'] == true;
         $requireKeyBinding = isset($options['require_key_binding']) && $options['require_key_binding'] == true;
         $allowLegacy = !$requireAuthEnc && !$requireKeyBinding;

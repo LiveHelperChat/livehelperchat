@@ -843,6 +843,9 @@ class erLhcoreClassAdminChatValidatorHelper {
 	        'CustomFieldsEncryption' => new ezcInputFormDefinitionElement(
 	            ezcInputFormDefinitionElement::OPTIONAL, 'unsafe_raw'
 	        ),
+	        'CustomFieldsRequireAuthEnc' => new ezcInputFormDefinitionElement(
+	            ezcInputFormDefinitionElement::OPTIONAL, 'boolean'
+	        ),
             'pre_conditions' => new ezcInputFormDefinitionElement(
 	            ezcInputFormDefinitionElement::OPTIONAL, 'unsafe_raw'
 	        ),
@@ -1119,6 +1122,12 @@ class erLhcoreClassAdminChatValidatorHelper {
 	        }
 	    } else {
 	        $data['custom_fields_encryption'] = '';
+	    }
+
+	    if ( $form->hasValidData( 'CustomFieldsRequireAuthEnc' ) && $form->CustomFieldsRequireAuthEnc == true ) {
+	        $data['custom_fields_require_auth_enc'] = true;
+	    } else {
+	        $data['custom_fields_require_auth_enc'] = false;
 	    }
 
 	    // Name offline
