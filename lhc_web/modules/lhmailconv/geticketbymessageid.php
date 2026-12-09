@@ -42,7 +42,10 @@ $message = erLhcoreClassModelMailconvMessage::findOne(array('filter' => array('m
 // Message record is created first
 // We have to check was conversation assigned to a message already
 if ($message instanceof erLhcoreClassModelMailconvMessage && $message->conversation_id > 0) {
-    $template = "<a target=\"_blank\" href=\"". erLhcoreClassDesign::baseurl('front/default') . '/(mid)/' . $message->conversation_id ."/#!#chat-id-mc" . $message->conversation_id ."\"><span class='material-icons'>open_in_new</span>". $message->conversation_id . "</a>";
+    $ticketUrl = erLhcoreClassDesign::baseurl('front/default') . '/(mid)/' . $message->conversation_id . '/#!#chat-id-mc' . $message->conversation_id;
+    $copyTicketUrl = htmlspecialchars(erLhcoreClassSystem::getHost() . $ticketUrl, ENT_QUOTES);
+    $copiedText = htmlspecialchars(erTranslationClassLhTranslation::getInstance()->getTranslation('module/mailconvmb','Copied'), ENT_QUOTES);
+    $template = "<a target=\"_blank\" href=\"" . $ticketUrl . "\"><span class='material-icons'>open_in_new</span>" . $message->conversation_id . "</a><button data-bs-title=\"" . $copiedText . "\" class=\"ms-1 btn btn-xs btn-link text-muted py-0\" data-copy=\"" . $copyTicketUrl . "\" onclick=\"lhinst.copyContent($(this))\" type=\"button\"><i class=\"material-icons me-0\">content_copy</i></button>";
     echo json_encode(array('found' => true, 'conversation' => $template));
 } else {
 
@@ -85,7 +88,10 @@ if ($message instanceof erLhcoreClassModelMailconvMessage && $message->conversat
         }
     }
 
-    $link = "<a target=\"_blank\" href=\"". erLhcoreClassDesign::baseurl('mailconv/conversations') . '/(message_id)/' . rawurldecode($messageId) . "/(mailbox_ids)/" . rawurldecode($mailboxId) ."\"><span class='material-icons'>open_in_new</span>Search query</a>";
+    $searchUrl = erLhcoreClassDesign::baseurl('mailconv/conversations') . '/(message_id)/' . rawurldecode($messageId) . '/(mailbox_ids)/' . rawurldecode($mailboxId);
+    $copySearchUrl = htmlspecialchars(erLhcoreClassSystem::getHost() . $searchUrl, ENT_QUOTES);
+    $copiedText = htmlspecialchars(erTranslationClassLhTranslation::getInstance()->getTranslation('module/mailconvmb','Copied'), ENT_QUOTES);
+    $link = "<a target=\"_blank\" href=\"" . htmlspecialchars($searchUrl, ENT_QUOTES) . "\"><span class='material-icons'>open_in_new</span>" . erTranslationClassLhTranslation::getInstance()->getTranslation('module/mailconvrt','Search query') . "</a><button data-bs-title=\"" . $copiedText . "\" class=\"ms-1 btn btn-xs btn-link text-muted py-0\" data-copy=\"" . $copySearchUrl . "\" onclick=\"lhinst.copyContent($(this))\" type=\"button\"><i class=\"material-icons me-0\">content_copy</i></button>";
 
     $template = erTranslationClassLhTranslation::getInstance()->getTranslation('module/mailconvrt','Working') . '. ' . $link . '. ' . $subStatus;
 
