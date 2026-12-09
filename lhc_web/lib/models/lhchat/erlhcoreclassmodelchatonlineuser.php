@@ -1066,9 +1066,10 @@ class erLhcoreClassModelChatOnlineUser
                 } else {
                     $decodedOnAttr = json_decode($_POST['onattr'], true);
                     if (is_array($decodedOnAttr)) {
-                        if (isset($decodedOnAttr['username']) && !erLhcoreClassChatValidator::isVisitorNickAllowed((int)$item->dep_id)) {
-                            unset($decodedOnAttr['username']);
-                        }
+                        $decodedOnAttr = erLhcoreClassChatValidator::sanitizeUntrustedOnlineAttr(
+                            $decodedOnAttr,
+                            erLhcoreClassChatValidator::isVisitorNickAllowed((int)$item->dep_id)
+                        );
                         $encodedOnAttr = json_encode($decodedOnAttr);
                         if ($item->online_attr != $encodedOnAttr) {
                             $item->online_attr = $encodedOnAttr;
@@ -1091,8 +1092,8 @@ class erLhcoreClassModelChatOnlineUser
 
                 if (isset($_GET['onattr']) && is_array($_GET['onattr']) && !(empty($_GET['onattr']))) {
                     $onlineAttr = $_GET['onattr'];
-                    if ($visitorNickAllowed === false && isset($onlineAttr['username'])) {
-                        unset($onlineAttr['username']);
+                    if (!(isset($paramsHandle['rest_api']) && $paramsHandle['rest_api'] === true)) {
+                        $onlineAttr = erLhcoreClassChatValidator::sanitizeUntrustedOnlineAttr($onlineAttr, $visitorNickAllowed);
                     }
                 }
 
@@ -1105,14 +1106,27 @@ class erLhcoreClassModelChatOnlineUser
                         if (isset($_GET['jsvar'][$jsVar->id]) && !empty($_GET['jsvar'][$jsVar->id])) {
 
                             $val = $_GET['jsvar'][$jsVar->id];
+                            $secure = false;
+                            $decryptFailed = false;
                             if ($jsVar->type == 0) {
                                 $val = (string)$val;
                             } elseif ($jsVar->type == 1) {
                                 $val = (int)$val;
                             } elseif ($jsVar->type == 2) {
                                 $val = (float)$val;
+                            } elseif ($jsVar->type == 3) {
+                                try {
+                                    $chatContext = new stdClass();
+                                    $chatContext->dep_id = $item->dep_id;
+                                    $val = erLhcoreClassChatValidator::decryptAdditionalField($val, $chatContext);
+                                    $secure = true;
+                                } catch (Exception $e) {
+                                    $decryptFailed = true;
+                                }
                             }
-                            $onlineAttr[$jsVar->var_identifier] =  array('h' => false, 'identifier' => $jsVar->var_identifier, 'key' => $jsVar->var_name, 'value' => $val);
+                            if ($decryptFailed === false) {
+                                $onlineAttr[$jsVar->var_identifier] = array('h' => false, 'secure' => $secure, 'identifier' => $jsVar->var_identifier, 'key' => $jsVar->var_name, 'value' => $val);
+                            }
                         }
                     }
                 }
@@ -1130,12 +1144,14 @@ class erLhcoreClassModelChatOnlineUser
                     foreach ( $_GET['name'] as $key => $name_item ) {
 
                         $valueStore = isset($valuesArray[$key]) ? trim($valuesArray[$key]) : '';
+                        $secure = false;
 
                         if (isset($_GET['encattr'][$key]) && $_GET['encattr'][$key] == 't' && $valueStore != '') {
                             try {
                                 $chat = new stdClass();
                                 $chat->dep_id = $item->dep_id;
                                 $valueStore = erLhcoreClassChatValidator::decryptAdditionalField($valueStore, $chat);
+                                $secure = true;
                             } catch (Exception $e) {
                                 $valueStore = $e->getMessage();
                             }
@@ -1144,6 +1160,7 @@ class erLhcoreClassModelChatOnlineUser
                         $onlineAttr[$name_item] = array (
                             'key' => $name_item,
                             'value' => $valueStore,
+                            'secure' => $secure,
                             'h' => (isset($_GET['type'][$key]) && $_GET['type'][$key] == 'hidden' ? true : false),
                         );
                     }

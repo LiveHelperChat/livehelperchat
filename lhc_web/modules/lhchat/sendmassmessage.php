@@ -263,14 +263,9 @@ if (isset($_POST['receivesNotification'])) {
 
                     erLhcoreClassModelChat::detectLocation($chat, $visitor->vid);
 
-                    $attributesSystem = $onlineAttrSystem;
-                    foreach ($visitor->additional_data_array as $keyItem => $additionalItem) {
-                        $attributesSystem[$additionalItem['identifier']] = $additionalItem['value'];
-                    }
-
                     $chat->saveThis();
 
-                    erLhcoreClassChatValidator::validateJSVarsChat($chat, $attributesSystem);
+                    erLhcoreClassChatValidator::copyVisitorJSVarsToChat($visitor, $chat);
 
                     $chatPast = $chat;
                     // Set new chat id
