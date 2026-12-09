@@ -15,14 +15,14 @@ if (isset($_POST['Save_bot']) || isset($_POST['Update_bot']))
         exit;
     }
 
-    $Errors = erLhcoreClassGenericBot::validateBot($bot);
+    $Errors = \LiveHelperChat\Helpers\Bot\Validator::validateBot($bot);
 
     if (count($Errors) == 0)
     {
         erLhcoreClassGenericBot::setAuditTrail($bot, $currentUser->getUserID());
         $bot->saveThis();
 
-        $userPhotoErrors = erLhcoreClassGenericBot::validateBotPhoto($bot);
+        $userPhotoErrors = \LiveHelperChat\Helpers\Bot\Validator::validateBotPhoto($bot);
 
         if ($userPhotoErrors !== false && count($userPhotoErrors) == 0) {
             $bot->saveThis();

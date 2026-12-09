@@ -212,30 +212,42 @@
                         </select>
                     </div>
 
-                    <div ng-if="param.authorization == 'basicauth'">
+                    <div ng-if="param.authorization == 'basicauth' || param.authorization == 'NTLMauth'">
                         <div class="row">
                             <div class="col-6">
+                                <label><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('genericbot/restapi','Username')?></label>
                                 <input type="text" autocomplete="new-password" class="form-control form-control-sm" ng-model="param.auth_username" placeholder="Username">
                             </div>
                             <div class="col-6">
-                                <input type="password" autocomplete="new-password" class="form-control form-control-sm" ng-model="param.auth_password" placeholder="Password">
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <div ng-if="param.authorization == 'NTLMauth'">
-                        <div class="row">
-                            <div class="col-6">
-                                <input type="text" autocomplete="new-password" class="form-control form-control-sm" ng-model="param.auth_username" placeholder="Username">
-                            </div>
-                            <div class="col-6">
-                                <input type="password" autocomplete="new-password" class="form-control form-control-sm" ng-model="param.auth_password" placeholder="Password">
+                                <label>
+                                    <?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('genericbot/restapi','Password')?>
+                                    <span class="badge bg-success ms-1" ng-if="param.has_auth_password && !param.clear_auth_password"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('genericbot/restapi','Configured')?></span>
+                                </label>
+                                <input type="password" autocomplete="new-password" class="form-control form-control-sm" ng-model="param.auth_password" ng-disabled="param.clear_auth_password" ng-attr-placeholder="{{param.has_auth_password ? '********' : 'Password'}}">
+                                <div class="form-check mt-1" ng-if="param.has_auth_password">
+                                    <label class="form-check-label small text-muted">
+                                        <input class="form-check-input" type="checkbox" ng-model="param.clear_auth_password" ng-change="lhcrestapi.toggleClearAuth(param, 'auth_password')">
+                                        <?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('genericbot/restapi','Clear stored password')?>
+                                    </label>
+                                </div>
+                                <small class="text-muted" ng-if="param.has_auth_password && !param.clear_auth_password"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('genericbot/restapi','Leave blank to keep current value.')?></small>
                             </div>
                         </div>
                     </div>
 
                     <div ng-if="param.authorization == 'bearer'">
-                        <input type="text" class="form-control form-control-sm" ng-model="param.auth_bearer" placeholder="Token">
+                        <label>
+                            <?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('genericbot/restapi','Token')?>
+                            <span class="badge bg-success ms-1" ng-if="param.has_auth_bearer && !param.clear_auth_bearer"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('genericbot/restapi','Configured')?></span>
+                        </label>
+                        <input type="password" autocomplete="new-password" class="form-control form-control-sm" ng-model="param.auth_bearer" ng-disabled="param.clear_auth_bearer" ng-attr-placeholder="{{param.has_auth_bearer ? '********' : 'Token'}}">
+                        <div class="form-check mt-1" ng-if="param.has_auth_bearer">
+                            <label class="form-check-label small text-muted">
+                                <input class="form-check-input" type="checkbox" ng-model="param.clear_auth_bearer" ng-change="lhcrestapi.toggleClearAuth(param, 'auth_bearer')">
+                                <?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('genericbot/restapi','Clear stored token')?>
+                            </label>
+                        </div>
+                        <small class="text-muted" ng-if="param.has_auth_bearer && !param.clear_auth_bearer"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('genericbot/restapi','Leave blank to keep current value.')?></small>
                     </div>
 
                     <div ng-if="param.authorization == 'apikey'">
@@ -251,11 +263,23 @@
                             </div>
 
                             <div class="col-6">
+                                <label><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('genericbot/restapi','Key')?></label>
                                 <input type="text" autocomplete="new-password" class="form-control form-control-sm" ng-model="param.auth_api_key_name" placeholder="Key">
                             </div>
 
                             <div class="col-6">
-                                <input type="password" autocomplete="new-password" class="form-control form-control-sm" ng-model="param.auth_api_key_key" placeholder="API Key">
+                                <label>
+                                    <?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('genericbot/restapi','API Key')?>
+                                    <span class="badge bg-success ms-1" ng-if="param.has_auth_api_key_key && !param.clear_auth_api_key_key"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('genericbot/restapi','Configured')?></span>
+                                </label>
+                                <input type="password" autocomplete="new-password" class="form-control form-control-sm" ng-model="param.auth_api_key_key" ng-disabled="param.clear_auth_api_key_key" ng-attr-placeholder="{{param.has_auth_api_key_key ? '********' : 'API Key'}}">
+                                <div class="form-check mt-1" ng-if="param.has_auth_api_key_key">
+                                    <label class="form-check-label small text-muted">
+                                        <input class="form-check-input" type="checkbox" ng-model="param.clear_auth_api_key_key" ng-change="lhcrestapi.toggleClearAuth(param, 'auth_api_key_key')">
+                                        <?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('genericbot/restapi','Clear stored API key')?>
+                                    </label>
+                                </div>
+                                <small class="text-muted" ng-if="param.has_auth_api_key_key && !param.clear_auth_api_key_key"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('genericbot/restapi','Leave blank to keep current value.')?></small>
                             </div>
                         </div>
                     </div>

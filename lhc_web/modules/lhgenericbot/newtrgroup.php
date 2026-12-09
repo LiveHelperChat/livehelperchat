@@ -19,14 +19,14 @@ if (isset($_POST['Save_bot']) || isset($_POST['Update_bot']))
         exit;
     }
 
-    $Errors = erLhcoreClassGenericBot::validateBotTranslationGroup($botTranslationGroup);
+    $Errors = \LiveHelperChat\Helpers\Bot\Validator::validateBotTranslationGroup($botTranslationGroup);
 
     if (count($Errors) == 0)
     {
         erLhcoreClassGenericBot::setAuditTrail($botTranslationGroup, $currentUser->getUserID());
         $botTranslationGroup->saveThis();
 
-        $userPhotoErrors = erLhcoreClassGenericBot::validateBotPhoto($botTranslationGroup);
+        $userPhotoErrors = \LiveHelperChat\Helpers\Bot\Validator::validateBotPhoto($botTranslationGroup);
 
         if ($userPhotoErrors !== false && count($userPhotoErrors) == 0) {
             $botTranslationGroup->saveThis();

@@ -16,7 +16,7 @@ if (isset($_POST['Save_bot']) || isset($_POST['Update_bot']))
         exit;
     }
 
-    $Errors = erLhcoreClassGenericBot::validateBotRestAPI($botRestAPI);
+    $Errors = \LiveHelperChat\Helpers\Bot\Validator::validateBotRestAPI($botRestAPI);
 
     if (count($Errors) == 0)
     {

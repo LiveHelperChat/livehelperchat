@@ -32,12 +32,12 @@ try
         exit;
     }
 
-    $Errors = erLhcoreClassGenericBot::validateBot($bot, array('payload_data' => $requestBody));
+    $Errors = \LiveHelperChat\Helpers\Bot\Validator::validateBot($bot, array('payload_data' => $requestBody));
 
     if (count($Errors) == 0) {
         $bot->saveThis();
 
-        $userPhotoErrors = erLhcoreClassGenericBot::validateBotPhotoPayload($bot, array('payload' => $requestBody));
+        $userPhotoErrors = \LiveHelperChat\Helpers\Bot\Validator::validateBotPhotoPayload($bot, array('payload' => $requestBody));
 
         if ($userPhotoErrors !== false && count($userPhotoErrors) == 0) {
             $bot->saveThis();

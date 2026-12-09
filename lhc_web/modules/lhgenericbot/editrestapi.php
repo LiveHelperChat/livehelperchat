@@ -29,7 +29,9 @@ if (isset($_POST['Update_bot']) || isset($_POST['Save_bot'])  )
         exit;
     }
 
-    $Errors = erLhcoreClassGenericBot::validateBotRestAPI($botRestAPI);
+    $storedParameters = isset($botRestAPI->configuration_array['parameters']) ? $botRestAPI->configuration_array['parameters'] : array();
+
+    $Errors = \LiveHelperChat\Helpers\Bot\Validator::validateBotRestAPI($botRestAPI);
 
     if (count($Errors) == 0)
     {
@@ -45,6 +47,7 @@ if (isset($_POST['Update_bot']) || isset($_POST['Save_bot'])  )
 
     }  else {
         $tpl->set('errors',$Errors);
+        $tpl->set('stored_rest_api_parameters', $storedParameters);
     }
 }
 

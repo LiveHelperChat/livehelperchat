@@ -37,9 +37,18 @@ lhcAppControllers.controller('BotRestAPIParameters',['$scope','$http','$location
         while (that.parameters.some(function(item) { return item.id == id; })) {
             id += '1';
         }
+        if (!clone.cloned_from_id && (param.has_auth_password || param.has_auth_bearer || param.has_auth_api_key_key)) {
+            clone.cloned_from_id = param.id;
+        }
         clone.id = id;
         that.parameters.push(clone);
         this.activeParam = id;
+    };
+
+    this.toggleClearAuth = function(param, field) {
+        if (param['clear_' + field]) {
+            param[field] = '';
+        }
     };
 
     this.addParam = function (params) {

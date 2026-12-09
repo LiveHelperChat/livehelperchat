@@ -15,7 +15,7 @@ if (isset($_POST['Save_bot']) || isset($_POST['Update_bot']))
         exit;
     }
 
-    $Errors = erLhcoreClassGenericBot::validateBotCommand($command);
+    $Errors = \LiveHelperChat\Helpers\Bot\Validator::validateBotCommand($command);
 
     if (count($Errors) == 0)
     {

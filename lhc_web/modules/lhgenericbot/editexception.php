@@ -32,7 +32,7 @@ if (isset($_POST['Update_bot']) || isset($_POST['Save_bot'])  )
         exit;
     }
 
-    $Errors = erLhcoreClassGenericBot::validateBotException($botException);
+    $Errors = \LiveHelperChat\Helpers\Bot\Validator::validateBotException($botException);
 
     if (count($Errors) == 0)
     {

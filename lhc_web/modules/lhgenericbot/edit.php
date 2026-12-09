@@ -36,9 +36,9 @@ if (isset($_POST['Update_bot']) || isset($_POST['Save_bot'])  )
         exit;
     }
 
-    $Errors = erLhcoreClassGenericBot::validateBot($bot);
+    $Errors = \LiveHelperChat\Helpers\Bot\Validator::validateBot($bot);
 
-    $userPhotoErrors = erLhcoreClassGenericBot::validateBotPhoto($bot);
+    $userPhotoErrors = \LiveHelperChat\Helpers\Bot\Validator::validateBotPhoto($bot);
 
     if ($userPhotoErrors !== false) {
         $Errors = array_merge($Errors, $userPhotoErrors);
