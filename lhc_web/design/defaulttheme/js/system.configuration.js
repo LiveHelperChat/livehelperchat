@@ -13,7 +13,7 @@
         function resetElementsVisibility() {
             // Reset visibility for all elements
             document.querySelectorAll('#system-tabs .tab-content li').forEach(item => {
-                item.style.display = '';
+                item.style.display = item.classList.contains('search-only-item') ? 'none' : '';
             });
 
             // Reset visibility for all UL elements
