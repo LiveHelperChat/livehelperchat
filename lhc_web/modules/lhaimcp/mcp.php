@@ -53,25 +53,7 @@ $McpAllowedHosts = !empty($McpOptions->data['allowed_hosts'])
     ? array_values(array_filter(array_map('trim', (array)$McpOptions->data['allowed_hosts'])))
     : array();
 
-$McpInstructions = 'Live Helper Chat administration tools. Use `get_user_id_by_email` to find an operator user ID '
-    . 'by email, `get_user_id_by_username` to find it by username, '
-    . '`get_url_permissions` to find what module/function a given back office URL requires, '
-    . '`get_user_permissions` to see what a specific operator '
-    . 'is allowed to do (including which departments he can access in read/write mode), '
-    . '`explain_chat_access` to answer questions like "why user with id X cannot open chat Y" and '
-    . '`check_user_object_access` to diagnose object editing (department, user, chat, ...). '
-    . 'For chats nobody picked up use `explain_chat_auto_assign` ("would chat X be auto assigned?", '
-    . '"why was example@example.com not auto assigned to chat X") and `get_department_auto_assign_settings` to inspect '
-    . 'the auto assignment configuration of a department and its operators. '
-    . 'For numbers use the read only, installation wide statistics tools: `count_chats` ("how many chats were there in the '
-    . 'past 24 hours", counts per department/operator/status or per day), `get_chat_statistics` (chat volume and message '
-    . 'counters of a window), `get_chat_activity` (time series per hour/day/week/month/weekday) and `get_chat_performance` '
-    . '(wait and response times). `get_last_chats` is the follow up - it answers "give me the last chat ids of this '
-    . 'visitor" with at most five chats, each as a chat id and a date, ordered by chat id: newest first by default, '
-    . 'oldest first with `sort` = `oldest`; it also returns a `list_url` which opens the back office chat list '
-    . 'with the same filters and ordering, so the reported chats can be verified manually. They take the same raw `filters` map, the data '
-    . 'tools also accept a `nick`, and `get_chat_filter_fields` lists the accepted operators, the filterable fields and '
-    . 'the time window shorthands.';
+$McpInstructions = \LiveHelperChat\Mcp\ServerFactory::defaultInstructions();
 
 // ---------------------------------------------------------------------------
 // Early exits - these happen before the SDK is involved, so they answer plain JSON
@@ -140,6 +122,9 @@ if (!$headerValid && !$queryValid) {
 // ---------------------------------------------------------------------------
 // Hand the request over to the SDK
 // ---------------------------------------------------------------------------
+
+// Enforce a 10-second SQL statement timeout for all MCP tool queries.
+\LiveHelperChat\Mcp\ServerFactory::applyQueryTimeout(\LiveHelperChat\Mcp\ServerFactory::MAX_QUERY_TIMEOUT_SECONDS);
 
 // Sessions are kept in the `lh_mcp_session` table by the server factory.
 $McpServer = \LiveHelperChat\Mcp\ServerFactory::build($McpServerName, $McpInstructions);

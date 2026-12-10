@@ -75,7 +75,7 @@ class ChatStatsTools
         ?array $filters = null,
         #[Schema(description: 'Visitor nick to filter by, a case insensitive contains match. Use `filters` with `filter` on `nick` for an exact match.')]
         ?string $nick = null,
-        #[Schema(description: 'Time window shorthand: 1h, 24h, 7d, 30d, today, yesterday, this_week, last_week, this_month, last_month or all. Defaults to 24h.')]
+        #[Schema(description: 'Time window shorthand: any relative duration like 30min, 1h, 24h, 48h, 72h, 7d, 14d, 2w, 30d, 3months, or named windows today, yesterday, this_week, last_week, this_month, last_month, or all. Defaults to 24h.')]
         ?string $period = null,
         #[Schema(description: 'Start of the window, ISO 8601 or a unix timestamp. Overrides `period` when given.')]
         ?string $time_from = null,
@@ -166,7 +166,7 @@ class ChatStatsTools
         ?array $filters = null,
         #[Schema(description: 'Visitor nick to filter by, a case insensitive contains match. Use `filters` with `filter` on `nick` for an exact match.')]
         ?string $nick = null,
-        #[Schema(description: 'Time window shorthand: 1h, 24h, 7d, 30d, today, yesterday, this_week, last_week, this_month, last_month or all. Defaults to `all` - the most recent chats of the whole history.')]
+        #[Schema(description: 'Time window shorthand: any relative duration like 30min, 1h, 24h, 48h, 72h, 7d, 14d, 2w, 30d, 3months, or named windows today, yesterday, this_week, last_week, this_month, last_month, or all. Defaults to `all` - the most recent chats of the whole history.')]
         ?string $period = null,
         #[Schema(description: 'Start of the window, ISO 8601 or a unix timestamp. Overrides `period` when given.')]
         ?string $time_from = null,
@@ -253,7 +253,7 @@ class ChatStatsTools
         ?array $filters = null,
         #[Schema(description: 'Visitor nick to filter by, a case insensitive contains match. Use `filters` with `filter` on `nick` for an exact match.')]
         ?string $nick = null,
-        #[Schema(description: 'Time window shorthand: 1h, 24h, 7d, 30d, today, yesterday, this_week, last_week, this_month, last_month or all. Defaults to 24h.')]
+        #[Schema(description: 'Time window shorthand: any relative duration like 30min, 1h, 24h, 48h, 72h, 7d, 14d, 2w, 30d, 3months, or named windows today, yesterday, this_week, last_week, this_month, last_month, or all. Defaults to 24h.')]
         ?string $period = null,
         #[Schema(description: 'Start of the window, ISO 8601 or a unix timestamp. Overrides `period` when given.')]
         ?string $time_from = null,
@@ -331,7 +331,7 @@ class ChatStatsTools
         ?string $nick = null,
         #[Schema(description: 'Bucket size. Defaults to `day` for windows up to 31 days and `month` for longer ones.', enum: ChatStats::INTERVALS)]
         ?string $interval = null,
-        #[Schema(description: 'Time window shorthand: 1h, 24h, 7d, 30d, today, yesterday, this_week, last_week, this_month, last_month or all. Defaults to 24h.')]
+        #[Schema(description: 'Time window shorthand: any relative duration like 30min, 1h, 24h, 48h, 72h, 7d, 14d, 2w, 30d, 3months, or named windows today, yesterday, this_week, last_week, this_month, last_month, or all. Defaults to 24h.')]
         ?string $period = null,
         #[Schema(description: 'Start of the window, ISO 8601 or a unix timestamp. Overrides `period` when given.')]
         ?string $time_from = null,
@@ -436,7 +436,7 @@ class ChatStatsTools
         ?array $filters = null,
         #[Schema(description: 'Visitor nick to filter by, a case insensitive contains match. Use `filters` with `filter` on `nick` for an exact match.')]
         ?string $nick = null,
-        #[Schema(description: 'Time window shorthand: 1h, 24h, 7d, 30d, today, yesterday, this_week, last_week, this_month, last_month or all. Defaults to 30d.')]
+        #[Schema(description: 'Time window shorthand: any relative duration like 30min, 1h, 24h, 48h, 72h, 7d, 14d, 2w, 30d, 3months, or named windows today, yesterday, this_week, last_week, this_month, last_month, or all. Defaults to 30d.')]
         ?string $period = null,
         #[Schema(description: 'Start of the window, ISO 8601 or a unix timestamp. Overrides `period` when given.')]
         ?string $time_from = null,

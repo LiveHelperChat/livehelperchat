@@ -297,10 +297,89 @@ class Access
     }
 
     /**
-     * Faithful port of `erLhcoreClassChat::hasAccessToRead()` / `hasAccessToWrite()` for an arbitrary
-     * user ID (those helpers always use the currently logged in operator).
+     * Faithful port of `erLhcoreClassChat::getDepartmentLimitation(..., ['check_list_permissions' => true])`
+     * for an arbitrary operator user ID.
      *
-     * Returns array('allowed' => bool, 'reasons' => array, 'blocked_by' => array, 'checks' => array).
+     * Answers whether the operator can SEE a chat (`$scope = 'chats'`) or email conversation
+     * (`$scope = 'mails'`) in the back office list views.
+     *
+     * @return array{visible:bool,reasons:array<int,string>,blocked_by:array<int,string>,checks:array<int,array<string,mixed>>}
+     */
+    public static function listVisibility($userId, $object, $scope, $accessArray, $user)
+    {
+        $scope = $scope === 'mails' ? 'mails' : 'chats';
+        $module = $scope === 'mails' ? 'lhmailconv' : 'lhchat';
+        $label = $scope === 'mails' ? 'Email' : 'Chat';
+
+        $allDepartments = $user->all_departments != 0;
+        $userDepartments = $allDepartments ? array() : array_map('intval', \erLhcoreClassUserDep::getUserDepartaments($userId, $user->cache_version));
+        $inDepartment = $allDepartments || in_array((int)$object->dep_id, $userDepartments, true);
+        $isOwner = (int)$object->user_id === (int)$userId;
+        $isPendingUnassigned = (int)$object->user_id === 0 && (int)$object->status === 0;
+
+        $listAll = self::checkPermission($accessArray, $module, 'list_all_' . $scope, 'Allow operator to list all ' . $scope, array('affects' => false));
+        $listMy = self::checkPermission($accessArray, $module, 'list_my_' . $scope, 'Allow operator to list his own ' . $scope, array('affects' => false));
+        $listPending = self::checkPermission($accessArray, $module, 'list_pending_' . $scope, 'Allow operator to list pending unassigned ' . $scope, array('affects' => false));
+
+        $reasons = array();
+        $blockedBy = array();
+        $visible = true;
+
+        if (!$listAll['allowed']) {
+            if ($listMy['allowed']) {
+                if (!$isOwner && !($listPending['allowed'] && $isPendingUnassigned)) {
+                    $visible = false;
+                    $blockedBy[] = 'list_scope_restricted';
+                    if ($isPendingUnassigned) {
+                        $reasons[] = 'Operator lacks `' . $module . '`/`list_all_' . $scope . '` and `' . $module . '`/`list_pending_' . $scope . '` to see unassigned pending ' . $scope . ' in the list.';
+                    } else {
+                        $reasons[] = 'Operator lacks `' . $module . '`/`list_all_' . $scope . '` and only has `' . $module . '`/`list_my_' . $scope . '`, while ' . strtolower($label) . ' is assigned to operator #' . (int)$object->user_id . '.';
+                    }
+                }
+            } else {
+                $visible = false;
+                $blockedBy[] = 'no_list_permission';
+                $reasons[] = 'Operator has neither `' . $module . '`/`list_all_' . $scope . '` nor `' . $module . '`/`list_my_' . $scope . '` permission.';
+            }
+        }
+
+        if (!$allDepartments) {
+            if (empty($userDepartments)) {
+                $visible = false;
+                $blockedBy[] = 'no_departments_assigned';
+                $reasons[] = 'Operator is not assigned to any department.';
+            } elseif (!$inDepartment) {
+                $visible = false;
+                $blockedBy[] = 'department_not_assigned';
+                $reasons[] = $label . ' department #' . (int)$object->dep_id . ' is not among the operator departments [' . implode(', ', $userDepartments) . '].';
+            }
+        }
+
+        $accountCheck = self::accountCheck($user);
+        if ($accountCheck['allowed'] === false) {
+            $visible = false;
+            array_unshift($reasons, 'Operator account is disabled (`lh_users`.`disabled` = 1).');
+            array_unshift($blockedBy, 'user_disabled');
+        }
+
+        return array(
+            'visible' => $visible,
+            'reasons' => $reasons,
+            'blocked_by' => $blockedBy,
+            'checks' => array(
+                $listAll,
+                $listMy,
+                $listPending,
+            ),
+        );
+    }
+
+    /**
+     * Faithful port of `erLhcoreClassChat::hasAccessToRead()` / `hasAccessToWrite()` plus list
+     * visibility (`getDepartmentLimitation`) for an arbitrary user ID.
+     *
+     * Returns array('allowed' => bool, 'can_see' => bool, 'can_open' => bool, 'can_reply' => bool,
+     *               'list_visibility' => array, 'reasons' => array, 'blocked_by' => array, 'checks' => array).
      * The `checks` are informational - the verdict is `allowed`.
      */
     public static function chatAccess($userId, $chat, $action, $accessArray, $user)
@@ -314,27 +393,29 @@ class Access
         $readOnlyDepartments = array_map('intval', \erLhcoreClassUserDep::getUserReadDepartments($userId, $user->cache_version));
         $inDepartment = $allDepartments || in_array((int)$chat->dep_id, $userDepartments, true);
 
+        $useChat = self::checkPermission($accessArray, 'lhchat', 'use', 'General permission to use chat module', array('affects' => false));
         $allowRemote = self::checkPermission($accessArray, 'lhchat', 'allowopenremotechat', 'Allow operator to open other operators chats from same department', array('affects' => false));
         $allowClosed = self::checkPermission($accessArray, 'lhchat', 'allowopenclosedchats', 'Allow operator to open closed chats', array('affects' => false));
+        $listVisibility = self::listVisibility($userId, $chat, 'chats', $accessArray, $user);
 
         $reasons = array();
         $blockedBy = array();
-        $allowed = false;
+        $canOpen = false;
 
         if (!$allDepartments && $chat->dep_id != 0) {
             if ($isClosed && !$allowClosed['allowed']) {
                 $blockedBy[] = 'closed_chat_without_allowopenclosedchats';
                 $reasons[] = 'Chat is closed and the operator has no `lhchat`/`allowopenclosedchats` permission.';
             } elseif ($isOwner) {
-                $allowed = true;
+                $canOpen = true;
             } elseif (empty($userDepartments)) {
                 $blockedBy[] = 'no_departments_assigned';
                 $reasons[] = 'Operator is not assigned to any department.';
             } elseif ($inDepartment) {
                 if ($allowRemote['allowed'] || $isOperatorChat) {
-                    $allowed = true;
+                    $canOpen = true;
                 } elseif ($chat->user_id == 0 || $isOwner) {
-                    $allowed = true;
+                    $canOpen = true;
                 } else {
                     $blockedBy[] = 'other_operator_chat';
                     $reasons[] = 'Chat is assigned to another operator #' . $chat->user_id . ' and the operator has no `lhchat`/`allowopenremotechat` permission.';
@@ -351,21 +432,41 @@ class Access
                 $blockedBy[] = 'closed_chat_without_allowopenclosedchats';
                 $reasons[] = 'Chat is closed and the operator has no `lhchat`/`allowopenclosedchats` permission.';
             } else {
-                $allowed = true;
+                $canOpen = true;
             }
         }
 
+        if (!$useChat['allowed']) {
+            $canOpen = false;
+            $blockedBy[] = 'missing_lhchat_use';
+            $reasons[] = 'Operator does not have `lhchat`/`use` permission.';
+        }
+
         // `erLhcoreClassChat::hasAccessToWrite()` - own chats or departments which are not read only.
-        if ($action == 'edit') {
-            if ($isOwner || !in_array((int)$chat->dep_id, $readOnlyDepartments, true)) {
-                if (!$allowed) {
+        $hasWriteRight = $isOwner || !in_array((int)$chat->dep_id, $readOnlyDepartments, true);
+        $canReply = $canOpen && $hasWriteRight;
+        $canSee = $listVisibility['visible'] && $useChat['allowed'];
+
+        if ($action == 'see') {
+            $allowed = $canSee;
+            $reasons = $listVisibility['reasons'];
+            $blockedBy = $listVisibility['blocked_by'];
+            if (!$useChat['allowed']) {
+                $blockedBy[] = 'missing_lhchat_use';
+                $reasons[] = 'Operator does not have `lhchat`/`use` permission.';
+            }
+        } elseif ($action == 'edit') {
+            $allowed = $canReply;
+            if ($hasWriteRight) {
+                if (!$canOpen) {
                     $reasons[] = 'Operator can reply in this department, but read access is denied.';
                 }
             } else {
                 $blockedBy[] = 'read_only_department';
                 $reasons[] = 'Operator has read only access to department #' . $chat->dep_id . ' and cannot reply.';
-                $allowed = false;
             }
+        } else {
+            $allowed = $canOpen;
         }
 
         // The account gate wins over everything above - a disabled account is rejected at login.
@@ -373,46 +474,240 @@ class Access
 
         if ($accountCheck['allowed'] === false) {
             $allowed = false;
-            array_unshift($reasons, 'Operator account is disabled (`lh_users`.`disabled` = 1).');
-            array_unshift($blockedBy, 'user_disabled');
+            $canSee = false;
+            $canOpen = false;
+            $canReply = false;
+            if (!in_array('user_disabled', $blockedBy, true)) {
+                array_unshift($reasons, 'Operator account is disabled (`lh_users`.`disabled` = 1).');
+                array_unshift($blockedBy, 'user_disabled');
+            }
         }
 
-        $checks = array(
-            $accountCheck,
-            self::checkEntry(
-                'user.all_departments',
-                $allDepartments,
-                $allDepartments ? 'Operator has access to all departments (`lh_users`.`all_departments` = 1).' : 'Operator is limited to the assigned departments.',
-                '',
-                array('affects' => false)
+        $checks = array_merge(
+            array(
+                $accountCheck,
+                $useChat,
+                self::checkEntry(
+                    'user.all_departments',
+                    $allDepartments,
+                    $allDepartments ? 'Operator has access to all departments (`lh_users`.`all_departments` = 1).' : 'Operator is limited to the assigned departments.',
+                    '',
+                    array('affects' => false)
+                ),
+                self::checkEntry(
+                    'user.departments',
+                    $inDepartment,
+                    'Operator departments: [' . implode(', ', $userDepartments) . '], read only: [' . implode(', ', $readOnlyDepartments) . '], chat department: #' . $chat->dep_id . '.',
+                    '',
+                    array('affects' => false)
+                ),
+                self::checkEntry(
+                    'object.assignee',
+                    $isOwner,
+                    $isOwner ? 'Chat is assigned to this operator.' : 'Chat is assigned to operator #' . $chat->user_id . '.',
+                    '',
+                    array('affects' => false)
+                ),
+                self::checkEntry(
+                    'object.status',
+                    !$isClosed,
+                    'Chat status: ' . $chat->status . ($isClosed ? ' (closed)' : '') . '.',
+                    '',
+                    array('affects' => false)
+                ),
+                $allowClosed,
+                $allowRemote,
             ),
-            self::checkEntry(
-                'user.departments',
-                $inDepartment,
-                'Operator departments: [' . implode(', ', $userDepartments) . '], read only: [' . implode(', ', $readOnlyDepartments) . '], chat department: #' . $chat->dep_id . '.',
-                '',
-                array('affects' => false)
-            ),
-            self::checkEntry(
-                'object.assignee',
-                $isOwner,
-                $isOwner ? 'Chat is assigned to this operator.' : 'Chat is assigned to operator #' . $chat->user_id . '.',
-                '',
-                array('affects' => false)
-            ),
-            self::checkEntry(
-                'object.status',
-                !$isClosed,
-                'Chat status: ' . $chat->status . ($isClosed ? ' (closed)' : '') . '.',
-                '',
-                array('affects' => false)
-            ),
-            $allowClosed,
-            $allowRemote,
+            $listVisibility['checks']
         );
 
         return array(
             'allowed' => $allowed,
+            'can_see' => $canSee,
+            'can_open' => $canOpen,
+            'can_reply' => $canReply,
+            'list_visibility' => $listVisibility,
+            'reasons' => $reasons,
+            'blocked_by' => $blockedBy,
+            'checks' => $checks,
+        );
+    }
+
+    /**
+     * Faithful port of mail conversation access checks across:
+     *  - `modules/lhmailconv/conversations.php` (`getDepartmentLimitation` with `check_list_scope => 'mails'`)
+     *  - `modules/lhmailconv/single.php` & `view.php` (`lhmailconv/use_admin` + `erLhcoreClassChat::hasAccessToRead`)
+     *  - `modules/lhmailconv/loadmainconv.php` (`hasAccessToWrite`, `lhmailconv/open_all`, `lhmailconv/open_unassigned_mail`)
+     *
+     * @return array<string, mixed>
+     */
+    public static function mailAccess($userId, $conv, $action, $accessArray, $user, $isArchive = false)
+    {
+        $isPending = (int)$conv->status === \erLhcoreClassModelMailconvConversation::STATUS_PENDING;
+        $isClosed = (int)$conv->status === \erLhcoreClassModelMailconvConversation::STATUS_CLOSED;
+        $isOwner = (int)$conv->user_id === (int)$userId;
+        $allDepartments = $user->all_departments != 0;
+
+        $userDepartments = $allDepartments ? array() : array_map('intval', \erLhcoreClassUserDep::getUserDepartaments($userId, $user->cache_version));
+        $readOnlyDepartments = array_map('intval', \erLhcoreClassUserDep::getUserReadDepartments($userId, $user->cache_version));
+        $inDepartment = $allDepartments || in_array((int)$conv->dep_id, $userDepartments, true);
+
+        $useAdmin = self::checkPermission($accessArray, 'lhmailconv', 'use_admin', 'Allow operator to use mail conversation module', array('affects' => false));
+        $allowRemote = self::checkPermission($accessArray, 'lhchat', 'allowopenremotechat', 'Allow operator to open other operators chats/mails from same department', array('affects' => false));
+        $allowClosed = self::checkPermission($accessArray, 'lhchat', 'allowopenclosedchats', 'Allow operator to open closed chats/mails', array('affects' => false));
+        $openAll = self::checkPermission($accessArray, 'lhmailconv', 'open_all', 'Allow operator to open all pending mails, not only assigned to him', array('affects' => false));
+        $openUnassigned = self::checkPermission($accessArray, 'lhmailconv', 'open_unassigned_mail', 'Allow operator to open unassigned pending mail', array('affects' => false));
+        $listVisibility = self::listVisibility($userId, $conv, 'mails', $accessArray, $user);
+
+        $reasons = array();
+        $blockedBy = array();
+        $canRead = false;
+
+        // 1. `erLhcoreClassChat::hasAccessToRead($conv)`
+        if (!$allDepartments && (int)$conv->dep_id != 0) {
+            if ($isClosed && !$allowClosed['allowed']) {
+                $blockedBy[] = 'closed_mail_without_allowopenclosedchats';
+                $reasons[] = 'Email conversation is closed and the operator has no `lhchat`/`allowopenclosedchats` permission.';
+            } elseif ($isOwner) {
+                $canRead = true;
+            } elseif (empty($userDepartments)) {
+                $blockedBy[] = 'no_departments_assigned';
+                $reasons[] = 'Operator is not assigned to any department.';
+            } elseif ($inDepartment) {
+                if ($allowRemote['allowed'] || (int)$conv->user_id === 0 || $isOwner) {
+                    $canRead = true;
+                } else {
+                    $blockedBy[] = 'other_operator_mail';
+                    $reasons[] = 'Email conversation is assigned to another operator #' . (int)$conv->user_id . ' and the operator has no `lhchat`/`allowopenremotechat` permission.';
+                }
+            } else {
+                $blockedBy[] = 'department_not_assigned';
+                $reasons[] = 'Email department #' . (int)$conv->dep_id . ' is not among the operator departments [' . implode(', ', $userDepartments) . '].';
+            }
+        } else {
+            if ($allDepartments && (int)$conv->user_id != 0 && !$isOwner && !$allowRemote['allowed']) {
+                $blockedBy[] = 'other_operator_mail';
+                $reasons[] = 'Email conversation is assigned to another operator #' . (int)$conv->user_id . ' and the operator has no `lhchat`/`allowopenremotechat` permission.';
+            } elseif ($isClosed && !$allowClosed['allowed']) {
+                $blockedBy[] = 'closed_mail_without_allowopenclosedchats';
+                $reasons[] = 'Email conversation is closed and the operator has no `lhchat`/`allowopenclosedchats` permission.';
+            } else {
+                $canRead = true;
+            }
+        }
+
+        // 2. Module permission (`lhmailconv/use_admin`)
+        if (!$useAdmin['allowed']) {
+            $canRead = false;
+            $blockedBy[] = 'missing_lhmailconv_use_admin';
+            $reasons[] = 'Operator does not have `lhmailconv`/`use_admin` permission.';
+        }
+
+        // 3. `erLhcoreClassChat::hasAccessToWrite($conv)`
+        $hasWriteRight = $isOwner || !in_array((int)$conv->dep_id, $readOnlyDepartments, true);
+
+        // 4. Pending mail open gate from `modules/lhmailconv/loadmainconv.php`
+        $pendingGateBlocked = false;
+        if (
+            !$isArchive
+            && $isPending
+            && !$isOwner
+            && (int)$user->invisible_mode === 0
+            && $hasWriteRight
+            && !$openAll['allowed']
+            && ((int)$conv->user_id !== 0 || !$openUnassigned['allowed'])
+        ) {
+            $pendingGateBlocked = true;
+            $blockedBy[] = 'pending_mail_open_restricted';
+            if ((int)$conv->user_id === 0) {
+                $reasons[] = 'Email conversation is pending and unassigned; opening it in normal mode requires `lhmailconv`/`open_all` or `lhmailconv`/`open_unassigned_mail`.';
+            } else {
+                $reasons[] = 'Email conversation is pending and assigned to operator #' . (int)$conv->user_id . '; opening it in normal mode requires `lhmailconv`/`open_all`.';
+            }
+        }
+
+        $canSee = $listVisibility['visible'] && $useAdmin['allowed'];
+        $canOpen = $canRead && !$pendingGateBlocked;
+        $canReply = $canOpen && $hasWriteRight;
+
+        if ($action == 'see') {
+            $allowed = $canSee;
+            $reasons = $listVisibility['reasons'];
+            $blockedBy = $listVisibility['blocked_by'];
+            if (!$useAdmin['allowed']) {
+                $blockedBy[] = 'missing_lhmailconv_use_admin';
+                $reasons[] = 'Operator does not have `lhmailconv`/`use_admin` permission.';
+            }
+        } elseif ($action == 'edit') {
+            $allowed = $canReply;
+            if (!$hasWriteRight) {
+                $blockedBy[] = 'read_only_department';
+                $reasons[] = 'Operator has read only access to department #' . (int)$conv->dep_id . ' and cannot reply.';
+            } elseif (!$canOpen) {
+                $reasons[] = 'Operator has write access to this department, but opening the email is blocked.';
+            }
+        } else {
+            $allowed = $canOpen;
+        }
+
+        $accountCheck = self::accountCheck($user);
+        if ($accountCheck['allowed'] === false) {
+            $allowed = false;
+            $canSee = false;
+            $canOpen = false;
+            $canReply = false;
+            if (!in_array('user_disabled', $blockedBy, true)) {
+                array_unshift($reasons, 'Operator account is disabled (`lh_users`.`disabled` = 1).');
+                array_unshift($blockedBy, 'user_disabled');
+            }
+        }
+
+        $checks = array_merge(
+            array(
+                $accountCheck,
+                $useAdmin,
+                self::checkEntry(
+                    'user.all_departments',
+                    $allDepartments,
+                    $allDepartments ? 'Operator has access to all departments (`lh_users`.`all_departments` = 1).' : 'Operator is limited to the assigned departments.',
+                    '',
+                    array('affects' => false)
+                ),
+                self::checkEntry(
+                    'user.departments',
+                    $inDepartment,
+                    'Operator departments: [' . implode(', ', $userDepartments) . '], read only: [' . implode(', ', $readOnlyDepartments) . '], email department: #' . (int)$conv->dep_id . '.',
+                    '',
+                    array('affects' => false)
+                ),
+                self::checkEntry(
+                    'object.assignee',
+                    $isOwner,
+                    $isOwner ? 'Email conversation is assigned to this operator.' : 'Email conversation is assigned to operator #' . (int)$conv->user_id . '.',
+                    '',
+                    array('affects' => false)
+                ),
+                self::checkEntry(
+                    'object.status',
+                    !$isClosed,
+                    'Email status: ' . (int)$conv->status . ($isPending ? ' (pending)' : ($isClosed ? ' (closed)' : ' (active)')) . '.',
+                    '',
+                    array('affects' => false)
+                ),
+                $allowClosed,
+                $allowRemote,
+                $openAll,
+                $openUnassigned,
+            ),
+            $listVisibility['checks']
+        );
+
+        return array(
+            'allowed' => $allowed,
+            'can_see' => $canSee,
+            'can_open' => $canOpen,
+            'can_reply' => $canReply,
+            'list_visibility' => $listVisibility,
             'reasons' => $reasons,
             'blocked_by' => $blockedBy,
             'checks' => $checks,

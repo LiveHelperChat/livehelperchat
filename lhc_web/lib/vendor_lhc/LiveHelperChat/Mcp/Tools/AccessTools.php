@@ -22,6 +22,55 @@ use Mcp\Schema\ToolAnnotations;
 class AccessTools
 {
     /**
+     * Finds Live Helper Chat departments by name (exact match first, then case-insensitive contains match) and returns matching department IDs and status flags. Use this whenever a user refers to a department by name so you can pass its numeric `dep_id` to statistics, access, or auto-assign tools.
+     */
+    #[McpTool(name: 'get_department_id_by_name', annotations: new ToolAnnotations(readOnlyHint: true))]
+    public function getDepartmentIdByName(
+        #[Schema(description: 'Department name or partial name to look up')]
+        string $name
+    ): array {
+        $name = trim($name);
+
+        if ($name === '') {
+            throw new ToolCallException('`name` is required.');
+        }
+
+        $departments = \erLhcoreClassModelDepartament::getList(array(
+            'limit' => 20,
+            'filter' => array('name' => $name),
+            'sort' => 'id ASC',
+        ));
+        $exactMatch = !empty($departments);
+
+        if (!$exactMatch) {
+            $departments = \erLhcoreClassModelDepartament::getList(array(
+                'limit' => 20,
+                'filterlike' => array('name' => $name),
+                'sort' => 'id ASC',
+            ));
+        }
+
+        $matches = array();
+        foreach ($departments as $department) {
+            $matches[] = array(
+                'department_id' => (int)$department->id,
+                'name' => (string)$department->name,
+                'disabled' => $department->disabled == 1,
+                'hidden' => $department->hidden == 1,
+                'archive' => $department->archive == 1,
+            );
+        }
+
+        return array(
+            'query' => $name,
+            'found' => !empty($matches),
+            'exact_match' => $exactMatch,
+            'department_ids' => array_column($matches, 'department_id'),
+            'departments' => $matches,
+        );
+    }
+
+    /**
      * Pass a Live Helper Chat back office URL (e.g. https://example.com/site_admin/chat/single/123) and get back the module, view name and the permissions (module + function + explain) required to access it. Mirrors the admin "Permissions explorer" URL lookup.
      */
     #[McpTool(name: 'get_url_permissions', annotations: new ToolAnnotations(readOnlyHint: true))]
@@ -53,7 +102,7 @@ class AccessTools
         ?string $permission_module = null,
         #[Schema(description: 'Extra permission to check, e.g. `manageall`')]
         ?string $permission_function = null,
-        #[Schema(description: 'Object level rule to apply. Registered types: department, user, chat, canned_msg_replace')]
+        #[Schema(description: 'Object level rule to apply. Registered types: department, user, chat, mail, canned_msg_replace')]
         ?string $object_type = null,
         #[Schema(description: 'Object ID, e.g. the department ID')]
         ?int $object_id = null
@@ -160,7 +209,7 @@ class AccessTools
     }
 
     /**
-     * Answers questions like "Why user with id X cannot open chat Y?". Fetches the chat, checks its department against the departments assigned to the operator (individual and group based, read/write vs read only) and walks the same conditions as erLhcoreClassChat::hasAccessToRead()/hasAccessToWrite(). Returns the answer, the blocking reasons and the full check trace. The chat is described by identifiers only - the visitor nick and the department name are never returned.
+     * Answers questions like "Why user with id X cannot see/open/reply to chat Y?". Fetches the chat, checks list visibility (`lhchat/list_all_chats`, `list_my_chats`, `list_pending_chats`), department assignment (individual and group based, read/write vs read only), `lhchat/use`, and walks the same conditions as erLhcoreClassChat::hasAccessToRead()/hasAccessToWrite(). Returns `can_see`, `can_open`, `can_reply`, blocking reasons and the full check trace. The chat is described by identifiers only - the visitor nick and the department name are never returned.
      */
     #[McpTool(name: 'explain_chat_access', annotations: new ToolAnnotations(readOnlyHint: true))]
     public function explainChatAccess(
@@ -168,7 +217,7 @@ class AccessTools
         int $user_id,
         #[Schema(description: 'Chat ID (lh_chat.id)')]
         int $chat_id,
-        #[Schema(description: '`view` to only open the chat, `edit` to also reply in it. Defaults to `view`.')]
+        #[Schema(description: '`see` to check list visibility, `view` to open the chat, `edit` to also reply in it. Defaults to `view`.')]
         ?string $action = null
     ): array {
         $user = \erLhcoreClassModelUser::fetch($user_id);
@@ -189,15 +238,25 @@ class AccessTools
 
         $department = \erLhcoreClassModelDepartament::fetch($chat->dep_id);
 
+        $actionVerb = $action == 'edit' ? 'reply in' : ($action == 'see' ? 'see in list' : 'open');
+
         $result = array(
-            'question' => 'Why user #' . $user_id . ' cannot ' . ($action == 'edit' ? 'reply in' : 'open') . ' chat #' . $chat_id . '?',
+            'question' => 'Why user #' . $user_id . ' cannot ' . $actionVerb . ' chat #' . $chat_id . '?',
             'answer' => $access['allowed']
-                ? 'User CAN access this chat.'
-                : 'User CANNOT access this chat: ' . implode(' ', $access['reasons']),
+                ? 'User CAN ' . $actionVerb . ' this chat.'
+                : 'User CANNOT ' . $actionVerb . ' this chat: ' . implode(' ', $access['reasons']),
             'allowed' => $access['allowed'],
+            'can_see' => $access['can_see'],
+            'can_open' => $access['can_open'],
+            'can_reply' => $access['can_reply'],
             'action' => $action,
             'blocked_by' => $access['blocked_by'],
             'reasons' => $access['reasons'],
+            'list_visibility' => array(
+                'visible' => $access['list_visibility']['visible'],
+                'blocked_by' => $access['list_visibility']['blocked_by'],
+                'reasons' => $access['list_visibility']['reasons'],
+            ),
             'checks' => $access['checks'],
             'user' => array(
                 'id' => $user_id,
@@ -241,6 +300,110 @@ class AccessTools
             }
         } else {
             $result['notes'][] = 'Chat department #' . $chat->dep_id . ' was not found.';
+        }
+
+        if (!$departments['all_departments'] && !empty($departments['read_only_department_ids'])) {
+            $result['notes'][] = 'Operator has read only access to departments [' . implode(', ', $departments['read_only_department_ids']) . '].';
+        }
+
+        return $result;
+    }
+
+    /**
+     * Answers questions like "Why user with id X cannot see/open/reply to email Y?". Fetches the mail conversation (active or archived), checks `lhmailconv/use_admin`, list visibility (`lhmailconv/list_all_mails`, `list_my_mails`, `list_pending_mails`), department assignment, `erLhcoreClassChat::hasAccessToRead()/hasAccessToWrite()`, and pending mail open permissions (`lhmailconv/open_all`, `lhmailconv/open_unassigned_mail`). Returns `can_see`, `can_open`, `can_reply`, blocking reasons and the full check trace. Only numeric identifiers and flags are returned - no email subject, sender address, body, or department name.
+     */
+    #[McpTool(name: 'explain_mail_access', annotations: new ToolAnnotations(readOnlyHint: true))]
+    public function explainMailAccess(
+        #[Schema(description: 'Live Helper Chat user ID of the operator')]
+        int $user_id,
+        #[Schema(description: 'Mail conversation ID (lhc_mailconv_conversation.id)')]
+        int $mail_id,
+        #[Schema(description: '`see` to check list visibility, `view` to open the email conversation, `edit` to also reply in it. Defaults to `view`.')]
+        ?string $action = null
+    ): array {
+        $user = \erLhcoreClassModelUser::fetch($user_id);
+        if (!($user instanceof \erLhcoreClassModelUser)) {
+            throw new ToolCallException('User with ID ' . $user_id . ' was not found.');
+        }
+
+        $conv = \erLhcoreClassModelMailconvConversation::fetch($mail_id);
+        $isArchive = false;
+
+        if (!($conv instanceof \erLhcoreClassModelMailconvConversation)) {
+            $mailData = \LiveHelperChat\mailConv\Archive\Archive::fetchMailById($mail_id);
+            if (isset($mailData['mail']) && $mailData['mail'] instanceof \erLhcoreClassModelMailconvConversation) {
+                $conv = $mailData['mail'];
+                $isArchive = true;
+            }
+        }
+
+        if (!($conv instanceof \erLhcoreClassModelMailconvConversation)) {
+            throw new ToolCallException('Email conversation with ID ' . $mail_id . ' was not found.');
+        }
+
+        $action = $action !== null && trim($action) !== '' ? strtolower(trim($action)) : 'view';
+        $accessArray = \erLhcoreClassRole::accessArrayByUserID($user_id);
+
+        $access = Access::mailAccess($user_id, $conv, $action, $accessArray, $user, $isArchive);
+        $departments = Access::userDepartments($user_id, $user);
+        $department = \erLhcoreClassModelDepartament::fetch($conv->dep_id);
+
+        $actionVerb = $action == 'edit' ? 'reply to' : ($action == 'see' ? 'see in list' : 'open');
+
+        $result = array(
+            'question' => 'Why user #' . $user_id . ' cannot ' . $actionVerb . ' email #' . $mail_id . '?',
+            'answer' => $access['allowed']
+                ? 'User CAN ' . $actionVerb . ' this email conversation.'
+                : 'User CANNOT ' . $actionVerb . ' this email conversation: ' . implode(' ', $access['reasons']),
+            'allowed' => $access['allowed'],
+            'can_see' => $access['can_see'],
+            'can_open' => $access['can_open'],
+            'can_reply' => $access['can_reply'],
+            'is_archive' => $isArchive,
+            'action' => $action,
+            'blocked_by' => $access['blocked_by'],
+            'reasons' => $access['reasons'],
+            'list_visibility' => array(
+                'visible' => $access['list_visibility']['visible'],
+                'blocked_by' => $access['list_visibility']['blocked_by'],
+                'reasons' => $access['list_visibility']['reasons'],
+            ),
+            'checks' => $access['checks'],
+            'user' => array(
+                'id' => $user_id,
+                'disabled' => $user->disabled == 1,
+                'invisible_mode' => $user->invisible_mode == 1,
+                'departments' => $departments,
+            ),
+            'mail' => array(
+                'id' => (int)$conv->id,
+                'status' => (int)$conv->status,
+                'dep_id' => (int)$conv->dep_id,
+                'mailbox_id' => (int)$conv->mailbox_id,
+                'assignee_user_id' => (int)$conv->user_id,
+                'ctime' => (int)$conv->ctime,
+                'is_archive' => $isArchive,
+            ),
+            'department' => $department instanceof \erLhcoreClassModelDepartament ? array(
+                'id' => (int)$department->id,
+                'label' => 'Department #' . (int)$department->id,
+                'disabled' => $department->disabled == 1,
+                'hidden' => $department->hidden == 1,
+                'archive' => $department->archive == 1,
+            ) : array(
+                'id' => (int)$conv->dep_id,
+                'label' => 'Department #' . (int)$conv->dep_id,
+                'found' => false,
+            ),
+            'notes' => array(),
+        );
+
+        if ($user->disabled == 1) {
+            $result['notes'][] = 'Operator account is disabled (`lh_users`.`disabled` = 1), it cannot log in, so every access check fails.';
+        }
+
+        if ($isArchive) {
+            $result['notes'][] = 'Email conversation was found in a mail archive table, not the active conversation table.';
         }
 
         if (!$departments['all_departments'] && !empty($departments['read_only_department_ids'])) {

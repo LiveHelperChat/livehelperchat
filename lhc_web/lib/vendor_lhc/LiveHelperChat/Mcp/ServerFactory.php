@@ -31,6 +31,72 @@ class ServerFactory
     /** The attribute the SDK discovers tool methods by. */
     const TOOL_ATTRIBUTE = 'Mcp\\Capability\\Attribute\\McpTool';
 
+    /** Maximum SQL statement execution time (in seconds) for any MCP tool query. */
+    const MAX_QUERY_TIMEOUT_SECONDS = 10;
+
+    /**
+     * Enforces a session-level SQL execution timeout for both MySQL (`max_execution_time`, ms)
+     * and MariaDB (`max_statement_time`, s) so no MCP tool query can run longer than `$seconds`.
+     *
+     * @param int $seconds
+     *
+     * @return void
+     */
+    public static function applyQueryTimeout($seconds = self::MAX_QUERY_TIMEOUT_SECONDS)
+    {
+        $seconds = max(1, (int)$seconds);
+        $milliseconds = $seconds * 1000;
+
+        try {
+            $db = \ezcDbInstance::get();
+        } catch (\Throwable $e) {
+            return;
+        }
+
+        foreach (array(
+            'SET SESSION max_execution_time=' . $milliseconds,
+            'SET SESSION max_statement_time=' . $seconds,
+            'SET SESSION innodb_lock_wait_timeout=' . $seconds,
+        ) as $query) {
+            try {
+                $db->query($query);
+            } catch (\Throwable $e) {
+                // MySQL and MariaDB each understand only one of the timeout variables.
+            }
+        }
+    }
+
+    /**
+     * Default instructions shared by the external MCP endpoint (`modules/lhaimcp/mcp.php`)
+     * and the built-in AI Help assistant (`modules/lhaimcp/ask.php`).
+     *
+     * @return string
+     */
+    public static function defaultInstructions()
+    {
+        return 'Live Helper Chat administration tools. Use `get_user_id_by_email` to find an operator user ID '
+            . 'by email, `get_user_id_by_username` to find it by username, '
+            . '`get_department_id_by_name` to find a department ID by department name, '
+            . '`get_url_permissions` to find what module/function a given back office URL requires, '
+            . '`get_user_permissions` to see what a specific operator '
+            . 'is allowed to do (including which departments he can access in read/write mode), '
+            . '`explain_chat_access` to answer questions like "why user with id X cannot see/open/reply to chat Y", '
+            . '`explain_mail_access` to answer questions like "why user with id X cannot see/open/reply to email Y", and '
+            . '`check_user_object_access` to diagnose object editing (department, user, chat, mail, ...). '
+            . 'For chats nobody picked up use `explain_chat_auto_assign` ("would chat X be auto assigned?", '
+            . '"why was example@example.com not auto assigned to chat X") and `get_department_auto_assign_settings` to inspect '
+            . 'the auto assignment configuration of a department and its operators. '
+            . 'For numbers use the read only, installation wide statistics tools: `count_chats` ("how many chats were there in the '
+            . 'past 48 hours", counts per department/operator/status or per day; `period` accepts any relative duration such as `48h`, `72h`, `14d`, `2w`, `90min` as well as `today`, `yesterday`, `this_week`, `last_month`, `all`), `get_chat_statistics` (chat volume and message '
+            . 'counters of a window), `get_chat_activity` (time series per hour/day/week/month/weekday) and `get_chat_performance` '
+            . '(wait and response times). `get_last_chats` is the follow up - it answers "give me the last chat ids of this '
+            . 'visitor" with at most five chats, each as a chat id and a date, ordered by chat id: newest first by default, '
+            . 'oldest first with `sort` = `oldest`; it also returns a `list_url` which opens the back office chat list '
+            . 'with the same filters and ordering, so the reported chats can be verified manually. They take the same raw `filters` map, the data '
+            . 'tools also accept a `nick`, and `get_chat_filter_fields` lists the accepted operators, the filterable fields and '
+            . 'the time window shorthands.';
+    }
+
     /**
      * @param string      $name         Server name shown in the MCP client.
      * @param string|null $instructions Hints handed to the model during `initialize`.

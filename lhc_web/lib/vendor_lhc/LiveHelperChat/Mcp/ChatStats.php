@@ -361,11 +361,7 @@ class ChatStats
 
             if ($key === 'all') {
                 $label = self::PERIODS['all'];
-            } else {
-                if (!isset(self::PERIODS[$key])) {
-                    throw new ToolCallException('Unknown `period` `' . $key . '`. Use one of: ' . implode(', ', array_keys(self::PERIODS)) . ', or pass `time_from` / `time_to`.');
-                }
-
+            } elseif (isset(self::PERIODS[$key])) {
                 $range = self::periodRange($key, time());
 
                 if ($range === null) {
@@ -374,6 +370,15 @@ class ChatStats
 
                 list($from, $to) = $range;
                 $label = self::PERIODS[$key];
+            } else {
+                $relative = self::parseRelativePeriod($key, time());
+                if ($relative === null) {
+                    throw new ToolCallException('Unknown `period` `' . $key . '`. Use a shorthand like `48h`, `14d`, `2w`, `90min`, one of: ' . implode(', ', array_keys(self::PERIODS)) . ', or pass `time_from` / `time_to`.');
+                }
+
+                $from = $relative['from'];
+                $to = $relative['to'];
+                $label = $relative['label'];
             }
         }
 
@@ -398,6 +403,88 @@ class ChatStats
             'label' => $label,
             'params' => $params,
             'applied' => $from !== null || $to !== null,
+        );
+    }
+
+    /**
+     * Parses arbitrary relative period expressions such as `48h`, `72h`, `14d`, `2w`, `90min`,
+     * `3months`, `last_48_hours`, or `last 48 hours`.
+     *
+     * @param string $key
+     * @param int    $now
+     *
+     * @return array{from:int,to:int,label:string}|null
+     */
+    private static function parseRelativePeriod($key, $now)
+    {
+        $normalized = preg_replace('/^(?:last|past)[\s_-]+/', '', trim($key));
+
+        if (!preg_match('/^(\d+)[\s_-]*(min|mins|minute|minutes|h|hr|hrs|hour|hours|d|day|days|w|wk|wks|week|weeks|mo|mon|month|months)$/', $normalized, $matches)) {
+            return null;
+        }
+
+        $amount = (int)$matches[1];
+        $unit = $matches[2];
+
+        if ($amount <= 0) {
+            return null;
+        }
+
+        switch ($unit) {
+            case 'min':
+            case 'mins':
+            case 'minute':
+            case 'minutes':
+                $seconds = $amount * 60;
+                $unitLabel = $amount === 1 ? 'minute' : 'minutes';
+                break;
+
+            case 'h':
+            case 'hr':
+            case 'hrs':
+            case 'hour':
+            case 'hours':
+                $seconds = $amount * 3600;
+                $unitLabel = $amount === 1 ? 'hour' : 'hours';
+                break;
+
+            case 'd':
+            case 'day':
+            case 'days':
+                $seconds = $amount * 86400;
+                $unitLabel = $amount === 1 ? 'day' : 'days';
+                break;
+
+            case 'w':
+            case 'wk':
+            case 'wks':
+            case 'week':
+            case 'weeks':
+                $seconds = $amount * 7 * 86400;
+                $unitLabel = $amount === 1 ? 'week' : 'weeks';
+                break;
+
+            case 'mo':
+            case 'mon':
+            case 'month':
+            case 'months':
+                $seconds = $amount * 30 * 86400;
+                $unitLabel = $amount === 1 ? 'month' : 'months';
+                break;
+
+            default:
+                return null;
+        }
+
+        // Cap at 10 years to avoid invalid/overflowing timestamps.
+        if ($seconds > 3650 * 86400) {
+            throw new ToolCallException('`period` `' . $key . '` exceeds the maximum relative window of 10 years.');
+        }
+
+        return array(
+            'from' => $now - $seconds,
+            'to' => $now,
+            'label' => 'last ' . $amount . ' ' . $unitLabel,
         );
     }
 
@@ -541,18 +628,17 @@ class ChatStats
         foreach (array(
             "SET sql_mode=''",
             "SET LOCAL time_zone='" . (new \DateTime())->format('P') . "'",
-            'SET SESSION max_execution_time=15000',
-            'SET SESSION max_statement_time=15',
             'SET SESSION wait_timeout=30',
             'SET SESSION interactive_timeout=30',
-            'SET SESSION innodb_lock_wait_timeout=10',
         ) as $query) {
             try {
                 $db->query($query);
             } catch (\Exception $e) {
-                // MySQL and MariaDB each understand only one of the timeout variables.
+                // Ignore unsupported session variables.
             }
         }
+
+        ServerFactory::applyQueryTimeout(ServerFactory::MAX_QUERY_TIMEOUT_SECONDS);
     }
 
     /** Number of chats matching the filter map. */

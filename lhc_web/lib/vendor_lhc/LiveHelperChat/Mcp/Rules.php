@@ -28,6 +28,7 @@ class Rules
             'department' => array(self::class, 'department'),
             'user' => array(self::class, 'user'),
             'chat' => array(self::class, 'chat'),
+            'mail' => array(self::class, 'mail'),
             'canned_msg_replace' => array(self::class, 'cannedMsgReplace'),
         );
 
@@ -159,6 +160,37 @@ class Rules
             $access['allowed'],
             empty($access['reasons']) ? 'All chat access conditions are satisfied.' : implode(' ', $access['reasons']),
             'Chat department has to be assigned to the operator (or the operator has to have access to all departments) and read only departments cannot be replied in.'
+        );
+
+        return $checks;
+    }
+
+    /** Mirrors `modules/lhmailconv/single.php`, `conversations.php`, and `loadmainconv.php` for an arbitrary user. */
+    public static function mail($userId, $objectId, $action, $accessArray, $user)
+    {
+        $conv = \erLhcoreClassModelMailconvConversation::fetch($objectId);
+        $isArchive = false;
+
+        if (!($conv instanceof \erLhcoreClassModelMailconvConversation)) {
+            $mailData = \LiveHelperChat\mailConv\Archive\Archive::fetchMailById($objectId);
+            if (isset($mailData['mail']) && $mailData['mail'] instanceof \erLhcoreClassModelMailconvConversation) {
+                $conv = $mailData['mail'];
+                $isArchive = true;
+            }
+        }
+
+        if (!($conv instanceof \erLhcoreClassModelMailconvConversation)) {
+            return array(Access::checkEntry('object.exists', false, 'Email conversation #' . $objectId . ' was not found.'));
+        }
+
+        $access = Access::mailAccess($userId, $conv, $action, $accessArray, $user, $isArchive);
+
+        $checks = $access['checks'];
+        $checks[] = Access::checkEntry(
+            'mail.' . ($action == 'edit' ? 'write' : ($action == 'see' ? 'list' : 'read')) . '_access',
+            $access['allowed'],
+            empty($access['reasons']) ? 'All email conversation access conditions are satisfied.' : implode(' ', $access['reasons']),
+            'Requires `lhmailconv`/`use_admin`, department assignment (or all departments), list/open permissions, and non-read-only department for replying.'
         );
 
         return $checks;

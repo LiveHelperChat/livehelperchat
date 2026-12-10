@@ -6,4 +6,7 @@
     <?php if (erLhcoreClassUser::instance()->hasAccessTo('lhaimcp','use')) : ?>
     <li><a href="<?php echo erLhcoreClassDesign::baseurl('aimcp/key')?>"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhrestapi/index','MCP Setup');?></a></li>
     <?php endif; ?>
+    <?php if (erLhcoreClassUser::instance()->hasAccessTo('lhaimcp','use_ai_help')) : ?>
+    <li><a href="<?php echo erLhcoreClassDesign::baseurl('aimcp/help')?>"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhrestapi/index','AI Help');?></a></li>
+    <?php endif; ?>
 </ul>

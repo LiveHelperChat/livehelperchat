@@ -16,6 +16,25 @@ $ViewList['key'] = array(
     'functions' => array( 'use'),
 );
 
-$FunctionList['use'] = array('explain' => 'Allow operator to set API key for MCP');
+$ViewList['help'] = array(
+    'params' => array(),
+    'uparams' => array(),
+    'functions' => array( 'use_ai_help'),
+);
+
+$ViewList['ask'] = array(
+    'params' => array(),
+    'uparams' => array(),
+    'functions' => array( 'use_ai_help'),
+);
+
+$ViewList['testai'] = array(
+    'params' => array(),
+    'uparams' => array(),
+    'functions' => array( 'use'),
+);
+
+$FunctionList['use'] = array('explain' => 'Allow operator to set API key for MCP and AI Help');
+$FunctionList['use_ai_help'] = array('explain' => 'Allow operator to use built-in AI Help assistant');
 
 ?>
