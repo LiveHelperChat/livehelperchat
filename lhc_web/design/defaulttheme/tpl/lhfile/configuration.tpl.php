@@ -220,6 +220,7 @@
                     <div class="col-md-6">
                         <label><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('file/configuration','ClamAV socket path'); ?></label>
                         <input type="text" class="form-control" id="clamav-socket-path" name="ClamAVSocketPath" value="<?php isset($file_data['clamd_sock']) ? print htmlspecialchars($file_data['clamd_sock']) : print '/var/run/clamav/clamd.sock' ?>" />
+                        <small class="text-muted"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('file/configuration','Must be an absolute path ending with clamd.sock (e.g. /var/run/clamav/clamd.sock).'); ?></small>
                     </div>
                     <div class="col-md-6">
                         <label><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('file/configuration','ClamAV socket length'); ?></label>
@@ -232,7 +233,7 @@
                 <hr>
 
                 <h4><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('file/configuration','Test ClamAV antivirus'); ?></h4>
-                <p class="text-muted small mb-3"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('file/configuration','Tests use the socket path and socket length entered above and run against the upload storage directory (var/storage) to verify permissions and daemon communication.'); ?></p>
+                <p class="text-muted small mb-3"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('file/configuration','Save your ClamAV settings above before testing. Tests use the saved socket path and length and run against the upload storage directory (var/storage).'); ?></p>
 
                 <div class="row g-3">
                     <div class="col-md-6">
@@ -283,6 +284,8 @@
     var resultEl = document.getElementById('clamav-test-result');
 
     var testUrl = <?php echo json_encode(erLhcoreClassDesign::baseurl('file/testclamav')); ?>;
+    var savedSocketPath = <?php echo json_encode(isset($file_data['clamd_sock']) ? (string)$file_data['clamd_sock'] : '/var/run/clamav/clamd.sock'); ?>;
+    var savedSocketLen = <?php echo json_encode(isset($file_data['clamd_sock_len']) ? (string)$file_data['clamd_sock_len'] : '20000'); ?>;
     var i18n = {
         testing: <?php echo json_encode(erTranslationClassLhTranslation::getInstance()->getTranslation('file/configuration','Running ClamAV test...')); ?>,
         selectFile: <?php echo json_encode(erTranslationClassLhTranslation::getInstance()->getTranslation('file/configuration','Please choose a file to scan first.')); ?>,
@@ -293,11 +296,11 @@
         statusOk: <?php echo json_encode(erTranslationClassLhTranslation::getInstance()->getTranslation('file/configuration','OK')); ?>,
         statusWarning: <?php echo json_encode(erTranslationClassLhTranslation::getInstance()->getTranslation('file/configuration','Warning')); ?>,
         statusError: <?php echo json_encode(erTranslationClassLhTranslation::getInstance()->getTranslation('file/configuration','Error')); ?>,
-        rawLabel: <?php echo json_encode(erTranslationClassLhTranslation::getInstance()->getTranslation('file/configuration','Raw response')); ?>,
+        rawLabel: <?php echo json_encode(erTranslationClassLhTranslation::getInstance()->getTranslation('file/configuration','ClamAV response')); ?>,
         hintLabel: <?php echo json_encode(erTranslationClassLhTranslation::getInstance()->getTranslation('file/configuration','Hint')); ?>,
         socketLabel: <?php echo json_encode(erTranslationClassLhTranslation::getInstance()->getTranslation('file/configuration','Socket')); ?>,
-        phpUserLabel: <?php echo json_encode(erTranslationClassLhTranslation::getInstance()->getTranslation('file/configuration','PHP user')); ?>,
         versionLabel: <?php echo json_encode(erTranslationClassLhTranslation::getInstance()->getTranslation('file/configuration','Version')); ?>,
+        unsavedNote: <?php echo json_encode(erTranslationClassLhTranslation::getInstance()->getTranslation('file/configuration','Note: You have unsaved ClamAV socket changes in the form above. This test ran against the saved settings; click Save to apply your changes.')); ?>,
         disabledNote: <?php echo json_encode(erTranslationClassLhTranslation::getInstance()->getTranslation('file/configuration','Note: Visitor file scanning is currently disabled in saved settings. Enable the checkbox above and click Save to scan visitor uploads.')); ?>
     };
 
@@ -381,14 +384,20 @@
             if (data.config.clamd_sock) {
                 parts.push(i18n.socketLabel + ': ' + data.config.clamd_sock + ' (len ' + (data.config.clamd_sock_len || 20000) + ')');
             }
-            if (data.config.php_user) {
-                parts.push(i18n.phpUserLabel + ': ' + data.config.php_user);
-            }
             if (data.config.version) {
                 parts.push(i18n.versionLabel + ': ' + data.config.version);
             }
             metaDiv.textContent = parts.join(' | ');
             resultEl.appendChild(metaDiv);
+
+            var hasUnsaved = (socketPathEl && socketPathEl.value.trim() !== savedSocketPath.trim()) ||
+                (socketLenEl && socketLenEl.value.trim() !== savedSocketLen.trim());
+            if (hasUnsaved) {
+                var unsavedDiv = document.createElement('div');
+                unsavedDiv.className = 'alert alert-info py-1 px-2 small mb-2';
+                unsavedDiv.textContent = i18n.unsavedNote;
+                resultEl.appendChild(unsavedDiv);
+            }
 
             if (data.ok && data.config.clamav_enabled === false) {
                 var noteDiv = document.createElement('div');
@@ -463,8 +472,6 @@
 
         var formData = new FormData();
         formData.append('mode', mode);
-        formData.append('clamd_sock', socketPathEl ? socketPathEl.value : '');
-        formData.append('clamd_sock_len', socketLenEl ? socketLenEl.value : '');
 
         if (mode === 'diagnostics') {
             formData.append('include_eicar', (includeEicarEl && includeEicarEl.checked) ? '1' : '0');

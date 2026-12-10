@@ -62,6 +62,23 @@ class Clamav {
         return $this->clamd_sock_len;
     }
 
+    public static function isValidSocketPath($path) {
+        if (!is_string($path)) {
+            return false;
+        }
+        $path = trim($path);
+        if ($path === '' || strpos($path, "\0") !== false || preg_match('/[\x00-\x1F\x7F]/', $path)) {
+            return false;
+        }
+        if ($path[0] !== '/') {
+            return false;
+        }
+        if (preg_match('#(^|/)\.\.(/|$)#', $path)) {
+            return false;
+        }
+        return basename($path) === 'clamd.sock';
+    }
+
     // Private function to open a connection to the Clamd socket
     private function socket() {
         $this->last_error = null;
@@ -71,8 +88,24 @@ class Clamav {
             return false;
         }
 
-        if (empty($this->clamd_sock)) {
-            $this->last_error = 'ClamAV socket path is empty.';
+        if (!self::isValidSocketPath($this->clamd_sock)) {
+            $this->last_error = 'Invalid ClamAV socket path: must be an absolute path ending with clamd.sock.';
+            return false;
+        }
+
+        $realSock = @realpath($this->clamd_sock);
+        if ($realSock === false) {
+            $this->last_error = 'ClamAV socket was not found at the configured path.';
+            return false;
+        }
+
+        if (!self::isValidSocketPath($realSock)) {
+            $this->last_error = 'Configured ClamAV socket path resolves to an invalid target.';
+            return false;
+        }
+
+        if (@filetype($realSock) !== 'socket') {
+            $this->last_error = 'Configured ClamAV socket path is not a UNIX socket.';
             return false;
         }
 
@@ -86,12 +119,12 @@ class Clamav {
         @socket_set_option($socket, SOL_SOCKET, SO_RCVTIMEO, array('sec' => 10, 'usec' => 0));
         @socket_set_option($socket, SOL_SOCKET, SO_SNDTIMEO, array('sec' => 10, 'usec' => 0));
 
-        if (@socket_connect($socket, $this->clamd_sock)) {
+        if (@socket_connect($socket, $realSock)) {
             return $socket;
         }
 
         $errCode = socket_last_error($socket);
-        $this->last_error = 'Failed to connect to socket "' . $this->clamd_sock . '": ' . socket_strerror($errCode) . ' (errno ' . $errCode . ')';
+        $this->last_error = 'Failed to connect to ClamAV socket: ' . socket_strerror($errCode) . ' (errno ' . $errCode . ')';
         @socket_close($socket);
         return false;
     }
@@ -103,7 +136,7 @@ class Clamav {
             return true;
         }
         if ($ping !== false && $this->last_error === null) {
-            $this->last_error = 'Unexpected PING response: ' . $ping;
+            $this->last_error = 'Unexpected PING response (target socket does not appear to be a ClamAV daemon).';
         }
         return false;
     }

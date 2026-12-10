@@ -14,10 +14,10 @@ $getHintForError = function ($errorText, $context = '') {
     }
 
     if ($context === 'connect') {
-        if (strpos($lower, 'no such file or directory') !== false || strpos($lower, 'does not exist') !== false) {
-            return 'Verify that clamd (clamav-daemon) is running and that LocalSocket in clamd.conf matches the configured socket path.';
+        if (strpos($lower, 'not found') !== false || strpos($lower, 'no such file or directory') !== false || strpos($lower, 'does not exist') !== false) {
+            return 'Verify that clamd (clamav-daemon) is running and that LocalSocket in clamd.conf matches the saved clamd.sock path.';
         }
-        if (strpos($lower, 'permission denied') !== false) {
+        if (strpos($lower, 'permission denied') !== false || strpos($lower, 'lack read/write permission') !== false) {
             return 'The PHP process user does not have permission to access the ClamAV socket. Check LocalSocketGroup / LocalSocketMode in clamd.conf or add the web server user to the clamav group.';
         }
         if (strpos($lower, 'connection refused') !== false) {
@@ -27,7 +27,7 @@ $getHintForError = function ($errorText, $context = '') {
 
     if ($context === 'scan') {
         if (strpos($lower, 'lstat() failed') !== false || strpos($lower, 'permission denied') !== false || strpos($lower, 'access denied') !== false) {
-            return 'ClamAV daemon (clamd) cannot read the file in the upload directory. Ensure the clamav user has traverse (+x) permission on parent directories and read permission on var/storage/ (or add clamav to the web server group and enable AllowSupplementaryGroups in clamd.conf).';
+            return 'ClamAV daemon (clamd) cannot read files in the upload directory. Ensure the clamav user has traverse (+x) permission on parent directories and read permission on var/storage/ (or add clamav to the web server group and enable AllowSupplementaryGroups in clamd.conf).';
         }
         if (strpos($lower, 'no such file or directory') !== false || strpos($lower, 'file path check failure') !== false) {
             return 'If PHP and ClamAV run in separate containers or chroots, the file path visible to PHP must also be mounted at the exact same path inside ClamAV.';
@@ -35,19 +35,6 @@ $getHintForError = function ($errorText, $context = '') {
     }
 
     return '';
-};
-
-$getPhpUserLabel = function () {
-    if (function_exists('posix_geteuid') && function_exists('posix_getpwuid')) {
-        $euid = posix_geteuid();
-        $egid = function_exists('posix_getegid') ? posix_getegid() : null;
-        $pw = @posix_getpwuid($euid);
-        $gr = ($egid !== null && function_exists('posix_getgrgid')) ? @posix_getgrgid($egid) : null;
-        $user = is_array($pw) && isset($pw['name']) ? $pw['name'] : ('uid:' . $euid);
-        $group = is_array($gr) && isset($gr['name']) ? $gr['name'] : ($egid !== null ? ('gid:' . $egid) : '');
-        return $group !== '' ? ($user . ':' . $group . ' (uid ' . $euid . ', gid ' . $egid . ')') : ($user . ' (uid ' . $euid . ')');
-    }
-    return function_exists('get_current_user') ? get_current_user() : 'unknown';
 };
 
 $getUploadErrorText = function ($code) {
@@ -81,6 +68,26 @@ $resolveTestDir = function () {
     return array('dir' => null, 'is_storage' => false);
 };
 
+$parseClamavScanResponse = function ($rawResponse, $realPath) {
+    $rawResponse = trim((string)$rawResponse);
+    if ($rawResponse === '' || $realPath === '' || strpos($rawResponse, $realPath . ':') !== 0) {
+        return array('valid' => false, 'kind' => 'invalid', 'detail' => '');
+    }
+
+    $detail = trim(substr($rawResponse, strlen($realPath) + 1));
+    if ($detail === 'OK') {
+        return array('valid' => true, 'kind' => 'ok', 'detail' => 'OK');
+    }
+    if (preg_match('/^[^\r\n]{1,200}\s+FOUND$/', $detail)) {
+        return array('valid' => true, 'kind' => 'found', 'detail' => $detail);
+    }
+    if (preg_match('/^[^\r\n]{1,200}\s+ERROR$/', $detail)) {
+        return array('valid' => true, 'kind' => 'error', 'detail' => $detail);
+    }
+
+    return array('valid' => false, 'kind' => 'invalid', 'detail' => '');
+};
+
 try {
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
         http_response_code(405);
@@ -99,6 +106,7 @@ try {
         session_write_close();
     }
 
+    // Always use saved configuration; never accept arbitrary socket paths from the test request.
     $fileData = erLhcoreClassModelChatConfig::fetch('file_configuration');
     $stored = (array)$fileData->data;
 
@@ -111,35 +119,49 @@ try {
         }
     }
 
-    $socketPath = isset($input['clamd_sock']) && trim((string)$input['clamd_sock']) !== ''
-        ? trim((string)$input['clamd_sock'])
-        : (isset($stored['clamd_sock']) && $stored['clamd_sock'] !== '' ? (string)$stored['clamd_sock'] : '/var/run/clamav/clamd.sock');
+    $socketPath = isset($stored['clamd_sock']) && trim((string)$stored['clamd_sock']) !== ''
+        ? trim((string)$stored['clamd_sock'])
+        : '/var/run/clamav/clamd.sock';
 
-    if (strpos($socketPath, "\0") !== false) {
-        http_response_code(400);
-        echo json_encode(array('ok' => false, 'summary' => 'Invalid socket path.'), $jsonFlags);
-        exit;
-    }
-
-    $socketLen = isset($input['clamd_sock_len']) && (int)$input['clamd_sock_len'] > 0
-        ? (int)$input['clamd_sock_len']
-        : (isset($stored['clamd_sock_len']) && (int)$stored['clamd_sock_len'] > 0 ? (int)$stored['clamd_sock_len'] : 20000);
+    $socketLen = isset($stored['clamd_sock_len']) && (int)$stored['clamd_sock_len'] > 0
+        ? (int)$stored['clamd_sock_len']
+        : 20000;
 
     $mode = (isset($input['mode']) && $input['mode'] === 'file') ? 'file' : 'diagnostics';
     $includeEicar = !isset($input['include_eicar']) || ($input['include_eicar'] !== '0' && $input['include_eicar'] !== false && $input['include_eicar'] !== 'false');
-
-    $clamav = new Clamav(array(
-        'clamd_sock' => $socketPath,
-        'clamd_sock_len' => $socketLen,
-    ));
 
     $configInfo = array(
         'clamav_enabled' => !empty($stored['clamav_enabled']),
         'clamd_sock' => $socketPath,
         'clamd_sock_len' => $socketLen,
-        'php_user' => $getPhpUserLabel(),
         'version' => null,
     );
+
+    if (!Clamav::isValidSocketPath($socketPath)) {
+        echo json_encode(array(
+            'ok' => false,
+            'mode' => $mode,
+            'summary' => 'Saved ClamAV socket path is invalid. It must be an absolute path ending with clamd.sock.',
+            'elapsed_ms' => (int)round((microtime(true) - $startedAt) * 1000),
+            'config' => $configInfo,
+            'checks' => array(
+                array(
+                    'id' => 'socket_path',
+                    'label' => 'Socket path validation',
+                    'status' => 'error',
+                    'message' => 'Configured socket path must be an absolute path ending with clamd.sock and contain no path traversal segments.',
+                    'raw' => '',
+                    'hint' => 'Update ClamAV socket path (e.g. /var/run/clamav/clamd.sock) and click Save before testing.',
+                ),
+            ),
+        ), $jsonFlags);
+        exit;
+    }
+
+    $clamav = new Clamav(array(
+        'clamd_sock' => $socketPath,
+        'clamd_sock_len' => $socketLen,
+    ));
 
     if ($mode === 'file') {
         if (!isset($_FILES['test_file'])) {
@@ -189,6 +211,30 @@ try {
             exit;
         }
 
+        // Verify daemon responds with exact PONG before sending SCAN
+        if (!$clamav->ping()) {
+            $pingErr = (string)$clamav->getLastError();
+            echo json_encode(array(
+                'ok' => false,
+                'mode' => 'file',
+                'verdict' => 'error',
+                'summary' => 'ClamAV connection failed: ' . ($pingErr !== '' ? $pingErr : 'Unable to PING daemon.'),
+                'elapsed_ms' => (int)round((microtime(true) - $startedAt) * 1000),
+                'config' => $configInfo,
+                'checks' => array(
+                    array(
+                        'id' => 'ping',
+                        'label' => 'Daemon connection (PING)',
+                        'status' => 'error',
+                        'message' => $pingErr !== '' ? $pingErr : 'PING failed.',
+                        'raw' => '',
+                        'hint' => $getHintForError($pingErr, 'connect'),
+                    ),
+                ),
+            ), $jsonFlags);
+            exit;
+        }
+
         $dirInfo = $resolveTestDir();
         if ($dirInfo['dir'] === null) {
             echo json_encode(array(
@@ -229,27 +275,39 @@ try {
             }
         }
 
+        $parsed = $parseClamavScanResponse($rawResponse, (string)$realPath);
         $verdict = 'error';
         $checkStatus = 'error';
         $summary = '';
+        $safeRaw = '';
         $hint = '';
 
-        if ($scanOk) {
+        if ($scanOk && $parsed['valid'] && $parsed['kind'] === 'ok') {
             $verdict = 'clean';
             $checkStatus = 'ok';
             $summary = 'File "' . $originalName . '" is clean (ClamAV returned OK).';
-        } elseif ($rawResponse !== '' && preg_match('/FOUND$/i', $rawResponse)) {
+            $safeRaw = $parsed['detail'];
+        } elseif ($parsed['valid'] && $parsed['kind'] === 'found') {
             $verdict = 'infected';
             $checkStatus = 'warning';
-            $parts = explode(':', $rawResponse, 2);
-            $detail = isset($parts[1]) ? trim($parts[1]) : $rawResponse;
-            $summary = 'Threat detected in "' . $originalName . '": ' . $detail;
+            $summary = 'Threat detected in "' . $originalName . '": ' . $parsed['detail'];
+            $safeRaw = $parsed['detail'];
+        } elseif ($parsed['valid'] && $parsed['kind'] === 'error') {
+            $verdict = 'error';
+            $checkStatus = 'error';
+            $summary = 'ClamAV scan error for "' . $originalName . '": ' . $parsed['detail'];
+            $safeRaw = $parsed['detail'];
+            $hint = $getHintForError($parsed['detail'], 'scan');
         } else {
             $verdict = 'error';
             $checkStatus = 'error';
-            $errMsg = $lastError !== '' ? $lastError : 'ClamAV scan failed without a detailed error.';
-            $summary = 'ClamAV scan error for "' . $originalName . '": ' . $errMsg;
-            $hint = $getHintForError($errMsg, $rawResponse === '' ? 'connect' : 'scan');
+            if ($rawResponse !== '') {
+                $summary = 'Unexpected response from socket (not a valid ClamAV SCAN reply).';
+            } else {
+                $errMsg = $lastError !== '' ? $lastError : 'ClamAV scan failed without a detailed error.';
+                $summary = 'ClamAV scan error for "' . $originalName . '": ' . $errMsg;
+                $hint = $getHintForError($errMsg, 'connect');
+            }
         }
 
         echo json_encode(array(
@@ -265,7 +323,7 @@ try {
                     'label' => 'Uploaded file scan (' . $originalName . ', ' . $fileSize . ' bytes)',
                     'status' => $checkStatus,
                     'message' => $summary,
-                    'raw' => $rawResponse !== '' ? $rawResponse : $lastError,
+                    'raw' => $safeRaw,
                     'hint' => $hint,
                 ),
             ),
@@ -309,72 +367,96 @@ try {
         exit;
     }
 
-    // 2. Socket file inspection
+    // 2. Socket file check (strict clamd.sock target without exposing host stat metadata)
     clearstatcache(true, $socketPath);
-    if (@file_exists($socketPath)) {
-        $fileType = @filetype($socketPath);
-        $perms = @fileperms($socketPath);
-        $permsOctal = $perms !== false ? substr(sprintf('%o', $perms), -4) : 'unknown';
-
-        $ownerLabel = '';
-        if (function_exists('posix_getpwuid') && function_exists('posix_getgrgid')) {
-            $uid = @fileowner($socketPath);
-            $gid = @filegroup($socketPath);
-            $pw = $uid !== false ? @posix_getpwuid($uid) : false;
-            $gr = $gid !== false ? @posix_getgrgid($gid) : false;
-            $uName = is_array($pw) && isset($pw['name']) ? $pw['name'] : (string)$uid;
-            $gName = is_array($gr) && isset($gr['name']) ? $gr['name'] : (string)$gid;
-            $ownerLabel = ', owner ' . $uName . ':' . $gName;
-        }
-
-        $readable = @is_readable($socketPath) ? 'yes' : 'no';
-        $writable = @is_writable($socketPath) ? 'yes' : 'no';
-        $details = 'type=' . ($fileType ?: 'unknown') . ', mode=' . $permsOctal . $ownerLabel . ', readable=' . $readable . ', writable=' . $writable;
-
-        if ($fileType !== 'socket') {
-            $allPassed = false;
-            $checks[] = array(
-                'id' => 'socket_path',
-                'label' => 'Socket path check',
-                'status' => 'error',
-                'message' => 'Path exists but is not a UNIX socket (' . $details . ').',
-                'raw' => $socketPath,
-                'hint' => 'Verify LocalSocket path in clamd.conf.',
-            );
-        } elseif ($readable === 'no' || $writable === 'no') {
-            $checks[] = array(
-                'id' => 'socket_path',
-                'label' => 'Socket path check',
-                'status' => 'warning',
-                'message' => 'Socket exists but may lack permissions for PHP user (' . $details . ').',
-                'raw' => $socketPath,
-                'hint' => $getHintForError('permission denied', 'connect'),
-            );
-        } else {
-            $checks[] = array(
-                'id' => 'socket_path',
-                'label' => 'Socket path check',
-                'status' => 'ok',
-                'message' => 'Socket exists (' . $details . ').',
-                'raw' => $socketPath,
-                'hint' => '',
-            );
-        }
-    } else {
+    $realSock = @realpath($socketPath);
+    if ($realSock === false) {
         $allPassed = false;
-        $parentDir = dirname($socketPath);
-        $parentNote = is_dir($parentDir) ? ('Parent directory "' . $parentDir . '" exists.') : ('Parent directory "' . $parentDir . '" does not exist or is not accessible.');
         $checks[] = array(
             'id' => 'socket_path',
             'label' => 'Socket path check',
             'status' => 'error',
-            'message' => 'Socket file not found at "' . $socketPath . '". ' . $parentNote,
-            'raw' => $socketPath,
-            'hint' => $getHintForError('does not exist', 'connect'),
+            'message' => 'ClamAV socket was not found at the configured path.',
+            'raw' => '',
+            'hint' => $getHintForError('not found', 'connect'),
+        );
+
+        echo json_encode(array(
+            'ok' => false,
+            'mode' => 'diagnostics',
+            'summary' => 'ClamAV socket was not found at the configured path.',
+            'elapsed_ms' => (int)round((microtime(true) - $startedAt) * 1000),
+            'config' => $configInfo,
+            'checks' => $checks,
+        ), $jsonFlags);
+        exit;
+    }
+
+    if (!Clamav::isValidSocketPath($realSock)) {
+        $allPassed = false;
+        $checks[] = array(
+            'id' => 'socket_path',
+            'label' => 'Socket path check',
+            'status' => 'error',
+            'message' => 'Configured socket path resolves to an invalid target (must be clamd.sock).',
+            'raw' => '',
+            'hint' => 'Verify LocalSocket in clamd.conf points to a clamd.sock socket.',
+        );
+
+        echo json_encode(array(
+            'ok' => false,
+            'mode' => 'diagnostics',
+            'summary' => 'Configured ClamAV socket path resolves to an invalid target.',
+            'elapsed_ms' => (int)round((microtime(true) - $startedAt) * 1000),
+            'config' => $configInfo,
+            'checks' => $checks,
+        ), $jsonFlags);
+        exit;
+    }
+
+    if (@filetype($realSock) !== 'socket') {
+        $allPassed = false;
+        $checks[] = array(
+            'id' => 'socket_path',
+            'label' => 'Socket path check',
+            'status' => 'error',
+            'message' => 'Configured path is not a UNIX socket.',
+            'raw' => '',
+            'hint' => 'Verify LocalSocket path in clamd.conf.',
+        );
+
+        echo json_encode(array(
+            'ok' => false,
+            'mode' => 'diagnostics',
+            'summary' => 'Configured ClamAV path is not a UNIX socket.',
+            'elapsed_ms' => (int)round((microtime(true) - $startedAt) * 1000),
+            'config' => $configInfo,
+            'checks' => $checks,
+        ), $jsonFlags);
+        exit;
+    }
+
+    if (!@is_readable($realSock) || !@is_writable($realSock)) {
+        $checks[] = array(
+            'id' => 'socket_path',
+            'label' => 'Socket path check',
+            'status' => 'warning',
+            'message' => 'UNIX socket exists, but the PHP process may lack read/write permission.',
+            'raw' => '',
+            'hint' => $getHintForError('permission denied', 'connect'),
+        );
+    } else {
+        $checks[] = array(
+            'id' => 'socket_path',
+            'label' => 'Socket path check',
+            'status' => 'ok',
+            'message' => 'ClamAV UNIX socket exists and is accessible.',
+            'raw' => '',
+            'hint' => '',
         );
     }
 
-    // 3. PING test
+    // 3. PING test (strictly requires exact PONG; never echoes foreign socket banners)
     $pingOk = $clamav->ping();
     if ($pingOk) {
         $checks[] = array(
@@ -382,7 +464,7 @@ try {
             'label' => 'Daemon connection (PING)',
             'status' => 'ok',
             'message' => 'Connected to ClamAV daemon and received PONG.',
-            'raw' => (string)$clamav->getLastResponse(),
+            'raw' => 'PONG',
             'hint' => '',
         );
     } else {
@@ -393,7 +475,7 @@ try {
             'label' => 'Daemon connection (PING)',
             'status' => 'error',
             'message' => $pingErr !== '' ? $pingErr : 'PING failed.',
-            'raw' => (string)$clamav->getLastResponse(),
+            'raw' => '',
             'hint' => $getHintForError($pingErr, 'connect'),
         );
 
@@ -408,9 +490,9 @@ try {
         exit;
     }
 
-    // 4. VERSION check
+    // 4. VERSION check (only echoed if matching expected ClamAV version format)
     $version = $clamav->version();
-    if ($version !== false && $version !== '') {
+    if ($version !== false && preg_match('/^ClamAV\s+[0-9][^\r\n]{0,200}$/', $version)) {
         $configInfo['version'] = $version;
         $checks[] = array(
             'id' => 'version',
@@ -420,13 +502,23 @@ try {
             'raw' => $version,
             'hint' => '',
         );
+    } elseif ($version !== false) {
+        $allPassed = false;
+        $checks[] = array(
+            'id' => 'version',
+            'label' => 'Daemon version (VERSION)',
+            'status' => 'error',
+            'message' => 'Unexpected VERSION response (target socket does not appear to be a ClamAV daemon).',
+            'raw' => '',
+            'hint' => '',
+        );
     } else {
         $checks[] = array(
             'id' => 'version',
             'label' => 'Daemon version (VERSION)',
             'status' => 'warning',
             'message' => 'Could not read version: ' . (string)$clamav->getLastError(),
-            'raw' => (string)$clamav->getLastResponse(),
+            'raw' => '',
             'hint' => '',
         );
     }
@@ -468,7 +560,8 @@ try {
                 }
             }
 
-            if ($cleanResult) {
+            $cleanParsed = $parseClamavScanResponse($cleanRaw, (string)$cleanRealPath);
+            if ($cleanResult && $cleanParsed['valid'] && $cleanParsed['kind'] === 'ok') {
                 $checks[] = array(
                     'id' => 'clean_scan',
                     'label' => 'Clean file scan (SCAN in ' . $dirInfo['dir'] . ')',
@@ -476,19 +569,31 @@ try {
                     'message' => $dirInfo['is_storage']
                         ? 'Clean test file scanned and passed (OK).'
                         : 'Clean test file passed in ' . $dirInfo['dir'] . ' (var/storage was not writable).',
-                    'raw' => $cleanRaw,
+                    'raw' => $cleanParsed['detail'],
                     'hint' => '',
                 );
             } else {
                 $allPassed = false;
-                $errDetail = $cleanErr !== '' ? $cleanErr : 'Clean file scan returned false.';
+                if ($cleanParsed['valid']) {
+                    $errDetail = $cleanParsed['detail'];
+                    $safeRaw = $cleanParsed['detail'];
+                    $hint = $getHintForError($errDetail, 'scan');
+                } elseif ($cleanRaw !== '') {
+                    $errDetail = 'Unexpected response from socket (not a valid ClamAV SCAN reply).';
+                    $safeRaw = '';
+                    $hint = '';
+                } else {
+                    $errDetail = $cleanErr !== '' ? $cleanErr : 'Clean file scan returned false.';
+                    $safeRaw = '';
+                    $hint = $getHintForError($errDetail, 'connect');
+                }
                 $checks[] = array(
                     'id' => 'clean_scan',
                     'label' => 'Clean file scan (SCAN in ' . $dirInfo['dir'] . ')',
                     'status' => 'error',
                     'message' => 'Clean test file scan failed: ' . $errDetail,
-                    'raw' => $cleanRaw !== '' ? $cleanRaw : $errDetail,
-                    'hint' => $getHintForError($errDetail, 'scan'),
+                    'raw' => $safeRaw,
+                    'hint' => $hint,
                 );
             }
         }
@@ -521,37 +626,48 @@ try {
                     }
                 }
 
-                if ($eicarResult === false && preg_match('/FOUND$/i', $eicarRaw)) {
-                    $parts = explode(':', $eicarRaw, 2);
-                    $sig = isset($parts[1]) ? trim($parts[1]) : $eicarRaw;
+                $eicarParsed = $parseClamavScanResponse($eicarRaw, (string)$eicarRealPath);
+                if ($eicarResult === false && $eicarParsed['valid'] && $eicarParsed['kind'] === 'found') {
                     $checks[] = array(
                         'id' => 'eicar_scan',
                         'label' => 'EICAR test virus detection',
                         'status' => 'ok',
-                        'message' => 'Test virus signature detected as expected (' . $sig . ').',
-                        'raw' => $eicarRaw,
+                        'message' => 'Test virus signature detected as expected (' . $eicarParsed['detail'] . ').',
+                        'raw' => $eicarParsed['detail'],
                         'hint' => '',
                     );
-                } elseif ($eicarResult === true) {
+                } elseif ($eicarResult === true && $eicarParsed['valid'] && $eicarParsed['kind'] === 'ok') {
                     $allPassed = false;
                     $checks[] = array(
                         'id' => 'eicar_scan',
                         'label' => 'EICAR test virus detection',
                         'status' => 'error',
                         'message' => 'ClamAV reported OK for the EICAR test virus file instead of detecting it.',
-                        'raw' => $eicarRaw,
+                        'raw' => $eicarParsed['detail'],
                         'hint' => 'Verify ClamAV virus signature databases are downloaded (run freshclam) and loaded by clamd.',
                     );
                 } else {
                     $allPassed = false;
-                    $errDetail = $eicarErr !== '' ? $eicarErr : 'EICAR scan failed with an error.';
+                    if ($eicarParsed['valid']) {
+                        $errDetail = $eicarParsed['detail'];
+                        $safeRaw = $eicarParsed['detail'];
+                        $hint = $getHintForError($errDetail, 'scan');
+                    } elseif ($eicarRaw !== '') {
+                        $errDetail = 'Unexpected response from socket (not a valid ClamAV SCAN reply).';
+                        $safeRaw = '';
+                        $hint = '';
+                    } else {
+                        $errDetail = $eicarErr !== '' ? $eicarErr : 'EICAR scan failed with an error.';
+                        $safeRaw = '';
+                        $hint = $getHintForError($errDetail, 'connect');
+                    }
                     $checks[] = array(
                         'id' => 'eicar_scan',
                         'label' => 'EICAR test virus detection',
                         'status' => 'error',
                         'message' => 'EICAR test scan returned an error instead of virus detection: ' . $errDetail,
-                        'raw' => $eicarRaw !== '' ? $eicarRaw : $errDetail,
-                        'hint' => $getHintForError($errDetail, 'scan'),
+                        'raw' => $safeRaw,
+                        'hint' => $hint,
                     );
                 }
             }

@@ -276,14 +276,14 @@ if (isset($_POST['StoreFileConfiguration'])) {
         $Errors[] = erTranslationClassLhTranslation::getInstance()->getTranslation('file/configuration', 'Please enter valid maximum file size!');
     }
 
-    if ($form->hasValidData('ClamAVSocketPath')) {
-        $data['clamd_sock'] = $form->ClamAVSocketPath;
+    if ($form->hasValidData('ClamAVSocketPath') && Clamav::isValidSocketPath(trim($form->ClamAVSocketPath))) {
+        $data['clamd_sock'] = trim($form->ClamAVSocketPath);
     } else {
-        $Errors[] = erTranslationClassLhTranslation::getInstance()->getTranslation('file/configuration', 'Please enter valid ClamAV socket path!');
+        $Errors[] = erTranslationClassLhTranslation::getInstance()->getTranslation('file/configuration', 'ClamAV socket path must be an absolute path ending with clamd.sock!');
     }
 
-    if ($form->hasValidData('ClamAVSocketLength')) {
-        $data['clamd_sock_len'] = $form->ClamAVSocketLength;
+    if ($form->hasValidData('ClamAVSocketLength') && (int)$form->ClamAVSocketLength > 0) {
+        $data['clamd_sock_len'] = (int)$form->ClamAVSocketLength;
     } else {
         $Errors[] = erTranslationClassLhTranslation::getInstance()->getTranslation('file/configuration', 'Please enter valid ClamAV socket length!');
     }
