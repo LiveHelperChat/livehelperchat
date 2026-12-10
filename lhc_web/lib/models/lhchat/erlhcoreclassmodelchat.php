@@ -670,30 +670,15 @@ class erLhcoreClassModelChat {
            $fileData = erLhcoreClassModelChatConfig::fetch('file_configuration');
            $data = (array)$fileData->data;
 
-           if (isset($geo_data['geo_detection_enabled']) && $geo_data['geo_detection_enabled'] == 1) {
+           if (isset($geo_data['geo_detection_enabled']) && $geo_data['geo_detection_enabled'] == 1 && isset($geo_data['geo_service_identifier'])) {
 
-               $params = array();
-
-               if ($geo_data['geo_service_identifier'] == 'mod_geoip2'){
-                   $params['country_code'] = $geo_data['mod_geo_ip_country_code'];
-                   $params['country_name'] = $geo_data['mod_geo_ip_country_name'];
-                   $params['mod_geo_ip_city_name'] = $geo_data['mod_geo_ip_city_name'];
-                   $params['mod_geo_ip_latitude'] = $geo_data['mod_geo_ip_latitude'];
-                   $params['mod_geo_ip_longitude'] = $geo_data['mod_geo_ip_longitude'];
-               } elseif ($geo_data['geo_service_identifier'] == 'locatorhq') {
-                   $params['username'] = $geo_data['locatorhqusername'];
-                   $params['api_key'] = $geo_data['locatorhq_api_key'];
-               } elseif ($geo_data['geo_service_identifier'] == 'ipinfodbcom') {
-                   $params['api_key'] = $geo_data['ipinfodbcom_api_key'];
-               } elseif ($geo_data['geo_service_identifier'] == 'max_mind') {
-                   $params['detection_type'] = $geo_data['max_mind_detection_type'];
-                   $params['city_file'] = isset($geo_data['max_mind_city_location']) ? $geo_data['max_mind_city_location'] : '';
-               } elseif ($geo_data['geo_service_identifier'] == 'freegeoip') {
-                   $params['freegeoip_key'] = $geo_data['freegeoip_key'];
-               } elseif ($geo_data['geo_service_identifier'] == 'ipapi') {
-                   $params['api_key'] = $geo_data['ipapi_key'];
-               } elseif ($geo_data['geo_service_identifier'] == 'abstractapi') {
-                   $params['abstractapi_key'] = $geo_data['abstractapi_key'];
+               if ($geo_data['geo_service_identifier'] == 'max_mind') {
+                   $params = array(
+                       'detection_type' => isset($geo_data['max_mind_detection_type']) ? $geo_data['max_mind_detection_type'] : 'country',
+                       'city_file' => isset($geo_data['max_mind_city_location']) ? $geo_data['max_mind_city_location'] : '',
+                   );
+               } else {
+                   $params = \LiveHelperChat\Helpers\Geo\GeoHandler::getGeoServiceParams($geo_data);
                }
 
                $location = erLhcoreClassModelChatOnlineUser::getUserData($geo_data['geo_service_identifier'],$instance->ip,$params);

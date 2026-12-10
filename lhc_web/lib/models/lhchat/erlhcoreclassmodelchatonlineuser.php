@@ -620,47 +620,9 @@ class erLhcoreClassModelChatOnlineUser
 
     public static function getUserData($service, $ip, $params = array())
     {
+        if ($service == 'max_mind') {
 
-        if ($service == 'mod_geoip2') {
-
-            if (isset($_SERVER[$params['country_code']]) && isset($_SERVER[$params['country_name']])) {
-                $normalizedObject = new stdClass();
-                $normalizedObject->country_code = strtolower($_SERVER[$params['country_code']]);
-                $normalizedObject->country_name = strtolower($_SERVER[$params['country_name']]);
-                $normalizedObject->city = isset($_SERVER[$params['mod_geo_ip_city_name']]) ? $_SERVER[$params['mod_geo_ip_city_name']] : '';
-                $normalizedObject->city .= isset($params['mod_geo_ip_region_name']) && isset($_SERVER[$params['mod_geo_ip_region_name']]) ? ' || ' . $_SERVER[$params['mod_geo_ip_region_name']] : '';
-                $normalizedObject->lat = isset($_SERVER[$params['mod_geo_ip_latitude']]) ? substr($_SERVER[$params['mod_geo_ip_latitude']],0,10) : '0';
-                $normalizedObject->lon = isset($_SERVER[$params['mod_geo_ip_longitude']]) ? substr($_SERVER[$params['mod_geo_ip_longitude']],0,10) : '0';
-
-                return $normalizedObject;
-            } else {
-                return false;
-            }
-        } elseif ($service == 'php_geoip') {
-
-            if (function_exists('geoip_record_by_name')) {
-                $data = @geoip_record_by_name($ip);
-
-                if ($data !== null) {
-                    $normalizedObject = new stdClass();
-                    $normalizedObject->country_code = isset($data['country_code']) ? strtolower($data['country_code']) : '';
-                    $normalizedObject->country_name = isset($data['country_name']) ? strtolower($data['country_name']) : '';
-                    $normalizedObject->city = isset($data['city']) ? strtolower($data['city']) : '';
-                    $normalizedObject->city .= isset($data['region']) ? ' || ' . strtolower($data['region']) : '';
-                    $normalizedObject->lat = isset($data['latitude']) ? substr(strtolower($data['latitude']),0,10) : '';
-                    $normalizedObject->lon = isset($data['longitude']) ? substr(strtolower($data['longitude']),0,10) : '';
-                    return $normalizedObject;
-                } else {
-                    return false;
-                }
-
-            } else {
-                return false;
-            }
-
-        } elseif ($service == 'max_mind') {
-
-            if ($params['detection_type'] == 'country') {
+            if (isset($params['detection_type']) && $params['detection_type'] == 'country') {
                 try {
                     $reader = new GeoIp2\Database\Reader('var/external/geoip/GeoLite2-Country.mmdb');
                     $countryData = $reader->country($ip);
@@ -674,7 +636,7 @@ class erLhcoreClassModelChatOnlineUser
                 } catch (Exception $e) {
                     return false;
                 }
-            } elseif ($params['detection_type'] == 'city') {
+            } elseif (isset($params['detection_type']) && $params['detection_type'] == 'city') {
                 try {
                     $reader = new GeoIp2\Database\Reader((isset($params['city_file']) && $params['city_file'] != '') ? $params['city_file'] : 'var/external/geoip/GeoLite2-City.mmdb');
                     $countryData = $reader->city($ip);
@@ -701,113 +663,9 @@ class erLhcoreClassModelChatOnlineUser
 
             return false;
 
-        } elseif ($service == 'freegeoip') {
-            $response = self::executeRequest('http://api.ipstack.com/' . $ip . '?access_key=' . $params['freegeoip_key']);
-            if (!empty($response)) {
-                $responseData = json_decode($response);
-                if (is_object($responseData)) {
-
-                    $normalizedObject = new stdClass();
-                    $normalizedObject->country_code = strtolower($responseData->country_code);
-                    $normalizedObject->country_name = $responseData->country_name;
-                    $normalizedObject->lat = substr($responseData->latitude,0,10);
-                    $normalizedObject->lon = substr($responseData->longitude,0,10);
-                    $normalizedObject->city = $responseData->city . ($responseData->region_name != '' ? ' || ' . $responseData->region_name : '');
-
-                    return $normalizedObject;
-                }
-            }
-
-            return false;
-
-        } elseif ($service == 'ipinfodbcom') {
-            $response = self::executeRequest("http://api.ipinfodb.com/v3/ip-city/?key={$params['api_key']}&ip={$ip}&format=json");
-
-            if (!empty($response)) {
-                $responseData = json_decode($response);
-                if (is_object($responseData)) {
-                    if ($responseData->statusCode == 'OK') {
-                        $normalizedObject = new stdClass();
-                        $normalizedObject->country_code = strtolower($responseData->countryCode);
-                        $normalizedObject->country_name = $responseData->countryName;
-                        $normalizedObject->lat = substr($responseData->latitude,0,10);
-                        $normalizedObject->lon = substr($responseData->longitude,0,10);
-                        $normalizedObject->city = $responseData->cityName . ($responseData->regionName != '' ? ' || ' . $responseData->regionName : '');
-                        return $normalizedObject;
-                    }
-                }
-            }
-
-            return false;
-        } elseif ($service == 'locatorhq') {
-
-            $ip = (isset($params['ip']) && !empty($params['ip'])) ? $params['ip'] : $ip;
-
-            $response = self::executeRequest("http://api.locatorhq.com/?user={$params['username']}&key={$params['api_key']}&ip={$ip}&format=json");
-
-            if (!empty($response)) {
-                $responseData = json_decode($response);
-                if (is_object($responseData)) {
-
-                    $normalizedObject = new stdClass();
-                    $normalizedObject->country_code = strtolower($responseData->countryCode);
-                    $normalizedObject->country_name = $responseData->countryName;
-                    $normalizedObject->lat = substr($responseData->latitude,0,10);
-                    $normalizedObject->lon = substr($responseData->longitude,0,10);
-                    $normalizedObject->city = $responseData->city . ($responseData->region != '' ? ' || ' . $responseData->region : '');
-
-                    return $normalizedObject;
-                }
-                return false;
-            }
-        } elseif ($service == 'ipapi') {
-
-            $ip = (isset($params['ip']) && !empty($params['ip'])) ? $params['ip'] : $ip;
-
-            $response = self::executeRequest("http://ip-api.com/json/{$ip}");
-
-            if (!empty($response)) {
-                $responseData = json_decode($response,true);
-                if (is_array($responseData)) {
-
-                    if (isset($responseData['status']) && $responseData['status'] == 'success') {
-
-                        $normalizedObject = new stdClass();
-                        $normalizedObject->country_code = strtolower($responseData['countryCode']);
-                        $normalizedObject->country_name = $responseData['country'];
-                        $normalizedObject->lat = substr($responseData['lat'],0,10);
-                        $normalizedObject->lon = substr($responseData['lon'],0,10);
-                        $normalizedObject->city = $responseData['city'] . ($responseData['region'] != '' ? ' || ' . $responseData['region'] : '') . ($responseData['org'] != '' ? ' || ' . $responseData['org'] : '');
-
-                        return $normalizedObject;
-                    }
-
-                }
-                return false;
-            }
-        } elseif ($service == 'abstractapi') {
-            $ip = (isset($params['ip']) && !empty($params['ip'])) ? $params['ip'] : $ip;
-
-            $response = self::executeRequest("https://ipgeolocation.abstractapi.com/v1/?api_key={$params['abstractapi_key']}&ip_address={$ip}");
-
-            if (!empty($response)) {
-                $responseData = json_decode($response,true);
-                if (is_array($responseData)) {
-                    if (isset($responseData['country_code']) && $responseData['country_code'] != '') {
-                        $normalizedObject = new stdClass();
-                        $normalizedObject->country_code = strtolower($responseData['country_code']);
-                        $normalizedObject->country_name = $responseData['country'];
-                        $normalizedObject->lat = substr($responseData['latitude'],0,10);
-                        $normalizedObject->lon = substr($responseData['longitude'],0,10);
-                        $normalizedObject->city = $responseData['city'] . ($responseData['region'] != '' ? ' || ' . $responseData['region'] : '') . (isset($responseData['connection']['autonomous_system_organization']) && $responseData['connection']['autonomous_system_organization'] != '' ? ' || ' . $responseData['connection']['autonomous_system_organization'] : '');
-                        return $normalizedObject;
-                    }
-                }
-                return false;
-            }
+        } else {
+            return \LiveHelperChat\Helpers\Geo\GeoHandler::getUserData($service, $ip, $params);
         }
-
-        return false;
     }
 
     public static function detectLocation(erLhcoreClassModelChatOnlineUser & $instance)
@@ -815,30 +673,15 @@ class erLhcoreClassModelChatOnlineUser
         $geoData = erLhcoreClassModelChatConfig::fetch('geo_data');
         $geo_data = (array)$geoData->data;
 
-        if (isset($geo_data['geo_detection_enabled']) && $geo_data['geo_detection_enabled'] == 1) {
+        if (isset($geo_data['geo_detection_enabled']) && $geo_data['geo_detection_enabled'] == 1 && isset($geo_data['geo_service_identifier'])) {
 
-            $params = array();
-
-            if ($geo_data['geo_service_identifier'] == 'mod_geoip2') {
-                $params['country_code'] = $geo_data['mod_geo_ip_country_code'];
-                $params['country_name'] = $geo_data['mod_geo_ip_country_name'];
-                $params['mod_geo_ip_city_name'] = $geo_data['mod_geo_ip_city_name'];
-                $params['mod_geo_ip_latitude'] = $geo_data['mod_geo_ip_latitude'];
-                $params['mod_geo_ip_longitude'] = $geo_data['mod_geo_ip_longitude'];
-            } elseif ($geo_data['geo_service_identifier'] == 'locatorhq') {
-                $params['username'] = $geo_data['locatorhqusername'];
-                $params['api_key'] = $geo_data['locatorhq_api_key'];
-            } elseif ($geo_data['geo_service_identifier'] == 'ipinfodbcom') {
-                $params['api_key'] = $geo_data['ipinfodbcom_api_key'];
-            } elseif ($geo_data['geo_service_identifier'] == 'max_mind') {
-                $params['detection_type'] = $geo_data['max_mind_detection_type'];
-                $params['city_file'] = isset($geo_data['max_mind_city_location']) ? $geo_data['max_mind_city_location'] : '';
-            } elseif ($geo_data['geo_service_identifier'] == 'freegeoip') {
-                $params['freegeoip_key'] = $geo_data['freegeoip_key'];
-            } elseif ($geo_data['geo_service_identifier'] == 'ipapi') {
-                $params['api_key'] = $geo_data['ipapi_key'];
-            }  elseif ($geo_data['geo_service_identifier'] == 'abstractapi') {
-                $params['abstractapi_key'] = $geo_data['abstractapi_key'];
+            if ($geo_data['geo_service_identifier'] == 'max_mind') {
+                $params = array(
+                    'detection_type' => isset($geo_data['max_mind_detection_type']) ? $geo_data['max_mind_detection_type'] : 'country',
+                    'city_file' => isset($geo_data['max_mind_city_location']) ? $geo_data['max_mind_city_location'] : '',
+                );
+            } else {
+                $params = \LiveHelperChat\Helpers\Geo\GeoHandler::getGeoServiceParams($geo_data);
             }
 
             $location = self::getUserData($geo_data['geo_service_identifier'], $instance->ip, $params);
