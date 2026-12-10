@@ -2245,8 +2245,7 @@
         "key": "",
         "default": null,
         "extra": ""
-      }
-,
+      },
       {
         "field": "created_at",
         "type": "int(11)",
@@ -7460,8 +7459,7 @@
         "key": "",
         "default": "0",
         "extra": ""
-      }
-,
+      },
       {
         "field": "created_at",
         "type": "int(11)",
@@ -8090,8 +8088,7 @@
         "default": null,
         "extra": "",
         "collation": "utf8mb4_unicode_ci"
-      }
-,
+      },
       {
         "field": "created_at",
         "type": "int(11)",
@@ -8235,8 +8232,7 @@
         "default": null,
         "extra": "",
         "collation": "utf8mb4_unicode_ci"
-      }
-,
+      },
       {
         "field": "created_at",
         "type": "int(11)",
@@ -8933,8 +8929,7 @@
         "key": "",
         "default": "",
         "extra": ""
-      }
-,
+      },
       {
         "field": "created_at",
         "type": "int(11)",
@@ -9231,8 +9226,7 @@
         "key": "",
         "default": null,
         "extra": ""
-      }
-,
+      },
       {
         "field": "created_at",
         "type": "int(11)",
@@ -10730,8 +10724,7 @@
         "default": null,
         "extra": "",
         "collation": "utf8mb4_unicode_ci"
-      }
-,
+      },
       {
         "field": "created_at",
         "type": "int(11)",
@@ -10791,8 +10784,7 @@
         "key": "",
         "default": "0",
         "extra": ""
-      }
-,
+      },
       {
         "field": "created_at",
         "type": "int(11)",
@@ -11267,7 +11259,7 @@
       },
       {
         "identifier": "file_configuration",
-        "value": "a:7:{i:0;b:0;s:5:\"ft_op\";s:43:\"gif|jpe?g|png|zip|rar|xls|doc|docx|xlsx|pdf\";s:5:\"ft_us\";s:26:\"gif|jpe?g|png|doc|docx|pdf\";s:6:\"fs_max\";i:2048;s:18:\"active_user_upload\";b:0;s:16:\"active_op_upload\";b:1;s:19:\"active_admin_upload\";b:1;}",
+        "value": "a:7:{i:0;b:0;s:5:\"ft_op\";s:46:\"gif|jpg|jpeg|png|zip|rar|xls|doc|docx|xlsx|pdf\";s:5:\"ft_us\";s:29:\"gif|jpg|jpeg|png|doc|docx|pdf\";s:6:\"fs_max\";i:2048;s:18:\"active_user_upload\";b:0;s:16:\"active_op_upload\";b:1;s:19:\"active_admin_upload\";b:1;}",
         "type": "0",
         "explain": "Files configuration item",
         "hidden": "1"
@@ -12425,22 +12417,55 @@
     "lh_speech_language": "id",
     "lh_speech_language_dialect": "id"
   },
-  "tables_alter" : {
-    "lh_abstract_survey_item" : {
-      "stars" : {"sql" : "ALTER TABLE `lh_abstract_survey_item` CHANGE `stars` `max_stars_1` int(11) NOT NULL;", "new" : "max_stars_1"}
+  "tables_alter": {
+    "lh_abstract_survey_item": {
+      "stars": {
+        "sql": "ALTER TABLE `lh_abstract_survey_item` CHANGE `stars` `max_stars_1` int(11) NOT NULL;",
+        "new": "max_stars_1"
+      }
     },
-    "lh_abstract_survey" : {
-      "max_stars" : {"sql" : "ALTER TABLE `lh_abstract_survey` CHANGE `max_stars` `max_stars_1` int(11) NOT NULL;", "new" : "max_stars_1"}
+    "lh_abstract_survey": {
+      "max_stars": {
+        "sql": "ALTER TABLE `lh_abstract_survey` CHANGE `max_stars` `max_stars_1` int(11) NOT NULL;",
+        "new": "max_stars_1"
+      }
     }
   },
-  "tables_drop_column" : {
-    "lh_departament" : ["start_hour","end_hour","mod","tud","wed","thd","frd","sad","sud","closed_chats_counter"],
-    "lh_chat" : ["wait_timeout","wait_timeout_send","timeout_message","wait_timeout_repeat"],
-    "lh_abstract_proactive_chat_invitation" : ["wait_message","wait_timeout","timeout_message","repeat_number"],
-    "lh_chat_online_user" : ["show_on_mobile"],
-    "lh_users" : ["active_chats_counter","closed_chats_counter","pending_chats_counter"]
+  "tables_drop_column": {
+    "lh_departament": [
+      "start_hour",
+      "end_hour",
+      "mod",
+      "tud",
+      "wed",
+      "thd",
+      "frd",
+      "sad",
+      "sud",
+      "closed_chats_counter"
+    ],
+    "lh_chat": [
+      "wait_timeout",
+      "wait_timeout_send",
+      "timeout_message",
+      "wait_timeout_repeat"
+    ],
+    "lh_abstract_proactive_chat_invitation": [
+      "wait_message",
+      "wait_timeout",
+      "timeout_message",
+      "repeat_number"
+    ],
+    "lh_chat_online_user": [
+      "show_on_mobile"
+    ],
+    "lh_users": [
+      "active_chats_counter",
+      "closed_chats_counter",
+      "pending_chats_counter"
+    ]
   },
-  "tables_drop" : [
+  "tables_drop": [
     "lh_abstract_browse_offer_invitation",
     "lh_chatbox",
     "lh_cobrowse",
@@ -12450,8 +12475,8 @@
     "lh_question_option",
     "lh_question_option_answer"
   ],
-  "tables_drop_data" : {
-    "lh_chat_config" : [
+  "tables_drop_data": {
+    "lh_chat_config": [
       "automatically_reopen_chat",
       "chatbox_data",
       "disable_html5_storage",
@@ -12474,493 +12499,543 @@
       "track_if_offline",
       "voting_days_limit"
     ],
-    "lh_abstract_email_template" : [
+    "lh_abstract_email_template": [
       "6"
     ],
-    "lh_rolefunction" : [
-      {"module" : "lhbrowseoffer"},
-      {"module" : "lhchatbox"},
-      {"module" : "lhcobrowse"},
-      {"module" : "lhfaq"},
-      {"module" : "lhquestionary"},
-      {"module" : "lhsystem", "function" : "generate_js_tab"}
+    "lh_rolefunction": [
+      {
+        "module": "lhbrowseoffer"
+      },
+      {
+        "module": "lhchatbox"
+      },
+      {
+        "module": "lhcobrowse"
+      },
+      {
+        "module": "lhfaq"
+      },
+      {
+        "module": "lhquestionary"
+      },
+      {
+        "module": "lhsystem",
+        "function": "generate_js_tab"
+      }
     ]
   },
-  "tables_collation" : {
-    "lh_abstract_auto_responder" : "utf8mb4_unicode_ci",
-    "lh_abstract_auto_responder_chat" : "utf8mb4_unicode_ci",
-    "lh_abstract_email_template" : "utf8mb4_unicode_ci",
-    "lh_abstract_form" : "utf8mb4_unicode_ci",
-    "lh_abstract_form_collected" : "utf8mb4_unicode_ci",
-    "lh_abstract_proactive_chat_event" : "utf8mb4_unicode_ci",
-    "lh_abstract_proactive_chat_invitation" : "utf8mb4_unicode_ci",
-    "lh_abstract_proactive_chat_invitation_event" : "utf8mb4_unicode_ci",
-    "lh_abstract_proactive_chat_variables" : "utf8mb4_unicode_ci",
-    "lh_abstract_product" : "utf8mb4_unicode_ci",
-    "lh_abstract_product_departament" : "utf8mb4_unicode_ci",
-    "lh_abstract_rest_api_key" : "utf8mb4_unicode_ci",
-    "lh_abstract_survey" : "utf8mb4_unicode_ci",
-    "lh_abstract_survey_item" : "utf8mb4_unicode_ci",
-    "lh_abstract_widget_theme" : "utf8mb4_unicode_ci",
-    "lh_admin_theme" : "utf8mb4_unicode_ci",
-    "lh_canned_msg" : "utf8mb4_unicode_ci",
-    "lh_canned_msg_tag" : "utf8mb4_unicode_ci",
-    "lh_canned_msg_tag_link" : "utf8mb4_unicode_ci",
-    "lh_chat" : "utf8mb4_unicode_ci",
-    "lh_chat_accept" : "utf8mb4_unicode_ci",
-    "lh_chat_archive_range" : "utf8mb4_unicode_ci",
-    "lh_chat_blocked_user" : "utf8mb4_unicode_ci",
-    "lh_chat_config" : "utf8mb4_unicode_ci",
-    "lh_chat_file" : "utf8mb4_unicode_ci",
-    "lh_chat_online_user" : "utf8mb4_unicode_ci",
-    "lh_chat_online_user_footprint" : "utf8mb4_unicode_ci",
-    "lh_chat_paid" : "utf8mb4_unicode_ci",
-    "lh_chat_start_settings" : "utf8mb4_unicode_ci",
-    "lh_departament" : "utf8mb4_unicode_ci",
-    "lh_departament_custom_work_hours" : "utf8mb4_unicode_ci",
-    "lh_departament_group" : "utf8mb4_unicode_ci",
-    "lh_departament_group_member" : "utf8mb4_unicode_ci",
-    "lh_departament_group_user" : "utf8mb4_unicode_ci",
-    "lh_departament_limit_group" : "utf8mb4_unicode_ci",
-    "lh_departament_limit_group_member" : "utf8mb4_unicode_ci",
-    "lh_forgotpasswordhash" : "utf8mb4_unicode_ci",
-    "lh_group" : "utf8mb4_unicode_ci",
-    "lh_grouprole" : "utf8mb4_unicode_ci",
-    "lh_groupuser" : "utf8mb4_unicode_ci",
-    "lh_group_work" : "utf8mb4_unicode_ci",
-    "lh_msg" : "utf8mb4_unicode_ci",
-    "lh_role" : "utf8mb4_unicode_ci",
-    "lh_rolefunction" : "utf8mb4_unicode_ci",
-    "lh_speech_chat_language" : "utf8mb4_unicode_ci",
-    "lh_speech_language" : "utf8mb4_unicode_ci",
-    "lh_speech_language_dialect" : "utf8mb4_unicode_ci",
-    "lh_transfer" : "utf8mb4_unicode_ci",
-    "lh_userdep" : "utf8mb4_unicode_ci",
-    "lh_users" : "utf8mb4_unicode_ci",
-    "lh_users_online_session" : "utf8mb4_unicode_ci",
-    "lh_users_remember" : "utf8mb4_unicode_ci",
-    "lh_users_session" : "utf8mb4_unicode_ci",
-    "lh_users_setting" : "utf8mb4_unicode_ci",
-    "lh_users_setting_option" : "utf8mb4_unicode_ci",
-    "lh_abstract_offline_reason" : "utf8mb4_unicode_ci"
+  "tables_collation": {
+    "lh_abstract_auto_responder": "utf8mb4_unicode_ci",
+    "lh_abstract_auto_responder_chat": "utf8mb4_unicode_ci",
+    "lh_abstract_email_template": "utf8mb4_unicode_ci",
+    "lh_abstract_form": "utf8mb4_unicode_ci",
+    "lh_abstract_form_collected": "utf8mb4_unicode_ci",
+    "lh_abstract_proactive_chat_event": "utf8mb4_unicode_ci",
+    "lh_abstract_proactive_chat_invitation": "utf8mb4_unicode_ci",
+    "lh_abstract_proactive_chat_invitation_event": "utf8mb4_unicode_ci",
+    "lh_abstract_proactive_chat_variables": "utf8mb4_unicode_ci",
+    "lh_abstract_product": "utf8mb4_unicode_ci",
+    "lh_abstract_product_departament": "utf8mb4_unicode_ci",
+    "lh_abstract_rest_api_key": "utf8mb4_unicode_ci",
+    "lh_abstract_survey": "utf8mb4_unicode_ci",
+    "lh_abstract_survey_item": "utf8mb4_unicode_ci",
+    "lh_abstract_widget_theme": "utf8mb4_unicode_ci",
+    "lh_admin_theme": "utf8mb4_unicode_ci",
+    "lh_canned_msg": "utf8mb4_unicode_ci",
+    "lh_canned_msg_tag": "utf8mb4_unicode_ci",
+    "lh_canned_msg_tag_link": "utf8mb4_unicode_ci",
+    "lh_chat": "utf8mb4_unicode_ci",
+    "lh_chat_accept": "utf8mb4_unicode_ci",
+    "lh_chat_archive_range": "utf8mb4_unicode_ci",
+    "lh_chat_blocked_user": "utf8mb4_unicode_ci",
+    "lh_chat_config": "utf8mb4_unicode_ci",
+    "lh_chat_file": "utf8mb4_unicode_ci",
+    "lh_chat_online_user": "utf8mb4_unicode_ci",
+    "lh_chat_online_user_footprint": "utf8mb4_unicode_ci",
+    "lh_chat_paid": "utf8mb4_unicode_ci",
+    "lh_chat_start_settings": "utf8mb4_unicode_ci",
+    "lh_departament": "utf8mb4_unicode_ci",
+    "lh_departament_custom_work_hours": "utf8mb4_unicode_ci",
+    "lh_departament_group": "utf8mb4_unicode_ci",
+    "lh_departament_group_member": "utf8mb4_unicode_ci",
+    "lh_departament_group_user": "utf8mb4_unicode_ci",
+    "lh_departament_limit_group": "utf8mb4_unicode_ci",
+    "lh_departament_limit_group_member": "utf8mb4_unicode_ci",
+    "lh_forgotpasswordhash": "utf8mb4_unicode_ci",
+    "lh_group": "utf8mb4_unicode_ci",
+    "lh_grouprole": "utf8mb4_unicode_ci",
+    "lh_groupuser": "utf8mb4_unicode_ci",
+    "lh_group_work": "utf8mb4_unicode_ci",
+    "lh_msg": "utf8mb4_unicode_ci",
+    "lh_role": "utf8mb4_unicode_ci",
+    "lh_rolefunction": "utf8mb4_unicode_ci",
+    "lh_speech_chat_language": "utf8mb4_unicode_ci",
+    "lh_speech_language": "utf8mb4_unicode_ci",
+    "lh_speech_language_dialect": "utf8mb4_unicode_ci",
+    "lh_transfer": "utf8mb4_unicode_ci",
+    "lh_userdep": "utf8mb4_unicode_ci",
+    "lh_users": "utf8mb4_unicode_ci",
+    "lh_users_online_session": "utf8mb4_unicode_ci",
+    "lh_users_remember": "utf8mb4_unicode_ci",
+    "lh_users_session": "utf8mb4_unicode_ci",
+    "lh_users_setting": "utf8mb4_unicode_ci",
+    "lh_users_setting_option": "utf8mb4_unicode_ci",
+    "lh_abstract_offline_reason": "utf8mb4_unicode_ci"
   },
-  "tables_indexes" : {
-    "lh_users_online_session" : {
-      "new" : {
-        "lactivity" : "ALTER TABLE `lh_users_online_session` ADD INDEX `lactivity` (`lactivity`);",
-        "user_id_time" : "ALTER TABLE `lh_users_online_session` ADD KEY `user_id_time` (`user_id`, `time`);"
-    },
-      "old" : []
-    },
-    "lh_chat_incoming" : {
-      "new" : {"incoming_ext_id_uniq" : "ALTER TABLE `lh_chat_incoming` ADD UNIQUE `incoming_ext_id_uniq` (`incoming_id`, `chat_external_id`);"},
-      "old" : ["incoming_ext_id"]
-    },
-    "lh_notification_subscriber" : {
-      "new" : {"subscriber_hash" : "ALTER TABLE `lh_notification_subscriber` ADD INDEX `subscriber_hash` (`subscriber_hash`);"},
-      "old" : []
-    },
-    "lh_canned_msg_use" : {
-      "new" : {"chat_id" : "ALTER TABLE `lh_canned_msg_use` ADD INDEX `chat_id` (`chat_id`);"},
-      "old" : []
-    },
-    "lh_grouprole" : {
-      "new" : {"group_id_primary" : "ALTER TABLE `lh_grouprole` ADD INDEX `group_id_primary` (`group_id`);"},
-      "old" : []
-    },
-    "lh_users_session" : {
-      "new" : {
-        "device_token_device_type_v2" : "ALTER TABLE `lh_users_session` ADD INDEX `device_token_device_type_v2` (`device_token`(191),`device_type`);",
-        "error" : "ALTER TABLE `lh_users_session` ADD INDEX `error` (`error`);"
+  "tables_indexes": {
+    "lh_users_online_session": {
+      "new": {
+        "lactivity": "ALTER TABLE `lh_users_online_session` ADD INDEX `lactivity` (`lactivity`);",
+        "user_id_time": "ALTER TABLE `lh_users_online_session` ADD KEY `user_id_time` (`user_id`, `time`);"
       },
-      "old" : ["device_token_device_type"]
+      "old": []
     },
-    "lh_departament_group_member" : {
-      "new" : {
-        "dep_group_id_dep_id" : "DELETE t1 FROM `lh_departament_group_member` t1 INNER JOIN `lh_departament_group_member` t2 ON t1.`dep_group_id` = t2.`dep_group_id` AND t1.`dep_id` = t2.`dep_id` WHERE t1.id > t2.id; ALTER TABLE `lh_departament_group_member` ADD UNIQUE `dep_group_id_dep_id` (`dep_group_id`, `dep_id`);"
+    "lh_chat_incoming": {
+      "new": {
+        "incoming_ext_id_uniq": "ALTER TABLE `lh_chat_incoming` ADD UNIQUE `incoming_ext_id_uniq` (`incoming_id`, `chat_external_id`);"
       },
-      "old" : ["dep_group_id"]
+      "old": [
+        "incoming_ext_id"
+      ]
     },
-    "lh_abstract_rest_api_key" : {
-      "new" : {
-        "user_id" : "ALTER TABLE `lh_abstract_rest_api_key` ADD INDEX `user_id` (`user_id`);",
-        "api_key_active" : "ALTER TABLE `lh_abstract_rest_api_key` ADD INDEX `api_key_active` (`api_key`, `active`);"
+    "lh_notification_subscriber": {
+      "new": {
+        "subscriber_hash": "ALTER TABLE `lh_notification_subscriber` ADD INDEX `subscriber_hash` (`subscriber_hash`);"
       },
-      "old" : ["api_key"]
+      "old": []
     },
-    "lh_chat_blocked_user" : {
-      "new" : {
-        "nick" : "ALTER TABLE `lh_chat_blocked_user` ADD INDEX `nick` (`nick`);",
-        "nick_btype" : "ALTER TABLE `lh_chat_blocked_user` ADD INDEX `nick_btype` (`nick`, `btype`);",
-        "online_user_id" : "ALTER TABLE `lh_chat_blocked_user` ADD INDEX `online_user_id` (`online_user_id`);"
+    "lh_canned_msg_use": {
+      "new": {
+        "chat_id": "ALTER TABLE `lh_canned_msg_use` ADD INDEX `chat_id` (`chat_id`);"
       },
-      "old" : []
+      "old": []
     },
-    "lh_userdep" : {
-      "new" : {
-        "user_id_type" : "ALTER TABLE `lh_userdep` ADD INDEX `user_id_type` (`user_id`, `type`);",
-        "online_op_widget_2" : "ALTER TABLE `lh_userdep` ADD INDEX `online_op_widget_2` (`dep_id`, `last_activity`, `user_id`);",
-        "online_op_widget_3" : "ALTER TABLE `lh_userdep` ADD INDEX `online_op_widget_3` (`user_id`, `active_chats`);"
+    "lh_grouprole": {
+      "new": {
+        "group_id_primary": "ALTER TABLE `lh_grouprole` ADD INDEX `group_id_primary` (`group_id`);"
       },
-      "old" : ["user_id","online_op_widget"]
+      "old": []
     },
-    "lh_chat_online_user_footprint" : {
-      "new" : {"chat_id" : "ALTER TABLE `lh_chat_online_user_footprint` ADD INDEX `chat_id` (`chat_id`);"},
-      "old" : ["chat_id_vtime"]
-    },
-    "lh_chat_online_user" : {
-      "new" : {"first_visit" : "ALTER TABLE `lh_chat_online_user` ADD INDEX `first_visit` (`first_visit`);"},
-      "old" : []
-    },
-    "lh_group" : {
-      "new" : {"disabled" : "ALTER TABLE `lh_group` ADD INDEX `disabled` (`disabled`);"},
-      "old" : []
-    },
-    "lh_chat" : {
-      "new" : {
-        "nick" : "ALTER TABLE `lh_chat` ADD INDEX `nick` (`nick`);",
-        "time" : "ALTER TABLE `lh_chat` ADD INDEX `time` (`time`);",
-        "iwh_id" : "ALTER TABLE `lh_chat` ADD INDEX `iwh_id` (`iwh_id`);",
-        "theme_id" : "ALTER TABLE `lh_chat` ADD INDEX `theme_id` (`theme_id`);",
-        "email" : "ALTER TABLE `lh_chat` ADD INDEX `email` (`email`);",
-        "phone" : "ALTER TABLE `lh_chat` ADD INDEX `phone` (`phone`);",
-        "unanswered_chat" : "ALTER TABLE `lh_chat` ADD INDEX `unanswered_chat` (`unanswered_chat`);",
-        "product_id" : "ALTER TABLE `lh_chat` ADD INDEX `product_id` (`product_id`);",
-        "dep_id" : "ALTER TABLE `lh_chat` ADD INDEX `dep_id` (`dep_id`);",
-        "unread_operator" : "ALTER TABLE `lh_chat` ADD INDEX `unread_operator` (`has_unread_op_messages`, `unread_op_messages_informed`);",
-        "online_user_id" : "ALTER TABLE `lh_chat` ADD INDEX `online_user_id` (`online_user_id`);",
-        "user_id_sender_user_id" : "ALTER TABLE `lh_chat` ADD INDEX `user_id_sender_user_id` (`user_id`, `sender_user_id`);",
-        "sender_user_id" : "ALTER TABLE `lh_chat` ADD INDEX `sender_user_id` (`sender_user_id`);",
-        "anonymized" : "ALTER TABLE `lh_chat` ADD INDEX `anonymized` (`anonymized`);",
-        "has_unread_messages" : "ALTER TABLE `lh_chat` ADD INDEX `has_unread_messages` (`has_unread_messages`);",
-        "dep_id_status" : "ALTER TABLE `lh_chat` ADD INDEX `dep_id_status` (`dep_id`,`status`);",
-        "status" : "ALTER TABLE `lh_chat` ADD INDEX `status` (`status`);",
-        "status_user_id" : "ALTER TABLE `lh_chat` ADD INDEX `status_user_id` (`status`,`user_id`);"
+    "lh_users_session": {
+      "new": {
+        "device_token_device_type_v2": "ALTER TABLE `lh_users_session` ADD INDEX `device_token_device_type_v2` (`device_token`(191),`device_type`);",
+        "error": "ALTER TABLE `lh_users_session` ADD INDEX `error` (`error`);"
       },
-      "old" : ["user_id","status_dep_id_id","status_dep_id_priority_id","status_priority_id","has_unread_messages_dep_id_id"]
+      "old": [
+        "device_token_device_type"
+      ]
     },
-    "lh_users" : {
-      "new" : {
-        "rec_per_req" : "ALTER TABLE `lh_users` ADD INDEX `rec_per_req` (`rec_per_req`);",
-        "disabled" : "ALTER TABLE `lh_users` ADD INDEX `disabled` (`disabled`);",
-        "username" : "ALTER TABLE `lh_users` ADD INDEX `username` (`username`);",
-        "team_lead_user_id" : "ALTER TABLE `lh_users` ADD INDEX `team_lead_user_id` (`team_lead_user_id`);"
+    "lh_departament_group_member": {
+      "new": {
+        "dep_group_id_dep_id": "DELETE t1 FROM `lh_departament_group_member` t1 INNER JOIN `lh_departament_group_member` t2 ON t1.`dep_group_id` = t2.`dep_group_id` AND t1.`dep_id` = t2.`dep_id` WHERE t1.id > t2.id; ALTER TABLE `lh_departament_group_member` ADD UNIQUE `dep_group_id_dep_id` (`dep_group_id`, `dep_id`);"
       },
-      "old" : []
+      "old": [
+        "dep_group_id"
+      ]
     },
-    "lh_generic_bot_trigger" : {
-      "new" : {
-        "default_always" : "ALTER TABLE `lh_generic_bot_trigger` ADD INDEX `default_always` (`default_always`);",
-        "default_unknown_btn" : "ALTER TABLE `lh_generic_bot_trigger` ADD INDEX `default_unknown_btn` (`default_unknown_btn`);",
-        "in_progress" : "ALTER TABLE `lh_generic_bot_trigger` ADD INDEX `in_progress` (`in_progress`);"
+    "lh_abstract_rest_api_key": {
+      "new": {
+        "user_id": "ALTER TABLE `lh_abstract_rest_api_key` ADD INDEX `user_id` (`user_id`);",
+        "api_key_active": "ALTER TABLE `lh_abstract_rest_api_key` ADD INDEX `api_key_active` (`api_key`, `active`);"
       },
-      "old" : []
+      "old": [
+        "api_key"
+      ]
     },
-    "lh_chat_file" : {
-      "new" : {"online_user_id" : "ALTER TABLE `lh_chat_file` ADD INDEX `online_user_id` (`online_user_id`)"},
-      "old" : []
-    },
-    "lh_speech_language_dialect" : {
-      "new" : {
-        "short_code" : "ALTER TABLE `lh_speech_language_dialect` ADD INDEX `short_code` (`short_code`);",
-        "lang_code" : "ALTER TABLE `lh_speech_language_dialect` ADD INDEX `lang_code` (`lang_code`);"
+    "lh_chat_blocked_user": {
+      "new": {
+        "nick": "ALTER TABLE `lh_chat_blocked_user` ADD INDEX `nick` (`nick`);",
+        "nick_btype": "ALTER TABLE `lh_chat_blocked_user` ADD INDEX `nick_btype` (`nick`, `btype`);",
+        "online_user_id": "ALTER TABLE `lh_chat_blocked_user` ADD INDEX `online_user_id` (`online_user_id`);"
       },
-      "old" : []
+      "old": []
     },
-    "lh_abstract_chat_column" : {
-      "new" : {
-        "online_enabled" : "ALTER TABLE `lh_abstract_chat_column` ADD INDEX `online_enabled` (`online_enabled`);",
-        "chat_enabled" : "ALTER TABLE `lh_abstract_chat_column` ADD INDEX `chat_enabled` (`chat_enabled`);",
-        "chat_window_enabled" : "ALTER TABLE `lh_abstract_chat_column` ADD INDEX `chat_window_enabled` (`chat_window_enabled`);"
+    "lh_userdep": {
+      "new": {
+        "user_id_type": "ALTER TABLE `lh_userdep` ADD INDEX `user_id_type` (`user_id`, `type`);",
+        "online_op_widget_2": "ALTER TABLE `lh_userdep` ADD INDEX `online_op_widget_2` (`dep_id`, `last_activity`, `user_id`);",
+        "online_op_widget_3": "ALTER TABLE `lh_userdep` ADD INDEX `online_op_widget_3` (`user_id`, `active_chats`);"
       },
-      "old" : []
+      "old": [
+        "user_id",
+        "online_op_widget"
+      ]
     },
-    "lh_abstract_subject" : {
-      "new" : {
-        "internal" : "ALTER TABLE `lh_abstract_subject` ADD INDEX `internal` (`internal`);",
-        "internal_type" : "ALTER TABLE `lh_abstract_subject` ADD INDEX `internal_type` (`internal_type`);",
-        "archive" : "ALTER TABLE `lh_abstract_subject` ADD INDEX `archive` (`archive`);"
+    "lh_chat_online_user_footprint": {
+      "new": {
+        "chat_id": "ALTER TABLE `lh_chat_online_user_footprint` ADD INDEX `chat_id` (`chat_id`);"
       },
-      "old" : []
+      "old": [
+        "chat_id_vtime"
+      ]
     },
-    "lh_departament" : {
-      "new" : {
-        "alias" : "ALTER TABLE `lh_departament` ADD INDEX `alias` (`alias`);",
-        "attr_int_1" : "ALTER TABLE `lh_departament` ADD INDEX `attr_int_1` (`attr_int_1`);",
-        "attr_int_2" : "ALTER TABLE `lh_departament` ADD INDEX `attr_int_2` (`attr_int_2`);",
-        "attr_int_3" : "ALTER TABLE `lh_departament` ADD INDEX `attr_int_3` (`attr_int_3`);",
-        "sort_priority_name" : "ALTER TABLE `lh_departament` ADD INDEX `sort_priority_name` (`sort_priority`,`name`);",
-        "active_mod" : "ALTER TABLE `lh_departament` ADD INDEX `active_mod` (`online_hours_active`,`mod_start_hour`,`mod_end_hour`);",
-        "active_tud" : "ALTER TABLE `lh_departament` ADD INDEX `active_tud` (`online_hours_active`,`tud_start_hour`,`tud_end_hour`);",
-        "active_wed" : "ALTER TABLE `lh_departament` ADD INDEX `active_wed` (`online_hours_active`,`wed_start_hour`,`wed_end_hour`);",
-        "active_thd" : "ALTER TABLE `lh_departament` ADD INDEX `active_thd` (`online_hours_active`,`thd_start_hour`,`thd_end_hour`);",
-        "active_frd" : "ALTER TABLE `lh_departament` ADD INDEX `active_frd` (`online_hours_active`,`frd_start_hour`,`frd_end_hour`);",
-        "active_sad" : "ALTER TABLE `lh_departament` ADD INDEX `active_sad` (`online_hours_active`,`sad_start_hour`,`sad_end_hour`);",
-        "active_sud" : "ALTER TABLE `lh_departament` ADD INDEX `active_sud` (`online_hours_active`,`sud_start_hour`,`sud_end_hour`);",
-        "active_chats_counter" : "ALTER TABLE `lh_departament` ADD INDEX `active_chats_counter` (`active_chats_counter`);",
-        "pending_chats_counter" : "ALTER TABLE `lh_departament` ADD INDEX `pending_chats_counter` (`pending_chats_counter`);",
-        "bot_chats_counter" : "ALTER TABLE `lh_departament` ADD INDEX `bot_chats_counter` (`bot_chats_counter`);",
-        "archive" : "ALTER TABLE `lh_departament` ADD INDEX `archive` (`archive`);",
-        "identifier_2" : "ALTER TABLE `lh_departament` ADD INDEX `identifier_2` (`identifier`(191));",
-        "ignore_op_status" : "ALTER TABLE `lh_departament` ADD INDEX `ignore_op_status` (`ignore_op_status`);",
-        "dep_offline" : "ALTER TABLE `lh_departament` ADD INDEX `dep_offline` (`dep_offline`);"
+    "lh_chat_online_user": {
+      "new": {
+        "first_visit": "ALTER TABLE `lh_chat_online_user` ADD INDEX `first_visit` (`first_visit`);"
       },
-      "old" : ["oha_sh_eh","identifier"]
+      "old": []
     },
-    "lh_generic_bot_trigger_event" : {
-      "new" : {
-        "pattern_v2" : "ALTER TABLE `lh_generic_bot_trigger_event` ADD INDEX `pattern_v2` (`pattern`(191));",
-        "on_start_type" : "ALTER TABLE `lh_generic_bot_trigger_event` ADD INDEX `on_start_type` (`on_start_type`);"
+    "lh_group": {
+      "new": {
+        "disabled": "ALTER TABLE `lh_group` ADD INDEX `disabled` (`disabled`);"
       },
-      "old" : ["pattern"]
+      "old": []
     },
-    "lh_canned_msg" : {
-      "new" : {
-        "attr_int_1" : "ALTER TABLE `lh_canned_msg` ADD INDEX `attr_int_1` (`attr_int_1`);",
-        "attr_int_2" : "ALTER TABLE `lh_canned_msg` ADD INDEX `attr_int_2` (`attr_int_2`);",
-        "attr_int_3" : "ALTER TABLE `lh_canned_msg` ADD INDEX `attr_int_3` (`attr_int_3`);",
-        "disabled" : "ALTER TABLE `lh_canned_msg` ADD INDEX `disabled` (`disabled`);",
-        "unique_id" : "ALTER TABLE `lh_canned_msg` ADD INDEX `unique_id` (`unique_id`);",
-        "repetitiveness" : "ALTER TABLE `lh_canned_msg` ADD INDEX `repetitiveness` (`repetitiveness`);",
-        "position_title_v2" : "ALTER TABLE `lh_canned_msg` ADD INDEX `position_title_v2` (`position`, `title`(191));",
-        "delete_on_exp" : "ALTER TABLE `lh_canned_msg` ADD INDEX `delete_on_exp` (`delete_on_exp`);"
+    "lh_chat": {
+      "new": {
+        "nick": "ALTER TABLE `lh_chat` ADD INDEX `nick` (`nick`);",
+        "time": "ALTER TABLE `lh_chat` ADD INDEX `time` (`time`);",
+        "iwh_id": "ALTER TABLE `lh_chat` ADD INDEX `iwh_id` (`iwh_id`);",
+        "theme_id": "ALTER TABLE `lh_chat` ADD INDEX `theme_id` (`theme_id`);",
+        "email": "ALTER TABLE `lh_chat` ADD INDEX `email` (`email`);",
+        "phone": "ALTER TABLE `lh_chat` ADD INDEX `phone` (`phone`);",
+        "unanswered_chat": "ALTER TABLE `lh_chat` ADD INDEX `unanswered_chat` (`unanswered_chat`);",
+        "product_id": "ALTER TABLE `lh_chat` ADD INDEX `product_id` (`product_id`);",
+        "dep_id": "ALTER TABLE `lh_chat` ADD INDEX `dep_id` (`dep_id`);",
+        "unread_operator": "ALTER TABLE `lh_chat` ADD INDEX `unread_operator` (`has_unread_op_messages`, `unread_op_messages_informed`);",
+        "online_user_id": "ALTER TABLE `lh_chat` ADD INDEX `online_user_id` (`online_user_id`);",
+        "user_id_sender_user_id": "ALTER TABLE `lh_chat` ADD INDEX `user_id_sender_user_id` (`user_id`, `sender_user_id`);",
+        "sender_user_id": "ALTER TABLE `lh_chat` ADD INDEX `sender_user_id` (`sender_user_id`);",
+        "anonymized": "ALTER TABLE `lh_chat` ADD INDEX `anonymized` (`anonymized`);",
+        "has_unread_messages": "ALTER TABLE `lh_chat` ADD INDEX `has_unread_messages` (`has_unread_messages`);",
+        "dep_id_status": "ALTER TABLE `lh_chat` ADD INDEX `dep_id_status` (`dep_id`,`status`);",
+        "status": "ALTER TABLE `lh_chat` ADD INDEX `status` (`status`);",
+        "status_user_id": "ALTER TABLE `lh_chat` ADD INDEX `status_user_id` (`status`,`user_id`);"
       },
-      "old" : ["position_title"]
+      "old": [
+        "user_id",
+        "status_dep_id_id",
+        "status_dep_id_priority_id",
+        "status_priority_id",
+        "has_unread_messages_dep_id_id"
+      ]
     },
-    "lh_departament_custom_work_hours" : {
-      "new" : {
-        "repetitiveness" : "ALTER TABLE `lh_departament_custom_work_hours` ADD INDEX `repetitiveness` (`repetitiveness`);"
+    "lh_users": {
+      "new": {
+        "rec_per_req": "ALTER TABLE `lh_users` ADD INDEX `rec_per_req` (`rec_per_req`);",
+        "disabled": "ALTER TABLE `lh_users` ADD INDEX `disabled` (`disabled`);",
+        "username": "ALTER TABLE `lh_users` ADD INDEX `username` (`username`);",
+        "team_lead_user_id": "ALTER TABLE `lh_users` ADD INDEX `team_lead_user_id` (`team_lead_user_id`);"
       },
-      "old" : []
+      "old": []
     },
-    "lhc_mailconv_response_template" : {
-      "new" : {
-        "unique_id" : "ALTER TABLE `lhc_mailconv_response_template` ADD INDEX `unique_id` (`unique_id`);",
-        "disabled" : "ALTER TABLE `lhc_mailconv_response_template` ADD INDEX `disabled` (`disabled`);",
-        "dep_id" : "ALTER TABLE `lhc_mailconv_response_template` ADD INDEX `dep_id` (`dep_id`);"
+    "lh_generic_bot_trigger": {
+      "new": {
+        "default_always": "ALTER TABLE `lh_generic_bot_trigger` ADD INDEX `default_always` (`default_always`);",
+        "default_unknown_btn": "ALTER TABLE `lh_generic_bot_trigger` ADD INDEX `default_unknown_btn` (`default_unknown_btn`);",
+        "in_progress": "ALTER TABLE `lh_generic_bot_trigger` ADD INDEX `in_progress` (`in_progress`);"
       },
-      "old" : []
+      "old": []
     },
-    "lh_msg" : {
-      "new" : {
-        "user_id" : "ALTER TABLE `lh_msg` ADD INDEX `user_id` (`user_id`);"
+    "lh_chat_file": {
+      "new": {
+        "online_user_id": "ALTER TABLE `lh_chat_file` ADD INDEX `online_user_id` (`online_user_id`)"
       },
-      "old" : []
+      "old": []
     },
-    "lh_abstract_form_collected" : {
-      "new" : {
-        "form_id_chat_id" : "ALTER TABLE `lh_abstract_form_collected` ADD INDEX `form_id_chat_id` (`form_id`, `chat_id`);",
-        "chat_id" : "ALTER TABLE `lh_abstract_form_collected` ADD INDEX `chat_id` (`chat_id`);",
-        "evaluated_user_id_ctime" : "ALTER TABLE `lh_abstract_form_collected` ADD INDEX `evaluated_user_id_ctime` (`evaluated_user_id`, `ctime`, `form_id`, `attr_int_1`);"
+    "lh_speech_language_dialect": {
+      "new": {
+        "short_code": "ALTER TABLE `lh_speech_language_dialect` ADD INDEX `short_code` (`short_code`);",
+        "lang_code": "ALTER TABLE `lh_speech_language_dialect` ADD INDEX `lang_code` (`lang_code`);"
       },
-      "old" : ["form_id"]
+      "old": []
     },
-    "lh_abstract_survey_item" : {
-      "new" : {
-        "ftime" : "ALTER TABLE `lh_abstract_survey_item` ADD INDEX `ftime` (`ftime`);",
-        "max_stars_1" : "ALTER TABLE `lh_abstract_survey_item` ADD INDEX `max_stars_1` (`max_stars_1`);",
-        "max_stars_2" : "ALTER TABLE `lh_abstract_survey_item` ADD INDEX `max_stars_2` (`max_stars_2`);",
-        "max_stars_3" : "ALTER TABLE `lh_abstract_survey_item` ADD INDEX `max_stars_3` (`max_stars_3`);",
-        "max_stars_4" : "ALTER TABLE `lh_abstract_survey_item` ADD INDEX `max_stars_4` (`max_stars_4`);",
-        "max_stars_5" : "ALTER TABLE `lh_abstract_survey_item` ADD INDEX `max_stars_5` (`max_stars_5`);",
-        "question_options_1" : "ALTER TABLE `lh_abstract_survey_item` ADD INDEX `question_options_1` (`question_options_1`);",
-        "question_options_2" : "ALTER TABLE `lh_abstract_survey_item` ADD INDEX `question_options_2` (`question_options_2`);",
-        "question_options_3" : "ALTER TABLE `lh_abstract_survey_item` ADD INDEX `question_options_3` (`question_options_3`);",
-        "question_options_4" : "ALTER TABLE `lh_abstract_survey_item` ADD INDEX `question_options_4` (`question_options_4`);",
-        "question_options_5" : "ALTER TABLE `lh_abstract_survey_item` ADD INDEX `question_options_5` (`question_options_5`);",
-        "online_user_id" : "ALTER TABLE `lh_abstract_survey_item` ADD INDEX `online_user_id` (`online_user_id`);"
+    "lh_abstract_chat_column": {
+      "new": {
+        "online_enabled": "ALTER TABLE `lh_abstract_chat_column` ADD INDEX `online_enabled` (`online_enabled`);",
+        "chat_enabled": "ALTER TABLE `lh_abstract_chat_column` ADD INDEX `chat_enabled` (`chat_enabled`);",
+        "chat_window_enabled": "ALTER TABLE `lh_abstract_chat_column` ADD INDEX `chat_window_enabled` (`chat_window_enabled`);"
       },
-      "old" : []
+      "old": []
     },
-    "lh_abstract_survey" : {
-      "new" : {
-        "identifier" : "ALTER TABLE `lh_abstract_survey` ADD INDEX `identifier` (`identifier`);"
+    "lh_abstract_subject": {
+      "new": {
+        "internal": "ALTER TABLE `lh_abstract_subject` ADD INDEX `internal` (`internal`);",
+        "internal_type": "ALTER TABLE `lh_abstract_subject` ADD INDEX `internal_type` (`internal_type`);",
+        "archive": "ALTER TABLE `lh_abstract_subject` ADD INDEX `archive` (`archive`);"
       },
-      "old" : []
+      "old": []
     },
-    "lh_abstract_proactive_chat_invitation" : {
-      "new" : {
-        "tag" : "ALTER TABLE `lh_abstract_proactive_chat_invitation` ADD INDEX `tag` (`tag`);",
-        "dynamic_invitation" : "ALTER TABLE `lh_abstract_proactive_chat_invitation` ADD INDEX `dynamic_invitation` (`dynamic_invitation`);",
-        "show_on_mobile" : "ALTER TABLE `lh_abstract_proactive_chat_invitation` ADD INDEX `show_on_mobile` (`show_on_mobile`)",
-        "parent_id" : "ALTER TABLE `lh_abstract_proactive_chat_invitation` ADD INDEX `parent_id` (`parent_id`)"
+    "lh_departament": {
+      "new": {
+        "alias": "ALTER TABLE `lh_departament` ADD INDEX `alias` (`alias`);",
+        "attr_int_1": "ALTER TABLE `lh_departament` ADD INDEX `attr_int_1` (`attr_int_1`);",
+        "attr_int_2": "ALTER TABLE `lh_departament` ADD INDEX `attr_int_2` (`attr_int_2`);",
+        "attr_int_3": "ALTER TABLE `lh_departament` ADD INDEX `attr_int_3` (`attr_int_3`);",
+        "sort_priority_name": "ALTER TABLE `lh_departament` ADD INDEX `sort_priority_name` (`sort_priority`,`name`);",
+        "active_mod": "ALTER TABLE `lh_departament` ADD INDEX `active_mod` (`online_hours_active`,`mod_start_hour`,`mod_end_hour`);",
+        "active_tud": "ALTER TABLE `lh_departament` ADD INDEX `active_tud` (`online_hours_active`,`tud_start_hour`,`tud_end_hour`);",
+        "active_wed": "ALTER TABLE `lh_departament` ADD INDEX `active_wed` (`online_hours_active`,`wed_start_hour`,`wed_end_hour`);",
+        "active_thd": "ALTER TABLE `lh_departament` ADD INDEX `active_thd` (`online_hours_active`,`thd_start_hour`,`thd_end_hour`);",
+        "active_frd": "ALTER TABLE `lh_departament` ADD INDEX `active_frd` (`online_hours_active`,`frd_start_hour`,`frd_end_hour`);",
+        "active_sad": "ALTER TABLE `lh_departament` ADD INDEX `active_sad` (`online_hours_active`,`sad_start_hour`,`sad_end_hour`);",
+        "active_sud": "ALTER TABLE `lh_departament` ADD INDEX `active_sud` (`online_hours_active`,`sud_start_hour`,`sud_end_hour`);",
+        "active_chats_counter": "ALTER TABLE `lh_departament` ADD INDEX `active_chats_counter` (`active_chats_counter`);",
+        "pending_chats_counter": "ALTER TABLE `lh_departament` ADD INDEX `pending_chats_counter` (`pending_chats_counter`);",
+        "bot_chats_counter": "ALTER TABLE `lh_departament` ADD INDEX `bot_chats_counter` (`bot_chats_counter`);",
+        "archive": "ALTER TABLE `lh_departament` ADD INDEX `archive` (`archive`);",
+        "identifier_2": "ALTER TABLE `lh_departament` ADD INDEX `identifier_2` (`identifier`(191));",
+        "ignore_op_status": "ALTER TABLE `lh_departament` ADD INDEX `ignore_op_status` (`ignore_op_status`);",
+        "dep_offline": "ALTER TABLE `lh_departament` ADD INDEX `dep_offline` (`dep_offline`);"
       },
-      "old" : []
+      "old": [
+        "oha_sh_eh",
+        "identifier"
+      ]
     },
-    "lh_abstract_proactive_chat_campaign_conv" : {
-      "new" : {
-        "ctime" : "ALTER TABLE `lh_abstract_proactive_chat_campaign_conv` ADD INDEX `ctime` (`ctime`);",
-        "invitation_id_variation_id" : "ALTER TABLE `lh_abstract_proactive_chat_campaign_conv` ADD INDEX `invitation_id_variation_id` (`invitation_id`, `variation_id`);",
-        "conv_event_vid_id" : "ALTER TABLE `lh_abstract_proactive_chat_campaign_conv` ADD INDEX `conv_event_vid_id` (`conv_event`, `vid_id`);",
-        "unique_id" : "ALTER TABLE `lh_abstract_proactive_chat_campaign_conv` ADD INDEX `unique_id` (`unique_id`);",
-        "conv_int_time" : "ALTER TABLE `lh_abstract_proactive_chat_campaign_conv` ADD INDEX `conv_int_time` (`conv_int_time`);",
-        "inv_vid" : "ALTER TABLE `lh_abstract_proactive_chat_campaign_conv` ADD INDEX `inv_vid` (`invitation_id`,`invitation_status`,`vid_id`);"
+    "lh_generic_bot_trigger_event": {
+      "new": {
+        "pattern_v2": "ALTER TABLE `lh_generic_bot_trigger_event` ADD INDEX `pattern_v2` (`pattern`(191));",
+        "on_start_type": "ALTER TABLE `lh_generic_bot_trigger_event` ADD INDEX `on_start_type` (`on_start_type`);"
       },
-      "old" : [
+      "old": [
+        "pattern"
+      ]
+    },
+    "lh_canned_msg": {
+      "new": {
+        "attr_int_1": "ALTER TABLE `lh_canned_msg` ADD INDEX `attr_int_1` (`attr_int_1`);",
+        "attr_int_2": "ALTER TABLE `lh_canned_msg` ADD INDEX `attr_int_2` (`attr_int_2`);",
+        "attr_int_3": "ALTER TABLE `lh_canned_msg` ADD INDEX `attr_int_3` (`attr_int_3`);",
+        "disabled": "ALTER TABLE `lh_canned_msg` ADD INDEX `disabled` (`disabled`);",
+        "unique_id": "ALTER TABLE `lh_canned_msg` ADD INDEX `unique_id` (`unique_id`);",
+        "repetitiveness": "ALTER TABLE `lh_canned_msg` ADD INDEX `repetitiveness` (`repetitiveness`);",
+        "position_title_v2": "ALTER TABLE `lh_canned_msg` ADD INDEX `position_title_v2` (`position`, `title`(191));",
+        "delete_on_exp": "ALTER TABLE `lh_canned_msg` ADD INDEX `delete_on_exp` (`delete_on_exp`);"
+      },
+      "old": [
+        "position_title"
+      ]
+    },
+    "lh_departament_custom_work_hours": {
+      "new": {
+        "repetitiveness": "ALTER TABLE `lh_departament_custom_work_hours` ADD INDEX `repetitiveness` (`repetitiveness`);"
+      },
+      "old": []
+    },
+    "lhc_mailconv_response_template": {
+      "new": {
+        "unique_id": "ALTER TABLE `lhc_mailconv_response_template` ADD INDEX `unique_id` (`unique_id`);",
+        "disabled": "ALTER TABLE `lhc_mailconv_response_template` ADD INDEX `disabled` (`disabled`);",
+        "dep_id": "ALTER TABLE `lhc_mailconv_response_template` ADD INDEX `dep_id` (`dep_id`);"
+      },
+      "old": []
+    },
+    "lh_msg": {
+      "new": {
+        "user_id": "ALTER TABLE `lh_msg` ADD INDEX `user_id` (`user_id`);"
+      },
+      "old": []
+    },
+    "lh_abstract_form_collected": {
+      "new": {
+        "form_id_chat_id": "ALTER TABLE `lh_abstract_form_collected` ADD INDEX `form_id_chat_id` (`form_id`, `chat_id`);",
+        "chat_id": "ALTER TABLE `lh_abstract_form_collected` ADD INDEX `chat_id` (`chat_id`);",
+        "evaluated_user_id_ctime": "ALTER TABLE `lh_abstract_form_collected` ADD INDEX `evaluated_user_id_ctime` (`evaluated_user_id`, `ctime`, `form_id`, `attr_int_1`);"
+      },
+      "old": [
+        "form_id"
+      ]
+    },
+    "lh_abstract_survey_item": {
+      "new": {
+        "ftime": "ALTER TABLE `lh_abstract_survey_item` ADD INDEX `ftime` (`ftime`);",
+        "max_stars_1": "ALTER TABLE `lh_abstract_survey_item` ADD INDEX `max_stars_1` (`max_stars_1`);",
+        "max_stars_2": "ALTER TABLE `lh_abstract_survey_item` ADD INDEX `max_stars_2` (`max_stars_2`);",
+        "max_stars_3": "ALTER TABLE `lh_abstract_survey_item` ADD INDEX `max_stars_3` (`max_stars_3`);",
+        "max_stars_4": "ALTER TABLE `lh_abstract_survey_item` ADD INDEX `max_stars_4` (`max_stars_4`);",
+        "max_stars_5": "ALTER TABLE `lh_abstract_survey_item` ADD INDEX `max_stars_5` (`max_stars_5`);",
+        "question_options_1": "ALTER TABLE `lh_abstract_survey_item` ADD INDEX `question_options_1` (`question_options_1`);",
+        "question_options_2": "ALTER TABLE `lh_abstract_survey_item` ADD INDEX `question_options_2` (`question_options_2`);",
+        "question_options_3": "ALTER TABLE `lh_abstract_survey_item` ADD INDEX `question_options_3` (`question_options_3`);",
+        "question_options_4": "ALTER TABLE `lh_abstract_survey_item` ADD INDEX `question_options_4` (`question_options_4`);",
+        "question_options_5": "ALTER TABLE `lh_abstract_survey_item` ADD INDEX `question_options_5` (`question_options_5`);",
+        "online_user_id": "ALTER TABLE `lh_abstract_survey_item` ADD INDEX `online_user_id` (`online_user_id`);"
+      },
+      "old": []
+    },
+    "lh_abstract_survey": {
+      "new": {
+        "identifier": "ALTER TABLE `lh_abstract_survey` ADD INDEX `identifier` (`identifier`);"
+      },
+      "old": []
+    },
+    "lh_abstract_proactive_chat_invitation": {
+      "new": {
+        "tag": "ALTER TABLE `lh_abstract_proactive_chat_invitation` ADD INDEX `tag` (`tag`);",
+        "dynamic_invitation": "ALTER TABLE `lh_abstract_proactive_chat_invitation` ADD INDEX `dynamic_invitation` (`dynamic_invitation`);",
+        "show_on_mobile": "ALTER TABLE `lh_abstract_proactive_chat_invitation` ADD INDEX `show_on_mobile` (`show_on_mobile`)",
+        "parent_id": "ALTER TABLE `lh_abstract_proactive_chat_invitation` ADD INDEX `parent_id` (`parent_id`)"
+      },
+      "old": []
+    },
+    "lh_abstract_proactive_chat_campaign_conv": {
+      "new": {
+        "ctime": "ALTER TABLE `lh_abstract_proactive_chat_campaign_conv` ADD INDEX `ctime` (`ctime`);",
+        "invitation_id_variation_id": "ALTER TABLE `lh_abstract_proactive_chat_campaign_conv` ADD INDEX `invitation_id_variation_id` (`invitation_id`, `variation_id`);",
+        "conv_event_vid_id": "ALTER TABLE `lh_abstract_proactive_chat_campaign_conv` ADD INDEX `conv_event_vid_id` (`conv_event`, `vid_id`);",
+        "unique_id": "ALTER TABLE `lh_abstract_proactive_chat_campaign_conv` ADD INDEX `unique_id` (`unique_id`);",
+        "conv_int_time": "ALTER TABLE `lh_abstract_proactive_chat_campaign_conv` ADD INDEX `conv_int_time` (`conv_int_time`);",
+        "inv_vid": "ALTER TABLE `lh_abstract_proactive_chat_campaign_conv` ADD INDEX `inv_vid` (`invitation_id`,`invitation_status`,`vid_id`);"
+      },
+      "old": [
         "invitation_id"
       ]
     },
-    "lh_group_chat" : {
-      "new" : {
-        "chat_id" : "ALTER TABLE `lh_group_chat` ADD INDEX `chat_id` (`chat_id`);"
+    "lh_group_chat": {
+      "new": {
+        "chat_id": "ALTER TABLE `lh_group_chat` ADD INDEX `chat_id` (`chat_id`);"
       },
-      "old" : []
+      "old": []
     },
-    "lh_group_chat_member" : {
-      "new" : {
-        "type" : "ALTER TABLE `lh_group_chat_member` ADD INDEX `type` (`type`);"
+    "lh_group_chat_member": {
+      "new": {
+        "type": "ALTER TABLE `lh_group_chat_member` ADD INDEX `type` (`type`);"
       },
-      "old" : []
+      "old": []
     },
-    "lh_admin_theme" : {
-      "new" : {
-        "user_id" : "ALTER TABLE `lh_admin_theme` ADD INDEX `user_id` (`user_id`);"
+    "lh_admin_theme": {
+      "new": {
+        "user_id": "ALTER TABLE `lh_admin_theme` ADD INDEX `user_id` (`user_id`);"
       },
-      "old" : []
+      "old": []
     },
-    "lh_transfer" : {
-      "new" : {
-        "chat_id_transfer" : "ALTER TABLE `lh_transfer` ADD INDEX `chat_id_transfer` (`chat_id`,`transfer_scope`);"
+    "lh_transfer": {
+      "new": {
+        "chat_id_transfer": "ALTER TABLE `lh_transfer` ADD INDEX `chat_id_transfer` (`chat_id`,`transfer_scope`);"
       },
-      "old" : []
+      "old": []
     },
-    "lh_abstract_auto_responder" : {
-      "new" : {
-        "disabled" : "ALTER TABLE `lh_abstract_auto_responder` ADD INDEX `disabled` (`disabled`);"
+    "lh_abstract_auto_responder": {
+      "new": {
+        "disabled": "ALTER TABLE `lh_abstract_auto_responder` ADD INDEX `disabled` (`disabled`);"
       },
-      "old" : []
+      "old": []
     },
-    "lhc_mailconv_conversation" : {
-      "new" : {
-        "from_address" : "ALTER TABLE `lhc_mailconv_conversation` ADD INDEX `from_address` (`from_address`);",
-        "from_address_clean" : "ALTER TABLE `lhc_mailconv_conversation` ADD INDEX `from_address_clean` (`from_address_clean`);",
-        "mailbox_id" : "ALTER TABLE `lhc_mailconv_conversation` ADD INDEX `mailbox_id` (`mailbox_id`);",
-        "dep_id" : "ALTER TABLE `lhc_mailconv_conversation` ADD INDEX `dep_id` (`dep_id`);",
-        "status_priority" : "ALTER TABLE `lhc_mailconv_conversation` ADD INDEX `status_priority` (`status`, `priority`);",
-        "status_priority_asc" : "ALTER TABLE `lhc_mailconv_conversation` ADD INDEX `status_priority_asc` (`status`, `priority_asc`);",
-        "has_attachment" : "ALTER TABLE `lhc_mailconv_conversation` ADD INDEX `has_attachment` (`has_attachment`);",
-        "udate" : "ALTER TABLE `lhc_mailconv_conversation` ADD INDEX `udate` (`udate`);",
-        "user_id_status" : "ALTER TABLE `lhc_mailconv_conversation` ADD INDEX `user_id_status` (`user_id`, `status`);",
-        "status_dep_id" : "ALTER TABLE `lhc_mailconv_conversation` ADD INDEX `status_dep_id` (`status`, `dep_id`);",
-        "undelivered" : "ALTER TABLE `lhc_mailconv_conversation` ADD INDEX `undelivered` (`undelivered`);",
-        "lang" : "ALTER TABLE `lhc_mailconv_conversation` ADD INDEX `lang` (`lang`);",
-        "phone" : "ALTER TABLE `lhc_mailconv_conversation` ADD INDEX `phone` (`phone`);",
-        "mailbox_id_status_udate" : "ALTER TABLE `lhc_mailconv_conversation` ADD INDEX `mailbox_id_status_udate` (`mailbox_id`,`status`,`udate`);"
+    "lhc_mailconv_conversation": {
+      "new": {
+        "from_address": "ALTER TABLE `lhc_mailconv_conversation` ADD INDEX `from_address` (`from_address`);",
+        "from_address_clean": "ALTER TABLE `lhc_mailconv_conversation` ADD INDEX `from_address_clean` (`from_address_clean`);",
+        "mailbox_id": "ALTER TABLE `lhc_mailconv_conversation` ADD INDEX `mailbox_id` (`mailbox_id`);",
+        "dep_id": "ALTER TABLE `lhc_mailconv_conversation` ADD INDEX `dep_id` (`dep_id`);",
+        "status_priority": "ALTER TABLE `lhc_mailconv_conversation` ADD INDEX `status_priority` (`status`, `priority`);",
+        "status_priority_asc": "ALTER TABLE `lhc_mailconv_conversation` ADD INDEX `status_priority_asc` (`status`, `priority_asc`);",
+        "has_attachment": "ALTER TABLE `lhc_mailconv_conversation` ADD INDEX `has_attachment` (`has_attachment`);",
+        "udate": "ALTER TABLE `lhc_mailconv_conversation` ADD INDEX `udate` (`udate`);",
+        "user_id_status": "ALTER TABLE `lhc_mailconv_conversation` ADD INDEX `user_id_status` (`user_id`, `status`);",
+        "status_dep_id": "ALTER TABLE `lhc_mailconv_conversation` ADD INDEX `status_dep_id` (`status`, `dep_id`);",
+        "undelivered": "ALTER TABLE `lhc_mailconv_conversation` ADD INDEX `undelivered` (`undelivered`);",
+        "lang": "ALTER TABLE `lhc_mailconv_conversation` ADD INDEX `lang` (`lang`);",
+        "phone": "ALTER TABLE `lhc_mailconv_conversation` ADD INDEX `phone` (`phone`);",
+        "mailbox_id_status_udate": "ALTER TABLE `lhc_mailconv_conversation` ADD INDEX `mailbox_id_status_udate` (`mailbox_id`,`status`,`udate`);"
       },
-      "old" : [
+      "old": [
         "status",
         "user_id"
       ]
     },
-    "lhc_mailconv_msg" : {
-      "new" : {
-        "has_attachment" : "ALTER TABLE `lhc_mailconv_msg` ADD INDEX `has_attachment` (`has_attachment`);",
-        "udate" : "ALTER TABLE `lhc_mailconv_msg` ADD INDEX `udate` (`udate`);",
-        "dep_id" : "ALTER TABLE `lhc_mailconv_msg` ADD INDEX `dep_id` (`dep_id`);",
-        "mailbox_id" : "ALTER TABLE `lhc_mailconv_msg` ADD INDEX `mailbox_id` (`mailbox_id`);",
-        "conversation_id" : "ALTER TABLE `lhc_mailconv_msg` ADD INDEX `conversation_id` (`conversation_id`);",
-        "conversation_id_old" : "ALTER TABLE `lhc_mailconv_msg` ADD INDEX `conversation_id_old` (`conversation_id_old`);",
-        "lang" : "ALTER TABLE `lhc_mailconv_msg` ADD INDEX `lang` (`lang`);",
-        "message_hash" : "ALTER TABLE `lhc_mailconv_msg` ADD INDEX `message_hash` (`message_hash`);"
+    "lhc_mailconv_msg": {
+      "new": {
+        "has_attachment": "ALTER TABLE `lhc_mailconv_msg` ADD INDEX `has_attachment` (`has_attachment`);",
+        "udate": "ALTER TABLE `lhc_mailconv_msg` ADD INDEX `udate` (`udate`);",
+        "dep_id": "ALTER TABLE `lhc_mailconv_msg` ADD INDEX `dep_id` (`dep_id`);",
+        "mailbox_id": "ALTER TABLE `lhc_mailconv_msg` ADD INDEX `mailbox_id` (`mailbox_id`);",
+        "conversation_id": "ALTER TABLE `lhc_mailconv_msg` ADD INDEX `conversation_id` (`conversation_id`);",
+        "conversation_id_old": "ALTER TABLE `lhc_mailconv_msg` ADD INDEX `conversation_id_old` (`conversation_id_old`);",
+        "lang": "ALTER TABLE `lhc_mailconv_msg` ADD INDEX `lang` (`lang`);",
+        "message_hash": "ALTER TABLE `lhc_mailconv_msg` ADD INDEX `message_hash` (`message_hash`);"
       },
-      "old" : []
+      "old": []
     },
-    "lhc_mailconv_mailing_campaign_recipient" : {
-      "new" : {
-        "message_id" : "ALTER TABLE `lhc_mailconv_mailing_campaign_recipient` ADD INDEX `message_id` (`message_id`);"
+    "lhc_mailconv_mailing_campaign_recipient": {
+      "new": {
+        "message_id": "ALTER TABLE `lhc_mailconv_mailing_campaign_recipient` ADD INDEX `message_id` (`message_id`);"
       },
-      "old" : []
+      "old": []
     },
-    "lh_abstract_msg_protection" : {
-        "new" : {
-          "enabled_type" : "ALTER TABLE `lh_abstract_msg_protection` ADD INDEX `enabled_type` (`enabled`,`rule_type`);"
-        },
-        "old" : [
-          "enabled"
-        ]
-    },
-    "lhc_mailconv_file" : {
-      "new" : {
-        "message_id" : "ALTER TABLE `lhc_mailconv_file` ADD INDEX `message_id` (`message_id`);",
-        "conversation_id" : "ALTER TABLE `lhc_mailconv_file` ADD INDEX `conversation_id` (`conversation_id`);"
+    "lh_abstract_msg_protection": {
+      "new": {
+        "enabled_type": "ALTER TABLE `lh_abstract_msg_protection` ADD INDEX `enabled_type` (`enabled`,`rule_type`);"
       },
-      "old" : []
+      "old": [
+        "enabled"
+      ]
     },
-    "lhc_mailconv_match_rule" : {
+    "lhc_mailconv_file": {
+      "new": {
+        "message_id": "ALTER TABLE `lhc_mailconv_file` ADD INDEX `message_id` (`message_id`);",
+        "conversation_id": "ALTER TABLE `lhc_mailconv_file` ADD INDEX `conversation_id` (`conversation_id`);"
+      },
+      "old": []
+    },
+    "lhc_mailconv_match_rule": {
       "new": {
         "active_priority": "ALTER TABLE `lhc_mailconv_match_rule` ADD INDEX `active_priority` (`active`, `priority`);"
       },
-      "old": [
-      ]
+      "old": []
     },
-    "lhc_mailconv_recipient" : {
+    "lhc_mailconv_recipient": {
       "new": {
         "email": "ALTER TABLE `lhc_mailconv_recipient` ADD INDEX `email` (`email`);"
       },
-      "old": [
-      ]
+      "old": []
     },
-    "lhc_mailconv_mailing_campaign_recipient" : {
+    "lhc_mailconv_mailing_campaign_recipient": {
       "new": {
         "campaign_id_email": "ALTER TABLE `lhc_mailconv_mailing_campaign_recipient` ADD INDEX `campaign_id_email` (`campaign_id`, `email`);"
       },
+      "old": []
+    },
+    "lh_abstract_widget_theme": {
+      "new": {
+        "alias": "ALTER TABLE `lh_abstract_widget_theme` ADD INDEX `alias` (`alias`);"
+      },
+      "old": []
+    },
+    "lh_abstract_saved_search": {
+      "new": {
+        "user_id_status": "ALTER TABLE `lh_abstract_saved_search` ADD INDEX `user_id_status` (`user_id`,`status`);"
+      },
       "old": [
-      ]
-    },
-    "lh_abstract_widget_theme" : {
-      "new" : {
-        "alias" : "ALTER TABLE `lh_abstract_widget_theme` ADD INDEX `alias` (`alias`);"
-      },
-      "old" : []
-    },
-    "lh_abstract_saved_search" : {
-      "new" : {
-        "user_id_status" : "ALTER TABLE `lh_abstract_saved_search` ADD INDEX `user_id_status` (`user_id`,`status`);"
-      },
-      "old" : [
         "user_id"
       ]
     },
-    "lh_audits" : {
-      "new" : {
-        "time" : "ALTER TABLE `lh_audits` ADD INDEX `time` (`time`);",
-        "user_id" : "ALTER TABLE `lh_audits` ADD INDEX `user_id` (`user_id`);"
+    "lh_audits": {
+      "new": {
+        "time": "ALTER TABLE `lh_audits` ADD INDEX `time` (`time`);",
+        "user_id": "ALTER TABLE `lh_audits` ADD INDEX `user_id` (`user_id`);"
       },
-      "old" : [
-
-      ]
+      "old": []
     },
-    "lh_abstract_performance" : {
-      "new" : {
-        "created_at" : "ALTER TABLE `lh_abstract_performance` ADD INDEX `created_at` (`created_at`);"
+    "lh_abstract_performance": {
+      "new": {
+        "created_at": "ALTER TABLE `lh_abstract_performance` ADD INDEX `created_at` (`created_at`);"
       },
-      "old" : [
-
-      ]
+      "old": []
     }
   },
-  "version_updates" : {
-    "328" : [
+  "version_updates": {
+    "328": [
       "INSERT IGNORE INTO `lh_userdep_disabled` SELECT * FROM `lh_userdep` WHERE `lh_userdep`.`user_id` IN (SELECT `id` FROM `lh_users` WHERE `disabled` = 1);",
       "DELETE FROM `lh_userdep` WHERE `lh_userdep`.`user_id` IN (SELECT `id` FROM `lh_users` WHERE `disabled` = 1);",
       "INSERT IGNORE INTO `lh_departament_group_user_disabled` SELECT * FROM `lh_departament_group_user` WHERE `lh_departament_group_user`.`user_id` IN (SELECT `id` FROM `lh_users` WHERE `disabled` = 1);",
       "DELETE FROM `lh_departament_group_user` WHERE `lh_departament_group_user`.`user_id` IN (SELECT `id` FROM `lh_users` WHERE `disabled` = 1);"
     ],
-    "333" : [
+    "333": [
       "UPDATE `lh_abstract_chat_variable` SET `case_insensitive` = 1 WHERE `type` = 4;",
       "UPDATE `lh_abstract_chat_variable` SET `type` = 0 WHERE `type` = 4;"
     ]
   },
   "tables_create": {
-    "lh_mcp_session" : "CREATE TABLE `lh_mcp_session` (  `session_id` varchar(36) COLLATE utf8mb4_unicode_ci NOT NULL,  `data` longtext COLLATE utf8mb4_unicode_ci NOT NULL,  `ctime` int(11) unsigned NOT NULL,  `utime` int(11) unsigned NOT NULL,  PRIMARY KEY (`session_id`),  KEY `utime` (`utime`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;",
-    "lh_abstract_product_departament" : "CREATE TABLE `lh_abstract_product_departament` (  `id` int(11) NOT NULL AUTO_INCREMENT,  `product_id` int(11) NOT NULL,  `departament_id` int(11) NOT NULL,  PRIMARY KEY (`id`),  KEY `departament_id` (`departament_id`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;",
-    "lh_admin_theme" : "CREATE TABLE `lh_admin_theme` ( `id` int(11) NOT NULL AUTO_INCREMENT, `name` varchar(100) NOT NULL, `static_content` longtext NOT NULL, `static_js_content` longtext NOT NULL, `user_id` int(11) NOT NULL, `static_css_content` longtext NOT NULL, `header_content` text NOT NULL, `header_css` text NOT NULL, PRIMARY KEY (`id`),  KEY `user_id` (`user_id`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;",
-    "lh_abstract_product" : "CREATE TABLE `lh_abstract_product` (`id` int(11) NOT NULL AUTO_INCREMENT, `name` varchar(250) NOT NULL, `priority` int(11) NOT NULL, `departament_id` int(11) NOT NULL, `disabled` int(11) NOT NULL, `created_at` int(11) NOT NULL DEFAULT 0, `updated_at` int(11) NOT NULL DEFAULT 0, `muser_id` int(11) NOT NULL DEFAULT 0, KEY `departament_id` (`departament_id`), PRIMARY KEY (`id`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;",
-    "lh_abstract_survey" : "CREATE TABLE `lh_abstract_survey` (`id` int(11) NOT NULL AUTO_INCREMENT,`name` varchar(250) NOT NULL,`max_stars_1_title` varchar(250) NOT NULL,`max_stars_1_pos` int(11) NOT NULL,`max_stars_2_title` varchar(250) NOT NULL,`max_stars_2_pos` int(11) NOT NULL,`max_stars_2` int(11) NOT NULL,`max_stars_3_title` varchar(250) NOT NULL,`max_stars_3_pos` int(11) NOT NULL,`max_stars_3` int(11) NOT NULL,`max_stars_4_title` varchar(250) NOT NULL,`max_stars_4_pos` int(11) NOT NULL,`max_stars_4` int(11) NOT NULL,`max_stars_5_title` varchar(250) NOT NULL,`max_stars_5_pos` int(11) NOT NULL,`max_stars_5` int(11) NOT NULL,`question_options_1` varchar(250) NOT NULL,`question_options_1_items` text NOT NULL,`question_options_1_pos` int(11) NOT NULL,`question_options_2` varchar(250) NOT NULL,`question_options_2_items` text NOT NULL,`question_options_2_pos` int(11) NOT NULL,`question_options_3` varchar(250) NOT NULL,`question_options_3_items` text NOT NULL,`question_options_3_pos` int(11) NOT NULL,`question_options_4` varchar(250) NOT NULL,`question_options_4_items` text NOT NULL,`question_options_4_pos` int(11) NOT NULL,`question_options_5` varchar(250) NOT NULL,`question_options_5_items` text NOT NULL,`question_options_5_pos` int(11) NOT NULL,`question_plain_1` text NOT NULL,`question_plain_1_pos` int(11) NOT NULL,`question_plain_2` text NOT NULL,`question_plain_2_pos` int(11) NOT NULL,`question_plain_3` text NOT NULL,`question_plain_3_pos` int(11) NOT NULL,`question_plain_4` text NOT NULL,`question_plain_4_pos` int(11) NOT NULL,`question_plain_5` text NOT NULL,`question_plain_5_pos` int(11) NOT NULL,`max_stars_1_enabled` int(11) NOT NULL, `max_stars_2_enabled` int(11) NOT NULL,  `max_stars_3_enabled` int(11) NOT NULL,  `max_stars_4_enabled` int(11) NOT NULL,  `max_stars_5_enabled` int(11) NOT NULL,  `question_options_1_enabled` int(11) NOT NULL,  `question_options_2_enabled` int(11) NOT NULL,  `question_options_3_enabled` int(11) NOT NULL,  `question_options_4_enabled` int(11) NOT NULL,  `question_options_5_enabled` int(11) NOT NULL,  `question_plain_1_enabled` int(11) NOT NULL,  `question_plain_2_enabled` int(11) NOT NULL,  `question_plain_3_enabled` int(11) NOT NULL,  `question_plain_4_enabled` int(11) NOT NULL,  `question_plain_5_enabled` int(11) NOT NULL,  `max_stars_1` int(11) NOT NULL,  `max_stars_1_req` int(11) NOT NULL,  `max_stars_2_req` int(11) NOT NULL,  `max_stars_3_req` int(11) NOT NULL,  `max_stars_4_req` int(11) NOT NULL,  `max_stars_5_req` int(11) NOT NULL,  `question_options_1_req` int(11) NOT NULL,  `question_options_2_req` int(11) NOT NULL,  `question_options_3_req` int(11) NOT NULL,  `question_options_4_req` int(11) NOT NULL,  `question_options_5_req` int(11) NOT NULL,  `question_plain_1_req` int(11) NOT NULL,  `question_plain_2_req` int(11) NOT NULL,  `question_plain_3_req` int(11) NOT NULL,`question_plain_4_req` int(11) NOT NULL,`question_plain_5_req` int(11) NOT NULL, `created_at` int(11) NOT NULL DEFAULT 0, `updated_at` int(11) NOT NULL DEFAULT 0, `muser_id` int(11) NOT NULL DEFAULT 0, PRIMARY KEY (`id`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
-    "lh_abstract_survey_item" : "CREATE TABLE `lh_abstract_survey_item` (  `id` bigint(20) NOT NULL AUTO_INCREMENT,  `survey_id` int(11) NOT NULL,  `chat_id` int(11) NOT NULL,  `user_id` int(11) NOT NULL,  `ftime` int(11) NOT NULL,  `dep_id` int(11) NOT NULL,  `max_stars_1` int(11) NOT NULL,  `max_stars_2` int(11) NOT NULL,  `max_stars_3` int(11) NOT NULL,  `max_stars_4` int(11) NOT NULL,  `max_stars_5` int(11) NOT NULL,  `question_options_1` int(11) NOT NULL,  `question_options_2` int(11) NOT NULL,  `question_options_3` int(11) NOT NULL,  `question_options_4` int(11) NOT NULL,  `question_options_5` int(11) NOT NULL,  `question_plain_1` text NOT NULL,  `question_plain_2` text NOT NULL,  `question_plain_3` text NOT NULL,  `question_plain_4` text NOT NULL,  `question_plain_5` text NOT NULL,  PRIMARY KEY (`id`),  KEY `survey_id` (`survey_id`),  KEY `chat_id` (`chat_id`),  KEY `user_id` (`user_id`),  KEY `dep_id` (`dep_id`),  KEY `ftime` (`ftime`),  KEY `max_stars_1` (`max_stars_1`),  KEY `max_stars_2` (`max_stars_2`),  KEY `max_stars_3` (`max_stars_3`),  KEY `max_stars_4` (`max_stars_4`),  KEY `max_stars_5` (`max_stars_5`),  KEY `question_options_1` (`question_options_1`),  KEY `question_options_2` (`question_options_2`),  KEY `question_options_3` (`question_options_3`),  KEY `question_options_4` (`question_options_4`),  KEY `question_options_5` (`question_options_5`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
-    "lh_speech_language" : "CREATE TABLE IF NOT EXISTS `lh_speech_language` ( `id` int(11) NOT NULL AUTO_INCREMENT,`name` varchar(100) NOT NULL,PRIMARY KEY (`id`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
-    "lh_speech_language_dialect" : "CREATE TABLE IF NOT EXISTS `lh_speech_language_dialect` (`id` int(11) NOT NULL AUTO_INCREMENT,`language_id` int(11) NOT NULL, `lang_name` varchar(100) NOT NULL,`lang_code` varchar(100) NOT NULL, PRIMARY KEY (`id`),KEY `language_id` (`language_id`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
-    "lh_speech_chat_language" : "CREATE TABLE IF NOT EXISTS `lh_speech_chat_language` (`id` int(11) NOT NULL AUTO_INCREMENT, `chat_id` int(11) NOT NULL, `language_id` int(11) NOT NULL, `dialect` varchar(50) NOT NULL, PRIMARY KEY (`id`), KEY `chat_id` (`chat_id`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
+    "lh_mcp_session": "CREATE TABLE `lh_mcp_session` (  `session_id` varchar(36) COLLATE utf8mb4_unicode_ci NOT NULL,  `data` longtext COLLATE utf8mb4_unicode_ci NOT NULL,  `ctime` int(11) unsigned NOT NULL,  `utime` int(11) unsigned NOT NULL,  PRIMARY KEY (`session_id`),  KEY `utime` (`utime`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;",
+    "lh_abstract_product_departament": "CREATE TABLE `lh_abstract_product_departament` (  `id` int(11) NOT NULL AUTO_INCREMENT,  `product_id` int(11) NOT NULL,  `departament_id` int(11) NOT NULL,  PRIMARY KEY (`id`),  KEY `departament_id` (`departament_id`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;",
+    "lh_admin_theme": "CREATE TABLE `lh_admin_theme` ( `id` int(11) NOT NULL AUTO_INCREMENT, `name` varchar(100) NOT NULL, `static_content` longtext NOT NULL, `static_js_content` longtext NOT NULL, `user_id` int(11) NOT NULL, `static_css_content` longtext NOT NULL, `header_content` text NOT NULL, `header_css` text NOT NULL, PRIMARY KEY (`id`),  KEY `user_id` (`user_id`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;",
+    "lh_abstract_product": "CREATE TABLE `lh_abstract_product` (`id` int(11) NOT NULL AUTO_INCREMENT, `name` varchar(250) NOT NULL, `priority` int(11) NOT NULL, `departament_id` int(11) NOT NULL, `disabled` int(11) NOT NULL, `created_at` int(11) NOT NULL DEFAULT 0, `updated_at` int(11) NOT NULL DEFAULT 0, `muser_id` int(11) NOT NULL DEFAULT 0, KEY `departament_id` (`departament_id`), PRIMARY KEY (`id`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;",
+    "lh_abstract_survey": "CREATE TABLE `lh_abstract_survey` (`id` int(11) NOT NULL AUTO_INCREMENT,`name` varchar(250) NOT NULL,`max_stars_1_title` varchar(250) NOT NULL,`max_stars_1_pos` int(11) NOT NULL,`max_stars_2_title` varchar(250) NOT NULL,`max_stars_2_pos` int(11) NOT NULL,`max_stars_2` int(11) NOT NULL,`max_stars_3_title` varchar(250) NOT NULL,`max_stars_3_pos` int(11) NOT NULL,`max_stars_3` int(11) NOT NULL,`max_stars_4_title` varchar(250) NOT NULL,`max_stars_4_pos` int(11) NOT NULL,`max_stars_4` int(11) NOT NULL,`max_stars_5_title` varchar(250) NOT NULL,`max_stars_5_pos` int(11) NOT NULL,`max_stars_5` int(11) NOT NULL,`question_options_1` varchar(250) NOT NULL,`question_options_1_items` text NOT NULL,`question_options_1_pos` int(11) NOT NULL,`question_options_2` varchar(250) NOT NULL,`question_options_2_items` text NOT NULL,`question_options_2_pos` int(11) NOT NULL,`question_options_3` varchar(250) NOT NULL,`question_options_3_items` text NOT NULL,`question_options_3_pos` int(11) NOT NULL,`question_options_4` varchar(250) NOT NULL,`question_options_4_items` text NOT NULL,`question_options_4_pos` int(11) NOT NULL,`question_options_5` varchar(250) NOT NULL,`question_options_5_items` text NOT NULL,`question_options_5_pos` int(11) NOT NULL,`question_plain_1` text NOT NULL,`question_plain_1_pos` int(11) NOT NULL,`question_plain_2` text NOT NULL,`question_plain_2_pos` int(11) NOT NULL,`question_plain_3` text NOT NULL,`question_plain_3_pos` int(11) NOT NULL,`question_plain_4` text NOT NULL,`question_plain_4_pos` int(11) NOT NULL,`question_plain_5` text NOT NULL,`question_plain_5_pos` int(11) NOT NULL,`max_stars_1_enabled` int(11) NOT NULL, `max_stars_2_enabled` int(11) NOT NULL,  `max_stars_3_enabled` int(11) NOT NULL,  `max_stars_4_enabled` int(11) NOT NULL,  `max_stars_5_enabled` int(11) NOT NULL,  `question_options_1_enabled` int(11) NOT NULL,  `question_options_2_enabled` int(11) NOT NULL,  `question_options_3_enabled` int(11) NOT NULL,  `question_options_4_enabled` int(11) NOT NULL,  `question_options_5_enabled` int(11) NOT NULL,  `question_plain_1_enabled` int(11) NOT NULL,  `question_plain_2_enabled` int(11) NOT NULL,  `question_plain_3_enabled` int(11) NOT NULL,  `question_plain_4_enabled` int(11) NOT NULL,  `question_plain_5_enabled` int(11) NOT NULL,  `max_stars_1` int(11) NOT NULL,  `max_stars_1_req` int(11) NOT NULL,  `max_stars_2_req` int(11) NOT NULL,  `max_stars_3_req` int(11) NOT NULL,  `max_stars_4_req` int(11) NOT NULL,  `max_stars_5_req` int(11) NOT NULL,  `question_options_1_req` int(11) NOT NULL,  `question_options_2_req` int(11) NOT NULL,  `question_options_3_req` int(11) NOT NULL,  `question_options_4_req` int(11) NOT NULL,  `question_options_5_req` int(11) NOT NULL,  `question_plain_1_req` int(11) NOT NULL,  `question_plain_2_req` int(11) NOT NULL,  `question_plain_3_req` int(11) NOT NULL,`question_plain_4_req` int(11) NOT NULL,`question_plain_5_req` int(11) NOT NULL, `created_at` int(11) NOT NULL DEFAULT 0, `updated_at` int(11) NOT NULL DEFAULT 0, `muser_id` int(11) NOT NULL DEFAULT 0, PRIMARY KEY (`id`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
+    "lh_abstract_survey_item": "CREATE TABLE `lh_abstract_survey_item` (  `id` bigint(20) NOT NULL AUTO_INCREMENT,  `survey_id` int(11) NOT NULL,  `chat_id` int(11) NOT NULL,  `user_id` int(11) NOT NULL,  `ftime` int(11) NOT NULL,  `dep_id` int(11) NOT NULL,  `max_stars_1` int(11) NOT NULL,  `max_stars_2` int(11) NOT NULL,  `max_stars_3` int(11) NOT NULL,  `max_stars_4` int(11) NOT NULL,  `max_stars_5` int(11) NOT NULL,  `question_options_1` int(11) NOT NULL,  `question_options_2` int(11) NOT NULL,  `question_options_3` int(11) NOT NULL,  `question_options_4` int(11) NOT NULL,  `question_options_5` int(11) NOT NULL,  `question_plain_1` text NOT NULL,  `question_plain_2` text NOT NULL,  `question_plain_3` text NOT NULL,  `question_plain_4` text NOT NULL,  `question_plain_5` text NOT NULL,  PRIMARY KEY (`id`),  KEY `survey_id` (`survey_id`),  KEY `chat_id` (`chat_id`),  KEY `user_id` (`user_id`),  KEY `dep_id` (`dep_id`),  KEY `ftime` (`ftime`),  KEY `max_stars_1` (`max_stars_1`),  KEY `max_stars_2` (`max_stars_2`),  KEY `max_stars_3` (`max_stars_3`),  KEY `max_stars_4` (`max_stars_4`),  KEY `max_stars_5` (`max_stars_5`),  KEY `question_options_1` (`question_options_1`),  KEY `question_options_2` (`question_options_2`),  KEY `question_options_3` (`question_options_3`),  KEY `question_options_4` (`question_options_4`),  KEY `question_options_5` (`question_options_5`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
+    "lh_speech_language": "CREATE TABLE IF NOT EXISTS `lh_speech_language` ( `id` int(11) NOT NULL AUTO_INCREMENT,`name` varchar(100) NOT NULL,PRIMARY KEY (`id`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
+    "lh_speech_language_dialect": "CREATE TABLE IF NOT EXISTS `lh_speech_language_dialect` (`id` int(11) NOT NULL AUTO_INCREMENT,`language_id` int(11) NOT NULL, `lang_name` varchar(100) NOT NULL,`lang_code` varchar(100) NOT NULL, PRIMARY KEY (`id`),KEY `language_id` (`language_id`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
+    "lh_speech_chat_language": "CREATE TABLE IF NOT EXISTS `lh_speech_chat_language` (`id` int(11) NOT NULL AUTO_INCREMENT, `chat_id` int(11) NOT NULL, `language_id` int(11) NOT NULL, `dialect` varchar(50) NOT NULL, PRIMARY KEY (`id`), KEY `chat_id` (`chat_id`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
     "lh_abstract_auto_responder": "CREATE TABLE `lh_abstract_auto_responder` (  `id` int(11) NOT NULL AUTO_INCREMENT,\n  `siteaccess` varchar(3) NOT NULL,\n  `wait_message` text NOT NULL,`disabled` tinyint(1) NOT NULL DEFAULT '0',\n  `wait_timeout` int(11) NOT NULL,\n  `position` int(11) NOT NULL,\n  `timeout_message` text NOT NULL,\n  `created_at` int(11) NOT NULL DEFAULT 0,\n  `updated_at` int(11) NOT NULL DEFAULT 0,\n  `muser_id` int(11) NOT NULL DEFAULT 0,\n  PRIMARY KEY (`id`),\n  KEY `siteaccess_position` (`siteaccess`,`position`), KEY `disabled` (`disabled`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
     "lh_abstract_auto_responder_chat": "CREATE TABLE `lh_abstract_auto_responder_chat` ( `id` int(11) NOT NULL AUTO_INCREMENT,\n  `chat_id` int(11) NOT NULL,\n  `auto_responder_id` int(11) NOT NULL,\n  `wait_timeout_send` int(11) NOT NULL,`pending_send_status` int(11) NOT NULL, `active_send_status` int(11) NOT NULL, \n  PRIMARY KEY (`id`),\n  KEY `chat_id` (`chat_id`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
     "lh_abstract_email_template": "CREATE TABLE `lh_abstract_email_template` (\n  `id` int(11) NOT NULL AUTO_INCREMENT,\n  `name` varchar(250) NOT NULL,\n  `from_name` varchar(150) NOT NULL,\n  `from_name_ac` tinyint(4) NOT NULL,\n  `from_email` varchar(150) NOT NULL,\n  `from_email_ac` tinyint(4) NOT NULL,\n  `content` text NOT NULL,\n  `subject` varchar(250) NOT NULL,\n  `bcc_recipients` varchar(200) NOT NULL,\n  `subject_ac` tinyint(4) NOT NULL,\n  `reply_to` varchar(150) NOT NULL,\n  `reply_to_ac` tinyint(4) NOT NULL,\n  `recipient` varchar(150) NOT NULL,\n  `created_at` int(11) NOT NULL DEFAULT 0,\n  `updated_at` int(11) NOT NULL DEFAULT 0,\n  `muser_id` int(11) NOT NULL DEFAULT 0,\n  PRIMARY KEY (`id`)\n) ENGINE=InnoDB AUTO_INCREMENT=10 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
@@ -13061,45 +13136,45 @@
     "lh_users_login": "CREATE TABLE `lh_users_login` (`id` bigint(20) NOT NULL AUTO_INCREMENT,`user_id` bigint(20) NOT NULL,`type` int(11) NOT NULL,`ctime` bigint(20) NOT NULL,`status` int(11) NOT NULL,`ip` varchar(100) NOT NULL,`msg` varchar(250) COLLATE utf8mb4_unicode_ci NOT NULL,PRIMARY KEY (`id`),KEY `user_id_type` (`user_id`,`type`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;",
     "lh_abstract_chat_alert_icon": "CREATE TABLE `lh_abstract_chat_alert_icon` (`id` bigint(20) NOT NULL AUTO_INCREMENT, `name` varchar(50) NOT NULL, `identifier` varchar(50) NOT NULL, `created_at` int(11) NOT NULL DEFAULT 0, `updated_at` int(11) NOT NULL DEFAULT 0, `muser_id` int(11) NOT NULL DEFAULT 0, PRIMARY KEY (`id`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;",
     "lh_abstract_stats": "CREATE TABLE `lh_abstract_stats` (\n  `id` bigint(20) NOT NULL AUTO_INCREMENT,\n  `type` int(11) NOT NULL,\n  `lupdate` bigint(20) NOT NULL,\n  `object_id` bigint(20) NOT NULL,\n  `stats` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,\n  PRIMARY KEY (`id`),\n  KEY `type_object_id` (`type`,`object_id`)\n) ENGINE=InnoDB CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;",
-    "lh_chat_voice_video" : "CREATE TABLE IF NOT EXISTS `lh_chat_voice_video` (`id` bigint(20) NOT NULL AUTO_INCREMENT,`chat_id` bigint(20) NOT NULL,`user_id` bigint(20) NOT NULL,`op_status` tinyint(4) NOT NULL,`vi_status` tinyint(4) NOT NULL,`voice` tinyint(4) NOT NULL, `video` tinyint(4) NOT NULL,`screen_share` tinyint(4) NOT NULL,`status` tinyint(4) NOT NULL,`ctime` int(11) NOT NULL, `token` varchar(200) NOT NULL, PRIMARY KEY (`id`), KEY `chat_id` (`chat_id`) ) ENGINE=InnoDB CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;",
-    "lh_incoming_webhook" : "CREATE TABLE `lh_incoming_webhook` (`created_at` int(11) NOT NULL DEFAULT 0, `updated_at` int(11) NOT NULL DEFAULT 0, `muser_id` int(11) NOT NULL DEFAULT 0, \n  `id` int(11) NOT NULL AUTO_INCREMENT,\n  `name` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,\n  `identifier` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,\n  `disabled` tinyint(1) NOT NULL,\n  `configuration` longtext COLLATE utf8mb4_unicode_ci NOT NULL,\n  `dep_id` int(11) NOT NULL,\n  `scope` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,\n  `icon` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,\n  `icon_color` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,\n  `log_incoming` tinyint(1) unsigned NOT NULL,\n  `log_failed_parse` tinyint(1) unsigned NOT NULL,\n  PRIMARY KEY (`id`),\n  KEY `identifier` (`identifier`,`disabled`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci\n",
-    "lh_chat_incoming" : "CREATE TABLE `lh_chat_incoming` (  `id` bigint(20) NOT NULL AUTO_INCREMENT, `chat_id` bigint(20) NOT NULL, `utime` bigint(20) NOT NULL, `incoming_id` int(11) NOT NULL, `payload` longtext NOT NULL, `chat_external_id` varchar(100) NOT NULL, PRIMARY KEY (`id`), KEY `chat_id` (`chat_id`), UNIQUE KEY `incoming_ext_id_uniq` (`incoming_id`,`chat_external_id`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;",
-    "lh_canned_msg_dep" : "CREATE TABLE `lh_canned_msg_dep` (`id` bigint(20) NOT NULL AUTO_INCREMENT,`canned_id` int(11) NOT NULL,`dep_id` int(11) NOT NULL,PRIMARY KEY (`id`), KEY `canned_id` (`canned_id`),KEY `dep_id` (`dep_id`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;",
-    "lh_abstract_content_chunk" : "CREATE TABLE `lh_abstract_content_chunk` (`id` bigint(20) NOT NULL AUTO_INCREMENT, `name` varchar(250) NOT NULL, `identifier` varchar(50) NOT NULL, `content` longtext NOT NULL, `in_active` tinyint(1) NOT NULL DEFAULT 0, `created_at` int(11) NOT NULL DEFAULT 0, `updated_at` int(11) NOT NULL DEFAULT 0, `muser_id` int(11) NOT NULL DEFAULT 0, PRIMARY KEY (`id`), KEY `identifier` (`identifier`, `in_active`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;",
-    "lh_abstract_content_chunk_dep" : "CREATE TABLE `lh_abstract_content_chunk_dep` (`id` bigint(20) NOT NULL AUTO_INCREMENT, `chunk_id` bigint(20) NOT NULL, `dep_id` int(11) NOT NULL, PRIMARY KEY (`id`), KEY `chunk_id` (`chunk_id`), KEY `dep_id` (`dep_id`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;",
-    "lh_abstract_offline_reason" : "CREATE TABLE `lh_abstract_offline_reason` (`id` int(11) unsigned NOT NULL AUTO_INCREMENT, `name` varchar(250) NOT NULL, `description` text NOT NULL, `icon` varchar(250) NOT NULL, `pos` int(11) unsigned NOT NULL DEFAULT 0, `mode` tinyint(1) NOT NULL DEFAULT 0, `disable_auto_assign` tinyint(1) NOT NULL DEFAULT 0, `disable_transfer` tinyint(1) NOT NULL DEFAULT 0, `created_at` int(11) NOT NULL DEFAULT 0, `updated_at` int(11) NOT NULL DEFAULT 0, `muser_id` int(11) NOT NULL DEFAULT 0, PRIMARY KEY (`id`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;",
-    "lh_abstract_auto_responder_dep" : "CREATE TABLE `lh_abstract_auto_responder_dep` (`id` bigint(20) NOT NULL AUTO_INCREMENT, `autoresponder_id` int(11) NOT NULL, `dep_id` int(11) NOT NULL, PRIMARY KEY (`id`), KEY `autoresponder_id` (`autoresponder_id`),KEY `dep_id` (`dep_id`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;",
-    "lh_canned_msg_subject" : "CREATE TABLE `lh_canned_msg_subject` (\n    `id` int(11) NOT NULL AUTO_INCREMENT,\n    `canned_id` int(11) NOT NULL,\n    `subject_id` int(11) NOT NULL,\n    PRIMARY KEY (`id`),\n    KEY `canned_id` (`canned_id`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;",
-    "lhc_mailconv_response_template_dep" : "CREATE TABLE `lhc_mailconv_response_template_dep` (\n  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,\n  `template_id` bigint(20) NOT NULL,\n  `dep_id` int(11) NOT NULL,\n  PRIMARY KEY (`id`),\n  KEY `template_id` (`template_id`),\n  KEY `dep_id` (`dep_id`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;",
-    "lhc_mailconv_remarks" : "CREATE TABLE `lhc_mailconv_remarks` (`id` bigint(20) unsigned NOT NULL AUTO_INCREMENT, `email` varchar(250) NOT NULL, `remarks` longtext NOT NULL, PRIMARY KEY (`id`), KEY `email` (`email`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;",
-    "lhc_mailconv_response_template_subject" : "CREATE TABLE `lhc_mailconv_response_template_subject` (\n    `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,\n    `template_id` bigint(20) unsigned NOT NULL,\n    `subject_id` bigint(20) unsigned NOT NULL,\n    PRIMARY KEY (`id`),\n    KEY `template_id` (`template_id`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;",
-    "lh_canned_msg_replace" : "CREATE TABLE `lh_canned_msg_replace` (    `id` int(11) unsigned NOT NULL AUTO_INCREMENT,    `identifier` varchar(50) NOT NULL,    `default` text NOT NULL, `conditions` longtext NOT NULL, `configuration` text NOT NULL, `created_at` int(11) NOT NULL DEFAULT 0, `updated_at` int(11) NOT NULL DEFAULT 0, `muser_id` int(11) NOT NULL DEFAULT 0, PRIMARY KEY (`id`), KEY `identifier` (`identifier`)    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;",
-    "lh_canned_msg_use" : "CREATE TABLE `lh_canned_msg_use` (`id` bigint(20) unsigned NOT NULL AUTO_INCREMENT, `canned_id` int(11) unsigned NOT NULL, `chat_id` bigint(20) unsigned NOT NULL, `ctime` bigint(20) unsigned NOT NULL, `user_id` bigint(20) unsigned NOT NULL, PRIMARY KEY (`id`), KEY `chat_id` (`chat_id`), KEY `ctime` (`ctime`),   KEY `canned_id` (`canned_id`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;",
-    "lh_abstract_saved_search" : "CREATE TABLE `lh_abstract_saved_search` (\n                    `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,`description` text COLLATE utf8mb4_unicode_ci NOT NULL, `name` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,\n                  `params` longtext COLLATE utf8mb4_unicode_ci NOT NULL,\n                  `user_id` bigint(20) unsigned NOT NULL, `passive` tinyint(1) unsigned NOT NULL DEFAULT 0, `position` int(11) unsigned NOT NULL, `scope` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,\n                  `days` int(11) unsigned NOT NULL,\n                  `updated_at` bigint(20) unsigned NOT NULL,\n                  `requested_at` bigint(20) unsigned NOT NULL,\n                  `total_records` bigint(20) unsigned NOT NULL,\n                  PRIMARY KEY (`id`),\n                  KEY `user_id` (`user_id`),\n                  KEY `scope` (`scope`),\n                  KEY `updated_at` (`updated_at`),\n                  KEY `requested_at` (`requested_at`)\n                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;",
-    "lh_abstract_saved_report" : "CREATE TABLE `lh_abstract_saved_report` (\n    `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,\n    `name` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,\n    `description` text COLLATE utf8mb4_unicode_ci NOT NULL,\n    `params` longtext COLLATE utf8mb4_unicode_ci NOT NULL, `send_log` longtext COLLATE utf8mb4_unicode_ci NOT NULL, `recurring_options` longtext COLLATE utf8mb4_unicode_ci NOT NULL,\n    `user_id` bigint(20) unsigned NOT NULL,\n    `position` int(11) unsigned NOT NULL,\n    `days` int(11) unsigned NOT NULL,\n    `date_type` varchar(10) COLLATE utf8mb4_unicode_ci NOT NULL,\n    `days_end` int(11) unsigned NOT NULL,\n    `updated_at` bigint(20) unsigned NOT NULL,\n    PRIMARY KEY (`id`),\n    KEY `user_id` (`user_id`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;",
-    "lh_chat_action" : "CREATE TABLE `lh_chat_action` (\n                `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,\n                  `chat_id` bigint(20) NOT NULL,\n                  `action` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,\n                  `body` longtext COLLATE utf8mb4_unicode_ci NOT NULL,\n                  `created_at` bigint(20) unsigned NOT NULL, PRIMARY KEY (`id`), KEY `chat_id` (`chat_id`) ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;",
-    "lhc_mailconv_mailing_list_recipient" : "CREATE TABLE `lhc_mailconv_mailing_list_recipient` (\n  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,\n  `mailing_list_id` bigint(20) unsigned NOT NULL,\n  `mailing_recipient_id` bigint(20) unsigned NOT NULL,\n  PRIMARY KEY (`id`),\n  KEY `mailing_list_id` (`mailing_list_id`),\n  KEY `mailing_recipient_id` (`mailing_recipient_id`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
-    "lhc_mailconv_recipient" : "CREATE TABLE `lhc_mailconv_recipient` (\n  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,\n  `data` text COLLATE utf8mb4_unicode_ci NOT NULL,\n  `disabled` tinyint(1) NOT NULL DEFAULT 0, `mailbox` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,\n  `email` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,\n  `name` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,\n  `attr_str_1` varchar(200) COLLATE utf8mb4_unicode_ci NOT NULL,\n  `attr_str_2` varchar(200) COLLATE utf8mb4_unicode_ci NOT NULL,\n  `attr_str_3` varchar(200) COLLATE utf8mb4_unicode_ci NOT NULL, `attr_str_4` varchar(200) COLLATE utf8mb4_unicode_ci NOT NULL, `attr_str_5` varchar(200) COLLATE utf8mb4_unicode_ci NOT NULL, `attr_str_6` varchar(200) COLLATE utf8mb4_unicode_ci NOT NULL,\n  PRIMARY KEY (`id`),\n  KEY `email` (`email`),\n  KEY `disabled` (`disabled`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
-    "lhc_mailconv_mailing_list" : "CREATE TABLE `lhc_mailconv_mailing_list` (\n  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,\n  `name` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,\n  `user_id` bigint(20) unsigned NOT NULL DEFAULT 0,\n  PRIMARY KEY (`id`),\n  KEY `user_id` (`user_id`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
-    "lhc_mailconv_mailing_campaign_recipient" : "CREATE TABLE `lhc_mailconv_mailing_campaign_recipient` (\n  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,\n  `campaign_id` bigint(20) unsigned NOT NULL,\n  `recipient_id` bigint(20) unsigned NOT NULL,\n  `type` tinyint(1) NOT NULL DEFAULT 0,\n  `email` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,\n  `mailbox` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,\n  `status` tinyint(1) NOT NULL DEFAULT 0,\n  `opened_at` bigint(20) unsigned NOT NULL DEFAULT 0,\n  `send_at` bigint(20) unsigned NOT NULL,\n  `message_id` bigint(20) unsigned NOT NULL DEFAULT 0,\n  `conversation_id` bigint(20) unsigned NOT NULL DEFAULT 0,\n  `name` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,\n  `attr_str_1` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,\n  `attr_str_2` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,\n  `attr_str_3` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,\n  `attr_str_4` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,\n  `attr_str_5` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,\n  `attr_str_6` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,\n  `log` text COLLATE utf8mb4_unicode_ci NOT NULL,\n  PRIMARY KEY (`id`),\n  KEY `message_id` (`message_id`),\n  KEY `campaign_id_status` (`campaign_id`,`status`),\n  KEY `campaign_id_email` (`campaign_id`, `email`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;",
-    "lhc_mailconv_mailing_campaign" : "CREATE TABLE `lhc_mailconv_mailing_campaign` (\n  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,\n  `name` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,\n  `user_id` bigint(20) unsigned NOT NULL,\n  `status` tinyint(1) NOT NULL DEFAULT 0,\n  `starts_at` bigint(20) unsigned NOT NULL,\n  `enabled` tinyint(1) unsigned NOT NULL DEFAULT 0,\n  `mailbox_id` bigint(20) unsigned NOT NULL,\n  `body` longtext COLLATE utf8mb4_unicode_ci NOT NULL,\n  `body_alt` longtext COLLATE utf8mb4_unicode_ci NOT NULL,\n  `subject` text COLLATE utf8mb4_unicode_ci NOT NULL,\n  `as_active` tinyint(1) unsigned NOT NULL DEFAULT 0,\n  `reply_email` varchar(250) COLLATE utf8mb4_unicode_ci NOT NULL,\n  `reply_name` varchar(250) COLLATE utf8mb4_unicode_ci NOT NULL,`owner_logic` tinyint(1) unsigned NOT NULL DEFAULT 0,\n  `owner_user_id` bigint(20) unsigned NOT NULL DEFAULT 0,\n  PRIMARY KEY (`id`),\n  KEY `status_enabled_starts_at` (`status`,`enabled`,`starts_at`),\n  KEY `enabled` (`enabled`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
-    "lh_abstract_proactive_chat_invitation_dep" : "CREATE TABLE `lh_abstract_proactive_chat_invitation_dep` (`id` bigint(20) NOT NULL AUTO_INCREMENT,`invitation_id` int(11) NOT NULL,`dep_id` int(11) NOT NULL,PRIMARY KEY (`id`), KEY `invitation_id` (`invitation_id`),KEY `dep_id` (`dep_id`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;",
-    "lh_generic_bot_rest_api_cache" : "CREATE TABLE `lh_generic_bot_rest_api_cache` (\n  `hash` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,\n  `rest_api_id` bigint(20) unsigned NOT NULL,\n  `response` text NOT NULL,\n  `ctime` bigint(20) NOT NULL,\n  UNIQUE KEY `rest_api_id_hash` (`rest_api_id`,`hash`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;",
-    "lhc_mailconv_oauth_ms" : "CREATE TABLE `lhc_mailconv_oauth_ms` (\n  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,\n  `mailbox_id` bigint(20) unsigned NOT NULL,\n  `oauth_uid` varchar(50) NOT NULL,\n  `name` varchar(200) NOT NULL,\n  `email` varchar(200) NOT NULL,\n  `surname` varchar(200) NOT NULL,\n  `display_name` varchar(200) NOT NULL,\n  `txtSessionKey` varchar(255) NOT NULL,\n  `txtCodeVerifier` varchar(255) NOT NULL,\n  `dtExpires` bigint(20) unsigned NOT NULL,\n  `txtRefreshToken` text NOT NULL,\n  `txtToken` text NOT NULL,\n  `txtIDToken` text NOT NULL,\n  `completed` tinyint(1) unsigned NOT NULL,\n  PRIMARY KEY (`id`),\n  KEY `oauth_uid` (`oauth_uid`),\n  KEY `user_id_completed` (`mailbox_id`,`completed`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;",
-    "lh_userdep_alias" : "CREATE TABLE `lh_userdep_alias` (`id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,`dep_id` bigint(20) unsigned NOT NULL,`dep_group_id` bigint(20) unsigned NOT NULL, `job_title` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL, `user_id` bigint(20) unsigned NOT NULL,`nick` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,`filepath` varchar(200) COLLATE utf8mb4_unicode_ci NOT NULL,`filename` varchar(200) COLLATE utf8mb4_unicode_ci NOT NULL,`avatar` varchar(150) COLLATE utf8mb4_unicode_ci NOT NULL, PRIMARY KEY (`id`), KEY `dep_id_user_id` (`dep_id`,`user_id`), KEY `dep_group_id_user_id` (`dep_group_id`,`user_id`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;",
-    "lh_abstract_msg_protection" : "CREATE TABLE `lh_abstract_msg_protection` (  `id` int(11) unsigned NOT NULL AUTO_INCREMENT,  `pattern` text COLLATE utf8mb4_unicode_ci NOT NULL,  `enabled` int(11) NOT NULL DEFAULT 1,  `remove` int(11) NOT NULL DEFAULT 0, `languages` text COLLATE utf8mb4_unicode_ci NOT NULL, `v_warning` text COLLATE utf8mb4_unicode_ci NOT NULL,  `rule_type` tinyint(1) unsigned NOT NULL DEFAULT 0,  `has_dep` tinyint(1) unsigned NOT NULL DEFAULT 0,  `name` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,  `dep_ids` text COLLATE utf8mb4_unicode_ci NOT NULL,  `created_at` int(11) NOT NULL DEFAULT 0, `updated_at` int(11) NOT NULL DEFAULT 0, `muser_id` int(11) NOT NULL DEFAULT 0, PRIMARY KEY (`id`),  KEY `enabled_type` (`enabled`,`rule_type`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;",
-    "lh_chat_participant" : "CREATE TABLE `lh_chat_participant` (\n  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,\n  `chat_id` bigint(20) NOT NULL,\n  `user_id` bigint(20) NOT NULL,\n  `duration` int(11) unsigned NOT NULL,\n  `time` bigint(20) unsigned NOT NULL,\n  `dep_id` bigint(20) unsigned NOT NULL,\n  PRIMARY KEY (`id`),\n  KEY `chat_id` (`chat_id`),\n  KEY `time` (`time`),\n  KEY `user_id` (`user_id`)\n) ENGINE=InnoDB AUTO_INCREMENT=37 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;",
-    "lh_brand" : "CREATE TABLE `lh_brand` (`id` bigint(20) unsigned NOT NULL AUTO_INCREMENT, `name` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL, PRIMARY KEY (`id`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;",
-    "lh_brand_member" : "CREATE TABLE `lh_brand_member` (`id` bigint(20) unsigned NOT NULL AUTO_INCREMENT, `dep_id` bigint(20) unsigned NOT NULL, `brand_id` bigint(20) unsigned NOT NULL, `role` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,\n                                   PRIMARY KEY (`id`),\n                                   KEY `dep_id` (`dep_id`),\n                                   KEY `brand_id_role` (`brand_id`,`role`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;",
-    "lh_bot_condition" : "CREATE TABLE `lh_bot_condition` (\n                                    `id` int(11) unsigned NOT NULL AUTO_INCREMENT,\n                                    `configuration` longtext COLLATE utf8mb4_unicode_ci NOT NULL,\n                                    `name` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,\n                                    `identifier` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,\n                                    PRIMARY KEY (`id`),\n                                    KEY `identifier` (`identifier`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;",
-    "lhc_mailconv_delete_item" : "CREATE TABLE `lhc_mailconv_delete_item` (\n                                            `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,\n                                            `conversation_id` bigint(20) unsigned NOT NULL,\n                                            `filter_id` bigint(20) unsigned NOT NULL,\n                                            `status` tinyint(1) unsigned NOT NULL DEFAULT 0,\n                                            PRIMARY KEY (`id`),\n                                            KEY `filter_id_status` (`filter_id`,`status`),\n                                            KEY `status` (`status`)\n) ENGINE=InnoDB  DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;",
-    "lhc_mailconv_delete_filter" : "CREATE TABLE `lhc_mailconv_delete_filter` (\n                                              `id` int(11) unsigned NOT NULL AUTO_INCREMENT,`delete_policy` tinyint(1) unsigned NOT NULL DEFAULT 0, `processed_records` bigint(20) unsigned NOT NULL DEFAULT 0, `updated_at` bigint(20) unsigned NOT NULL,\n                                              `created_at` bigint(20) unsigned NOT NULL,\n                                              `user_id` bigint(20) unsigned NOT NULL,\n                                              `archive_id` int(11) unsigned NOT NULL DEFAULT 0,\n                                              `status` tinyint(1) unsigned NOT NULL DEFAULT 0,\n                                              `last_id` bigint(20) unsigned NOT NULL DEFAULT 0,\n                                              `started_at` bigint(20) unsigned NOT NULL DEFAULT 0,\n                                              `finished_at` bigint(20) unsigned NOT NULL DEFAULT 0,\n                                              `filter` longtext COLLATE utf8mb4_unicode_ci NOT NULL,\n                                              `filter_input` longtext COLLATE utf8mb4_unicode_ci NOT NULL,\n                                              PRIMARY KEY (`id`),\n                                              KEY `status` (`status`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;",
-    "lh_mail_continuous_event" : "CREATE TABLE `lh_mail_continuous_event` (\n  `webhook_id` bigint(20) unsigned NOT NULL,\n  `message_id` bigint(20) unsigned NOT NULL,\n  `created_at` bigint(20) unsigned NOT NULL,\n  UNIQUE KEY `webhook_id_message_id` (`webhook_id`,`message_id`),\n  KEY `created_at` (`created_at`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;",
-    "lh_notification_op_subscriber" : "CREATE TABLE `lh_notification_op_subscriber` (\n  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,\n  `user_id` bigint(20) unsigned NOT NULL,\n  `device_type` tinyint(1) NOT NULL,\n  `ctime` bigint(20) unsigned NOT NULL,\n  `utime` bigint(20) unsigned NOT NULL,\n  `status` tinyint(1) unsigned NOT NULL, `achat` tinyint(1) unsigned NOT NULL, `pchat` tinyint(1) unsigned NOT NULL,\n  `params` text COLLATE utf8mb4_unicode_ci NOT NULL,\n  `last_error` text COLLATE utf8mb4_unicode_ci NOT NULL,\n  `subscriber_hash` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,\n  PRIMARY KEY (`id`), KEY `status` (`status`), KEY `user_id` (`user_id`), KEY `subscriber_hash` (`subscriber_hash`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;",
-    "lh_userdep_disabled" : "CREATE TABLE `lh_userdep_disabled` (\n                              `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,`only_priority` tinyint(1) unsigned NOT NULL DEFAULT '0',\n                              `user_id` int(11) NOT NULL,\n                              `dep_id` int(11) NOT NULL,\n                              `last_activity` bigint(20) unsigned NOT NULL,\n                              `hide_online` int(11) NOT NULL,\n                              `last_accepted` bigint(20) unsigned NOT NULL DEFAULT 0,\n                              `active_chats` int(11) NOT NULL DEFAULT 0,\n                              `type` int(11) NOT NULL DEFAULT 0,\n                              `dep_group_id` int(11) NOT NULL DEFAULT 0,\n                              `hide_online_ts` bigint(20) unsigned NOT NULL DEFAULT 0,\n                              `pending_chats` int(11) NOT NULL DEFAULT 0,\n                              `inactive_chats` int(11) NOT NULL DEFAULT 0,\n                              `max_chats` int(11) NOT NULL DEFAULT 0,\n                              `exclude_autoasign` tinyint(1) NOT NULL DEFAULT 0,\n                              `ro` tinyint(1) NOT NULL DEFAULT 0,\n                              `always_on` tinyint(1) NOT NULL DEFAULT 0,\n                              `lastd_activity` bigint(20) unsigned NOT NULL DEFAULT 0,\n                              `exc_indv_autoasign` tinyint(1) NOT NULL DEFAULT 0,\n                              `exclude_autoasign_mails` tinyint(1) NOT NULL DEFAULT 0,\n                              `active_mails` int(11) NOT NULL DEFAULT 0,\n                              `pending_mails` int(11) NOT NULL DEFAULT 0,\n                              `max_mails` int(11) NOT NULL DEFAULT 0,\n                              `last_accepted_mail` bigint(20) unsigned NOT NULL DEFAULT 0,\n                              `assign_priority` int(11) NOT NULL DEFAULT 0,\n                              `chat_max_priority` int(11) NOT NULL DEFAULT 0,\n                              `chat_min_priority` int(11) NOT NULL DEFAULT 0,\n                              PRIMARY KEY (`id`),\n                              KEY `dep_id` (`dep_id`),\n                              KEY `user_id_type` (`user_id`,`type`),\n                              KEY `last_activity_hide_online_dep_id` (`last_activity`,`hide_online`,`dep_id`),\n                              KEY `online_op_widget_2` (`dep_id`,`last_activity`,`user_id`),\n                              KEY `online_op_widget_3` (`user_id`,`active_chats`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;",
-    "lh_departament_group_user_disabled" : "CREATE TABLE `lh_departament_group_user_disabled` (\n                                             `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,`only_priority` tinyint(1) unsigned NOT NULL DEFAULT '0',\n                                             `dep_group_id` int(11) NOT NULL,\n                                             `user_id` int(11) NOT NULL,\n                                             `read_only` tinyint(1) unsigned NOT NULL DEFAULT 0,\n                                             `exc_indv_autoasign` tinyint(1) unsigned NOT NULL DEFAULT 0,\n                                             `assign_priority` int(11) NOT NULL DEFAULT 0,\n                                             `chat_min_priority` int(11) NOT NULL DEFAULT 0,\n                                             `chat_max_priority` int(11) NOT NULL DEFAULT 0,\n                                             PRIMARY KEY (`id`),\n                                             KEY `dep_group_id` (`dep_group_id`),\n                                             KEY `user_id` (`user_id`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;",
-    "lhc_mailconv_pending_import" : "CREATE TABLE `lhc_mailconv_pending_import` (  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,  `uid` bigint(20) unsigned NOT NULL,  `mailbox_id` int(11) unsigned NOT NULL,  `status` tinyint(1) unsigned NOT NULL DEFAULT 0,  `attempt` tinyint(1) unsigned NOT NULL DEFAULT 0,  `last_failure` text COLLATE utf8mb4_unicode_ci NOT NULL,  `created_at` int(11) unsigned NOT NULL,  `updated_at` int(11) unsigned NOT NULL,  PRIMARY KEY (`id`),  UNIQUE KEY `mailbox_id_uid` (`mailbox_id`,`uid`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
-    "lh_abstract_proactive_chat_invitation_one_time" : "CREATE TABLE `lh_abstract_proactive_chat_invitation_one_time` (  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,  `invitation_id` bigint(20) unsigned NOT NULL,  `vid_id` bigint(20) unsigned NOT NULL,  PRIMARY KEY (`id`),  KEY `invitation_id_vid_id` (`invitation_id`,`vid_id`),  KEY `vid_id` (`vid_id`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;",
-    "lh_abstract_performance" : "CREATE TABLE `lh_abstract_performance` (\n  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,\n  `type` tinyint(1) unsigned NOT NULL DEFAULT 0,\n  `created_at` bigint(20) unsigned NOT NULL,\n  `data` longtext NOT NULL,\n  PRIMARY KEY (`id`),\n  KEY `created_at` (`created_at`), \n  KEY `type_id` (`type`,`id` DESC)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;"
+    "lh_chat_voice_video": "CREATE TABLE IF NOT EXISTS `lh_chat_voice_video` (`id` bigint(20) NOT NULL AUTO_INCREMENT,`chat_id` bigint(20) NOT NULL,`user_id` bigint(20) NOT NULL,`op_status` tinyint(4) NOT NULL,`vi_status` tinyint(4) NOT NULL,`voice` tinyint(4) NOT NULL, `video` tinyint(4) NOT NULL,`screen_share` tinyint(4) NOT NULL,`status` tinyint(4) NOT NULL,`ctime` int(11) NOT NULL, `token` varchar(200) NOT NULL, PRIMARY KEY (`id`), KEY `chat_id` (`chat_id`) ) ENGINE=InnoDB CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;",
+    "lh_incoming_webhook": "CREATE TABLE `lh_incoming_webhook` (`created_at` int(11) NOT NULL DEFAULT 0, `updated_at` int(11) NOT NULL DEFAULT 0, `muser_id` int(11) NOT NULL DEFAULT 0, \n  `id` int(11) NOT NULL AUTO_INCREMENT,\n  `name` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,\n  `identifier` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,\n  `disabled` tinyint(1) NOT NULL,\n  `configuration` longtext COLLATE utf8mb4_unicode_ci NOT NULL,\n  `dep_id` int(11) NOT NULL,\n  `scope` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,\n  `icon` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,\n  `icon_color` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,\n  `log_incoming` tinyint(1) unsigned NOT NULL,\n  `log_failed_parse` tinyint(1) unsigned NOT NULL,\n  PRIMARY KEY (`id`),\n  KEY `identifier` (`identifier`,`disabled`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci\n",
+    "lh_chat_incoming": "CREATE TABLE `lh_chat_incoming` (  `id` bigint(20) NOT NULL AUTO_INCREMENT, `chat_id` bigint(20) NOT NULL, `utime` bigint(20) NOT NULL, `incoming_id` int(11) NOT NULL, `payload` longtext NOT NULL, `chat_external_id` varchar(100) NOT NULL, PRIMARY KEY (`id`), KEY `chat_id` (`chat_id`), UNIQUE KEY `incoming_ext_id_uniq` (`incoming_id`,`chat_external_id`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;",
+    "lh_canned_msg_dep": "CREATE TABLE `lh_canned_msg_dep` (`id` bigint(20) NOT NULL AUTO_INCREMENT,`canned_id` int(11) NOT NULL,`dep_id` int(11) NOT NULL,PRIMARY KEY (`id`), KEY `canned_id` (`canned_id`),KEY `dep_id` (`dep_id`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;",
+    "lh_abstract_content_chunk": "CREATE TABLE `lh_abstract_content_chunk` (`id` bigint(20) NOT NULL AUTO_INCREMENT, `name` varchar(250) NOT NULL, `identifier` varchar(50) NOT NULL, `content` longtext NOT NULL, `in_active` tinyint(1) NOT NULL DEFAULT 0, `created_at` int(11) NOT NULL DEFAULT 0, `updated_at` int(11) NOT NULL DEFAULT 0, `muser_id` int(11) NOT NULL DEFAULT 0, PRIMARY KEY (`id`), KEY `identifier` (`identifier`, `in_active`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;",
+    "lh_abstract_content_chunk_dep": "CREATE TABLE `lh_abstract_content_chunk_dep` (`id` bigint(20) NOT NULL AUTO_INCREMENT, `chunk_id` bigint(20) NOT NULL, `dep_id` int(11) NOT NULL, PRIMARY KEY (`id`), KEY `chunk_id` (`chunk_id`), KEY `dep_id` (`dep_id`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;",
+    "lh_abstract_offline_reason": "CREATE TABLE `lh_abstract_offline_reason` (`id` int(11) unsigned NOT NULL AUTO_INCREMENT, `name` varchar(250) NOT NULL, `description` text NOT NULL, `icon` varchar(250) NOT NULL, `pos` int(11) unsigned NOT NULL DEFAULT 0, `mode` tinyint(1) NOT NULL DEFAULT 0, `disable_auto_assign` tinyint(1) NOT NULL DEFAULT 0, `disable_transfer` tinyint(1) NOT NULL DEFAULT 0, `created_at` int(11) NOT NULL DEFAULT 0, `updated_at` int(11) NOT NULL DEFAULT 0, `muser_id` int(11) NOT NULL DEFAULT 0, PRIMARY KEY (`id`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;",
+    "lh_abstract_auto_responder_dep": "CREATE TABLE `lh_abstract_auto_responder_dep` (`id` bigint(20) NOT NULL AUTO_INCREMENT, `autoresponder_id` int(11) NOT NULL, `dep_id` int(11) NOT NULL, PRIMARY KEY (`id`), KEY `autoresponder_id` (`autoresponder_id`),KEY `dep_id` (`dep_id`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;",
+    "lh_canned_msg_subject": "CREATE TABLE `lh_canned_msg_subject` (\n    `id` int(11) NOT NULL AUTO_INCREMENT,\n    `canned_id` int(11) NOT NULL,\n    `subject_id` int(11) NOT NULL,\n    PRIMARY KEY (`id`),\n    KEY `canned_id` (`canned_id`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;",
+    "lhc_mailconv_response_template_dep": "CREATE TABLE `lhc_mailconv_response_template_dep` (\n  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,\n  `template_id` bigint(20) NOT NULL,\n  `dep_id` int(11) NOT NULL,\n  PRIMARY KEY (`id`),\n  KEY `template_id` (`template_id`),\n  KEY `dep_id` (`dep_id`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;",
+    "lhc_mailconv_remarks": "CREATE TABLE `lhc_mailconv_remarks` (`id` bigint(20) unsigned NOT NULL AUTO_INCREMENT, `email` varchar(250) NOT NULL, `remarks` longtext NOT NULL, PRIMARY KEY (`id`), KEY `email` (`email`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;",
+    "lhc_mailconv_response_template_subject": "CREATE TABLE `lhc_mailconv_response_template_subject` (\n    `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,\n    `template_id` bigint(20) unsigned NOT NULL,\n    `subject_id` bigint(20) unsigned NOT NULL,\n    PRIMARY KEY (`id`),\n    KEY `template_id` (`template_id`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;",
+    "lh_canned_msg_replace": "CREATE TABLE `lh_canned_msg_replace` (    `id` int(11) unsigned NOT NULL AUTO_INCREMENT,    `identifier` varchar(50) NOT NULL,    `default` text NOT NULL, `conditions` longtext NOT NULL, `configuration` text NOT NULL, `created_at` int(11) NOT NULL DEFAULT 0, `updated_at` int(11) NOT NULL DEFAULT 0, `muser_id` int(11) NOT NULL DEFAULT 0, PRIMARY KEY (`id`), KEY `identifier` (`identifier`)    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;",
+    "lh_canned_msg_use": "CREATE TABLE `lh_canned_msg_use` (`id` bigint(20) unsigned NOT NULL AUTO_INCREMENT, `canned_id` int(11) unsigned NOT NULL, `chat_id` bigint(20) unsigned NOT NULL, `ctime` bigint(20) unsigned NOT NULL, `user_id` bigint(20) unsigned NOT NULL, PRIMARY KEY (`id`), KEY `chat_id` (`chat_id`), KEY `ctime` (`ctime`),   KEY `canned_id` (`canned_id`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;",
+    "lh_abstract_saved_search": "CREATE TABLE `lh_abstract_saved_search` (\n                    `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,`description` text COLLATE utf8mb4_unicode_ci NOT NULL, `name` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,\n                  `params` longtext COLLATE utf8mb4_unicode_ci NOT NULL,\n                  `user_id` bigint(20) unsigned NOT NULL, `passive` tinyint(1) unsigned NOT NULL DEFAULT 0, `position` int(11) unsigned NOT NULL, `scope` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,\n                  `days` int(11) unsigned NOT NULL,\n                  `updated_at` bigint(20) unsigned NOT NULL,\n                  `requested_at` bigint(20) unsigned NOT NULL,\n                  `total_records` bigint(20) unsigned NOT NULL,\n                  PRIMARY KEY (`id`),\n                  KEY `user_id` (`user_id`),\n                  KEY `scope` (`scope`),\n                  KEY `updated_at` (`updated_at`),\n                  KEY `requested_at` (`requested_at`)\n                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;",
+    "lh_abstract_saved_report": "CREATE TABLE `lh_abstract_saved_report` (\n    `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,\n    `name` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,\n    `description` text COLLATE utf8mb4_unicode_ci NOT NULL,\n    `params` longtext COLLATE utf8mb4_unicode_ci NOT NULL, `send_log` longtext COLLATE utf8mb4_unicode_ci NOT NULL, `recurring_options` longtext COLLATE utf8mb4_unicode_ci NOT NULL,\n    `user_id` bigint(20) unsigned NOT NULL,\n    `position` int(11) unsigned NOT NULL,\n    `days` int(11) unsigned NOT NULL,\n    `date_type` varchar(10) COLLATE utf8mb4_unicode_ci NOT NULL,\n    `days_end` int(11) unsigned NOT NULL,\n    `updated_at` bigint(20) unsigned NOT NULL,\n    PRIMARY KEY (`id`),\n    KEY `user_id` (`user_id`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;",
+    "lh_chat_action": "CREATE TABLE `lh_chat_action` (\n                `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,\n                  `chat_id` bigint(20) NOT NULL,\n                  `action` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,\n                  `body` longtext COLLATE utf8mb4_unicode_ci NOT NULL,\n                  `created_at` bigint(20) unsigned NOT NULL, PRIMARY KEY (`id`), KEY `chat_id` (`chat_id`) ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;",
+    "lhc_mailconv_mailing_list_recipient": "CREATE TABLE `lhc_mailconv_mailing_list_recipient` (\n  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,\n  `mailing_list_id` bigint(20) unsigned NOT NULL,\n  `mailing_recipient_id` bigint(20) unsigned NOT NULL,\n  PRIMARY KEY (`id`),\n  KEY `mailing_list_id` (`mailing_list_id`),\n  KEY `mailing_recipient_id` (`mailing_recipient_id`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
+    "lhc_mailconv_recipient": "CREATE TABLE `lhc_mailconv_recipient` (\n  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,\n  `data` text COLLATE utf8mb4_unicode_ci NOT NULL,\n  `disabled` tinyint(1) NOT NULL DEFAULT 0, `mailbox` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,\n  `email` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,\n  `name` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,\n  `attr_str_1` varchar(200) COLLATE utf8mb4_unicode_ci NOT NULL,\n  `attr_str_2` varchar(200) COLLATE utf8mb4_unicode_ci NOT NULL,\n  `attr_str_3` varchar(200) COLLATE utf8mb4_unicode_ci NOT NULL, `attr_str_4` varchar(200) COLLATE utf8mb4_unicode_ci NOT NULL, `attr_str_5` varchar(200) COLLATE utf8mb4_unicode_ci NOT NULL, `attr_str_6` varchar(200) COLLATE utf8mb4_unicode_ci NOT NULL,\n  PRIMARY KEY (`id`),\n  KEY `email` (`email`),\n  KEY `disabled` (`disabled`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
+    "lhc_mailconv_mailing_list": "CREATE TABLE `lhc_mailconv_mailing_list` (\n  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,\n  `name` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,\n  `user_id` bigint(20) unsigned NOT NULL DEFAULT 0,\n  PRIMARY KEY (`id`),\n  KEY `user_id` (`user_id`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
+    "lhc_mailconv_mailing_campaign_recipient": "CREATE TABLE `lhc_mailconv_mailing_campaign_recipient` (\n  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,\n  `campaign_id` bigint(20) unsigned NOT NULL,\n  `recipient_id` bigint(20) unsigned NOT NULL,\n  `type` tinyint(1) NOT NULL DEFAULT 0,\n  `email` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,\n  `mailbox` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,\n  `status` tinyint(1) NOT NULL DEFAULT 0,\n  `opened_at` bigint(20) unsigned NOT NULL DEFAULT 0,\n  `send_at` bigint(20) unsigned NOT NULL,\n  `message_id` bigint(20) unsigned NOT NULL DEFAULT 0,\n  `conversation_id` bigint(20) unsigned NOT NULL DEFAULT 0,\n  `name` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,\n  `attr_str_1` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,\n  `attr_str_2` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,\n  `attr_str_3` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,\n  `attr_str_4` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,\n  `attr_str_5` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,\n  `attr_str_6` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,\n  `log` text COLLATE utf8mb4_unicode_ci NOT NULL,\n  PRIMARY KEY (`id`),\n  KEY `message_id` (`message_id`),\n  KEY `campaign_id_status` (`campaign_id`,`status`),\n  KEY `campaign_id_email` (`campaign_id`, `email`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;",
+    "lhc_mailconv_mailing_campaign": "CREATE TABLE `lhc_mailconv_mailing_campaign` (\n  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,\n  `name` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,\n  `user_id` bigint(20) unsigned NOT NULL,\n  `status` tinyint(1) NOT NULL DEFAULT 0,\n  `starts_at` bigint(20) unsigned NOT NULL,\n  `enabled` tinyint(1) unsigned NOT NULL DEFAULT 0,\n  `mailbox_id` bigint(20) unsigned NOT NULL,\n  `body` longtext COLLATE utf8mb4_unicode_ci NOT NULL,\n  `body_alt` longtext COLLATE utf8mb4_unicode_ci NOT NULL,\n  `subject` text COLLATE utf8mb4_unicode_ci NOT NULL,\n  `as_active` tinyint(1) unsigned NOT NULL DEFAULT 0,\n  `reply_email` varchar(250) COLLATE utf8mb4_unicode_ci NOT NULL,\n  `reply_name` varchar(250) COLLATE utf8mb4_unicode_ci NOT NULL,`owner_logic` tinyint(1) unsigned NOT NULL DEFAULT 0,\n  `owner_user_id` bigint(20) unsigned NOT NULL DEFAULT 0,\n  PRIMARY KEY (`id`),\n  KEY `status_enabled_starts_at` (`status`,`enabled`,`starts_at`),\n  KEY `enabled` (`enabled`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
+    "lh_abstract_proactive_chat_invitation_dep": "CREATE TABLE `lh_abstract_proactive_chat_invitation_dep` (`id` bigint(20) NOT NULL AUTO_INCREMENT,`invitation_id` int(11) NOT NULL,`dep_id` int(11) NOT NULL,PRIMARY KEY (`id`), KEY `invitation_id` (`invitation_id`),KEY `dep_id` (`dep_id`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;",
+    "lh_generic_bot_rest_api_cache": "CREATE TABLE `lh_generic_bot_rest_api_cache` (\n  `hash` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,\n  `rest_api_id` bigint(20) unsigned NOT NULL,\n  `response` text NOT NULL,\n  `ctime` bigint(20) NOT NULL,\n  UNIQUE KEY `rest_api_id_hash` (`rest_api_id`,`hash`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;",
+    "lhc_mailconv_oauth_ms": "CREATE TABLE `lhc_mailconv_oauth_ms` (\n  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,\n  `mailbox_id` bigint(20) unsigned NOT NULL,\n  `oauth_uid` varchar(50) NOT NULL,\n  `name` varchar(200) NOT NULL,\n  `email` varchar(200) NOT NULL,\n  `surname` varchar(200) NOT NULL,\n  `display_name` varchar(200) NOT NULL,\n  `txtSessionKey` varchar(255) NOT NULL,\n  `txtCodeVerifier` varchar(255) NOT NULL,\n  `dtExpires` bigint(20) unsigned NOT NULL,\n  `txtRefreshToken` text NOT NULL,\n  `txtToken` text NOT NULL,\n  `txtIDToken` text NOT NULL,\n  `completed` tinyint(1) unsigned NOT NULL,\n  PRIMARY KEY (`id`),\n  KEY `oauth_uid` (`oauth_uid`),\n  KEY `user_id_completed` (`mailbox_id`,`completed`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;",
+    "lh_userdep_alias": "CREATE TABLE `lh_userdep_alias` (`id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,`dep_id` bigint(20) unsigned NOT NULL,`dep_group_id` bigint(20) unsigned NOT NULL, `job_title` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL, `user_id` bigint(20) unsigned NOT NULL,`nick` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,`filepath` varchar(200) COLLATE utf8mb4_unicode_ci NOT NULL,`filename` varchar(200) COLLATE utf8mb4_unicode_ci NOT NULL,`avatar` varchar(150) COLLATE utf8mb4_unicode_ci NOT NULL, PRIMARY KEY (`id`), KEY `dep_id_user_id` (`dep_id`,`user_id`), KEY `dep_group_id_user_id` (`dep_group_id`,`user_id`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;",
+    "lh_abstract_msg_protection": "CREATE TABLE `lh_abstract_msg_protection` (  `id` int(11) unsigned NOT NULL AUTO_INCREMENT,  `pattern` text COLLATE utf8mb4_unicode_ci NOT NULL,  `enabled` int(11) NOT NULL DEFAULT 1,  `remove` int(11) NOT NULL DEFAULT 0, `languages` text COLLATE utf8mb4_unicode_ci NOT NULL, `v_warning` text COLLATE utf8mb4_unicode_ci NOT NULL,  `rule_type` tinyint(1) unsigned NOT NULL DEFAULT 0,  `has_dep` tinyint(1) unsigned NOT NULL DEFAULT 0,  `name` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,  `dep_ids` text COLLATE utf8mb4_unicode_ci NOT NULL,  `created_at` int(11) NOT NULL DEFAULT 0, `updated_at` int(11) NOT NULL DEFAULT 0, `muser_id` int(11) NOT NULL DEFAULT 0, PRIMARY KEY (`id`),  KEY `enabled_type` (`enabled`,`rule_type`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;",
+    "lh_chat_participant": "CREATE TABLE `lh_chat_participant` (\n  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,\n  `chat_id` bigint(20) NOT NULL,\n  `user_id` bigint(20) NOT NULL,\n  `duration` int(11) unsigned NOT NULL,\n  `time` bigint(20) unsigned NOT NULL,\n  `dep_id` bigint(20) unsigned NOT NULL,\n  PRIMARY KEY (`id`),\n  KEY `chat_id` (`chat_id`),\n  KEY `time` (`time`),\n  KEY `user_id` (`user_id`)\n) ENGINE=InnoDB AUTO_INCREMENT=37 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;",
+    "lh_brand": "CREATE TABLE `lh_brand` (`id` bigint(20) unsigned NOT NULL AUTO_INCREMENT, `name` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL, PRIMARY KEY (`id`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;",
+    "lh_brand_member": "CREATE TABLE `lh_brand_member` (`id` bigint(20) unsigned NOT NULL AUTO_INCREMENT, `dep_id` bigint(20) unsigned NOT NULL, `brand_id` bigint(20) unsigned NOT NULL, `role` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,\n                                   PRIMARY KEY (`id`),\n                                   KEY `dep_id` (`dep_id`),\n                                   KEY `brand_id_role` (`brand_id`,`role`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;",
+    "lh_bot_condition": "CREATE TABLE `lh_bot_condition` (\n                                    `id` int(11) unsigned NOT NULL AUTO_INCREMENT,\n                                    `configuration` longtext COLLATE utf8mb4_unicode_ci NOT NULL,\n                                    `name` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,\n                                    `identifier` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,\n                                    PRIMARY KEY (`id`),\n                                    KEY `identifier` (`identifier`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;",
+    "lhc_mailconv_delete_item": "CREATE TABLE `lhc_mailconv_delete_item` (\n                                            `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,\n                                            `conversation_id` bigint(20) unsigned NOT NULL,\n                                            `filter_id` bigint(20) unsigned NOT NULL,\n                                            `status` tinyint(1) unsigned NOT NULL DEFAULT 0,\n                                            PRIMARY KEY (`id`),\n                                            KEY `filter_id_status` (`filter_id`,`status`),\n                                            KEY `status` (`status`)\n) ENGINE=InnoDB  DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;",
+    "lhc_mailconv_delete_filter": "CREATE TABLE `lhc_mailconv_delete_filter` (\n                                              `id` int(11) unsigned NOT NULL AUTO_INCREMENT,`delete_policy` tinyint(1) unsigned NOT NULL DEFAULT 0, `processed_records` bigint(20) unsigned NOT NULL DEFAULT 0, `updated_at` bigint(20) unsigned NOT NULL,\n                                              `created_at` bigint(20) unsigned NOT NULL,\n                                              `user_id` bigint(20) unsigned NOT NULL,\n                                              `archive_id` int(11) unsigned NOT NULL DEFAULT 0,\n                                              `status` tinyint(1) unsigned NOT NULL DEFAULT 0,\n                                              `last_id` bigint(20) unsigned NOT NULL DEFAULT 0,\n                                              `started_at` bigint(20) unsigned NOT NULL DEFAULT 0,\n                                              `finished_at` bigint(20) unsigned NOT NULL DEFAULT 0,\n                                              `filter` longtext COLLATE utf8mb4_unicode_ci NOT NULL,\n                                              `filter_input` longtext COLLATE utf8mb4_unicode_ci NOT NULL,\n                                              PRIMARY KEY (`id`),\n                                              KEY `status` (`status`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;",
+    "lh_mail_continuous_event": "CREATE TABLE `lh_mail_continuous_event` (\n  `webhook_id` bigint(20) unsigned NOT NULL,\n  `message_id` bigint(20) unsigned NOT NULL,\n  `created_at` bigint(20) unsigned NOT NULL,\n  UNIQUE KEY `webhook_id_message_id` (`webhook_id`,`message_id`),\n  KEY `created_at` (`created_at`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;",
+    "lh_notification_op_subscriber": "CREATE TABLE `lh_notification_op_subscriber` (\n  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,\n  `user_id` bigint(20) unsigned NOT NULL,\n  `device_type` tinyint(1) NOT NULL,\n  `ctime` bigint(20) unsigned NOT NULL,\n  `utime` bigint(20) unsigned NOT NULL,\n  `status` tinyint(1) unsigned NOT NULL, `achat` tinyint(1) unsigned NOT NULL, `pchat` tinyint(1) unsigned NOT NULL,\n  `params` text COLLATE utf8mb4_unicode_ci NOT NULL,\n  `last_error` text COLLATE utf8mb4_unicode_ci NOT NULL,\n  `subscriber_hash` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,\n  PRIMARY KEY (`id`), KEY `status` (`status`), KEY `user_id` (`user_id`), KEY `subscriber_hash` (`subscriber_hash`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;",
+    "lh_userdep_disabled": "CREATE TABLE `lh_userdep_disabled` (\n                              `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,`only_priority` tinyint(1) unsigned NOT NULL DEFAULT '0',\n                              `user_id` int(11) NOT NULL,\n                              `dep_id` int(11) NOT NULL,\n                              `last_activity` bigint(20) unsigned NOT NULL,\n                              `hide_online` int(11) NOT NULL,\n                              `last_accepted` bigint(20) unsigned NOT NULL DEFAULT 0,\n                              `active_chats` int(11) NOT NULL DEFAULT 0,\n                              `type` int(11) NOT NULL DEFAULT 0,\n                              `dep_group_id` int(11) NOT NULL DEFAULT 0,\n                              `hide_online_ts` bigint(20) unsigned NOT NULL DEFAULT 0,\n                              `pending_chats` int(11) NOT NULL DEFAULT 0,\n                              `inactive_chats` int(11) NOT NULL DEFAULT 0,\n                              `max_chats` int(11) NOT NULL DEFAULT 0,\n                              `exclude_autoasign` tinyint(1) NOT NULL DEFAULT 0,\n                              `ro` tinyint(1) NOT NULL DEFAULT 0,\n                              `always_on` tinyint(1) NOT NULL DEFAULT 0,\n                              `lastd_activity` bigint(20) unsigned NOT NULL DEFAULT 0,\n                              `exc_indv_autoasign` tinyint(1) NOT NULL DEFAULT 0,\n                              `exclude_autoasign_mails` tinyint(1) NOT NULL DEFAULT 0,\n                              `active_mails` int(11) NOT NULL DEFAULT 0,\n                              `pending_mails` int(11) NOT NULL DEFAULT 0,\n                              `max_mails` int(11) NOT NULL DEFAULT 0,\n                              `last_accepted_mail` bigint(20) unsigned NOT NULL DEFAULT 0,\n                              `assign_priority` int(11) NOT NULL DEFAULT 0,\n                              `chat_max_priority` int(11) NOT NULL DEFAULT 0,\n                              `chat_min_priority` int(11) NOT NULL DEFAULT 0,\n                              PRIMARY KEY (`id`),\n                              KEY `dep_id` (`dep_id`),\n                              KEY `user_id_type` (`user_id`,`type`),\n                              KEY `last_activity_hide_online_dep_id` (`last_activity`,`hide_online`,`dep_id`),\n                              KEY `online_op_widget_2` (`dep_id`,`last_activity`,`user_id`),\n                              KEY `online_op_widget_3` (`user_id`,`active_chats`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;",
+    "lh_departament_group_user_disabled": "CREATE TABLE `lh_departament_group_user_disabled` (\n                                             `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,`only_priority` tinyint(1) unsigned NOT NULL DEFAULT '0',\n                                             `dep_group_id` int(11) NOT NULL,\n                                             `user_id` int(11) NOT NULL,\n                                             `read_only` tinyint(1) unsigned NOT NULL DEFAULT 0,\n                                             `exc_indv_autoasign` tinyint(1) unsigned NOT NULL DEFAULT 0,\n                                             `assign_priority` int(11) NOT NULL DEFAULT 0,\n                                             `chat_min_priority` int(11) NOT NULL DEFAULT 0,\n                                             `chat_max_priority` int(11) NOT NULL DEFAULT 0,\n                                             PRIMARY KEY (`id`),\n                                             KEY `dep_group_id` (`dep_group_id`),\n                                             KEY `user_id` (`user_id`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;",
+    "lhc_mailconv_pending_import": "CREATE TABLE `lhc_mailconv_pending_import` (  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,  `uid` bigint(20) unsigned NOT NULL,  `mailbox_id` int(11) unsigned NOT NULL,  `status` tinyint(1) unsigned NOT NULL DEFAULT 0,  `attempt` tinyint(1) unsigned NOT NULL DEFAULT 0,  `last_failure` text COLLATE utf8mb4_unicode_ci NOT NULL,  `created_at` int(11) unsigned NOT NULL,  `updated_at` int(11) unsigned NOT NULL,  PRIMARY KEY (`id`),  UNIQUE KEY `mailbox_id_uid` (`mailbox_id`,`uid`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
+    "lh_abstract_proactive_chat_invitation_one_time": "CREATE TABLE `lh_abstract_proactive_chat_invitation_one_time` (  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,  `invitation_id` bigint(20) unsigned NOT NULL,  `vid_id` bigint(20) unsigned NOT NULL,  PRIMARY KEY (`id`),  KEY `invitation_id_vid_id` (`invitation_id`,`vid_id`),  KEY `vid_id` (`vid_id`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;",
+    "lh_abstract_performance": "CREATE TABLE `lh_abstract_performance` (\n  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,\n  `type` tinyint(1) unsigned NOT NULL DEFAULT 0,\n  `created_at` bigint(20) unsigned NOT NULL,\n  `data` longtext NOT NULL,\n  PRIMARY KEY (`id`),\n  KEY `created_at` (`created_at`), \n  KEY `type_id` (`type`,`id` DESC)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;"
   }
 }
