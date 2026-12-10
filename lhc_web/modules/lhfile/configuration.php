@@ -251,20 +251,20 @@ if (isset($_POST['StoreFileConfiguration'])) {
     if ($form->hasValidData('AllowedFileTypes') && $form->AllowedFileTypes != '' && preg_match('/^[a-zA-Z0-9|]+$/', $form->AllowedFileTypes)) {
         $data['ft_op'] = $form->AllowedFileTypes;
     } else {
-        $Errors[] = erTranslationClassLhTranslation::getInstance()->getTranslation('file/configurations', 'Please enter valid file type!');
+        $Errors[] = erTranslationClassLhTranslation::getInstance()->getTranslation('file/configuration', 'Please enter valid file types for operators! Only letters, numbers and | are allowed.');
     }
 
     if ($form->hasValidData('AllowedFileTypesUser') && $form->AllowedFileTypesUser != '' && preg_match('/^[a-zA-Z0-9|]+$/', $form->AllowedFileTypesUser)) {
         $data['ft_us'] = $form->AllowedFileTypesUser;
     } else {
-        $Errors[] = erTranslationClassLhTranslation::getInstance()->getTranslation('file/configuration', 'Please enter valid file type!');
+        $Errors[] = erTranslationClassLhTranslation::getInstance()->getTranslation('file/configuration', 'Please enter valid file types for visitors! Only letters, numbers and | are allowed.');
     }
 
     if ($form->hasValidData('ft_us_bot') && $form->ft_us_bot != '') {
         if (preg_match('/^[a-zA-Z0-9|]+$/', $form->ft_us_bot)) {
             $data['ft_us_bot'] = $form->ft_us_bot;
         } else {
-            $Errors[] = erTranslationClassLhTranslation::getInstance()->getTranslation('file/configuration', 'Please enter valid file type!');
+            $Errors[] = erTranslationClassLhTranslation::getInstance()->getTranslation('file/configuration', 'Please enter valid file types for visitors while in bot status! Only letters, numbers and | are allowed.');
         }
     } else {
         $data['ft_us_bot'] = '';
