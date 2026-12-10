@@ -36,7 +36,7 @@ rm -rf ./design/defaulttheme/widget/wrapper/dist/*.js
 rm -rf ./design/defaulttheme/widget/wrapper/dist/*.js.map
 
 echo "Cleaning up widget js files"
-rm -rf ./design/defaulttheme/js/widgetv2/*.js
+find ./design/defaulttheme/js/widgetv2 -maxdepth 1 -name '*.js' ! -name 'wasm-polyfill.js' -exec rm -rf {} +
 rm -rf ./design/defaulttheme/js/widgetv2/*.js.map
 
 echo "Cleaning up voice js files"
