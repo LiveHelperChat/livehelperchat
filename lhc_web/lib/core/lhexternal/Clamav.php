@@ -32,59 +32,152 @@
 class Clamav {
     private $clamd_sock = "/var/run/clamav/clamd.sock";
     private $clamd_sock_len = 20000;
+    private $last_error = null;
+    private $last_response = null;
 
     // Your basic constructor.
     // Pass in an array of options to change the default settings.  You probably will only ever need to change the socket
     public function __construct($opts = array()) {
-        if(isset($opts['clamd_sock'])) {
+        if (isset($opts['clamd_sock'])) {
             $this->clamd_sock = $opts['clamd_sock'];
         }
-        if(isset($opts['clamd_sock_len'])) {
-            $this->clamd_sock_len = $opts['clamd_sock_len'];
+        if (isset($opts['clamd_sock_len'])) {
+            $this->clamd_sock_len = (int)$opts['clamd_sock_len'];
         }
+    }
+
+    public function getLastError() {
+        return $this->last_error;
+    }
+
+    public function getLastResponse() {
+        return $this->last_response;
+    }
+
+    public function getSocketPath() {
+        return $this->clamd_sock;
+    }
+
+    public function getSocketLength() {
+        return $this->clamd_sock_len;
     }
 
     // Private function to open a connection to the Clamd socket
     private function socket() {
-        $socket = socket_create(AF_UNIX, SOCK_STREAM, 0);
-        if(socket_connect($socket, $this->clamd_sock)) {
+        $this->last_error = null;
+
+        if (!function_exists('socket_create')) {
+            $this->last_error = 'PHP sockets extension is not installed or enabled.';
+            return false;
+        }
+
+        if (empty($this->clamd_sock)) {
+            $this->last_error = 'ClamAV socket path is empty.';
+            return false;
+        }
+
+        $socket = @socket_create(AF_UNIX, SOCK_STREAM, 0);
+        if ($socket === false) {
+            $errCode = socket_last_error();
+            $this->last_error = 'Failed to create UNIX socket: ' . socket_strerror($errCode) . ' (errno ' . $errCode . ')';
+            return false;
+        }
+
+        @socket_set_option($socket, SOL_SOCKET, SO_RCVTIMEO, array('sec' => 10, 'usec' => 0));
+        @socket_set_option($socket, SOL_SOCKET, SO_SNDTIMEO, array('sec' => 10, 'usec' => 0));
+
+        if (@socket_connect($socket, $this->clamd_sock)) {
             return $socket;
         }
+
+        $errCode = socket_last_error($socket);
+        $this->last_error = 'Failed to connect to socket "' . $this->clamd_sock . '": ' . socket_strerror($errCode) . ' (errno ' . $errCode . ')';
+        @socket_close($socket);
         return false;
     }
 
     // Function to ping Clamd to make sure its functioning
     public function ping() {
         $ping = $this->send("PING");
-        if($ping == "PONG") {
+        if ($ping === "PONG") {
             return true;
+        }
+        if ($ping !== false && $this->last_error === null) {
+            $this->last_error = 'Unexpected PING response: ' . $ping;
         }
         return false;
     }
 
+    // Function to query Clamd version string
+    public function version() {
+        return $this->send("VERSION");
+    }
+
     // Function to scan the passed in file.  Returns true if safe, false otherwise.
     public function scan($file) {
-        if(file_exists($file)) {
-            $scan = $this->send("SCAN $file");
-            $scan = explode(":", $scan);
-            if(isset($scan[1]) && trim($scan[1]) == "OK") {
-                return true;
-            }
+        $this->last_error = null;
+        $this->last_response = null;
+
+        if (empty($file) || !file_exists($file)) {
+            $this->last_error = 'File does not exist: ' . (string)$file;
+            return false;
         }
+
+        $scan = $this->send("SCAN $file");
+        if ($scan === false) {
+            return false;
+        }
+
+        $parts = explode(":", $scan, 2);
+        if (isset($parts[1]) && trim($parts[1]) === "OK") {
+            return true;
+        }
+
+        $this->last_error = $scan;
         return false;
     }
 
     // Function to send a command to the Clamd socket.  In case you need to send any other commands directly.
     public function send($command) {
-        if(!empty($command)) {
-            $socket = $this->socket();
-            if($socket) {
-                socket_send($socket, $command, strlen($command), 0);
-                socket_recv($socket, $return, $this->clamd_sock_len, 0);
-                socket_close($socket);
-                return trim($return);
-            }
+        $this->last_error = null;
+        $this->last_response = null;
+
+        if (empty($command)) {
+            $this->last_error = 'Empty command.';
+            return false;
         }
+
+        $socket = $this->socket();
+        if ($socket) {
+            $sent = @socket_send($socket, $command, strlen($command), 0);
+            if ($sent === false) {
+                $errCode = socket_last_error($socket);
+                $this->last_error = 'Failed to send command to ClamAV socket: ' . socket_strerror($errCode) . ' (errno ' . $errCode . ')';
+                @socket_close($socket);
+                return false;
+            }
+
+            $return = '';
+            $received = @socket_recv($socket, $return, $this->clamd_sock_len > 0 ? $this->clamd_sock_len : 20000, 0);
+            if ($received === false) {
+                $errCode = socket_last_error($socket);
+                $this->last_error = 'Failed to read response from ClamAV socket: ' . socket_strerror($errCode) . ' (errno ' . $errCode . ')';
+                @socket_close($socket);
+                return false;
+            }
+
+            @socket_close($socket);
+            $trimmed = trim((string)$return);
+            $this->last_response = $trimmed;
+
+            if ($trimmed === '') {
+                $this->last_error = 'Empty response received from ClamAV daemon.';
+                return false;
+            }
+
+            return $trimmed;
+        }
+
         return false;
     }
 }

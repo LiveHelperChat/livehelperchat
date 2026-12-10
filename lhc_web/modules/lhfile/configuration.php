@@ -5,8 +5,13 @@ $tpl = erLhcoreClassTemplate::getInstance('lhfile/configuration.tpl.php');
 $fileData = erLhcoreClassModelChatConfig::fetch('file_configuration');
 $data = (array)$fileData->data;
 
+$tab = 'general';
 
 if (isset($_POST['StoreFileConfiguration'])) {
+
+    if (isset($_POST['active_tab']) && in_array($_POST['active_tab'], array('general', 'clamav'), true)) {
+        $tab = $_POST['active_tab'];
+    }
 
     if (!isset($_POST['csfr_token']) || !$currentUser->validateCSFRToken($_POST['csfr_token'])) {
         erLhcoreClassModule::redirect('file/configuration');
@@ -274,13 +279,13 @@ if (isset($_POST['StoreFileConfiguration'])) {
     if ($form->hasValidData('ClamAVSocketPath')) {
         $data['clamd_sock'] = $form->ClamAVSocketPath;
     } else {
-        $Errors[] = erTranslationClassLhTranslation::getInstance()->getTranslation('file/configuration', 'Please enter valid maximum file size!');
+        $Errors[] = erTranslationClassLhTranslation::getInstance()->getTranslation('file/configuration', 'Please enter valid ClamAV socket path!');
     }
 
     if ($form->hasValidData('ClamAVSocketLength')) {
         $data['clamd_sock_len'] = $form->ClamAVSocketLength;
     } else {
-        $Errors[] = erTranslationClassLhTranslation::getInstance()->getTranslation('file/configuration', 'Please enter valid maximum file size!');
+        $Errors[] = erTranslationClassLhTranslation::getInstance()->getTranslation('file/configuration', 'Please enter valid ClamAV socket length!');
     }
 
     if (empty($Errors)) {
@@ -300,6 +305,7 @@ if (isset($_POST['StoreFileConfiguration'])) {
 }
 
 $tpl->set('file_data', $data);
+$tpl->set('tab', $tab);
 $Result['content'] = $tpl->fetch();
 $Result['path'] = array(
     array('url' => erLhcoreClassDesign::baseurl('system/configuration'), 'title' => erTranslationClassLhTranslation::getInstance()->getTranslation('system/configuration', 'System configuration')),

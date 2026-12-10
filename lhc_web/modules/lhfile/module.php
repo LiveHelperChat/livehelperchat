@@ -9,6 +9,11 @@ $ViewList['configuration'] = array(
     'functions' => array( 'use' )
 );
 
+$ViewList['testclamav'] = array(
+    'params' => array(),
+    'functions' => array( 'use' )
+);
+
 $ViewList['uploadfile'] = array(
 		'params' => array('chat_id','hash'),
 		'uparams' => array(),
