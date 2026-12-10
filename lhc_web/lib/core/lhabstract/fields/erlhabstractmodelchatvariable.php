@@ -112,7 +112,7 @@ return array(
         'hide_optional' => true,
         'name_attr' => 'name',
         'params_call' => array(),
-        'source' => 'erLhAbstractModelChatVariable::getDataTypes',
+        'source' => '\LiveHelperChat\Helpers\Chat\VariableHelper::getDataTypes',
         'validation_definition' => new ezcInputFormDefinitionElement(ezcInputFormDefinitionElement::OPTIONAL, 'int')
     ),
     'content_field' => array(

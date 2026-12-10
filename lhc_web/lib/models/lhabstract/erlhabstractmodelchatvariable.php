@@ -49,41 +49,9 @@ class erLhAbstractModelChatVariable
         return include ('lib/core/lhabstract/fields/erlhabstractmodelchatvariable.php');
     }
 
-    public static function getDataTypes()
+    public function customForm()
     {
-        $items = array();
-
-        $item = new stdClass();
-        $item->id = 0;
-        $item->name = erTranslationClassLhTranslation::getInstance()->getTranslation('abstract/proactivechatinvitation','String');
-        $items[] = $item;
-
-        $item = new stdClass();
-        $item->id = 1;
-        $item->name = erTranslationClassLhTranslation::getInstance()->getTranslation('abstract/proactivechatinvitation','Integer');
-        $items[] = $item;
-
-        $item = new stdClass();
-        $item->id = 2;
-        $item->name = erTranslationClassLhTranslation::getInstance()->getTranslation('abstract/proactivechatinvitation','Decimal');
-        $items[] = $item;
-
-        $item = new stdClass();
-        $item->id = 3;
-        $item->name = erTranslationClassLhTranslation::getInstance()->getTranslation('abstract/proactivechatinvitation','Encrypted');
-        $items[] = $item;
-
-        $item = new stdClass();
-        $item->id = 5;
-        $item->name = erTranslationClassLhTranslation::getInstance()->getTranslation('abstract/proactivechatinvitation','Website cookie');
-        $items[] = $item;
-
-        $item = new stdClass();
-        $item->id = 6;
-        $item->name = erTranslationClassLhTranslation::getInstance()->getTranslation('abstract/proactivechatinvitation','JWT Token content field');
-        $items[] = $item;
-
-        return $items;
+        return 'chat_variable.tpl.php';
     }
 
     public function getModuleTranslations()
