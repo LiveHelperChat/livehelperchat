@@ -4,6 +4,9 @@
          bootstrap="lib/vendor/autoload.php"
          colors="true"
 >
+    <extensions>
+        <bootstrap class="Tests\PrettyPrinterExtension"/>
+    </extensions>
     <testsuites>
         <testsuite name="Unit">
             <directory>tests/Unit</directory>

@@ -46,7 +46,7 @@ export default defineConfig({
     workers: process.env.CI ? 2 : undefined,
 
     reporter: process.env.CI
-        ? [['github'], ['html', { open: 'never' }]]
+        ? [['github'], ['list'], ['html', { open: 'never' }]]
         : [['list'], ['html', { open: 'never' }]],
 
     use: {
@@ -66,6 +66,8 @@ export default defineConfig({
               cwd: path.join(import.meta.dirname, '..', 'lhc_web'),
               url: new URL('/_e2e_health', baseURL).toString(),
               reuseExistingServer: !process.env.CI,
+              stdout: 'ignore',
+              stderr: process.env.DEBUG_WEBSERVER ? 'pipe' : 'ignore',
               timeout: 120_000,
           }
         : undefined,

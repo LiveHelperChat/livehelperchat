@@ -79,7 +79,7 @@ jobs:
 
       - name: Execute PHPUnit tests
         working-directory: lhc_web
-        run: lib/vendor/bin/phpunit
+        run: lib/vendor/bin/phpunit --colors=always
 
   # Playwright end-to-end tests (see e2e/README.md).
   playwright:
