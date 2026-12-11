@@ -135,7 +135,19 @@
   "scripts": {
     "test": [
       "lib/vendor/bin/phpunit"
+    ],
+    "test:reset-db": [
+      "@php tests/reset-db.php"
+    ],
+    "test:fresh": [
+      "@test:reset-db",
+      "@test"
     ]
+  },
+  "scripts-descriptions": {
+    "test": "Run the PHPUnit test suite",
+    "test:reset-db": "Reset the test database from tests/fixtures/schema.sql",
+    "test:fresh": "Reset the test database and run the PHPUnit test suite"
   },
   "type": "project"
 }

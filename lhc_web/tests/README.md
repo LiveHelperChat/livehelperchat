@@ -9,6 +9,7 @@ lhc_web/
 ├── phpunit.xml
 └── tests/
     ├── TestCase.php
+    ├── reset-db.php
     ├── Feature/
     ├── Unit/
     │   ├── LegacyTestCase.php
@@ -28,11 +29,16 @@ cd lhc_web
 composer install
 ```
 
-Database-backed tests (extending `Tests\Unit\LegacyTestCase`, plus `ProactiveInvitationFilterTest`) expect a MySQL database imported from `tests/fixtures/schema.sql`:
+Database-backed tests (extending `Tests\Unit\LegacyTestCase`, plus `ProactiveInvitationFilterTest`) expect a MySQL database imported from `tests/fixtures/schema.sql`. From `lhc_web/`, run:
 
 ```bash
-mysql -u root -e "CREATE DATABASE IF NOT EXISTS testing;"
-mysql -u root testing < lhc_web/tests/fixtures/schema.sql
+composer test:reset-db
+```
+
+This creates the database if it does not exist and imports `tests/fixtures/schema.sql` using the same connection settings as the test suite (`LHC_DB_*` environment variables, falling back to `lhc_web/settings/settings.ini.php`, then local defaults). For safety, it only runs from CLI and refuses to reset non-local hosts or databases whose name does not contain `test` unless `--force` (or `LHC_ALLOW_DB_RESET=1`) is passed. You can also pass a custom SQL file:
+
+```bash
+composer test:reset-db -- path/to/schema.sql
 ```
 
 Configure the database connection via `lhc_web/settings/settings.ini.php` (copied from `settings.ini.default.php`) or override it via environment variables without modifying local settings:
@@ -43,7 +49,7 @@ LHC_DB_PORT=3306 \
 LHC_DB_DATABASE=testing \
 LHC_DB_USERNAME=root \
 LHC_DB_PASSWORD=password \
-lib/vendor/bin/phpunit
+composer test:fresh
 ```
 
 ## Running
@@ -57,7 +63,14 @@ lib/vendor/bin/phpunit
 Or via Composer:
 
 ```bash
+# Run the test suite
 composer test
+
+# Reset the test database only
+composer test:reset-db
+
+# Reset the test database and run the test suite
+composer test:fresh
 ```
 
 Run a specific test file, class, or method:
