@@ -145,9 +145,126 @@ function lh(){
         this.audio.autoplay = 'autoplay';
     }
 
+    this.setChatTabLoading = function(chat_id, isLoading) {
+        var statusIcon = $('#user-chat-status-' + chat_id);
+        if (statusIcon.length > 0) {
+            if (isLoading) {
+                statusIcon.removeClass('text-danger').addClass('lhc-spin').text('sync');
+            } else {
+                statusIcon.removeClass('lhc-spin text-danger').text(this.tabIconContent);
+            }
+        }
+    };
+
+    this.setChatTabError = function(chat_id) {
+        var statusIcon = $('#user-chat-status-' + chat_id);
+        if (statusIcon.length > 0) {
+            statusIcon.removeClass('lhc-spin').addClass('text-danger').text('error_outline');
+        }
+    };
+
+    this.getChatLoadingHtml = function(chat_id) {
+        var loadingText = (confLH.transLation && confLH.transLation.loading) ? confLH.transLation.loading : 'Loading...';
+        return '<div class="row">' +
+            '<div class="col-12 p-3">' +
+                '<div class="message-block">' +
+                    '<div class="msgBlock msgBlock-admin p-3" style="height: auto; min-height: 200px;" id="messagesBlock-' + chat_id + '">' +
+                        '<div class="d-flex align-items-center text-muted">' +
+                            '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>' +
+                            '<span>' + $('<div>').text(loadingText).html() + '</span>' +
+                        '</div>' +
+                    '</div>' +
+                '</div>' +
+            '</div>' +
+        '</div>';
+    };
+
+    this.renderChatLoadError = function(chat_id, tabs, nick, jqXHR, textStatus, errorThrown, requestUrl, retryCallback) {
+        var inst = this;
+        var trans = confLH.transLation || {};
+        var titleText = trans.load_failed || 'Failed to load chat';
+        var retryText = trans.retry || 'Retry';
+        var closeText = trans.close_dialog || 'Close dialog';
+        var emptyText = trans.empty_response || 'Empty response from server';
+        var networkErrorText = trans.network_error || 'No response from server (network error or request aborted)';
+
+        var statusCode = (jqXHR && typeof jqXHR.status !== 'undefined') ? jqXHR.status : '';
+        var statusText = (jqXHR && jqXHR.statusText) ? jqXHR.statusText : ((textStatus && textStatus !== 'empty') ? textStatus : '');
+        var statusSummary = '';
+
+        if (statusCode !== '' || statusText !== '') {
+            statusSummary = '[' + statusCode + '] [' + statusText + ']';
+            if (errorThrown && errorThrown !== statusText) {
+                statusSummary += ' [' + errorThrown + ']';
+            }
+        }
+
+        var responseText = (jqXHR && typeof jqXHR.responseText !== 'undefined') ? jqXHR.responseText : '';
+
+        var $container = $('<div class="row"></div>');
+        var $col = $('<div class="col-12 p-3"></div>');
+        var $msgBlockWrap = $('<div class="message-block"></div>');
+        var $msgBlock = $('<div class="msgBlock msgBlock-admin p-3" style="height: auto; min-height: 200px;"></div>').attr('id', 'messagesBlock-' + chat_id);
+        var $alert = $('<div class="alert alert-danger mb-2" role="alert"></div>');
+
+        var $heading = $('<div class="fw-bold mb-1"></div>');
+        $heading.append('<i class="material-icons fs16 align-middle me-1">error_outline</i>');
+        $heading.append($('<span></span>').text(titleText + (statusSummary !== '' ? ' ' + statusSummary : '')));
+        $alert.append($heading);
+
+        if (textStatus === 'empty') {
+            $alert.append($('<div class="fs12"></div>').text(emptyText));
+        }
+
+        if (requestUrl) {
+            var $urlLine = $('<div class="fs12 text-break"></div>');
+            $urlLine.append($('<strong></strong>').text('URL: '));
+            $urlLine.append($('<span></span>').text(requestUrl));
+            $alert.append($urlLine);
+        }
+
+        if (responseText !== '') {
+            var $respLabel = $('<div class="fs12 mt-2"></div>').append($('<strong></strong>').text('Response:'));
+            var $respPre = $('<pre class="mb-0 mt-1 p-2 border rounded fs12" style="max-height: 250px; overflow: auto; white-space: pre-wrap; word-break: break-word;"></pre>').text(responseText);
+            $alert.append($respLabel).append($respPre);
+        } else if (jqXHR && jqXHR.status === 0) {
+            $alert.append($('<div class="fs12 mt-1"></div>').text(networkErrorText));
+        }
+
+        $msgBlock.append($alert);
+
+        var $actions = $('<div class="mt-2"></div>');
+        if (typeof retryCallback === 'function') {
+            var $retryBtn = $('<button type="button" class="btn btn-sm btn-primary me-2"></button>');
+            $retryBtn.append('<i class="material-icons fs14 align-middle me-1">refresh</i>');
+            $retryBtn.append($('<span></span>').text(retryText));
+            $retryBtn.on('click', function() {
+                retryCallback();
+            });
+            $actions.append($retryBtn);
+        }
+
+        var $closeBtn = $('<button type="button" class="btn btn-sm btn-secondary"></button>');
+        $closeBtn.append('<i class="material-icons fs14 align-middle me-1">close</i>');
+        $closeBtn.append($('<span></span>').text(closeText));
+        $closeBtn.on('click', function() {
+            inst.removeDialogTab(chat_id, tabs || $('#tabs'), true);
+        });
+        $actions.append($closeBtn);
+
+        $msgBlock.append($actions);
+        $msgBlockWrap.append($msgBlock);
+        $col.append($msgBlockWrap);
+        $container.append($col);
+
+        $('#chat-id-' + chat_id).empty().append($container);
+    };
+
     this.reloadTab = function(chat_id, tabs, nick, internal)
     {
-        $('#ntab-chat-'+chat_id).text(nick);
+        if (typeof nick !== 'undefined') {
+            $('#ntab-chat-'+chat_id).text(nick);
+        }
 
         if ($('#CSChatMessage-'+chat_id).length != 0){
             $('#CSChatMessage-'+chat_id).unbind('keydown', function(){});
@@ -157,16 +274,48 @@ function lh(){
         this.removeSynchroChat(chat_id, true);
         this.removeBackgroundChat(chat_id);
         this.hideNotification(chat_id);
+
         var inst = this;
-        $.post(this.wwwDir +'chat/adminchat/'+chat_id+'/(remember)/true', function(data) {
+        var targetTabs = tabs || $('#tabs');
+        var rememberAppend = this.disableremember == false ? '/(remember)/true' : '';
+        var requestUrl = this.wwwDir + 'chat/adminchat/' + chat_id + rememberAppend;
+
+        this.setChatTabLoading(chat_id, true);
+        $('#chat-id-'+chat_id).html(this.getChatLoadingHtml(chat_id));
+
+        $.post(requestUrl, function(data, textStatus, jqXHR) {
+            if ($('#chat-id-'+chat_id).length === 0) {
+                return;
+            }
+
+            if (data == '') {
+                inst.setChatTabError(chat_id);
+                inst.renderChatLoadError(chat_id, targetTabs, nick, jqXHR, 'empty', '', requestUrl, function() {
+                    inst.reloadTab(chat_id, targetTabs, nick, internal);
+                });
+                return;
+            }
+
+            inst.setChatTabLoading(chat_id, false);
             $('#chat-id-'+chat_id).html(data);
             inst.setFocus(chat_id);
-            inst.rememberTab(chat_id);
+            if (inst.disableremember == false) {
+                inst.rememberTab(chat_id);
+            }
             inst.addQuateHandler(chat_id);
             inst.loadMainData(chat_id);
             ee.emitEvent('chatTabLoaded', [chat_id]);
             ee.emitEvent('chatStartTab', [chat_id, {name: nick, focus: true}]);
             !internal && inst.channel && inst.channel.postMessage({'action':'reload_chat','args':{'nick': nick, 'chat_id' : parseInt(chat_id)}});
+        }).fail(function(jqXHR, textStatus, errorThrown) {
+            if ($('#chat-id-'+chat_id).length === 0) {
+                return;
+            }
+
+            inst.setChatTabError(chat_id);
+            inst.renderChatLoadError(chat_id, targetTabs, nick, jqXHR, textStatus, errorThrown, requestUrl, function() {
+                inst.reloadTab(chat_id, targetTabs, nick, internal);
+            });
         });
     }
 
@@ -587,6 +736,14 @@ function lh(){
     	// If tab already exits return
     	if (tabs.find('#chat-tab-link-'+chat_id).length > 0) {
             lhinst.logOpenTrace = [];
+            if (typeof focusTab === 'undefined' || focusTab === true) {
+                tabs.find('> ul > li > a.active').removeClass("active");
+                tabs.find('> ul > li#chat-tab-li-'+chat_id+' > a').addClass("active");
+                tabs.find('> div.tab-content > div.active').removeClass('active');
+                tabs.find('> div.tab-content > #chat-id-'+chat_id).addClass('active');
+                tabs.addClass('chat-tab-selected');
+                window.location.hash = '#/chat-id-'+chat_id;
+            }
             this.animateClick(chat_id);
     		return ;
     	}
@@ -640,37 +797,64 @@ function lh(){
             lhinst.logOpenTrace = [];
         }
 
-    	$.post(url + logOpen, function(data) {
+        var shouldFocus = (typeof focusTab === 'undefined' || focusTab === true || hash == '#chat-id-'+chat_id) && url.indexOf('(arg)/backgroundid') === -1;
 
-    	    if (data == '') {
-                inst.removeDialogTab(chat_id,tabs,true);
-    	        return;
-            }
-    	    
-    		if ((typeof focusTab === 'undefined' || focusTab === true || hash == '#chat-id-'+chat_id) && url.indexOf('(arg)/backgroundid') === -1) {
-	    		tabs.find('> ul > li > a.active').removeClass("active");
-	    		tabs.find('> ul > #chat-tab-li-'+chat_id+' > a').addClass("active");
-	    		tabs.find('> div.tab-content > div.active').removeClass('active');
-	    		tabs.find('> div.tab-content').append('<div role="tabpanel" class="tab-pane active chat-tab-pane" id="chat-id-'+chat_id+'"></div>');
-	    		window.location.hash = '#/chat-id-'+chat_id;
-                tabs.addClass('chat-tab-selected');
-	    	} else {
-	    		tabs.find('> div.tab-content').append('<div role="tabpanel" class="tab-pane chat-tab-pane" id="chat-id-'+chat_id+'"></div>');
-	    	}
-    		 		
-    		$('#chat-id-'+chat_id).html(data);
+        if (shouldFocus) {
+            tabs.find('> ul > li > a.active').removeClass("active");
+            tabs.find('> ul > #chat-tab-li-'+chat_id+' > a').addClass("active");
+            tabs.find('> div.tab-content > div.active').removeClass('active');
+            tabs.find('> div.tab-content').append('<div role="tabpanel" class="tab-pane active chat-tab-pane" id="chat-id-'+chat_id+'"></div>');
+            window.location.hash = '#/chat-id-'+chat_id;
+            tabs.addClass('chat-tab-selected');
+        } else {
+            tabs.find('> div.tab-content').append('<div role="tabpanel" class="tab-pane chat-tab-pane" id="chat-id-'+chat_id+'"></div>');
+        }
 
-            if (typeof focusTab === 'undefined' || focusTab === true || hash == '#chat-id-'+chat_id) {
-                inst.setFocus(chat_id);
-            }
+        var requestUrl = url + logOpen;
 
-            if (inst.disableremember == false) {
-                inst.rememberTab(chat_id);
-            }
-            inst.addQuateHandler(chat_id);
-            inst.loadMainData(chat_id);
-            ee.emitEvent('chatTabLoaded', [chat_id]);
-    	});
+        var loadTabContent = function() {
+            inst.setChatTabLoading(chat_id, true);
+            $('#chat-id-'+chat_id).html(inst.getChatLoadingHtml(chat_id));
+
+            $.post(requestUrl, function(data, textStatus, jqXHR) {
+                if ($('#chat-id-'+chat_id).length === 0) {
+                    return;
+                }
+
+                if (data == '') {
+                    if (/(?:^|\/)\(arg\)\/background(?:\/|$)/.test(url)) {
+                        inst.removeDialogTab(chat_id,tabs,true);
+                    } else {
+                        inst.setChatTabError(chat_id);
+                        inst.renderChatLoadError(chat_id, tabs, name, jqXHR, 'empty', '', requestUrl, loadTabContent);
+                    }
+                    return;
+                }
+
+                inst.setChatTabLoading(chat_id, false);
+                $('#chat-id-'+chat_id).html(data);
+
+                if ((typeof focusTab === 'undefined' || focusTab === true || hash == '#chat-id-'+chat_id) && $('#chat-tab-link-'+chat_id).hasClass('active')) {
+                    inst.setFocus(chat_id);
+                }
+
+                if (inst.disableremember == false) {
+                    inst.rememberTab(chat_id);
+                }
+                inst.addQuateHandler(chat_id);
+                inst.loadMainData(chat_id);
+                ee.emitEvent('chatTabLoaded', [chat_id]);
+            }).fail(function(jqXHR, textStatus, errorThrown) {
+                if ($('#chat-id-'+chat_id).length === 0) {
+                    return;
+                }
+
+                inst.setChatTabError(chat_id);
+                inst.renderChatLoadError(chat_id, tabs, name, jqXHR, textStatus, errorThrown, requestUrl, loadTabContent);
+            });
+        };
+
+        loadTabContent();
     };
 
     this.rememberTab = function(chat_id) {
