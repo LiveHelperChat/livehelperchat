@@ -3,20 +3,36 @@
 /**
  * Creates or updates a Live Helper Chat back-office operator for E2E tests.
  *
+ * Safety guards:
+ *   - CLI-only (HTTP requests return 403).
+ *   - Refuses to modify a database whose name does not contain "test" or whose
+ *     host is not local (127.0.0.1, localhost, ::1, host.docker.internal),
+ *     unless --force or LHC_ALLOW_DB_RESET=1 is explicitly provided.
+ *
  * Usage:
- *   php e2e/scripts/provision-admin.php [username] [password]
+ *   php e2e/scripts/provision-admin.php [username] [password] [--force]
  *
  * Defaults to `admin` / `admin`. Reads database credentials from LHC_DB_*
  * environment variables, falling back to lhc_web/settings/settings.ini.php.
  */
 
 if (PHP_SAPI !== 'cli') {
-    fwrite(STDERR, "This script must be run from the command line.\n");
-    exit(1);
+    http_response_code(403);
+    exit;
 }
 
-$username = $argv[1] ?? (getenv('LHC_USERNAME') ?: 'admin');
-$password = $argv[2] ?? (getenv('LHC_PASSWORD') ?: 'admin');
+$force = getenv('LHC_ALLOW_DB_RESET') === '1';
+$positional = [];
+foreach (array_slice($argv, 1) as $arg) {
+    if ($arg === '--force' || $arg === '-f') {
+        $force = true;
+    } else {
+        $positional[] = $arg;
+    }
+}
+
+$username = $positional[0] ?? (getenv('LHC_USERNAME') ?: 'admin');
+$password = $positional[1] ?? (getenv('LHC_PASSWORD') ?: 'admin');
 
 $host = getenv('LHC_DB_HOST') ?: '';
 $port = getenv('LHC_DB_PORT') ?: '3306';
@@ -43,6 +59,24 @@ if ($host === '' || $database === '') {
 
 if ($host === '' || $database === '') {
     fwrite(STDERR, "Database connection is not configured. Set LHC_DB_HOST and LHC_DB_DATABASE.\n");
+    exit(1);
+}
+
+$allowedLocalHosts = ['127.0.0.1', 'localhost', '::1', 'host.docker.internal'];
+$isLocalHost = in_array(strtolower($host), $allowedLocalHosts, true);
+$isTestDatabase = stripos($database, 'test') !== false;
+
+if (!$force && (!$isLocalHost || !$isTestDatabase)) {
+    fwrite(
+        STDERR,
+        sprintf(
+            "Refusing to provision admin operator in database \"%s\" on \"%s\": only local hosts (%s) and databases containing \"test\" in their name are allowed by default.\n" .
+            "Pass --force or set LHC_ALLOW_DB_RESET=1 if you really intend to modify this database.\n",
+            $database,
+            $host,
+            implode(', ', $allowedLocalHosts)
+        )
+    );
     exit(1);
 }
 
