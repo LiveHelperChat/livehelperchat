@@ -131,36 +131,24 @@ If you are installing extensions, make sure that your version has webhooks enabl
 
 ## Running tests
 
-### Prepare test database
-
-Create a test MySQL database, import the test schema, and apply any pending migrations:
-
-```bash
-mysql -u root -e "CREATE DATABASE IF NOT EXISTS testing;"
-mysql -u root testing < lhc_web/tests/fixtures/schema.sql
-cd lhc_web
-cp settings/settings.ini.default.php settings/settings.ini.php # if not configured yet
-LHC_DB_HOST=127.0.0.1 LHC_DB_DATABASE=testing LHC_DB_USERNAME=root LHC_DB_PASSWORD="" \
-  php cron.php -s site_admin -c cron/util/update_database
-```
-
 ### PHPUnit tests
 
 ```bash
 cd lhc_web
 composer install
+
+# Reset the test database from tests/fixtures/schema.sql and run all tests
 LHC_DB_HOST=127.0.0.1 LHC_DB_DATABASE=testing LHC_DB_USERNAME=root LHC_DB_PASSWORD="" \
-  lib/vendor/bin/phpunit
+  composer test:fresh
 ```
 
-Run a specific test file or method:
+Useful commands (from `lhc_web/`):
 
 ```bash
-# Single test file
-lib/vendor/bin/phpunit tests/Unit/WebhookIncomingConditionsTest.php
-
-# Single test method (or pattern)
-lib/vendor/bin/phpunit --filter test_chat_duration
+composer test                                                              # run all tests
+composer test:reset-db                                                     # reset test DB only
+lib/vendor/bin/phpunit tests/Unit/WebhookIncomingConditionsTest.php        # single file
+lib/vendor/bin/phpunit --filter test_chat_duration                         # single test / pattern
 ```
 
 See [lhc_web/tests/README.md](lhc_web/tests/README.md) for more details.
@@ -168,28 +156,27 @@ See [lhc_web/tests/README.md](lhc_web/tests/README.md) for more details.
 ### E2E tests (Playwright)
 
 ```bash
-# Provision the default admin/admin operator in the test database
+# 1. Reset test DB and provision the admin/admin operator
+cd lhc_web
 LHC_DB_HOST=127.0.0.1 LHC_DB_DATABASE=testing LHC_DB_USERNAME=root LHC_DB_PASSWORD="" \
-  php e2e/scripts/provision-admin.php admin admin
+  composer test:reset-db
+LHC_DB_HOST=127.0.0.1 LHC_DB_DATABASE=testing LHC_DB_USERNAME=root LHC_DB_PASSWORD="" \
+  php ../e2e/scripts/provision-admin.php admin admin
 
-cd e2e
+# 2. Install Playwright and run E2E specs (boots PHP server automatically)
+cd ../e2e
 npm ci
 npx playwright install chromium
 LHC_DB_HOST=127.0.0.1 LHC_DB_DATABASE=testing LHC_DB_USERNAME=root LHC_DB_PASSWORD="" \
   E2E_SECRET=e2e-demo-secret npm test
 ```
 
-Run a specific spec file, test name, or project:
+Run a specific spec file, test name, or project (from `e2e/`):
 
 ```bash
-# Single spec file
-npx playwright test tests/login.spec.ts
-
-# Single test by title
-npx playwright test -g "signs in with valid credentials"
-
-# Single project (e.g. anonymous widget specs without admin login)
-npx playwright test --project=chromium-anonymous
+npx playwright test tests/login.spec.ts                      # single spec file
+npx playwright test -g "signs in with valid credentials"     # single test by title
+npx playwright test --project=chromium-anonymous             # anonymous widget specs only
 ```
 
 See [e2e/README.md](e2e/README.md) for more details.

@@ -3,12 +3,22 @@
 Self-contained Playwright package. It is intentionally **not** part of
 `lhc_web/package.json` (which only builds front-end assets).
 
-## Setup
+## Quick start
 
 ```bash
-cd e2e
-npm install
-npx playwright install chromium   # downloads the browser binary
+# 1. Reset test DB and provision the default admin/admin operator
+cd lhc_web
+LHC_DB_HOST=127.0.0.1 LHC_DB_DATABASE=testing LHC_DB_USERNAME=root LHC_DB_PASSWORD="" \
+  composer test:reset-db
+LHC_DB_HOST=127.0.0.1 LHC_DB_DATABASE=testing LHC_DB_USERNAME=root LHC_DB_PASSWORD="" \
+  php ../e2e/scripts/provision-admin.php admin admin
+
+# 2. Install Playwright and run the E2E suite (starts PHP built-in server automatically)
+cd ../e2e
+npm ci
+npx playwright install chromium
+LHC_DB_HOST=127.0.0.1 LHC_DB_DATABASE=testing LHC_DB_USERNAME=root LHC_DB_PASSWORD="" \
+  E2E_SECRET=e2e-demo-secret npm test
 ```
 
 ## Authentication
