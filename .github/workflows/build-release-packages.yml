@@ -54,16 +54,34 @@ jobs:
           tar czfv "${{ inputs.tag }}-with-dependencies.tgz" \
             --exclude='livehelperchat-master/.git' \
             --exclude='livehelperchat-master/.github' \
+            --exclude='livehelperchat-master/.gitattributes' \
+            --exclude='livehelperchat-master/.gitignore' \
             --exclude='livehelperchat-master/e2e' \
+            --exclude='livehelperchat-master/lhc_web/.gitignore' \
             --exclude='livehelperchat-master/lhc_web/tests' \
             --exclude='livehelperchat-master/lhc_web/phpunit.xml' \
+            --exclude='livehelperchat-master/lhc_web/deploy.sh' \
+            --exclude='livehelperchat-master/lhc_web/gulpfile.js' \
+            --exclude='livehelperchat-master/lhc_web/webpack.config.js' \
+            --exclude='livehelperchat-master/lhc_web/package.json' \
+            --exclude='livehelperchat-master/lhc_web/package-lock.json' \
+            --exclude='livehelperchat-master/lhc_web/doc/update_db/db.dbml' \
             livehelperchat-master/
           zip -r "${{ inputs.tag }}-with-dependencies.zip" livehelperchat-master/ \
             -x 'livehelperchat-master/.git/*' \
                'livehelperchat-master/.github/*' \
+               'livehelperchat-master/.gitattributes' \
+               'livehelperchat-master/.gitignore' \
                'livehelperchat-master/e2e/*' \
+               'livehelperchat-master/lhc_web/.gitignore' \
                'livehelperchat-master/lhc_web/tests/*' \
-               'livehelperchat-master/lhc_web/phpunit.xml'
+               'livehelperchat-master/lhc_web/phpunit.xml' \
+               'livehelperchat-master/lhc_web/deploy.sh' \
+               'livehelperchat-master/lhc_web/gulpfile.js' \
+               'livehelperchat-master/lhc_web/webpack.config.js' \
+               'livehelperchat-master/lhc_web/package.json' \
+               'livehelperchat-master/lhc_web/package-lock.json' \
+               'livehelperchat-master/lhc_web/doc/update_db/db.dbml'
 
       - name: Create GitHub release
         uses: softprops/action-gh-release@v2

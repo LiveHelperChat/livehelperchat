@@ -5,6 +5,7 @@
 /.phpunit.cache
 /.vscode
 /.zed
+/.claude/
 
 # Firebase
 /.idx/

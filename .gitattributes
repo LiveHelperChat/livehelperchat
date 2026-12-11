@@ -1,8 +1,17 @@
 # Keep text files stable across Windows and Unix checkouts.
 * text=auto eol=lf
 
-# Exclude CI and test suites from release/source archives (git archive / GitHub Download ZIP).
+# Exclude CI, tests, and dev-only files from release/source archives (git archive / GitHub Download ZIP).
+/.gitattributes export-ignore
 /.github export-ignore
+/.gitignore export-ignore
 /e2e export-ignore
+/lhc_web/.gitignore export-ignore
 /lhc_web/tests export-ignore
 /lhc_web/phpunit.xml export-ignore
+/lhc_web/deploy.sh export-ignore
+/lhc_web/gulpfile.js export-ignore
+/lhc_web/webpack.config.js export-ignore
+/lhc_web/package.json export-ignore
+/lhc_web/package-lock.json export-ignore
+/lhc_web/doc/update_db/db.dbml export-ignore
