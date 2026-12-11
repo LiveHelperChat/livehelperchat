@@ -6,4 +6,5 @@ post_deploy.sh
 translations/trans/
 cache/default.log
 /.idea/
-/tests/
+.phpunit.cache
+.phpunit.result.cache

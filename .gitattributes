@@ -1,2 +1,8 @@
 # Keep text files stable across Windows and Unix checkouts.
 * text=auto eol=lf
+
+# Exclude CI and test suites from release/source archives (git archive / GitHub Download ZIP).
+/.github export-ignore
+/e2e export-ignore
+/lhc_web/tests export-ignore
+/lhc_web/phpunit.xml export-ignore

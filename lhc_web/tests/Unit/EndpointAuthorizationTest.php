@@ -1,0 +1,347 @@
+<?php
+
+namespace Tests\Unit;
+
+use PHPUnit\Framework\Assert;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
+use PHPUnit\Framework\TestCase;
+
+#[RunTestsInSeparateProcesses]
+#[PreserveGlobalState(false)]
+class EndpointAuthorizationTest extends TestCase
+{
+    public function test_endpoint_authorization(): void
+    {
+        require_once __DIR__ . '/fixtures/endpoint_authorization_stubs.php';
+        require_once dirname(__DIR__, 2) . '/lib/core/lhchat/lhchat.php';
+        require_once dirname(__DIR__, 2) . '/lib/vendor_lhc/LiveHelperChat/Helpers/Chat/OnlineUser.php';
+        require_once dirname(__DIR__, 2) . '/lib/vendor_lhc/LiveHelperChat/Helpers/Chat/File.php';
+
+$op = setOp(2, 0, [1], [], [
+    'lhchat' => ['sees_all_online_visitors' => true, 'allowopenremotechat' => true, 'allowopenclosedchats' => true],
+    'lhfile' => ['use_operator' => true],
+]);
+
+$chatGen = new \erLhcoreClassModelChat();
+$chatGen->id = 10; $chatGen->dep_id = 1; $chatGen->user_id = 0;
+\erLhcoreClassModelChat::$store[10] = $chatGen;
+
+$chatBil = new \erLhcoreClassModelChat();
+$chatBil->id = 20; $chatBil->dep_id = 2; $chatBil->user_id = 3;
+\erLhcoreClassModelChat::$store[20] = $chatBil;
+
+$ouBil = new \erLhcoreClassModelChatOnlineUser();
+$ouBil->id = 20; $ouBil->dep_id = 2; $ouBil->chat_id = 20;
+\erLhcoreClassModelChatOnlineUser::$store[20] = $ouBil;
+
+$fForeignChat = new \erLhcoreClassModelChatFile();
+$fForeignChat->id = 1; $fForeignChat->chat_id = 20; $fForeignChat->user_id = 0;
+Assert::assertFalse(\LiveHelperChat\Helpers\Chat\File::hasAccessToFile($fForeignChat), 'denies access to file attached to foreign-department chat');
+
+$fOwnDepChat = new \erLhcoreClassModelChatFile();
+$fOwnDepChat->id = 2; $fOwnDepChat->chat_id = 10; $fOwnDepChat->user_id = 0;
+Assert::assertTrue(\LiveHelperChat\Helpers\Chat\File::hasAccessToFile($fOwnDepChat), 'allows access to file attached to own-department chat');
+
+$fForeignOu = new \erLhcoreClassModelChatFile();
+$fForeignOu->id = 3; $fForeignOu->chat_id = 0; $fForeignOu->online_user_id = 20; $fForeignOu->user_id = 0;
+Assert::assertFalse(\LiveHelperChat\Helpers\Chat\File::hasAccessToFile($fForeignOu), 'denies access to file attached to foreign-department online user');
+
+$fStandalone = new \erLhcoreClassModelChatFile();
+$fStandalone->id = 4; $fStandalone->chat_id = 0; $fStandalone->online_user_id = 0; $fStandalone->user_id = 1;
+Assert::assertTrue(\LiveHelperChat\Helpers\Chat\File::hasAccessToFile($fStandalone), 'allows reading standalone global file');
+Assert::assertFalse(\LiveHelperChat\Helpers\Chat\File::hasAccessToFile($fStandalone, ['write' => true]), 'denies editing another user standalone file without file_list permission');
+
+$filter = [];
+\LiveHelperChat\Helpers\Chat\File::appendDepartmentFilter($filter, $op);
+Assert::assertTrue(!empty($filter['customfilter'][0]), 'appends customfilter for department-scoped operator');
+Assert::assertTrue(strpos($filter['customfilter'][0], '`dep_id` IN (1)') !== false, 'filter scopes chats and online users to dep 1');
+
+$admin = setOp(1, 1, [], [], ['lhchat' => ['allowopenremotechat' => true]]);
+$adminFilter = [];
+\LiveHelperChat\Helpers\Chat\File::appendDepartmentFilter($adminFilter, $admin);
+Assert::assertSame([], $adminFilter, 'does not restrict all-departments admin filter');
+
+// ---------------------------------------------------------------------------
+// 2. Subprocess integration tests for module endpoints
+// ---------------------------------------------------------------------------
+
+// 2a. chat/quotemessage (type)/group must filter by chat_id
+$res = runEndpointTest(<<<'PHP'
+$root = $argv[1];
+require_once $root . '/lib/core/lhchat/lhchat.php';
+
+class erLhcoreClassModelChatConfig { public static function fetch($k) { return (object)['current_value' => 0]; } }
+class erLhcoreClassChatEventDispatcher {
+    public static function getInstance() { return new self(); }
+    public function dispatch($e, $p = []) {}
+}
+class erLhcoreClassUserDep {
+    public static function getUserDepartaments($u = false, $c = 0) { return [1]; }
+}
+class erLhcoreClassUser {
+    public static $inst;
+    public static function instance() { return self::$inst; }
+    public function getUserID() { return 2; }
+    public function getUserData($c = false) { return (object)['id' => 2, 'all_departments' => 0, 'cache_version' => 1]; }
+    public function hasAccessTo($m, $f) { return true; }
+}
+\erLhcoreClassUser::$inst = new \erLhcoreClassUser();
+class erLhcoreClassModelChat {
+    const STATUS_CLOSED_CHAT = 2; const STATUS_OPERATORS_CHAT = 4;
+    public $id = 1; public $dep_id = 1; public $user_id = 2; public $status = 1;
+    public static function fetch($id) { $c = new self(); $c->id = (int)$id; $c->dep_id = ($id == 1 ? 1 : 2); return $c; }
+}
+class erLhcoreClassModelmsg {
+    public $id; public $chat_id; public $user_id; public $msg;
+    public static $filtersSeen = [];
+    public static function fetch($id) {
+        $m = new self(); $m->id = 50; $m->chat_id = 1; $m->user_id = 0; $m->msg = 'Own visitor msg'; return $m;
+    }
+    public static function getList($f) {
+        self::$filtersSeen[] = $f;
+        $rows = [
+            ['id' => 49, 'chat_id' => 2, 'user_id' => 0, 'msg' => 'SECRET FOREIGN MSG'],
+            ['id' => 48, 'chat_id' => 1, 'user_id' => 0, 'msg' => 'Own earlier msg'],
+            ['id' => 51, 'chat_id' => 2, 'user_id' => 0, 'msg' => 'SECRET FOREIGN MSG 2'],
+        ];
+        $out = [];
+        foreach ($rows as $r) {
+            if (isset($f['filter']['chat_id']) && $r['chat_id'] != $f['filter']['chat_id']) continue;
+            if (isset($f['filterlt']['id']) && !($r['id'] < $f['filterlt']['id'])) continue;
+            if (isset($f['filtergt']['id']) && !($r['id'] > $f['filtergt']['id'])) continue;
+            $o = new self();
+            foreach ($r as $k => $v) $o->$k = $v;
+            $out[] = $o;
+        }
+        return $out;
+    }
+}
+
+$Params = ['user_parameters' => ['id' => 50], 'user_parameters_unordered' => ['type' => 'group']];
+$currentUser = \erLhcoreClassUser::instance();
+$code = preg_replace(['/^\s*<\?php/', '/\bexit\s*;/'], ['', 'return;'], file_get_contents($root . '/modules/lhchat/quotemessage.php'));
+ob_start();
+eval($code);
+$out = json_decode(ob_get_clean(), true);
+echo json_encode(['out' => $out, 'filters' => \erLhcoreClassModelmsg::$filtersSeen]);
+PHP);
+Assert::assertSame("Own earlier msg\nOwn visitor msg", $res['out']['msg'] ?? null, 'quotemessage group mode excludes foreign chat messages');
+Assert::assertSame(1, $res['filters'][0]['filter']['chat_id'] ?? null, 'quotemessage previous query filters by chat_id');
+Assert::assertSame(1, $res['filters'][1]['filter']['chat_id'] ?? null, 'quotemessage next query filters by chat_id');
+
+// 2b. xml/accepttransfer must reject foreign department transfer instead of overwriting owner first
+$res = runEndpointTest(<<<'PHP'
+$root = $argv[1];
+require_once $root . '/lib/core/lhchat/lhchat.php';
+
+class erLhcoreClassModelChatConfig { public static function fetch($k) { return (object)['data' => ['notifications' => true]]; } }
+class erLhcoreClassUserDep {
+    public static function getUserDepartaments($u = false, $c = 0) { return [1]; }
+    public static function getUserReadDepartments($u = false, $c = 0) { return []; }
+    public static function getDefaultUserDepartment($u = false) { return 1; }
+}
+class erLhcoreClassUser {
+    public static $inst;
+    public static function instance() { return self::$inst; }
+    public function isLogged() { return true; }
+    public function getUserID() { return 2; }
+    public function getUserData($c = false) { return (object)['id' => 2, 'all_departments' => 0, 'cache_version' => 1]; }
+    public function hasAccessTo($m, $f) { return true; }
+}
+\erLhcoreClassUser::$inst = new \erLhcoreClassUser();
+class erLhcoreClassModelChat {
+    const STATUS_CLOSED_CHAT = 2; const STATUS_OPERATORS_CHAT = 4;
+    public $id = 9; public $dep_id = 2; public $user_id = 3; public $status = 1;
+}
+class erLhcoreClassModelTransfer {
+    public $id = 77; public $chat_id = 9; public $dep_id = 2; public $transfer_to_user_id = 0;
+}
+class erLhcoreClassTransfer {
+    public static $deleted = false;
+    public static function getSession() {
+        return new class {
+            public function load($cls, $id) { return new \erLhcoreClassModelTransfer(); }
+            public function delete($obj) { \erLhcoreClassTransfer::$deleted = true; }
+        };
+    }
+}
+$chatObj = new \erLhcoreClassModelChat();
+$updated = false;
+$mockChatSession = new class($chatObj, $updated) {
+    public $chat; public $updated;
+    public function __construct($c, &$u) { $this->chat = $c; $this->updated = &$u; }
+    public function load($cls, $id) { return $this->chat; }
+    public function update($obj) { $this->updated = true; }
+};
+
+$Params = ['user_parameters' => ['transfer_id' => 77]];
+$code = file_get_contents($root . '/modules/lhxml/accepttransfer.php');
+$code = str_replace('erLhcoreClassChat::getSession()', '$mockChatSession', $code);
+$code = preg_replace(['/^\s*<\?php/', '/\bexit\s*;/'], ['', 'return;'], $code);
+ob_start();
+eval($code);
+$out = json_decode(ob_get_clean(), true);
+echo json_encode(['out' => $out, 'updated' => $updated, 'deleted' => \erLhcoreClassTransfer::$deleted, 'user_id' => $chatObj->user_id]);
+PHP);
+Assert::assertSame('true', $res['out']['error'] ?? null, 'xml/accepttransfer rejects foreign-department transfer');
+Assert::assertSame(false, $res['updated'] ?? null, 'xml/accepttransfer does not update foreign chat');
+Assert::assertSame(false, $res['deleted'] ?? null, 'xml/accepttransfer does not delete transfer record');
+Assert::assertSame(3, $res['user_id'] ?? null, 'xml/accepttransfer leaves chat owner unchanged');
+
+// 2c. xml/chatssynchro must not leak user_typing_txt or user_status_front for unauthorized chat
+$res = runEndpointTest(<<<'PHP'
+$root = $argv[1];
+require_once $root . '/lib/core/lhchat/lhchat.php';
+
+class erLhcoreClassModelChatConfig { public static function fetch($k) { return (object)['data' => ['notifications' => true]]; } }
+class erLhcoreClassUserDep { public static function getUserDepartaments($u = false, $c = 0) { return [1]; } }
+class erLhcoreClassUser {
+    public static $inst;
+    public static function instance() { return self::$inst; }
+    public function isLogged() { return true; }
+    public function getUserID() { return 2; }
+    public function getUserData($c = false) { return (object)['id' => 2, 'all_departments' => 0, 'cache_version' => 1]; }
+    public function hasAccessTo($m, $f) { return true; }
+}
+\erLhcoreClassUser::$inst = new \erLhcoreClassUser();
+class erLhcoreClassModelChat {
+    const STATUS_CLOSED_CHAT = 2; const STATUS_OPERATORS_CHAT = 4;
+    public $id = 9; public $dep_id = 2; public $user_id = 3; public $status = 1;
+    public $last_msg_id = 5; public $is_user_typing = true;
+    public $user_typing_txt = 'SECRET CREDIT CARD 4222'; public $user_status_front = 0;
+}
+$chatObj = new \erLhcoreClassModelChat();
+$mockChatSession = new class($chatObj) {
+    public $c; public function __construct($c) { $this->c = $c; }
+    public function load($cls, $id) { return $this->c; }
+};
+$_POST = ['chats' => '9|0'];
+$code = file_get_contents($root . '/modules/lhxml/chatssynchro.php');
+$code = str_replace('erLhcoreClassChat::getSession()', '$mockChatSession', $code);
+$code = preg_replace(['/^\s*<\?php/', '/\bexit\s*;/'], ['', 'return;'], $code);
+ob_start();
+eval($code);
+echo ob_get_clean();
+PHP);
+Assert::assertSame([], $res['result'] ?? null, 'xml/chatssynchro omits unauthorized chat typing text and status');
+
+// 2d. groupchat/loadgroupchat denies SUPPORT_CHAT for foreign customer chat
+$res = runEndpointTest(<<<'PHP'
+$root = $argv[1];
+require_once $root . '/lib/core/lhchat/lhchat.php';
+
+class erLhcoreClassUserDep { public static function getUserDepartaments($u = false, $c = 0) { return [1]; } }
+class erLhcoreClassUser {
+    public static $inst;
+    public static function instance() { return self::$inst; }
+    public function getUserID() { return 2; }
+    public function getUserData($c = false) { return (object)['id' => 2, 'all_departments' => 0, 'cache_version' => 1]; }
+    public function hasAccessTo($m, $f) { return true; }
+    public function validateCSFRToken($t) { return true; }
+}
+\erLhcoreClassUser::$inst = new \erLhcoreClassUser();
+class erLhcoreClassModelChat {
+    const STATUS_CLOSED_CHAT = 2; const STATUS_OPERATORS_CHAT = 4;
+    public $id = 9; public $dep_id = 2; public $user_id = 3; public $status = 1;
+    public static function fetch($id) { return new self(); }
+}
+class erLhcoreClassModelGroupChat {
+    const PRIVATE_CHAT = 1; const SUPPORT_CHAT = 2;
+    public $id = 55; public $type = self::SUPPORT_CHAT; public $chat_id = 9;
+    public static function fetch($id) { return new self(); }
+}
+class erLhcoreClassModelGroupChatMember {
+    public static $saved = false;
+    public static function getCount($p) { return 0; }
+    public function saveThis() { self::$saved = true; }
+}
+$_SERVER['HTTP_X_CSRFTOKEN'] = 'ok';
+$Params = ['user_parameters' => ['id' => 55]];
+$currentUser = \erLhcoreClassUser::instance();
+$code = preg_replace(['/^\s*<\?php/', '/\bexit\s*;/'], ['', 'return;'], file_get_contents($root . '/modules/lhgroupchat/loadgroupchat.php'));
+ob_start();
+eval($code);
+$out = json_decode(ob_get_clean(), true);
+echo json_encode(['out' => $out, 'joined' => \erLhcoreClassModelGroupChatMember::$saved]);
+PHP);
+Assert::assertTrue(!empty($res['out']['error']), 'groupchat/loadgroupchat rejects SUPPORT_CHAT for foreign customer chat');
+Assert::assertSame(false, $res['joined'] ?? null, 'groupchat/loadgroupchat does not auto-join operator into foreign SUPPORT_CHAT');
+
+// 2e. views/shareview rejects cloning another user's saved view
+$res = runEndpointTest(<<<'PHP'
+$root = $argv[1];
+class erLhcoreClassTemplate {
+    public $file = '';
+    public static function getInstance($f) { $t = new self(); $t->file = $f; return $t; }
+    public function setFile($f) { $this->file = $f; }
+    public function set($k, $v) {}
+    public function fetch() { return json_encode(['file' => $this->file, 'saved' => \erLhAbstractModelSavedSearch::$saved]); }
+}
+class erLhAbstractModelSavedSearch {
+    const INVITE = 1;
+    public $id = 1; public $user_id = 1; // owned by admin (1)
+    public static $saved = false;
+    public static function fetch($id) { return new self(); }
+    public function saveThis() { self::$saved = true; }
+}
+class ezcInputForm { public static function hasPostData() { return true; } }
+$currentUser = new class {
+    public function getUserID() { return 2; } // attacker (2)
+    public function validateCSFRToken($t) { return true; }
+};
+$Params = ['user_parameters' => ['id' => 1]];
+$code = preg_replace(['/^\s*<\?php/', '/\bexit\s*;/'], ['', 'return;'], file_get_contents($root . '/modules/lhviews/shareview.php'));
+ob_start();
+eval($code);
+echo ob_get_clean();
+PHP);
+Assert::assertSame('lhchat/errors/adminchatnopermission.tpl.php', $res['file'] ?? null, 'views/shareview renders no-permission template when view is owned by another user');
+Assert::assertSame(false, $res['saved'] ?? null, 'views/shareview does not clone another user saved view');
+
+// 2f. chatarchive/deletearchivechat refuses deleting foreign-department archived chat
+$res = runEndpointTest(<<<'PHP'
+$root = $argv[1];
+require_once $root . '/lib/core/lhchat/lhchat.php';
+
+class erLhcoreClassUserDep {
+    public static function getUserDepartaments($u = false, $c = 0) { return [1]; }
+    public static function getUserReadDepartments($u = false, $c = 0) { return []; }
+}
+class erLhcoreClassUser {
+    public static $inst;
+    public static function instance() { return self::$inst; }
+    public function isLogged() { return true; }
+    public function getUserID() { return 2; }
+    public function getUserData($c = false) { return (object)['id' => 2, 'all_departments' => 0, 'cache_version' => 1]; }
+    public function hasAccessTo($m, $f) { return true; }
+    public function validateCSFRToken($t) { return true; }
+}
+\erLhcoreClassUser::$inst = new \erLhcoreClassUser();
+class erLhcoreClassModelChat { const STATUS_CLOSED_CHAT = 2; const STATUS_OPERATORS_CHAT = 4; }
+class erLhcoreClassModelChatArchiveRange {
+    public $id = 1;
+    public static function fetch($id) { return new self(); }
+    public function setTables() {}
+}
+class erLhcoreClassModelChatArchive {
+    public $id = 9; public $dep_id = 2; public $user_id = 3; public $status = 2;
+    public static $removed = false;
+    public static function fetch($id) { return new self(); }
+    public function removeThis() { self::$removed = true; }
+}
+class erLhcoreClassModule {
+    public static $redirected = false;
+    public static function redirect($a, $b = '') { self::$redirected = true; }
+}
+$currentUser = \erLhcoreClassUser::instance();
+$Params = ['user_parameters' => ['archive_id' => 1, 'chat_id' => 9], 'user_parameters_unordered' => ['csfr' => 'ok']];
+$code = preg_replace(['/^\s*<\?php/', '/\bexit\s*;/'], ['', 'return;'], file_get_contents($root . '/modules/lhchatarchive/deletearchivechat.php'));
+eval($code);
+echo json_encode(['removed' => \erLhcoreClassModelChatArchive::$removed, 'redirected' => \erLhcoreClassModule::$redirected]);
+PHP);
+Assert::assertSame(false, $res['removed'] ?? null, 'chatarchive/deletearchivechat refuses to delete foreign-department archived chat');
+Assert::assertSame(true, $res['redirected'] ?? null, 'chatarchive/deletearchivechat redirects away cleanly');
+
+    }
+}

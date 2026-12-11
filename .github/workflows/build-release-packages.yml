@@ -47,16 +47,23 @@ jobs:
 
       - name: Install Composer dependencies in lhc_web
         working-directory: livehelperchat-master/lhc_web
-        run: composer install --no-interaction --prefer-dist --optimize-autoloader
+        run: composer install --no-interaction --prefer-dist --optimize-autoloader --no-dev
 
       - name: Build release archives
         run: |
           tar czfv "${{ inputs.tag }}-with-dependencies.tgz" \
             --exclude='livehelperchat-master/.git' \
             --exclude='livehelperchat-master/.github' \
+            --exclude='livehelperchat-master/e2e' \
+            --exclude='livehelperchat-master/lhc_web/tests' \
+            --exclude='livehelperchat-master/lhc_web/phpunit.xml' \
             livehelperchat-master/
           zip -r "${{ inputs.tag }}-with-dependencies.zip" livehelperchat-master/ \
-            -x 'livehelperchat-master/.git/*' 'livehelperchat-master/.github/*'
+            -x 'livehelperchat-master/.git/*' \
+               'livehelperchat-master/.github/*' \
+               'livehelperchat-master/e2e/*' \
+               'livehelperchat-master/lhc_web/tests/*' \
+               'livehelperchat-master/lhc_web/phpunit.xml'
 
       - name: Create GitHub release
         uses: softprops/action-gh-release@v2

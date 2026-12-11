@@ -1,0 +1,187 @@
+name: Tests
+
+on:
+  push:
+    branches:
+      - main
+      - master
+      - '*.x'
+  pull_request:
+  schedule:
+    - cron: '0 0 * * *'
+  workflow_dispatch:
+    inputs:
+      sql_file_path:
+        description: 'Path to SQL file to import'
+        required: false
+        default: 'lhc_web/tests/fixtures/schema.sql'
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  # PHPUnit unit and integration tests (lhc_web/tests).
+  tests:
+    runs-on: ubuntu-latest
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: password
+          MYSQL_DATABASE: testing
+        ports:
+          - 3306:3306
+        options: --health-cmd="mysqladmin ping" --health-interval=10s --health-timeout=5s --health-retries=3
+
+    strategy:
+      fail-fast: true
+      matrix:
+        php: [8.4]
+
+    name: PHP ${{ matrix.php }}
+
+    env:
+      LHC_DB_CONNECTION: mysql
+      LHC_DB_HOST: 127.0.0.1
+      LHC_DB_PORT: 3306
+      LHC_DB_DATABASE: testing
+      LHC_DB_USERNAME: root
+      LHC_DB_PASSWORD: password
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: dom, curl, libxml, mbstring, zip, pcntl, pdo, sqlite, pdo_sqlite, pdo_mysql, mysqli, gd, intl
+          coverage: none
+
+      - name: Copy settings configuration
+        working-directory: lhc_web/settings
+        run: cp settings.ini.default.php settings.ini.php
+
+      - name: Install Composer dependencies
+        working-directory: lhc_web
+        run: composer install --prefer-dist --no-interaction --no-progress
+
+      - name: Import SQL database
+        run: |
+          mysql -h 127.0.0.1 -u root -ppassword testing < ${{ github.event.inputs.sql_file_path || 'lhc_web/tests/fixtures/schema.sql' }}
+
+      - name: Update database from production
+        working-directory: lhc_web
+        run: php cron.php -s site_admin -c cron/util/update_database
+
+      - name: Execute PHPUnit tests
+        working-directory: lhc_web
+        run: lib/vendor/bin/phpunit
+
+  # Playwright end-to-end tests (see e2e/README.md).
+  playwright:
+    name: E2E (Playwright)
+    runs-on: ubuntu-latest
+
+    # Queue per-ref runs and drop the stale ones without cancelling `tests`.
+    concurrency:
+      group: playwright-${{ github.ref }}
+      cancel-in-progress: true
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: password
+          MYSQL_DATABASE: testing
+        ports:
+          - 3306:3306
+        options: --health-cmd="mysqladmin ping" --health-interval=10s --health-timeout=5s --health-retries=3
+
+    env:
+      LHC_DB_CONNECTION: mysql
+      LHC_DB_HOST: 127.0.0.1
+      LHC_DB_PORT: 3306
+      LHC_DB_DATABASE: testing
+      LHC_DB_USERNAME: root
+      LHC_DB_PASSWORD: password
+
+      # Site secret and the demo-page bypass used by the widget specs.
+      LHC_SECRET_HASH: e2e-secret-hash
+      E2E_SECRET: e2e-demo-secret
+
+      # Back-office operator provisioned by e2e/scripts/provision-admin.php
+      # and used by the e2e login specs.
+      LHC_USERNAME: admin
+      LHC_PASSWORD: admin
+
+      # Playwright boots lhc_web on this address (see e2e/playwright.config.ts).
+      BASE_URL: http://127.0.0.1:8000
+      PHP_CLI_SERVER_WORKERS: 4
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: 8.4
+          extensions: dom, curl, libxml, mbstring, zip, pcntl, pdo, sqlite, pdo_sqlite, pdo_mysql, mysqli, gd, intl
+          coverage: none
+
+      - name: Configure settings
+        working-directory: lhc_web/settings
+        run: |
+          cp settings.ini.default.php settings.ini.php
+          php -r '
+            $file = "settings.ini.php";
+            $settings = require $file;
+            $settings["settings"]["site"]["installed"] = true;
+            $settings["settings"]["site"]["secrethash"] = getenv("LHC_SECRET_HASH") ?: "e2e-secret-hash";
+            file_put_contents($file, "<?php\nreturn " . var_export($settings, true) . ";\n");
+          '
+
+      - name: Install Composer dependencies
+        working-directory: lhc_web
+        run: composer install --prefer-dist --no-interaction --no-progress --no-dev
+
+      - name: Import SQL database
+        run: mysql -h 127.0.0.1 -u root -ppassword testing < lhc_web/tests/fixtures/schema.sql
+
+      - name: Update database from production
+        working-directory: lhc_web
+        run: php cron.php -s site_admin -c cron/util/update_database
+
+      - name: Provision the admin operator (admin/admin)
+        run: php e2e/scripts/provision-admin.php admin admin
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: e2e/package-lock.json
+
+      - name: Install Playwright
+        working-directory: e2e
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: Run e2e tests
+        working-directory: e2e
+        run: npx playwright test
+
+      - name: Upload Playwright report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            e2e/playwright-report/
+            e2e/test-results/
+          retention-days: 7
