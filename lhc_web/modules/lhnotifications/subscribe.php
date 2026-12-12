@@ -5,16 +5,29 @@ erLhcoreClassRestAPIHandler::setHeaders();
 if (isset($_POST['data'])) {
     $subscription = $_POST['data'];
 } else {
-    $subscription = json_decode(file_get_contents('php://input'),true)['data'];
+    $rawPayload = json_decode(file_get_contents('php://input'), true);
+    $subscription = (is_array($rawPayload) && isset($rawPayload['data'])) ? $rawPayload['data'] : '';
 }
 
-if ((string)$Params['user_parameters_unordered']['hash'] != '' && $subscription != '') {
+if (isset($Params['user_parameters_unordered']['hash']) && (string)$Params['user_parameters_unordered']['hash'] != '' && is_string($subscription) && $subscription != '') {
 
-    list($chatID,$hash) = explode('_',$Params['user_parameters_unordered']['hash']);
+    list($chatID, $hash) = array_pad(explode('_', (string)$Params['user_parameters_unordered']['hash'], 2), 2, '');
 
     $chat = erLhcoreClassModelChat::fetch($chatID);
 
     if ($chat instanceof erLhcoreClassModelChat && $chat->hash == $hash) {
+
+        $isUnsub = isset($Params['user_parameters_unordered']['action']) && $Params['user_parameters_unordered']['action'] == 'unsub';
+
+        if (!$isUnsub) {
+            try {
+                erLhcoreClassNotifications::validateSubscriptionPayload($subscription, false);
+            } catch (Exception $e) {
+                http_response_code(400);
+                echo json_encode(array('error' => true, 'msg' => $e->getMessage()));
+                exit;
+            }
+        }
 
         $db = ezcDbInstance::get();
 
@@ -25,10 +38,11 @@ if ((string)$Params['user_parameters_unordered']['hash'] != '' && $subscription 
 
             $notificationSubscriber = erLhcoreClassModelNotificationSubscriber::findOne(array('filter' => array('subscriber_hash' => $subscriberHash)));
 
-            if ($Params['user_parameters_unordered']['action'] == 'unsub') {
+            if ($isUnsub) {
                 if ($notificationSubscriber instanceof erLhcoreClassModelNotificationSubscriber) {
                     $notificationSubscriber->removeThis();
                 }
+                $db->commit();
                 exit;
             }
 

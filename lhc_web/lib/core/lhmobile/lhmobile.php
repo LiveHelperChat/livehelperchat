@@ -395,10 +395,16 @@ class erLhcoreClassLHCMobile {
                         }
                     }
 
-                    $report = erLhcoreClassNotifications::sendNotificationOpChat($params['chat'], $operator /*['ignore_active' => true]*/);
+                    try {
+                        $report = erLhcoreClassNotifications::sendNotificationOpChat($params['chat'], $operator /*['ignore_active' => true]*/);
 
-                    if (!$report->isSuccess()) {
-                        $operator->last_error = $report->getReason();
+                        if (!$report->isSuccess()) {
+                            $operator->last_error = $report->getReason();
+                            $operator->status = 1;
+                            $operator->saveThis();
+                        }
+                    } catch (Exception $e) {
+                        $operator->last_error = $e->getMessage();
                         $operator->status = 1;
                         $operator->saveThis();
                     }

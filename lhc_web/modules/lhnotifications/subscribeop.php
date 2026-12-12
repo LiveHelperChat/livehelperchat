@@ -10,6 +10,18 @@ if (!isset($_SERVER['HTTP_X_CSRFTOKEN']) || !$currentUser->validateCSFRToken($_S
 
 $subscription = file_get_contents('php://input');
 
+$isUnsub = isset($Params['user_parameters_unordered']['action']) && $Params['user_parameters_unordered']['action'] == 'unsub';
+
+if (!$isUnsub) {
+    try {
+        erLhcoreClassNotifications::validateSubscriptionPayload($subscription, false);
+    } catch (Exception $e) {
+        http_response_code(400);
+        echo json_encode(array('error' => true, 'msg' => $e->getMessage()));
+        exit;
+    }
+}
+
 $db = ezcDbInstance::get();
 
 try {
@@ -19,10 +31,11 @@ try {
 
     $notificationSubscriber = \LiveHelperChat\Models\Notifications\OperatorSubscriber::findOne(array('filter' => array('subscriber_hash' => $subscriberHash)));
 
-    if ($Params['user_parameters_unordered']['action'] == 'unsub') {
+    if ($isUnsub) {
         if ($notificationSubscriber instanceof \LiveHelperChat\Models\Notifications\OperatorSubscriber) {
             $notificationSubscriber->removeThis();
         }
+        $db->commit();
         exit;
     }
 
