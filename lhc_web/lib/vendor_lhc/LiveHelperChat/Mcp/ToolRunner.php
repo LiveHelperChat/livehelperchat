@@ -2,7 +2,7 @@
 
 namespace LiveHelperChat\Mcp;
 
-use Mcp\Exception\ToolCallException;
+use Mcp\Server\Exception\ToolCallException;
 
 /**
  * In-process MCP tool discovery and execution for the built-in AI Help assistant.
@@ -13,10 +13,14 @@ use Mcp\Exception\ToolCallException;
  */
 class ToolRunner
 {
-    /** Supported `#[McpTool]` attribute FQCNs across `mcp/sdk` revisions. */
+    /**
+     * Supported `#[McpTool]` attribute FQCNs across `mcp/sdk` revisions, plus `#[LocalTool]` for
+     * tools that are available to AI Help only and never exposed on the `aimcp/mcp` endpoint.
+     */
     const TOOL_ATTRIBUTES = array(
         'Mcp\\Capability\\Attribute\\McpTool',
         'Mcp\\Server\\Capability\\Attribute\\McpTool',
+        ServerFactory::LOCAL_TOOL_ATTRIBUTE,
     );
 
     /** Supported `#[Schema]` attribute FQCNs across `mcp/sdk` revisions. */
@@ -30,6 +34,17 @@ class ToolRunner
 
     /** @var array<string, object> */
     private $instances = array();
+
+    /** @var string[] Tool names hidden from discovery and blocked from execution. */
+    private $excludedTools = array();
+
+    /**
+     * @param string[] $excludedTools Optional tool names to exclude (e.g. gated DB tools).
+     */
+    public function __construct(array $excludedTools = array())
+    {
+        $this->excludedTools = array_values(array_unique(array_map('strval', $excludedTools)));
+    }
 
     /**
      * Discovers all `#[McpTool]` methods in `ServerFactory::TOOLS_DIR`.
@@ -71,6 +86,9 @@ class ToolRunner
                 }
 
                 $toolName = $this->extractToolName($toolAttr, $method);
+                if (in_array($toolName, $this->excludedTools, true)) {
+                    continue;
+                }
                 $description = $this->extractDocSummary($method);
                 $schema = $this->buildInputSchema($method);
 
@@ -234,6 +252,12 @@ class ToolRunner
                 }
                 if (isset($args['type']) && is_string($args['type']) && $args['type'] !== '') {
                     $prop['type'] = $args['type'];
+                    if ($args['type'] === 'array') {
+                        unset($prop['additionalProperties']);
+                        $prop['items'] = isset($args['items']) && is_array($args['items'])
+                            ? $args['items']
+                            : array('type' => 'string');
+                    }
                 }
             }
 

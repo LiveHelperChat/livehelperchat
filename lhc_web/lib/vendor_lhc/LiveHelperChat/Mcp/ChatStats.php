@@ -2,7 +2,7 @@
 
 namespace LiveHelperChat\Mcp;
 
-use Mcp\Exception\ToolCallException;
+use Mcp\Server\Exception\ToolCallException;
 
 /**
  * Shared statistics engine behind the MCP chat statistics tools.

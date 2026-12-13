@@ -55,6 +55,12 @@ $McpAllowedHosts = !empty($McpOptions->data['allowed_hosts'])
 
 $McpInstructions = \LiveHelperChat\Mcp\ServerFactory::defaultInstructions();
 
+// The read-only DB tools are exposed on this endpoint only when `ai.run_select_mcp` is true in
+// settings/settings.ini.php and `ai_allow_db_select` is enabled in MCP Setup.
+if (\LiveHelperChat\Mcp\ServerFactory::isDbToolsExposedOnMcp()) {
+    $McpInstructions .= ' ' . \LiveHelperChat\Mcp\ServerFactory::dbToolsInstructions();
+}
+
 // ---------------------------------------------------------------------------
 // Early exits - these happen before the SDK is involved, so they answer plain JSON
 // ---------------------------------------------------------------------------
@@ -102,6 +108,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     header('Access-Control-Max-Age: 1728000');
     http_response_code(204);
     exit;
+}
+
+// Everything under aimcp requires explicit opt-in in settings/settings.ini.php (`'ai' => ['mcp' => true]`).
+if (!\LiveHelperChat\Mcp\ServerFactory::isMcpEnabledInSettings()) {
+    lhaimcp_output(array('error' => true, 'message' => 'AI MCP server is disabled in settings/settings.ini.php.'), 403);
 }
 
 // A missing token disables the endpoint. The query parameter is supported for clients which cannot

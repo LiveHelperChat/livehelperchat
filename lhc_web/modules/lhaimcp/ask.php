@@ -7,6 +7,13 @@ try {
         throw new Exception('POST request required.');
     }
 
+    $currentUserId = $currentUser->isLogged() ? (int)$currentUser->getUserID() : null;
+    if (!\LiveHelperChat\Mcp\ServerFactory::isMcpEnabledInSettings(null, $currentUserId)) {
+        http_response_code(403);
+        echo json_encode(array('error' => true, 'message' => 'AI MCP is disabled or not allowed for this IP/user in settings/settings.ini.php.'));
+        exit;
+    }
+
     $csrfToken = isset($_SERVER['HTTP_X_CSRFTOKEN']) ? $_SERVER['HTTP_X_CSRFTOKEN'] : (isset($_POST['csfr_token']) ? $_POST['csfr_token'] : '');
     if ($csrfToken === '' || !$currentUser->validateCSFRToken($csrfToken)) {
         http_response_code(403);
@@ -29,9 +36,12 @@ try {
     }
 
     $normalized = \LiveHelperChat\Mcp\AiClient::normalizeConfig($data);
-    if ($normalized['api_key'] === '') {
+    if (!\LiveHelperChat\Mcp\AiClient::isConfigured($normalized)) {
         http_response_code(400);
-        echo json_encode(array('error' => true, 'message' => 'AI Help API key is not configured. Set it in MCP Setup first.'));
+        $msg = !empty($normalized['requires_api_key'])
+            ? 'AI Help API key is not configured. Set it in MCP Setup first.'
+            : 'Local AI endpoint URL is invalid. Set it in MCP Setup first.';
+        echo json_encode(array('error' => true, 'message' => $msg));
         exit;
     }
 
@@ -56,7 +66,12 @@ try {
 
     $data['referer'] = erLhcoreClassSystem::getHost();
 
-    $runner = new \LiveHelperChat\Mcp\ToolRunner();
+    $canRunDbSelect = \LiveHelperChat\Mcp\ServerFactory::isRunSelectAllowedInSettings(null, $currentUserId)
+        && !empty($data['ai_allow_db_select'])
+        && $currentUser->hasAccessTo('lhaimcp', 'run_select');
+    $excludedTools = $canRunDbSelect ? array() : array('run_select', 'list_tables', 'get_table_schema');
+
+    $runner = new \LiveHelperChat\Mcp\ToolRunner($excludedTools);
     $client = new \LiveHelperChat\Mcp\AiClient();
     $result = $client->runConversation($messages, $runner, $data);
 

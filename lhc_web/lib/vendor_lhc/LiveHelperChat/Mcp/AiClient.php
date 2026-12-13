@@ -15,6 +15,9 @@ class AiClient
     const PROVIDER_OPENAI = 'openai';
     const PROVIDER_OPENROUTER = 'openrouter';
     const PROVIDER_ANTHROPIC = 'anthropic';
+    const PROVIDER_LOCAL = 'local';
+
+    const DEFAULT_LOCAL_ENDPOINT = 'http://127.0.0.1:8081';
 
     const API_MODE_RESPONSES = 'responses';
     const API_MODE_COMPLETIONS = 'completions';
@@ -53,6 +56,7 @@ class AiClient
                 'default_api_mode' => self::API_MODE_RESPONSES,
                 'default_model' => 'gpt-4o-mini',
                 'placeholder_model' => 'gpt-4o-mini',
+                'requires_api_key' => true,
             ),
             self::PROVIDER_OPENROUTER => array(
                 'label' => 'OpenRouter',
@@ -61,6 +65,7 @@ class AiClient
                 'default_api_mode' => self::API_MODE_COMPLETIONS,
                 'default_model' => 'openai/gpt-4o-mini',
                 'placeholder_model' => 'anthropic/claude-sonnet-4 or openai/gpt-4o-mini',
+                'requires_api_key' => true,
             ),
             self::PROVIDER_ANTHROPIC => array(
                 'label' => 'Claude AI (Anthropic)',
@@ -69,6 +74,17 @@ class AiClient
                 'default_api_mode' => self::API_MODE_COMPLETIONS,
                 'default_model' => 'claude-sonnet-4-20250514',
                 'placeholder_model' => 'claude-sonnet-4-20250514',
+                'requires_api_key' => true,
+            ),
+            self::PROVIDER_LOCAL => array(
+                'label' => 'Local (OpenAI-compatible)',
+                'endpoint' => self::DEFAULT_LOCAL_ENDPOINT . '/v1/chat/completions',
+                'responses_endpoint' => null,
+                'default_api_mode' => self::API_MODE_COMPLETIONS,
+                'default_model' => 'default',
+                'placeholder_model' => 'e.g. basalt or llama-3.1-8b',
+                'default_endpoint' => self::DEFAULT_LOCAL_ENDPOINT,
+                'requires_api_key' => false,
             ),
         );
     }
@@ -197,11 +213,126 @@ class AiClient
     }
 
     /**
+     * Resolves a user-entered local base URL or full endpoint into a valid `/v1/chat/completions` URL.
+     *
+     * Restricts hosts to loopback (`127.0.0.1`, `localhost`, `::1`) by default to prevent SSRF.
+     * Additional hosts may be allowlisted via `settings.ini.php` (`site.aimcp_allowed_local_hosts`).
+     *
+     * @param string        $rawEndpoint
+     * @param string[]|null $allowedHosts Optional host allowlist override (for testing).
+     *
+     * @return string
+     */
+    public static function resolveLocalEndpoint($rawEndpoint, $allowedHosts = null)
+    {
+        $endpoint = self::sanitizeHeaderValue($rawEndpoint);
+        if ($endpoint === '') {
+            $endpoint = self::DEFAULT_LOCAL_ENDPOINT;
+        }
+        $endpoint = rtrim($endpoint, '/');
+
+        if (filter_var($endpoint, FILTER_VALIDATE_URL) === false) {
+            return '';
+        }
+
+        $parts = parse_url($endpoint);
+        if (!is_array($parts)) {
+            return '';
+        }
+
+        $scheme = isset($parts['scheme']) ? strtolower((string)$parts['scheme']) : '';
+        if ($scheme !== 'http' && $scheme !== 'https') {
+            return '';
+        }
+
+        // Reject embedded credentials (http://user:pass@host).
+        if (isset($parts['user']) || isset($parts['pass'])) {
+            return '';
+        }
+
+        $host = isset($parts['host']) ? strtolower(trim((string)$parts['host'], '[]')) : '';
+        if ($host === '' || !self::isAllowedLocalHost($host, $allowedHosts)) {
+            return '';
+        }
+
+        $path = isset($parts['path']) ? rtrim((string)$parts['path'], '/') : '';
+        if (substr($path, -17) === '/chat/completions') {
+            return $endpoint;
+        }
+        if (substr($path, -3) === '/v1') {
+            return $endpoint . '/chat/completions';
+        }
+
+        return $endpoint . '/v1/chat/completions';
+    }
+
+    /**
+     * Checks whether a host is permitted for `PROVIDER_LOCAL` (loopback or explicitly allowlisted),
+     * always rejecting link-local / cloud metadata addresses.
+     *
+     * @param string        $host
+     * @param string[]|null $allowedHosts
+     *
+     * @return bool
+     */
+    private static function isAllowedLocalHost($host, $allowedHosts = null)
+    {
+        $host = strtolower(trim((string)$host, '[]'));
+        if ($host === '' || $host === '0.0.0.0' || $host === '::') {
+            return false;
+        }
+
+        // Never allow link-local / cloud metadata IPs even if configured.
+        if (strpos($host, '169.254.') === 0 || strpos($host, 'fe80:') === 0) {
+            return false;
+        }
+
+        if ($host === '127.0.0.1' || $host === 'localhost' || $host === '::1') {
+            return true;
+        }
+
+        if ($allowedHosts === null && class_exists('\\erConfigClassLhConfig')) {
+            try {
+                $cfgHosts = \erConfigClassLhConfig::getInstance()->getSetting('site', 'aimcp_allowed_local_hosts', false);
+                $allowedHosts = is_array($cfgHosts) ? $cfgHosts : array();
+            } catch (\Throwable $e) {
+                $allowedHosts = array();
+            }
+        }
+
+        if (is_array($allowedHosts)) {
+            foreach ($allowedHosts as $allowed) {
+                if (strtolower(trim((string)$allowed, '[]')) === $host) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Returns true when a normalized provider configuration has the required credentials/endpoint.
+     *
+     * @param array<string, mixed> $normalized
+     *
+     * @return bool
+     */
+    public static function isConfigured(array $normalized)
+    {
+        if (!empty($normalized['requires_api_key'])) {
+            return isset($normalized['api_key']) && $normalized['api_key'] !== '';
+        }
+
+        return isset($normalized['endpoint']) && $normalized['endpoint'] !== '';
+    }
+
+    /**
      * Normalizes stored config into safe runtime parameters.
      *
      * @param array<string, mixed> $config
      *
-     * @return array{provider:string,api_mode:string,api_key:string,model:string,timeout:int,max_steps:int,referer:string}
+     * @return array{provider:string,api_mode:string,api_key:string,endpoint:string,requires_api_key:bool,model:string,timeout:int,max_steps:int,referer:string}
      */
     public static function normalizeConfig(array $config)
     {
@@ -239,10 +370,17 @@ class AiClient
             $maxSteps = 10;
         }
 
+        $endpoint = $providers[$provider]['endpoint'];
+        if ($provider === self::PROVIDER_LOCAL) {
+            $endpoint = self::resolveLocalEndpoint(isset($config['ai_endpoint']) ? (string)$config['ai_endpoint'] : '');
+        }
+
         return array(
             'provider' => $provider,
             'api_mode' => $apiMode,
             'api_key' => isset($config['ai_api_key']) ? self::decryptApiKey((string)$config['ai_api_key']) : '',
+            'endpoint' => $endpoint,
+            'requires_api_key' => !empty($providers[$provider]['requires_api_key']),
             'model' => $model,
             'timeout' => $timeout,
             'max_steps' => $maxSteps,
@@ -258,12 +396,18 @@ class AiClient
     public static function systemPrompt()
     {
         return ServerFactory::defaultInstructions()
+            . "\n\n" . ServerFactory::dbToolsInstructions()
+            . " If these tools are not in your tool list, they are disabled - answer with the other tools instead."
             . "\n\nRules for answering:\n"
             . "- Always call the available MCP tools to inspect real user permissions, departments, chats, and emails before answering. Never guess.\n"
-            . "- If an operator is referenced by email or username, look up their numeric user ID first (`get_user_id_by_email` or `get_user_id_by_username`), then run the access diagnostic tool (`explain_chat_access`, `explain_mail_access`, `check_user_object_access`, or `explain_chat_auto_assign`).\n"
+            . "- Prefer specialized diagnostic/statistics tools (`explain_chat_access`, `explain_mail_access`, `check_user_object_access`, `explain_chat_auto_assign`, `count_chats`, `get_chat_statistics`, `get_chat_activity`, `get_chat_performance`, `get_last_chats`) whenever they directly answer the question.\n"
+            . "- For custom database questions not covered by a specialized tool, do NOT guess table names, column names, or numeric status codes. First call `list_tables` (if unsure of the table name) and `get_table_schema` (reads `doc/update_db/db.json`) to inspect exact columns, status constants, and join keys, then call `run_select` with LHC PHP array filter format (`table`, `columns`, `filters`, `operation`, `field`, `group`, `sort`, `limit`, `offset`).\n"
+            . "- Core LHC tables you will most often inspect: `lh_chat`, `lh_msg`, `lh_users`, `lh_departament`, `lh_userdep`, `lh_transfer`, `lh_abstract_subject`, `lh_abstract_subject_chat`, `lhc_mailconv_conversation`, `lhc_mailconv_msg`, `lhc_mailconv_mailbox`.\n"
+            . "- If an operator is referenced by email or username, look up their numeric user ID first (`get_user_id_by_email` or `get_user_id_by_username`), then run the relevant diagnostic or query tool.\n"
             . "- If a department is referenced by name, look up its numeric department ID first with `get_department_id_by_name`, then pass `dep_id` (e.g. `{\"filter\": {\"dep_id\": 12}}` or `department_id`) to the relevant tool.\n"
             . "- For relative time windows like 'last 48 hours', 'last 14 days', or 'last 2 weeks', pass the shorthand directly in `period` (e.g. `48h`, `14d`, `2w`).\n"
             . "- Distinguish clearly between seeing an item in lists (`can_see`), opening it (`can_open`), and replying to it (`can_reply`), and cite the exact missing permissions or department IDs returned by the tools.\n"
+            . "- Never request or expose sensitive credential columns (passwords, tokens, API keys, session IDs).\n"
             . "- Keep answers concise, clear, and actionable for a Live Helper Chat administrator.";
     }
 
@@ -280,8 +424,12 @@ class AiClient
     {
         $config = self::normalizeConfig($rawConfig);
 
-        if ($config['api_key'] === '') {
+        if ($config['requires_api_key'] && $config['api_key'] === '') {
             throw new \RuntimeException('AI Help API key is not configured.');
+        }
+
+        if ($config['endpoint'] === '') {
+            throw new \RuntimeException('Local AI endpoint URL is invalid. Use a valid http:// or https:// URL.');
         }
 
         $cleanHistory = $this->sanitizeHistory($history);
@@ -311,12 +459,21 @@ class AiClient
     {
         $config = self::normalizeConfig($rawConfig);
 
-        if ($config['api_key'] === '') {
+        if ($config['requires_api_key'] && $config['api_key'] === '') {
             return array(
                 'ok' => false,
                 'provider' => $config['provider'],
                 'model' => $config['model'],
                 'message' => 'API key is empty.',
+            );
+        }
+
+        if ($config['endpoint'] === '') {
+            return array(
+                'ok' => false,
+                'provider' => $config['provider'],
+                'model' => $config['model'],
+                'message' => 'Endpoint URL is invalid. Use a valid http:// or https:// URL.',
             );
         }
 
@@ -359,7 +516,7 @@ class AiClient
                     ),
                 );
                 $response = $this->sendRequest(
-                    $providers[$config['provider']]['endpoint'],
+                    $config['endpoint'],
                     $this->buildHeaders($config),
                     $payload,
                     min($config['timeout'], 30)
@@ -405,6 +562,8 @@ class AiClient
         $toolTrace = array();
         $steps = 0;
 
+        $cacheKey = 'lhc-aimcp-' . substr(md5($instructions), 0, 12);
+
         for ($step = 1; $step <= $config['max_steps']; $step++) {
             $steps = $step;
             $payload = array(
@@ -414,6 +573,9 @@ class AiClient
                 'tools' => $tools,
                 'tool_choice' => 'auto',
             );
+            if ($config['provider'] === self::PROVIDER_OPENAI) {
+                $payload['prompt_cache_key'] = $cacheKey;
+            }
 
             $raw = $this->sendRequest($endpoint, $headers, $payload, $config['timeout']);
             $data = $this->decodeProviderResponse($raw, $config['provider']);
@@ -539,12 +701,14 @@ class AiClient
      */
     private function runOpenAiLoop(array $history, ToolRunner $runner, array $config)
     {
-        $endpoint = self::providers()[$config['provider']]['endpoint'];
+        $endpoint = $config['endpoint'];
         $headers = $this->buildHeaders($config);
         $tools = $runner->openAiTools();
 
+        $systemPrompt = self::systemPrompt();
+        $cacheKey = 'lhc-aimcp-' . substr(md5($systemPrompt), 0, 12);
         $messages = array(
-            array('role' => 'system', 'content' => self::systemPrompt()),
+            array('role' => 'system', 'content' => $systemPrompt),
         );
         foreach ($history as $item) {
             $messages[] = $item;
@@ -562,6 +726,9 @@ class AiClient
                 'tool_choice' => 'auto',
                 'temperature' => 0.1,
             );
+            if ($config['provider'] === self::PROVIDER_OPENAI) {
+                $payload['prompt_cache_key'] = $cacheKey;
+            }
 
             $raw = $this->sendRequest($endpoint, $headers, $payload, $config['timeout']);
             $data = $this->decodeProviderResponse($raw, $config['provider']);
@@ -660,7 +827,16 @@ class AiClient
         $endpoint = self::providers()[self::PROVIDER_ANTHROPIC]['endpoint'];
         $headers = $this->buildHeaders($config);
         $tools = $runner->anthropicTools();
-        $systemPrompt = self::systemPrompt();
+        if (!empty($tools)) {
+            $tools[count($tools) - 1]['cache_control'] = array('type' => 'ephemeral');
+        }
+        $systemBlocks = array(
+            array(
+                'type' => 'text',
+                'text' => self::systemPrompt(),
+                'cache_control' => array('type' => 'ephemeral'),
+            ),
+        );
 
         $messages = $history;
         $toolTrace = array();
@@ -672,7 +848,7 @@ class AiClient
                 'model' => $config['model'],
                 'max_tokens' => 2048,
                 'temperature' => 0.1,
-                'system' => $systemPrompt,
+                'system' => $systemBlocks,
                 'tools' => $tools,
                 'messages' => $messages,
             );
@@ -751,7 +927,7 @@ class AiClient
             'model' => $config['model'],
             'max_tokens' => 2048,
             'temperature' => 0.1,
-            'system' => $systemPrompt,
+            'system' => $systemBlocks,
             'messages' => $messages,
         );
         $raw = $this->sendRequest($endpoint, $headers, $payload, $config['timeout']);
@@ -854,7 +1030,9 @@ class AiClient
             $headers[] = 'x-api-key: ' . $config['api_key'];
             $headers[] = 'anthropic-version: ' . self::ANTHROPIC_VERSION;
         } else {
-            $headers[] = 'Authorization: Bearer ' . $config['api_key'];
+            if ($config['api_key'] !== '') {
+                $headers[] = 'Authorization: Bearer ' . $config['api_key'];
+            }
             if ($config['provider'] === self::PROVIDER_OPENROUTER) {
                 $headers[] = 'X-Title: Live Helper Chat';
                 if (!empty($config['referer'])) {
@@ -888,6 +1066,9 @@ class AiClient
             CURLOPT_POSTFIELDS => $bodyJson,
             CURLOPT_HTTPHEADER => $headers,
             CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_FOLLOWLOCATION => false,
+            CURLOPT_PROTOCOLS => CURLPROTO_HTTP | CURLPROTO_HTTPS,
+            CURLOPT_REDIR_PROTOCOLS => CURLPROTO_HTTP | CURLPROTO_HTTPS,
             CURLOPT_CONNECTTIMEOUT => min(15, $timeout),
             CURLOPT_TIMEOUT => $timeout,
         ));

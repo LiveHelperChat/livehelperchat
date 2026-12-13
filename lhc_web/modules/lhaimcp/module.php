@@ -36,5 +36,6 @@ $ViewList['testai'] = array(
 
 $FunctionList['use'] = array('explain' => 'Allow operator to set API key for MCP and AI Help');
 $FunctionList['use_ai_help'] = array('explain' => 'Allow operator to use built-in AI Help assistant');
+$FunctionList['run_select'] = array('explain' => 'Allow operator to run read-only database SELECT queries via AI Help');
 
 ?>

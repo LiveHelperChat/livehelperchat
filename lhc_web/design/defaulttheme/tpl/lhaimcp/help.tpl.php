@@ -1,11 +1,14 @@
-<div class="d-flex justify-content-between align-items-center mb-2" ng-non-bindable>
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-2" ng-non-bindable>
 	<h1 class="attr-header mb-0">
 		<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/help','AI Help');?>
-		<span class="badge badge-warning align-middle ml-1" style="font-size: 0.45em;"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/help','Beta');?></span>
+		<span class="badge bg-warning text-dark align-middle ms-1" style="font-size: 0.45em;"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/help','Beta');?></span>
 	</h1>
 	<div>
 		<?php if ($ai_configured) : ?>
-			<span class="badge badge-info mr-2"><?php echo htmlspecialchars($ai_provider_label . ' · ' . $ai_model)?></span>
+			<span class="badge bg-info text-dark me-2"><?php echo htmlspecialchars($ai_provider_label . ' · ' . $ai_model)?></span>
+		<?php endif; ?>
+		<?php if (!empty($can_run_db_select)) : ?>
+			<span class="badge bg-secondary me-2" title="<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/help','Read-only database SELECT queries are enabled');?>">run_select</span>
 		<?php endif; ?>
 		<button type="button" class="btn btn-sm btn-outline-secondary" id="aimcp-help-reset"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/help','New conversation');?></button>
 		<?php if ($can_configure_ai) : ?>
@@ -19,7 +22,17 @@
 	<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/help','AI Help is currently in beta. Always verify critical permission findings against the tool calls executed.');?>
 </div>
 
-<?php if (!$ai_configured) : ?>
+<?php if (!$mcp_enabled_in_settings) : ?>
+<div class="alert alert-warning" ng-non-bindable>
+	<?php if (isset($mcp_settings_status) && $mcp_settings_status['mode'] !== 'disabled') : ?>
+		<strong><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/help','AI MCP access is restricted in settings/settings.ini.php.');?></strong>
+		<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/help','Your current IP / user ID is not allowed to use AI Help.');?>
+	<?php else : ?>
+		<strong><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/help','AI MCP is disabled in settings/settings.ini.php.');?></strong>
+		<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/help',"Set 'ai' => ['mcp' => true] (or allowed IPs / user IDs) in settings/settings.ini.php to enable AI Help.");?>
+	<?php endif; ?>
+</div>
+<?php elseif (!$ai_configured) : ?>
 <div class="alert alert-warning" ng-non-bindable>
 	<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/help','AI Help is not configured or is disabled.');?>
 	<?php if ($can_configure_ai) : ?>
@@ -29,7 +42,7 @@
 <?php endif; ?>
 
 <div class="mb-2" ng-non-bindable>
-	<small class="text-muted mr-2"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/help','Examples:');?></small>
+	<small class="text-muted me-2"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/help','Examples:');?></small>
 	<button type="button" class="btn btn-xs btn-outline-secondary mb-1 aimcp-example-btn" data-prompt="Why can't user alice@example.com see or open chat 123?"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/help',"Why can't user see/open chat?");?></button>
 	<button type="button" class="btn btn-xs btn-outline-secondary mb-1 aimcp-example-btn" data-prompt="Why can't user alice@example.com see or open email 123?"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/help',"Why can't user see/open email?");?></button>
 	<button type="button" class="btn btn-xs btn-outline-secondary mb-1 aimcp-example-btn" data-prompt="Why was chat 123 not auto-assigned to alice@example.com?"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/help',"Why wasn't chat auto-assigned?");?></button>
@@ -37,9 +50,13 @@
 </div>
 
 <div class="card mb-3" ng-non-bindable>
-	<div class="card-body" id="aimcp-help-messages" style="min-height: 360px; max-height: 60vh; overflow-y: auto; background: #fafbfc;">
+	<div class="card-body" id="aimcp-help-messages" style="min-height: 360px; max-height: 60vh; overflow-y: auto; overflow-x: hidden; background: #fafbfc;">
 		<div class="text-muted small" id="aimcp-help-empty">
-			<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/help','Ask a question about operator permissions, chat/email visibility, or auto-assignment. MCP tools are executed read-only inside Live Helper Chat and only numeric IDs/flags are sent to the AI provider.');?>
+			<?php if (!empty($can_run_db_select)) : ?>
+				<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/help','Ask a question about operator permissions, chat/email visibility, auto-assignment, or read-only database statistics. MCP tools (including read-only run_select) execute inside Live Helper Chat and tool results are sent to the configured AI provider.');?>
+			<?php else : ?>
+				<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/help','Ask a question about operator permissions, chat/email visibility, or auto-assignment. MCP tools are executed read-only inside Live Helper Chat and only numeric IDs/flags are sent to the AI provider.');?>
+			<?php endif; ?>
 			(<?php echo count($mcp_tools)?> <?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/help','tools available');?>)
 		</div>
 	</div>
@@ -56,6 +73,11 @@
 		</button>
 	</div>
 </form>
+
+<details class="mt-3 small text-muted" ng-non-bindable>
+	<summary style="cursor: pointer;"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/help','System prompt (debug)');?></summary>
+	<pre class="bg-light border rounded p-2 mt-1 mb-0" style="max-height: 260px; max-width: 100%; overflow-y: auto; overflow-x: hidden; white-space: pre-wrap; word-break: break-word; overflow-wrap: anywhere; font-size: 11px;"><?php echo htmlspecialchars($ai_system_prompt)?></pre>
+</details>
 
 <script>
 (function () {
@@ -90,12 +112,13 @@
 		}
 
 		var wrapper = document.createElement('div');
-		wrapper.className = 'mb-3 ' + (role === 'user' ? 'text-right' : 'text-left');
+		wrapper.className = 'mb-3 ' + (role === 'user' ? 'text-end text-right' : 'text-start text-left');
 
 		var bubble = document.createElement('div');
-		bubble.className = 'd-inline-block p-2 px-3 rounded border text-left ' + (role === 'user' ? 'bg-primary text-white border-primary' : (role === 'error' ? 'bg-light text-danger border-danger' : 'bg-white'));
-		bubble.style.maxWidth = '88%';
+		bubble.className = (role === 'user' ? 'd-inline-block ' : 'd-block w-100 ') + 'p-2 px-3 rounded border text-start text-left ' + (role === 'user' ? 'bg-primary text-white border-primary' : (role === 'error' ? 'bg-light text-danger border-danger' : 'bg-white'));
+		bubble.style.maxWidth = '100%';
 		bubble.style.wordBreak = 'break-word';
+		bubble.style.overflowWrap = 'anywhere';
 		bubble.innerHTML = formatText(content);
 
 		wrapper.appendChild(bubble);
@@ -113,7 +136,12 @@
 				var pre = document.createElement('pre');
 				pre.className = 'bg-light border rounded p-2 mt-1 mb-1';
 				pre.style.maxHeight = '220px';
-				pre.style.overflow = 'auto';
+				pre.style.maxWidth = '100%';
+				pre.style.overflowY = 'auto';
+				pre.style.overflowX = 'hidden';
+				pre.style.whiteSpace = 'pre-wrap';
+				pre.style.wordBreak = 'break-word';
+				pre.style.overflowWrap = 'anywhere';
 				pre.style.fontSize = '11px';
 				pre.textContent = step.name + '(' + JSON.stringify(step.arguments) + ') [' + step.duration_ms + ' ms]\n'
 					+ JSON.stringify(step.result, null, 2);
