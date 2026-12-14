@@ -14,14 +14,26 @@ $error = false;
 
 if ($form->hasValidData( 'msg' ) && trim($form->msg) != '' && trim(str_replace('[[msgitm]]', '',$form->msg)) != '' && mb_strlen($form->msg) <= (int)erLhcoreClassModelChatConfig::fetch('max_message_length')->current_value)
 {
+    // restapi/addmsguser includes this file and sets this flag.
+    // In that case request is authenticated by REST API credentials and chat hash is not required.
+    $hashRequired = !(isset($addMsgUserRestAPI) && $addMsgUserRestAPI === true);
+
+    $db = ezcDbInstance::get();
+    $transactionStarted = false;
+
     try {
-        $db = ezcDbInstance::get();
+
+        if ($hashRequired === false) {
+            erLhcoreClassRestAPIHandler::validateRequest();
+        }
 
         $db->beginTransaction();
+        $transactionStarted = true;
 
         $chat = isset($_POST['chat_id']) && is_numeric($_POST['chat_id']) ? erLhcoreClassModelChat::fetchAndLock((int)$_POST['chat_id']) : false;
 
-        if (!($chat instanceof erLhcoreClassModelChat)) {
+        // Same error for missing chat and invalid hash, so chat id's can't be enumerated
+        if (!($chat instanceof erLhcoreClassModelChat) || ($hashRequired === true && (!isset($_POST['hash']) || !is_string($_POST['hash']) || !hash_equals((string)$chat->hash, $_POST['hash'])))) {
             throw new Exception(erTranslationClassLhTranslation::getInstance()->getTranslation('chat/startchat','Chat could not be found!'));
         }
 
@@ -33,7 +45,7 @@ if ($form->hasValidData( 'msg' ) && trim($form->msg) != '' && trim(str_replace('
 
         erLhcoreClassChatEventDispatcher::getInstance()->dispatch('chat.validstatus_chat',array('chat' => & $chat, 'valid_statuses' => & $validStatuses));
 
-        if (((isset($_POST['hash']) && $chat->hash == $_POST['hash']) || erLhcoreClassRestAPIHandler::validateRequest()) && (in_array($chat->status,$validStatuses)) && !in_array($chat->status_sub, array(erLhcoreClassModelChat::STATUS_SUB_SURVEY_SHOW,erLhcoreClassModelChat::STATUS_SUB_CONTACT_FORM))) // Allow add messages only if chat is active
+        if (in_array($chat->status,$validStatuses) && !in_array($chat->status_sub, array(erLhcoreClassModelChat::STATUS_SUB_SURVEY_SHOW,erLhcoreClassModelChat::STATUS_SUB_CONTACT_FORM))) // Allow add messages only if chat is active
         {
             $msgText = erLhcoreClassChatValidator::stripHtmlBBCode($form->msg);
             $messagesToStore = explode('[[msgitm]]', trim($msgText));
@@ -104,7 +116,9 @@ if ($form->hasValidData( 'msg' ) && trim($form->msg) != '' && trim(str_replace('
         exit;
 
     } catch (Exception $e) {
-        $db->rollback();
+        if ($transactionStarted === true) {
+            $db->rollback();
+        }
         http_response_code(400);
         echo erLhcoreClassChat::safe_json_encode(array('error' => true, 'r' => $e->getMessage()));
         exit;
