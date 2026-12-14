@@ -801,6 +801,10 @@ class erLhcoreClassBBCodePlain
                             return self::getHost() . erLhcoreClassDesign::baseurl('file/downloadfile') . "/{$file->id}/{$safeHash}{$URLHash}";
                         }
 
+                        if (isset($paramsMessage['render_as_html']) && $paramsMessage['render_as_html'] === true) {
+                            return self::getHost() . erLhcoreClassDesign::baseurl('file/downloadfile') . "/{$file->id}/{$safeHash}{$URLHash} " . htmlspecialchars($file->upload_name) . ' [' . htmlspecialchars((string)$file->extension) . ']';
+                        }
+
                         return self::getHost() . erLhcoreClassDesign::baseurl('file/downloadfile') . "/{$file->id}/{$safeHash}{$URLHash} {$file->upload_name}" . ' [' . $file->extension . ']';
                     }
                 }

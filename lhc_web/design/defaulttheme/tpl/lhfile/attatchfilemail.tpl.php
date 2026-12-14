@@ -18,7 +18,7 @@
     <tr>         
         <td><a href="<?php echo erLhcoreClassDesign::baseurl('file/downloadfile')?>/<?php echo $file->id?>/<?php echo $file->security_hash?>" class="link" target="_blank"><?php echo htmlspecialchars($file->upload_name)?></a></td>
         <td nowrap><?php echo htmlspecialchars(round($file->size/1024,2))?> Kb.</td>
-        <td nowrap><a id="embed-button-<?php echo $file->id?>" onclick="lhinst.sendLinkToMail('[file=<?php echo $file->id,'_',$file->security_hash?>] <?php echo htmlspecialchars($file->upload_name,ENT_QUOTES)?>','<?php echo $file->id?>')" href="#" class="csfr-required btn btn-secondary btn-xs"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('file/list','Embed BB code');?></a></td>
+        <td nowrap><a id="embed-button-<?php echo $file->id?>" onclick="lhinst.sendLinkToMail(<?php echo htmlspecialchars(json_encode('[file=' . $file->id . '_' . $file->security_hash . '] ' . $file->upload_name, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP), ENT_QUOTES)?>,'<?php echo (int)$file->id?>')" href="#" class="csfr-required btn btn-secondary btn-xs"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('file/list','Embed BB code');?></a></td>
     </tr>
 <?php endforeach; ?>
 </table>

@@ -103,4 +103,11 @@ foreach ($messages as $msg ) :
         continue;
     }
 
-    ?><?php if (!isset($remove_meta) || $remove_meta == false ){ echo $nick;}?><?php echo trim((isset($no_bb_code) && $no_bb_code === true ? $msg->msg : erLhcoreClassBBCodePlain::make_clickable($msg->msg, array('sender' => $msg->user_id))). ($metaRenderedAppend != "" ? ($msg->msg != '' ? $separatorMessage : '') . (isset($render_as_html) && $render_as_html == true ? preg_replace("/((<br \/>)|(<br\/>)|(<br>)|(<br >))+$/","", $metaRenderedAppend) : $metaRenderedAppend) : "")),$separatorMessage?><?php endforeach; ?>
+    if (isset($render_as_html) && $render_as_html == true) {
+        // HTML output: escape user content first, BBCode parser handles escaped input
+        $msgBody = isset($no_bb_code) && $no_bb_code === true ? htmlspecialchars($msg->msg) : erLhcoreClassBBCodePlain::make_clickable(htmlspecialchars($msg->msg), array('sender' => $msg->user_id, 'render_as_html' => true));
+    } else {
+        $msgBody = isset($no_bb_code) && $no_bb_code === true ? $msg->msg : erLhcoreClassBBCodePlain::make_clickable($msg->msg, array('sender' => $msg->user_id));
+    }
+
+    ?><?php if (!isset($remove_meta) || $remove_meta == false ){ echo $nick;}?><?php echo trim($msgBody. ($metaRenderedAppend != "" ? ($msg->msg != '' ? $separatorMessage : '') . (isset($render_as_html) && $render_as_html == true ? preg_replace("/((<br \/>)|(<br\/>)|(<br>)|(<br >))+$/","", $metaRenderedAppend) : $metaRenderedAppend) : "")),$separatorMessage?><?php endforeach; ?>
