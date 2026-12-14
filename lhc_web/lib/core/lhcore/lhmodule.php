@@ -341,6 +341,23 @@ class erLhcoreClassModule{
             'CONTENT_TYPE',
             'CONTENT_LENGTH',
             'REQUEST_TIME_FLOAT',
+            'REDIRECT_URL',
+            'REQUEST_SCHEME',
+            'HTTPS',
+            'HTTP_X_FORWARDED_PROTO',
+            'SERVER_PROTOCOL',
+            'SERVER_ADDR',
+            'HTTP_ORIGIN',
+            'HTTP_X_REQUESTED_WITH',
+            'HTTP_ACCEPT',
+            'HTTP_SEC_FETCH_MODE',
+            'HTTP_SEC_FETCH_SITE',
+            'HTTP_SEC_FETCH_DEST',
+            'HTTP_CF_IPCOUNTRY',
+            // Request correlation ids (Cloudflare, AWS ALB, Apache mod_unique_id)
+            'HTTP_CF_RAY',
+            'HTTP_X_AMZN_TRACE_ID',
+            'UNIQUE_ID',
         );
 
         $data = array();
