@@ -138,7 +138,16 @@ foreach ($logFiles as $logFile) {
 
 $cspSettings = $configInstance->getSetting('site', 'csp', false);
 $cspEnabled = !is_array($cspSettings) || !isset($cspSettings['enabled']) || !empty($cspSettings['enabled']);
-$cspReportOnly = is_array($cspSettings) && !empty($cspSettings['report_only']);
+$cspReportOnly = is_array($cspSettings) && !empty($cspSettings['report_only']) && !is_array($cspSettings['report_only']);
+$cspReportOnlyDirectives = array();
+if (is_array($cspSettings) && isset($cspSettings['report_only']) && is_array($cspSettings['report_only'])) {
+    foreach ($cspSettings['report_only'] as $cspReportOnlyKey) {
+        $cspReportOnlyKey = str_replace('_', '-', strtolower(trim((string)$cspReportOnlyKey)));
+        if ($cspReportOnlyKey !== '') {
+            $cspReportOnlyDirectives[] = $cspReportOnlyKey;
+        }
+    }
+}
 $cspLogViolations = !is_array($cspSettings) || !isset($cspSettings['log_violations']) || !empty($cspSettings['log_violations']);
 
 $tpl->set('security_check', array(
@@ -156,6 +165,7 @@ $tpl->set('security_check', array(
     // Content Security Policy (CSP)
     'csp_enabled' => $cspEnabled,
     'csp_report_only' => $cspReportOnly,
+    'csp_report_only_directives' => $cspReportOnlyDirectives,
     'csp_log_violations' => $cspLogViolations,
     // Password policy and brute force protection
     'password_length' => (int)(isset($passwordData['length']) ? $passwordData['length'] : 0),

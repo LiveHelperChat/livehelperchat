@@ -96,6 +96,10 @@ if (!$security_check['csp_enabled']) {
 } elseif (!empty($security_check['csp_report_only'])) {
     $lhSecCspLevel = 'warning';
     $lhSecStatus = $lhSecBadge('warning', erTranslationClassLhTranslation::getInstance()->getTranslation('system/update','Report-only'));
+} elseif (!empty($security_check['csp_report_only_directives'])) {
+    $lhSecCspLevel = 'warning';
+    $lhSecStatus = $lhSecBadge('success', erTranslationClassLhTranslation::getInstance()->getTranslation('system/update','Enabled'));
+    $lhSecStatus .= $lhSecBadge('warning', erTranslationClassLhTranslation::getInstance()->getTranslation('system/update','Report-only') . ': ' . htmlspecialchars(implode(', ', $security_check['csp_report_only_directives'])));
 } else {
     $lhSecCspLevel = 'success';
     $lhSecStatus = $lhSecBadge('success', erTranslationClassLhTranslation::getInstance()->getTranslation('system/update','Enabled'));

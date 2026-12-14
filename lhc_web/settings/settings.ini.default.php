@@ -42,7 +42,7 @@ return array (
                     'allow_iframe_domain' => '',
                     'csp' => array(
                         'enabled' => true,
-                        'report_only' => false,
+                        'report_only' => false, // false - enforce all, true - all report only, array e.g ['img_src'] - only listed directives are report only
                         'log_violations' => true,
                         'script_src' => "'self' 'unsafe-inline' 'unsafe-eval' https://maps.googleapis.com",
                         'style_src' => "'self' 'unsafe-inline' https://fonts.googleapis.com",

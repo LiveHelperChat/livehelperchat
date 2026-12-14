@@ -124,6 +124,17 @@ class erLhcoreClassModule{
                         $cspConfig = is_array(self::$cspSettings) ? self::$cspSettings : array();
                         $moduleCsp = isset($Params['module']['csp']) && is_array($Params['module']['csp']) ? $Params['module']['csp'] : array();
                         $permissionCspDirectives = array();
+                        $reportOnlyCspDirectives = array();
+
+                        // report_only: true - all directives are report only, false - all enforced,
+                        // array e.g ['img_src'] - only listed directives are report only
+                        $cspReportOnlyAll = !empty($cspConfig['report_only']) && !is_array($cspConfig['report_only']);
+                        $cspReportOnlyKeys = array();
+                        if (isset($cspConfig['report_only']) && is_array($cspConfig['report_only'])) {
+                            foreach ($cspConfig['report_only'] as $cspReportOnlyKey) {
+                                $cspReportOnlyKeys[] = str_replace('-', '_', strtolower(trim((string)$cspReportOnlyKey)));
+                            }
+                        }
 
                         $cspDefaultDirectives = array(
                             'script_src' => array('directive' => 'script-src', 'default' => "'self' 'unsafe-inline' 'unsafe-eval' https://maps.googleapis.com"),
@@ -145,19 +156,29 @@ class erLhcoreClassModule{
                                         $cspValue .= ' ' . $moduleCspValue;
                                     }
                                 }
-                                $permissionCspDirectives[] = $cspDef['directive'] . ' ' . $cspValue;
+                                if ($cspReportOnlyAll || in_array($cspKey, $cspReportOnlyKeys, true)) {
+                                    $reportOnlyCspDirectives[] = $cspDef['directive'] . ' ' . $cspValue;
+                                } else {
+                                    $permissionCspDirectives[] = $cspDef['directive'] . ' ' . $cspValue;
+                                }
                             }
                         }
 
                         if (!isset($cspConfig['log_violations']) || !empty($cspConfig['log_violations'])) {
-                            $permissionCspDirectives[] = 'report-uri ' . erLhcoreClassDesign::baseurl('audit/logjserror');
+                            $cspReportUri = 'report-uri ' . erLhcoreClassDesign::baseurl('audit/logjserror');
+                            if (!empty($permissionCspDirectives)) {
+                                $permissionCspDirectives[] = $cspReportUri;
+                            }
+                            if (!empty($reportOnlyCspDirectives)) {
+                                $reportOnlyCspDirectives[] = $cspReportUri;
+                            }
                         }
 
-                        if (!empty($cspConfig['report_only'])) {
-                            header('Content-Security-Policy-Report-Only: ' . implode('; ', $permissionCspDirectives));
-                        } else {
-                            $cspDirectives = array_merge($cspDirectives, $permissionCspDirectives);
+                        if (!empty($reportOnlyCspDirectives)) {
+                            header('Content-Security-Policy-Report-Only: ' . implode('; ', $reportOnlyCspDirectives));
                         }
+
+                        $cspDirectives = array_merge($cspDirectives, $permissionCspDirectives);
                     }
 
                     header('Content-Security-Policy: ' . implode('; ', $cspDirectives));
