@@ -32,19 +32,11 @@ $appendPrintExportURL = '';
 
             <div class="tab-pane fade<?php if (!isset($command)) : ?> show active<?php endif;?>" id="tab2" role="tabpanel" aria-labelledby="tab2-tab">
                 
-                <div id="json-renderer" style="max-height: 500px; overflow: auto; font-family: sans-serif"></div>
-
-                <script src="<?php echo erLhcoreClassDesign::designJS('js/jsonview.js');?>"></script>
-                <link rel="stylesheet" href="<?php echo erLhcoreClassDesign::designCSS('css/jsonview.css');?>">
-
-                <script>
-                    $(function() {
-                        var data = <?php echo json_encode($json_data);?>;
-                        const tree = jsonview.create(data);
-                        jsonview.render(tree, document.getElementById("json-renderer"));
-                        jsonview.expand(tree);
-                    });
-                </script>
+                <?php
+                    $jsonViewDecoded = is_string($json_data) ? json_decode($json_data, true) : $json_data;
+                    $jsonViewText = $jsonViewDecoded !== null ? json_encode($jsonViewDecoded, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) : (string)$json_data;
+                ?>
+                <pre class="fs12 p-2 mb-0 bg-light border rounded" style="max-height: 500px; overflow: auto; white-space: pre-wrap; word-break: break-all;"><?php echo htmlspecialchars($jsonViewText, ENT_QUOTES, 'UTF-8');?></pre>
 
 
             </div>
