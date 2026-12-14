@@ -48,6 +48,7 @@ return array (
                         'style_src' => "'self' 'unsafe-inline' https://fonts.googleapis.com",
                         'connect_src' => "'self' https://maps.googleapis.com",
                         'worker_src' => "'self' blob:",
+                        'img_src' => "'self' data: blob: https://maps.gstatic.com https://maps.googleapis.com",
                         'object_src' => "'none'",
                         'base_uri' => "'self'",
                         'form_action' => "'self'",

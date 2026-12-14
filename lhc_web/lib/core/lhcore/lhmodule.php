@@ -130,6 +130,7 @@ class erLhcoreClassModule{
                             'style_src' => array('directive' => 'style-src', 'default' => "'self' 'unsafe-inline' https://fonts.googleapis.com"),
                             'connect_src' => array('directive' => 'connect-src', 'default' => "'self' https://maps.googleapis.com"),
                             'worker_src' => array('directive' => 'worker-src', 'default' => "'self' blob:"),
+                            'img_src' => array('directive' => 'img-src', 'default' => "'self' data: blob: https://maps.gstatic.com https://maps.googleapis.com"),
                             'object_src' => array('directive' => 'object-src', 'default' => "'none'"),
                             'base_uri' => array('directive' => 'base-uri', 'default' => "'self'"),
                             'form_action' => array('directive' => 'form-action', 'default' => "'self'"),
