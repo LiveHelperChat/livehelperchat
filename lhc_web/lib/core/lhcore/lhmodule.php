@@ -325,6 +325,42 @@ class erLhcoreClassModule{
         self::logException($e);
     }
 
+    /**
+     * Only request describing $_SERVER entries are logged.
+     * Full $_SERVER holds environment variables (DB passwords, API keys) and Authorization/Cookie headers.
+     */
+    public static function getLoggableServerVars() {
+        $keys = array(
+            'REQUEST_METHOD',
+            'REQUEST_URI',
+            'QUERY_STRING',
+            'HTTP_HOST',
+            'HTTP_USER_AGENT',
+            'HTTP_REFERER',
+            'HTTP_ACCEPT_LANGUAGE',
+            'CONTENT_TYPE',
+            'CONTENT_LENGTH',
+            'REQUEST_TIME_FLOAT',
+        );
+
+        $data = array();
+        foreach ($keys as $key) {
+            if (isset($_SERVER[$key])) {
+                $data[$key] = $_SERVER[$key];
+            }
+        }
+
+        if (class_exists('erLhcoreClassIPDetect')) {
+            try {
+                $data['IP'] = erLhcoreClassIPDetect::getIP();
+            } catch (Throwable $e) {
+                // IP detection should never break exception logging
+            }
+        }
+
+        return $data;
+    }
+
     public static function logException($e, $category = 'web_exception', $object_id = 0) {
 
         if (!file_exists('settings/settings.ini.php')) {
@@ -347,9 +383,9 @@ class erLhcoreClassModule{
             $stmt->bindValue(':message',$e->getMessage() . json_encode([
                 'file' => $e->getFile(),
                 'line' => $e->getLine(),
-                'server' => $_SERVER,
+                'server' => self::getLoggableServerVars(),
                 'trace' => $e->getTrace()
-            ],JSON_PRETTY_PRINT & JSON_INVALID_UTF8_IGNORE));
+            ],JSON_PRETTY_PRINT | JSON_INVALID_UTF8_IGNORE));
             $stmt->execute();
         } catch(PDOException $e) {
 

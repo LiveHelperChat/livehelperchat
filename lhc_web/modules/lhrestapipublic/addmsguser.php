@@ -4,7 +4,7 @@ erLhcoreClassRestAPIHandler::setHeaders();
 
 $definition = array(
     'msg' => new ezcInputFormDefinitionElement(
-        ezcInputFormDefinitionElement::REQUIRED, 'unsafe_raw'
+        ezcInputFormDefinitionElement::OPTIONAL, 'unsafe_raw'
     )
 );
 
@@ -19,7 +19,11 @@ if ($form->hasValidData( 'msg' ) && trim($form->msg) != '' && trim(str_replace('
 
         $db->beginTransaction();
 
-        $chat = erLhcoreClassModelChat::fetchAndLock($_POST['chat_id']);
+        $chat = isset($_POST['chat_id']) && is_numeric($_POST['chat_id']) ? erLhcoreClassModelChat::fetchAndLock((int)$_POST['chat_id']) : false;
+
+        if (!($chat instanceof erLhcoreClassModelChat)) {
+            throw new Exception(erTranslationClassLhTranslation::getInstance()->getTranslation('chat/startchat','Chat could not be found!'));
+        }
 
         $validStatuses = array(
             erLhcoreClassModelChat::STATUS_PENDING_CHAT,
@@ -40,7 +44,7 @@ if ($form->hasValidData( 'msg' ) && trim($form->msg) != '' && trim(str_replace('
                 {
                     $msg = new erLhcoreClassModelmsg();
                     $msg->msg = trim($messageText);
-                    $msg->chat_id = $_POST['chat_id'];
+                    $msg->chat_id = $chat->id;
                     $msg->user_id = 0;
                     $msg->time = time();
 

@@ -2657,7 +2657,7 @@ class erLhcoreClassChat {
            $response = erLhcoreClassChatEventDispatcher::getInstance()->dispatch('chat.extract_department', array('departments' => $departments));
            $referrer = print_r($departments, true) . "\n";
            $messageLog = $referrer . erLhcoreClassIPDetect::getIP();
-           erLhcoreClassLog::write($messageLog.print_r($_SERVER, true),
+           erLhcoreClassLog::write($messageLog.print_r(erLhcoreClassModule::getLoggableServerVars(), true),
                ezcLog::SUCCESS_AUDIT,
                array(
                    'source' => 'lhc',
