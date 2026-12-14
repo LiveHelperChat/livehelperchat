@@ -149,17 +149,19 @@ function lh(){
         var statusIcon = $('#user-chat-status-' + chat_id);
         if (statusIcon.length > 0) {
             if (isLoading) {
-                statusIcon.removeClass('text-danger').addClass('lhc-spin').text('sync');
+                statusIcon.removeClass('text-danger chat-tab-load-error').addClass('lhc-spin chat-tab-loading').text('sync');
             } else {
-                statusIcon.removeClass('lhc-spin text-danger').text(this.tabIconContent);
+                statusIcon.removeClass('lhc-spin text-danger chat-tab-loading chat-tab-load-error').text(this.tabIconContent);
             }
+            $('#chat-tab-link-' + chat_id).removeAttr('title');
         }
     };
 
     this.setChatTabError = function(chat_id) {
         var statusIcon = $('#user-chat-status-' + chat_id);
         if (statusIcon.length > 0) {
-            statusIcon.removeClass('lhc-spin').addClass('text-danger').text('error_outline');
+            statusIcon.removeClass('lhc-spin chat-tab-loading').addClass('text-danger chat-tab-load-error').text('error_outline');
+            $('#chat-tab-link-' + chat_id).attr('title', (confLH.transLation && confLH.transLation.load_failed) ? confLH.transLation.load_failed : 'Failed to load chat');
         }
     };
 

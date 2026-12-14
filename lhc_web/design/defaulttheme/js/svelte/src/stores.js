@@ -14,6 +14,8 @@ export const lhcList = writable({
     lhcBLockSync : false,
     lhcVersion: 0,
     lhcUpdatedAt: '-',
+    lhcSyncTime: null,
+    lhcPageRenderTime: (typeof confLH !== 'undefined' && typeof confLH.page_render_time !== 'undefined') ? confLH.page_render_time : null,
     lhcUpdatedAtActivity: 0,
     lhcNotice: {'message' : '', 'level' : 'primary'},
     last_actions_index: 0,

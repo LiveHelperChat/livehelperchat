@@ -1589,6 +1589,7 @@
 
             lhcList.update((list) => {
                 list.lhcUpdatedAt = data.uat;
+                list.lhcSyncTime = typeof data.stt !== 'undefined' ? data.stt : null;
                 list.lhcVersion = data.v;
                 list.hideOnline = data.ho === 1;
                 list.hideInvisible = data.im === 1;

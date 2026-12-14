@@ -103,7 +103,7 @@
         {#if $lhcList.lhcBLockSync}
             <span class="text-danger" ><span class="material-icons">sync_problem</span>{$t("homepage.sync_blocked")}</span>
                 {:else }
-            <span class={($lhcList.lhcConnectivityProblem ? " text-danger" : " text-muted")} title={$t("homepage.last_updated_at")}><span class={"material-icons"}>{$lhcList.lhcListRequestInProgress ? 'sync' : ($lhcList.lhcConnectivityProblem ? 'sync_problem' : 'history')}</span>{$lhcList.lhcUpdatedAt}</span>
+            <span class={($lhcList.lhcConnectivityProblem ? " text-danger" : " text-muted")} title={$t("homepage.last_updated_at") + ($lhcList.lhcSyncTime !== null ? " (" + $lhcList.lhcSyncTime + " ms)" : "") + ($lhcList.lhcPageRenderTime !== null ? ", page " + $lhcList.lhcPageRenderTime + " ms" : "")}><span class={"material-icons"}>{$lhcList.lhcListRequestInProgress ? 'sync' : ($lhcList.lhcConnectivityProblem ? 'sync_problem' : 'history')}</span>{$lhcList.lhcUpdatedAt}</span>
         {/if}
 {/if}
 

@@ -2271,6 +2271,14 @@ html {
     content: "\e63e"!important;
 }
 
+.chat-tab-content.icon-user-status.material-icons.chat-tab-loading:before{
+    content: "\e627"!important;
+}
+
+.chat-tab-content.icon-user-status.material-icons.chat-tab-load-error:before{
+    content: "\e000"!important;
+}
+
 .reactions-holder {
     color:#fff;
     position: absolute;
