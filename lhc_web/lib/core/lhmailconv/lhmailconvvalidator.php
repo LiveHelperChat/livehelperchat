@@ -737,8 +737,26 @@ class erLhcoreClassMailconvValidator {
             $response['errors']['reply'] = erTranslationClassLhTranslation::getInstance()->getTranslation('module/mailconv','Please enter at-least one recipient!');
         }
 
+        $currentUser = erLhcoreClassUser::instance();
+
+        $isForward = isset($params['mode']) && $params['mode'] === 'forward';
+
+        // Forward without permission is treated as a regular reply
+        if ($isForward === true && !$currentUser->hasAccessTo('lhmailconv', 'send_as_forward')) {
+            $isForward = false;
+            $params['mode'] = 'reply';
+        }
+
+        foreach (['reply', 'cc', 'bcc'] as $recipientType) {
+            if (!isset($params['recipients'][$recipientType]) || !is_array($params['recipients'][$recipientType])) {
+                $params['recipients'][$recipientType] = [];
+            }
+        }
+
+        // In forward mode recipients are always entered by the operator, so no masked e-mails can be present.
         if (
-            erLhcoreClassUser::instance()->hasAccessTo('lhmailconv','mail_see_unhidden_email') && erLhcoreClassUser::instance()->hasAccessTo('lhmailconv', 'manage_reply_recipients')
+            $isForward === true ||
+            ($currentUser->hasAccessTo('lhmailconv','mail_see_unhidden_email') && $currentUser->hasAccessTo('lhmailconv', 'manage_reply_recipients'))
         ) {
             foreach ($params['recipients']['reply'] as $recipient) {
                 if (!isset($recipient['email']) || empty($recipient['email'])) {
@@ -766,10 +784,15 @@ class erLhcoreClassMailconvValidator {
 
         } else {
 
+            // Operator is not allowed to change recipients, so we rebuild them from the original message.
+            // Same logic as in getreplydata.php so operator sends exactly to recipients he saw.
             $replyRecipients = [];
 
+            // fetch() returns false on missing record, so convert to null before nullsafe access
+            $mailboxMail = (string)((($mail->conversation ?: null)?->mailbox ?: null)?->mail);
+
             foreach ($mail->reply_to_data_keyed as $replyEmail => $name) {
-                if ($mail != $mail->mailbox->mail) {
+                if ($replyEmail != $mailboxMail) {
                     $replyRecipients[] = ['email' => $replyEmail, 'name' => $name];
                 }
             }
@@ -787,7 +810,7 @@ class erLhcoreClassMailconvValidator {
                 $mailReply->CharSet = "UTF-8";
 
                 // If it's first reply append 'Re: ' to subject.
-                if (isset($params['mode']) && $params['mode'] === 'forward') {
+                if ($isForward === true) {
                     $mailReply->Subject = 'Fwd: ' . $mail->subject;
                 } else {
                     $mailReply->Subject = ($mail->in_reply_to == '' ? 'Re: ' : '') . $mail->subject;
