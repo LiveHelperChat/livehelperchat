@@ -6,8 +6,8 @@ $mcpOptions = erLhcoreClassModelChatConfig::fetch('ai_mcp_options');
 $data = (array)$mcpOptions->data;
 
 $currentUserId = $currentUser->isLogged() ? (int)$currentUser->getUserID() : null;
-$mcpSettingsStatus = \LiveHelperChat\Mcp\ServerFactory::getMcpSettingsStatus(null, $currentUserId);
-$mcpEnabledInSettings = $mcpSettingsStatus['allowed'];
+$aiHelpSettingsStatus = \LiveHelperChat\Mcp\ServerFactory::getAiHelpSettingsStatus(null, $currentUserId);
+$aiHelpEnabledInSettings = $aiHelpSettingsStatus['allowed'];
 $runSelectSettingsStatus = \LiveHelperChat\Mcp\ServerFactory::getRunSelectSettingsStatus(null, $currentUserId);
 $canRunDbSelect = $runSelectSettingsStatus['allowed']
     && !empty($data['ai_allow_db_select'])
@@ -15,7 +15,7 @@ $canRunDbSelect = $runSelectSettingsStatus['allowed']
 
 $normalized = \LiveHelperChat\Mcp\AiClient::normalizeConfig($data);
 $providers = \LiveHelperChat\Mcp\AiClient::providers();
-$aiConfigured = $mcpEnabledInSettings && !empty($data['ai_enabled']) && \LiveHelperChat\Mcp\AiClient::isConfigured($normalized);
+$aiConfigured = $aiHelpEnabledInSettings && !empty($data['ai_enabled']) && \LiveHelperChat\Mcp\AiClient::isConfigured($normalized);
 
 // Include AI Help only `#[LocalTool]` tools (run_select, list_tables, get_table_schema).
 $allTools = \LiveHelperChat\Mcp\ServerFactory::tools(true);
@@ -26,8 +26,8 @@ $availableTools = $canRunDbSelect
         return !in_array($t['name'], $excludedDbTools, true);
     }));
 
-$tpl->set('mcp_enabled_in_settings', $mcpEnabledInSettings);
-$tpl->set('mcp_settings_status', $mcpSettingsStatus);
+$tpl->set('ai_help_enabled_in_settings', $aiHelpEnabledInSettings);
+$tpl->set('ai_help_settings_status', $aiHelpSettingsStatus);
 $tpl->set('run_select_settings_status', $runSelectSettingsStatus);
 $tpl->set('can_run_db_select', $canRunDbSelect);
 $tpl->set('ai_configured', $aiConfigured);

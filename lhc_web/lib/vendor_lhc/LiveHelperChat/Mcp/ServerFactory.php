@@ -146,7 +146,8 @@ class ServerFactory
     }
 
     /**
-     * Returns true when `settings/settings.ini.php` allows `aimcp/*` for the current (or given) IP/user.
+     * Returns true when `settings/settings.ini.php` allows the external `aimcp/mcp` endpoint for the
+     * current (or given) IP/user. The built-in AI Help is gated separately by `ai.ai_help`.
      *
      * Rules:
      *  - `'mcp' => false` (default) -> denied.
@@ -177,10 +178,43 @@ class ServerFactory
     }
 
     /**
-     * Returns true when `settings/settings.ini.php` allows `run_select` for the current (or given) IP/user.
+     * Returns true when `settings/settings.ini.php` allows the built-in AI Help (`aimcp/help`,
+     * `aimcp/ask`, `aimcp/testai`) for the current (or given) IP/user, independently of `ai.mcp`.
      *
      * Rules:
-     *  - Requires `ai.mcp` to be allowed for this request first.
+     *  - `'ai_help' => false` (default) -> denied.
+     *  - `'ai_help' => true` -> allowed for all.
+     *  - Non-boolean IP/CIDR list and/or user IDs -> allowed when client IP or logged-in user ID matches.
+     *
+     * @param string|null $clientIp Optional client IP override.
+     * @param int|null    $userId   Optional logged-in operator user ID override.
+     *
+     * @return bool
+     */
+    public static function isAiHelpEnabledInSettings($clientIp = null, $userId = null)
+    {
+        return self::getAiHelpSettingsStatus($clientIp, $userId)['allowed'];
+    }
+
+    /**
+     * Returns structured status of `settings/settings.ini.php` `ai.ai_help` for UI rendering.
+     *
+     * @param string|null $clientIp
+     * @param int|null    $userId
+     *
+     * @return array{mode:string,ips:string[],user_ids:int[],allowed:bool,allowed_for_current_ip:bool,current_ip:string,current_user_id:int|null}
+     */
+    public static function getAiHelpSettingsStatus($clientIp = null, $userId = null)
+    {
+        return self::evaluateAccessSetting('ai_help', $clientIp, $userId);
+    }
+
+    /**
+     * Returns true when `settings/settings.ini.php` allows the DB tools in the built-in AI Help for the
+     * current (or given) IP/user. The external endpoint is gated by `ai.run_select_mcp` instead.
+     *
+     * Rules:
+     *  - Requires `ai.ai_help` to be allowed for this request first.
      *  - `'run_select' => false` (default) -> denied.
      *  - `'run_select' => true` -> allowed for all.
      *  - Non-boolean IP/CIDR/wildcard/range and/or positive user ID(s) (int, comma-separated string,
@@ -209,7 +243,7 @@ class ServerFactory
         $resolvedIp = self::resolveClientIp($clientIp);
         $resolvedUserId = self::resolveCurrentUserId($userId);
 
-        if (!self::isMcpEnabledInSettings($resolvedIp, $resolvedUserId)) {
+        if (!self::isAiHelpEnabledInSettings($resolvedIp, $resolvedUserId)) {
             return array(
                 'mode' => 'disabled',
                 'ips' => array(),

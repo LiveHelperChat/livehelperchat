@@ -8,9 +8,9 @@ try {
     }
 
     $currentUserId = $currentUser->isLogged() ? (int)$currentUser->getUserID() : null;
-    if (!\LiveHelperChat\Mcp\ServerFactory::isMcpEnabledInSettings(null, $currentUserId)) {
+    if (!\LiveHelperChat\Mcp\ServerFactory::isAiHelpEnabledInSettings(null, $currentUserId)) {
         http_response_code(403);
-        echo json_encode(array('ok' => false, 'message' => 'AI MCP is disabled or not allowed for this IP/user in settings/settings.ini.php.'));
+        echo json_encode(array('ok' => false, 'message' => 'AI Help is disabled or not allowed for this IP/user in settings/settings.ini.php (ai.ai_help).'));
         exit;
     }
 

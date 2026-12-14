@@ -104,9 +104,19 @@ class erLhcoreClassRestAPIHandler
         $authorization = isset($headers['Authorization']) ? $headers['Authorization'] : (isset($headers['authorization']) ? $headers['authorization'] : (isset($_SERVER['REDIRECT_HTTP_AUTHORIZATION']) ? $_SERVER['REDIRECT_HTTP_AUTHORIZATION'] : null));
 
         if ($authorization !== null) {
-            
-            $dataAuthorisation = explode(' ', $authorization);
-            $apiData = explode(':', base64_decode($dataAuthorisation[1]),2);
+
+            $dataAuthorisation = explode(' ', trim($authorization), 2);
+
+            if (count($dataAuthorisation) != 2 || trim($dataAuthorisation[1]) === '') {
+                throw new Exception(erTranslationClassLhTranslation::getInstance()->getTranslation('lhrestapi/validation', 'Authorization failed!'));
+            }
+
+            $dataAuthorisation[1] = trim($dataAuthorisation[1]);
+
+            $apiData = explode(':', (string)base64_decode($dataAuthorisation[1]),2);
+
+            $authorised = false;
+            $user = null;
 
             if (strtolower($dataAuthorisation[0]) == 'bearer') {
 
@@ -119,13 +129,21 @@ class erLhcoreClassRestAPIHandler
 
                         $result = \LiveHelperChatExtension\ssoprovider\providers\erLhcoreClassOAuthHelper::validateBearer($dataAuthorisation[1]);
 
+                        $user = erLhcoreClassModelUser::fetch((int)$result['user_id']);
+
+                        if (!($user instanceof erLhcoreClassModelUser) || $user->disabled == 1) {
+                            throw new Exception(erTranslationClassLhTranslation::getInstance()->getTranslation('lhrestapi/validation', 'Authorization failed!'));
+                        }
+
                         $apiKey = new erLhAbstractModelRestAPIKey();
-                        $apiKey->user_id = $result['user_id'];
+                        $apiKey->user_id = $user->id;
                         $apiKey->active = 1;
-                        $apiKey->user = erLhcoreClassModelUser::fetch($apiKey->user_id);
-                        $apiData[0] = $apiKey->user->username;
+                        $apiKey->user = $user;
                         $handler = [];
                         $handler['api_key'] = $apiKey;
+
+                        // User based authentication, IP restrictions are applied below
+                        $authorised = true;
 
                     } else {
                         throw new Exception(erTranslationClassLhTranslation::getInstance()->getTranslation('lhrestapi/validation', 'Bearer authorization failed!'));
@@ -153,9 +171,6 @@ class erLhcoreClassRestAPIHandler
                     )
                 ));
             }
-
-            $authorised = false;
-            $user = null;
 
             if (!($apiKey instanceof erLhAbstractModelRestAPIKey)) {
 

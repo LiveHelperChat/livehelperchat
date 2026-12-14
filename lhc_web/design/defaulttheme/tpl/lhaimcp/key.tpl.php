@@ -1,27 +1,15 @@
 <h1 class="attr-header"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/key','AI MCP Server');?></h1>
 
-<?php if (!$mcp_enabled_in_settings) : ?>
+<?php if (!$mcp_enabled_in_settings && !$ai_help_enabled_in_settings && $mcp_settings_status['mode'] === 'disabled' && $ai_help_settings_status['mode'] === 'disabled') : ?>
 <div class="alert alert-warning" ng-non-bindable>
-	<?php if (isset($mcp_settings_status) && $mcp_settings_status['mode'] !== 'disabled') : ?>
-		<strong><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/key','AI MCP access is restricted in settings/settings.ini.php.');?></strong>
-		<div class="small mt-1">
-			<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/key','Your current IP / user ID is not in the settings/settings.ini.php allowlist.');?>
-			<?php if (!empty($mcp_settings_status['current_ip'])) : ?>
-				<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/key','Your IP:');?> <code><?php echo htmlspecialchars($mcp_settings_status['current_ip'])?></code>
-			<?php endif; ?>
-			<?php if (!empty($mcp_settings_status['current_user_id'])) : ?>
-				· <?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/key','Your user ID:');?> <code><?php echo (int)$mcp_settings_status['current_user_id']?></code>
-			<?php endif; ?>
-		</div>
-	<?php else : ?>
-		<strong><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/key','AI MCP is disabled in settings/settings.ini.php.');?></strong>
-		<div class="small mt-1"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/key','Everything under aimcp is disabled by default. To enable it, add the following section under settings in settings/settings.ini.php:');?></div>
-		<pre class="bg-light border rounded p-2 mt-2 mb-0 small">'ai' =&gt; [
-    'mcp' =&gt; true, // true, or IP/CIDR list and/or user IDs e.g. [1, '127.0.0.1']
+	<strong><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/key','External MCP endpoint and AI Help are disabled in settings/settings.ini.php.');?></strong>
+	<div class="small mt-1"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/key','Everything under aimcp is disabled by default. Enable the parts you need by adding the following section under settings in settings/settings.ini.php:');?></div>
+	<pre class="bg-light border rounded p-2 mt-2 mb-0 small">'ai' =&gt; [
+    'mcp' =&gt; false, // External MCP endpoint. true, or IP/CIDR list and/or user IDs e.g. [1, '127.0.0.1']
+    'ai_help' =&gt; true, // Built-in AI Help. true, or IP/CIDR list and/or user IDs e.g. [1, '127.0.0.1']
     'run_select' =&gt; false, // DB tools in AI Help. true for all, or IP/CIDR and/or user IDs e.g. '127.0.0.1,192.168.1.0/24', [1, 2], or [1, '127.0.0.1']
     'run_select_mcp' =&gt; false, // true exposes the DB tools on the external MCP endpoint as well
 ]</pre>
-	<?php endif; ?>
 </div>
 <?php endif; ?>
 
@@ -34,9 +22,25 @@
 <?php endif; ?>
 
 <form action="" method="post" autocomplete="off" ng-non-bindable>
-<fieldset <?php if (!$mcp_enabled_in_settings) : ?>disabled="disabled"<?php endif; ?>>
+<fieldset <?php if (!$mcp_enabled_in_settings && !$ai_help_enabled_in_settings) : ?>disabled="disabled"<?php endif; ?>>
 
 	<h4 class="attr-header pt-1"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/key','External MCP Endpoint');?></h4>
+	<?php if (!$mcp_enabled_in_settings) : ?>
+	<div class="alert alert-warning small py-2">
+		<?php if ($mcp_settings_status['mode'] !== 'disabled') : ?>
+			<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/key',"External MCP endpoint access is restricted in settings/settings.ini.php ('mcp'). Your current IP / user ID is not allowed.");?>
+			<?php if (!empty($mcp_settings_status['current_ip'])) : ?>
+				<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/key','Your IP:');?> <code><?php echo htmlspecialchars($mcp_settings_status['current_ip'])?></code>
+			<?php endif; ?>
+			<?php if (!empty($mcp_settings_status['current_user_id'])) : ?>
+				· <?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/key','Your user ID:');?> <code><?php echo (int)$mcp_settings_status['current_user_id']?></code>
+			<?php endif; ?>
+		<?php else : ?>
+			<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/key',"External MCP endpoint is disabled. Set 'ai' => ['mcp' => true] (or allowed IPs / user IDs) in settings/settings.ini.php to enable it.");?>
+		<?php endif; ?>
+	</div>
+	<?php endif; ?>
+	<fieldset <?php if (!$mcp_enabled_in_settings) : ?>disabled="disabled"<?php endif; ?>>
 
 	<div class="form-group">
 		<label><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/key','MCP server name');?></label>
@@ -54,10 +58,27 @@
 		<input type="text" class="form-control" name="token" value="<?php echo htmlspecialchars($mcp_token)?>" autocomplete="off" />
 		<small class="text-muted"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/key','The external MCP endpoint is disabled until a token is set.');?></small>
 	</div>
+	</fieldset>
 
 	<hr />
 
 	<h4 class="attr-header pt-1"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/key','Built-in AI Help Assistant');?></h4>
+	<?php if (!$ai_help_enabled_in_settings) : ?>
+	<div class="alert alert-warning small py-2">
+		<?php if ($ai_help_settings_status['mode'] !== 'disabled') : ?>
+			<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/key',"AI Help access is restricted in settings/settings.ini.php ('ai_help'). Your current IP / user ID is not allowed.");?>
+			<?php if (!empty($ai_help_settings_status['current_ip'])) : ?>
+				<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/key','Your IP:');?> <code><?php echo htmlspecialchars($ai_help_settings_status['current_ip'])?></code>
+			<?php endif; ?>
+			<?php if (!empty($ai_help_settings_status['current_user_id'])) : ?>
+				· <?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/key','Your user ID:');?> <code><?php echo (int)$ai_help_settings_status['current_user_id']?></code>
+			<?php endif; ?>
+		<?php else : ?>
+			<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/key',"AI Help is disabled. Set 'ai' => ['ai_help' => true] (or allowed IPs / user IDs) in settings/settings.ini.php to enable it.");?>
+		<?php endif; ?>
+	</div>
+	<?php endif; ?>
+	<fieldset <?php if (!$ai_help_enabled_in_settings) : ?>disabled="disabled"<?php endif; ?>>
 	<p class="text-muted small"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/key','Runs the MCP tools in-process inside Live Helper Chat and uses OpenAI, OpenRouter, Claude AI, or a local OpenAI-compatible server to answer operator troubleshooting questions.');?></p>
 
 	<div class="form-group">
@@ -65,63 +86,6 @@
 			<input type="checkbox" name="ai_enabled" value="1" <?php if ($ai_enabled) : ?>checked="checked"<?php endif; ?> />
 			<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/key','Enable built-in AI Help assistant');?>
 		</label>
-	</div>
-
-	<div class="form-group">
-		<label>
-			<?php $dbSelectEditable = $run_select_settings_status['mode'] !== 'disabled' || !empty($run_select_mcp_enabled); ?>
-			<input type="checkbox" name="ai_allow_db_select" value="1" <?php if ($ai_allow_db_select && $dbSelectEditable) : ?>checked="checked"<?php endif; ?> <?php if (!$dbSelectEditable) : ?>disabled="disabled"<?php endif; ?> />
-			<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/key','Allow read-only database SELECT queries (run_select)');?>
-			<?php if ($run_select_settings_status['mode'] === 'disabled') : ?>
-				<span class="badge bg-secondary ms-1"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/key','Disabled in settings.ini.php');?></span>
-			<?php elseif ($run_select_settings_status['mode'] === 'ip') : ?>
-				<span class="badge <?php echo $run_select_settings_status['allowed'] ? 'bg-info text-dark' : 'bg-warning text-dark'; ?> ms-1"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/key','IP restricted in settings.ini.php');?></span>
-			<?php elseif ($run_select_settings_status['mode'] === 'user') : ?>
-				<span class="badge <?php echo $run_select_settings_status['allowed'] ? 'bg-info text-dark' : 'bg-warning text-dark'; ?> ms-1"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/key','User ID restricted in settings.ini.php');?></span>
-			<?php elseif ($run_select_settings_status['mode'] === 'ip_or_user') : ?>
-				<span class="badge <?php echo $run_select_settings_status['allowed'] ? 'bg-info text-dark' : 'bg-warning text-dark'; ?> ms-1"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/key','IP / User ID restricted in settings.ini.php');?></span>
-			<?php else : ?>
-				<span class="badge bg-success ms-1"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/key','Allowed in settings.ini.php');?></span>
-			<?php endif; ?>
-			<?php if (!empty($run_select_mcp_enabled)) : ?>
-				<span class="badge bg-warning text-dark ms-1" title="<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/key','ai.run_select_mcp is true in settings.ini.php');?>"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/key','Also exposed on MCP endpoint');?></span>
-			<?php endif; ?>
-		</label>
-		<div><small class="text-muted"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/key','Disabled by default. Allows ad-hoc read-only queries against non-secret LHC tables (secret/session/config tables are always blocked). Available in the built-in AI Help (operators also need the lhaimcp/run_select permission). Exposed on the external MCP endpoint only when \'run_select_mcp\' => true in settings.ini.php - then anyone holding the MCP token can use them.');?></small></div>
-		<?php if ($mcp_enabled_in_settings && $run_select_settings_status['mode'] === 'disabled' && empty($run_select_mcp_enabled)) : ?>
-			<div><small class="text-warning"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/key',"Requires 'ai' => ['run_select' => true] or allowed IPs/CIDRs and/or user IDs (e.g. '127.0.0.1,192.168.1.0/24', [1, 2], or [1, '127.0.0.1']) in settings/settings.ini.php.");?></small></div>
-		<?php elseif (in_array($run_select_settings_status['mode'], array('ip', 'user', 'ip_or_user'), true)) : ?>
-			<div>
-				<small class="text-muted">
-					<?php if (!empty($run_select_settings_status['ips'])) : ?>
-						<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/key','Allowed IPs:');?>
-						<code><?php echo htmlspecialchars(implode(', ', $run_select_settings_status['ips']))?></code>
-					<?php endif; ?>
-					<?php if (!empty($run_select_settings_status['ips']) && !empty($run_select_settings_status['user_ids'])) : ?>
-						·
-					<?php endif; ?>
-					<?php if (!empty($run_select_settings_status['user_ids'])) : ?>
-						<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/key','Allowed user IDs:');?>
-						<code><?php echo htmlspecialchars(implode(', ', $run_select_settings_status['user_ids']))?></code>
-					<?php endif; ?>
-					—
-					<?php if (!empty($run_select_settings_status['ips'])) : ?>
-						<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/key','Your IP:');?>
-						<code><?php echo htmlspecialchars($run_select_settings_status['current_ip'])?></code>
-					<?php endif; ?>
-					<?php if (!empty($run_select_settings_status['ips']) && !empty($run_select_settings_status['user_ids'])) : ?>
-						·
-					<?php endif; ?>
-					<?php if (!empty($run_select_settings_status['user_ids'])) : ?>
-						<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/key','Your user ID:');?>
-						<code><?php echo $run_select_settings_status['current_user_id'] !== null ? (int)$run_select_settings_status['current_user_id'] : '-'?></code>
-					<?php endif; ?>
-					(<?php echo $run_select_settings_status['allowed']
-						? erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/key','allowed')
-						: erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/key','not allowed');?>)
-				</small>
-			</div>
-		<?php endif; ?>
 	</div>
 
 	<div class="row">
@@ -189,12 +153,74 @@
 		<?php endif; ?>
 	</div>
 
+	</fieldset>
+
+	<hr />
+
+	<h4 class="attr-header pt-1"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/key','Read-only Database Tools');?></h4>
+	<div class="form-group">
+		<label>
+			<?php $dbSelectEditable = $run_select_settings_status['mode'] !== 'disabled' || !empty($run_select_mcp_enabled); ?>
+			<input type="checkbox" name="ai_allow_db_select" value="1" <?php if ($ai_allow_db_select && $dbSelectEditable) : ?>checked="checked"<?php endif; ?> <?php if (!$dbSelectEditable) : ?>disabled="disabled"<?php endif; ?> />
+			<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/key','Allow read-only database SELECT queries (run_select)');?>
+			<?php if ($run_select_settings_status['mode'] === 'disabled') : ?>
+				<span class="badge bg-secondary ms-1"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/key','Disabled in settings.ini.php');?></span>
+			<?php elseif ($run_select_settings_status['mode'] === 'ip') : ?>
+				<span class="badge <?php echo $run_select_settings_status['allowed'] ? 'bg-info text-dark' : 'bg-warning text-dark'; ?> ms-1"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/key','IP restricted in settings.ini.php');?></span>
+			<?php elseif ($run_select_settings_status['mode'] === 'user') : ?>
+				<span class="badge <?php echo $run_select_settings_status['allowed'] ? 'bg-info text-dark' : 'bg-warning text-dark'; ?> ms-1"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/key','User ID restricted in settings.ini.php');?></span>
+			<?php elseif ($run_select_settings_status['mode'] === 'ip_or_user') : ?>
+				<span class="badge <?php echo $run_select_settings_status['allowed'] ? 'bg-info text-dark' : 'bg-warning text-dark'; ?> ms-1"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/key','IP / User ID restricted in settings.ini.php');?></span>
+			<?php else : ?>
+				<span class="badge bg-success ms-1"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/key','Allowed in settings.ini.php');?></span>
+			<?php endif; ?>
+			<?php if (!empty($run_select_mcp_enabled)) : ?>
+				<span class="badge bg-warning text-dark ms-1" title="<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/key','ai.run_select_mcp is true in settings.ini.php');?>"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/key','Also exposed on MCP endpoint');?></span>
+			<?php endif; ?>
+		</label>
+		<div><small class="text-muted"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/key','Disabled by default. Allows ad-hoc read-only queries against non-secret LHC tables (secret/session/config tables are always blocked). Available in the built-in AI Help (operators also need the lhaimcp/run_select permission). Exposed on the external MCP endpoint only when \'run_select_mcp\' => true in settings.ini.php - then anyone holding the MCP token can use them.');?></small></div>
+		<?php if ($ai_help_enabled_in_settings && $run_select_settings_status['mode'] === 'disabled' && empty($run_select_mcp_enabled)) : ?>
+			<div><small class="text-warning"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/key',"Requires 'ai' => ['run_select' => true] or allowed IPs/CIDRs and/or user IDs (e.g. '127.0.0.1,192.168.1.0/24', [1, 2], or [1, '127.0.0.1']) in settings/settings.ini.php.");?></small></div>
+		<?php elseif (in_array($run_select_settings_status['mode'], array('ip', 'user', 'ip_or_user'), true)) : ?>
+			<div>
+				<small class="text-muted">
+					<?php if (!empty($run_select_settings_status['ips'])) : ?>
+						<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/key','Allowed IPs:');?>
+						<code><?php echo htmlspecialchars(implode(', ', $run_select_settings_status['ips']))?></code>
+					<?php endif; ?>
+					<?php if (!empty($run_select_settings_status['ips']) && !empty($run_select_settings_status['user_ids'])) : ?>
+						·
+					<?php endif; ?>
+					<?php if (!empty($run_select_settings_status['user_ids'])) : ?>
+						<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/key','Allowed user IDs:');?>
+						<code><?php echo htmlspecialchars(implode(', ', $run_select_settings_status['user_ids']))?></code>
+					<?php endif; ?>
+					—
+					<?php if (!empty($run_select_settings_status['ips'])) : ?>
+						<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/key','Your IP:');?>
+						<code><?php echo htmlspecialchars($run_select_settings_status['current_ip'])?></code>
+					<?php endif; ?>
+					<?php if (!empty($run_select_settings_status['ips']) && !empty($run_select_settings_status['user_ids'])) : ?>
+						·
+					<?php endif; ?>
+					<?php if (!empty($run_select_settings_status['user_ids'])) : ?>
+						<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/key','Your user ID:');?>
+						<code><?php echo $run_select_settings_status['current_user_id'] !== null ? (int)$run_select_settings_status['current_user_id'] : '-'?></code>
+					<?php endif; ?>
+					(<?php echo $run_select_settings_status['allowed']
+						? erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/key','allowed')
+						: erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/key','not allowed');?>)
+				</small>
+			</div>
+		<?php endif; ?>
+	</div>
+
 	<?php include(erLhcoreClassDesign::designtpl('lhkernel/csfr_token.tpl.php'));?>
 
 	<div class="btn-group">
 		<input type="submit" class="btn btn-secondary" name="StoreOptions" value="<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('system/buttons','Save'); ?>" />
-		<input type="submit" class="btn btn-secondary" name="GenerateToken" value="<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/key','Generate new token'); ?>" />
-		<button type="button" class="btn btn-outline-secondary" id="aimcp-test-ai-btn"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/key','Test AI connection'); ?></button>
+		<input type="submit" class="btn btn-secondary" name="GenerateToken" <?php if (!$mcp_enabled_in_settings) : ?>disabled="disabled"<?php endif; ?> value="<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/key','Generate new token'); ?>" />
+		<button type="button" class="btn btn-outline-secondary" id="aimcp-test-ai-btn" <?php if (!$ai_help_enabled_in_settings) : ?>disabled="disabled"<?php endif; ?>><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/key','Test AI connection'); ?></button>
 		<?php if ($can_use_ai_help) : ?>
 			<a class="btn btn-outline-primary" href="<?php echo erLhcoreClassDesign::baseurl('aimcp/help')?>"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/key','Open AI Help'); ?></a>
 		<?php endif; ?>

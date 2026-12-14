@@ -22,14 +22,14 @@
 	<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/help','AI Help is currently in beta. Always verify critical permission findings against the tool calls executed.');?>
 </div>
 
-<?php if (!$mcp_enabled_in_settings) : ?>
+<?php if (!$ai_help_enabled_in_settings) : ?>
 <div class="alert alert-warning" ng-non-bindable>
-	<?php if (isset($mcp_settings_status) && $mcp_settings_status['mode'] !== 'disabled') : ?>
-		<strong><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/help','AI MCP access is restricted in settings/settings.ini.php.');?></strong>
+	<?php if (isset($ai_help_settings_status) && $ai_help_settings_status['mode'] !== 'disabled') : ?>
+		<strong><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/help','AI Help access is restricted in settings/settings.ini.php.');?></strong>
 		<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/help','Your current IP / user ID is not allowed to use AI Help.');?>
 	<?php else : ?>
-		<strong><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/help','AI MCP is disabled in settings/settings.ini.php.');?></strong>
-		<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/help',"Set 'ai' => ['mcp' => true] (or allowed IPs / user IDs) in settings/settings.ini.php to enable AI Help.");?>
+		<strong><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/help','AI Help is disabled in settings/settings.ini.php.');?></strong>
+		<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/help',"Set 'ai' => ['ai_help' => true] (or allowed IPs / user IDs) in settings/settings.ini.php to enable AI Help.");?>
 	<?php endif; ?>
 </div>
 <?php elseif (!$ai_configured) : ?>

@@ -176,10 +176,10 @@ final class McpLocalAndSelectTest extends TestCase
 
     public function test_run_select_mcp_setting_gates_db_tools_on_mcp_endpoint_only(): void
     {
-        // Strict boolean `true` only, and `ai.mcp` must allow the request too.
+        // Strict boolean `true` only, and `ai.mcp` must allow the request too (`ai.ai_help` is irrelevant).
         foreach (array(array('mcp' => true), array('mcp' => true, 'run_select_mcp' => false), array('mcp' => true, 'run_select_mcp' => 1),
                      array('mcp' => true, 'run_select_mcp' => '1'), array('mcp' => true, 'run_select_mcp' => '127.0.0.1'),
-                     array('mcp' => false, 'run_select_mcp' => true)) as $settings) {
+                     array('mcp' => false, 'run_select_mcp' => true), array('mcp' => false, 'ai_help' => true, 'run_select_mcp' => true)) as $settings) {
             ServerFactory::setAiSettingsOverride($settings);
             $this->assertFalse(ServerFactory::isRunSelectMcpEnabled('127.0.0.1', null), json_encode($settings));
             $this->assertFalse(ServerFactory::isDbToolsExposedOnMcp(), json_encode($settings));
@@ -190,9 +190,9 @@ final class McpLocalAndSelectTest extends TestCase
 
         // AI Help context: governed by `ai.run_select`, `run_select_mcp` alone does not enable it.
         ServerFactory::setMcpEndpointContext(false);
-        ServerFactory::setAiSettingsOverride(array('mcp' => true, 'run_select' => false, 'run_select_mcp' => true));
+        ServerFactory::setAiSettingsOverride(array('mcp' => true, 'ai_help' => true, 'run_select' => false, 'run_select_mcp' => true));
         $this->assertFalse(DatabaseTools::isAllowedBySettings());
-        ServerFactory::setAiSettingsOverride(array('mcp' => true, 'run_select' => true, 'run_select_mcp' => false));
+        ServerFactory::setAiSettingsOverride(array('mcp' => false, 'ai_help' => true, 'run_select' => true, 'run_select_mcp' => false));
         $this->assertTrue(DatabaseTools::isAllowedBySettings());
 
         // MCP endpoint context: governed by `ai.run_select_mcp`, `run_select` alone does not enable it.
@@ -292,41 +292,57 @@ final class McpLocalAndSelectTest extends TestCase
         $this->assertFalse(ServerFactory::isRunSelectAllowedInSettings('127.0.0.1', 1));
         $this->assertSame('disabled', ServerFactory::getRunSelectSettingsStatus('127.0.0.1', 1)['mode']);
 
-        // mcp => false blocks run_select even when run_select => true
-        ServerFactory::setAiSettingsOverride(array('mcp' => false, 'run_select' => true));
-        $this->assertFalse(ServerFactory::isMcpEnabledInSettings('127.0.0.1', 1));
+        // ai_help => false blocks run_select even when run_select => true (mcp does not matter)
+        ServerFactory::setAiSettingsOverride(array('mcp' => true, 'ai_help' => false, 'run_select' => true));
+        $this->assertTrue(ServerFactory::isMcpEnabledInSettings('127.0.0.1', 1));
+        $this->assertFalse(ServerFactory::isAiHelpEnabledInSettings('127.0.0.1', 1));
         $this->assertFalse(ServerFactory::isRunSelectAllowedInSettings('127.0.0.1', 1));
 
-        // mcp restricted by user ID or IP
-        ServerFactory::setAiSettingsOverride(array('mcp' => array(1, '127.0.0.1'), 'run_select' => true));
+        // AI Help is enabled independently of the external MCP endpoint
+        ServerFactory::setAiSettingsOverride(array('mcp' => false, 'ai_help' => true, 'run_select' => true));
+        $this->assertFalse(ServerFactory::isMcpEnabledInSettings('127.0.0.1', 1));
+        $this->assertTrue(ServerFactory::isAiHelpEnabledInSettings('127.0.0.1', 1));
+        $this->assertTrue(ServerFactory::isRunSelectAllowedInSettings('127.0.0.1', 1));
+
+        // ai_help restricted by user ID or IP
+        ServerFactory::setAiSettingsOverride(array('mcp' => false, 'ai_help' => array(1, '127.0.0.1'), 'run_select' => true));
+        $this->assertTrue(ServerFactory::isAiHelpEnabledInSettings('8.8.8.8', 1));
+        $this->assertTrue(ServerFactory::isAiHelpEnabledInSettings('127.0.0.1', null));
+        $this->assertFalse(ServerFactory::isAiHelpEnabledInSettings('8.8.8.8', 2));
+        $this->assertFalse(ServerFactory::isAiHelpEnabledInSettings('8.8.8.8', null));
+        $this->assertTrue(ServerFactory::isRunSelectAllowedInSettings('8.8.8.8', 1));
+        $this->assertFalse(ServerFactory::isRunSelectAllowedInSettings('8.8.8.8', 2));
+        $this->assertSame('ip_or_user', ServerFactory::getAiHelpSettingsStatus('8.8.8.8', 1)['mode']);
+
+        // mcp restricted by user ID or IP, independently of ai_help
+        ServerFactory::setAiSettingsOverride(array('mcp' => array(1, '127.0.0.1')));
         $this->assertTrue(ServerFactory::isMcpEnabledInSettings('8.8.8.8', 1));
         $this->assertTrue(ServerFactory::isMcpEnabledInSettings('127.0.0.1', null));
         $this->assertFalse(ServerFactory::isMcpEnabledInSettings('8.8.8.8', 2));
         $this->assertFalse(ServerFactory::isMcpEnabledInSettings('8.8.8.8', null));
-        $this->assertTrue(ServerFactory::isRunSelectAllowedInSettings('8.8.8.8', 1));
-        $this->assertFalse(ServerFactory::isRunSelectAllowedInSettings('8.8.8.8', 2));
         $this->assertSame('ip_or_user', ServerFactory::getMcpSettingsStatus('8.8.8.8', 1)['mode']);
+        $this->assertFalse(ServerFactory::isAiHelpEnabledInSettings('127.0.0.1', 1));
 
-        // mcp => true, run_select => false
-        ServerFactory::setAiSettingsOverride(array('mcp' => true, 'run_select' => false));
-        $this->assertTrue(ServerFactory::isMcpEnabledInSettings('127.0.0.1', 1));
+        // ai_help => true, run_select => false
+        ServerFactory::setAiSettingsOverride(array('ai_help' => true, 'run_select' => false));
+        $this->assertTrue(ServerFactory::isAiHelpEnabledInSettings('127.0.0.1', 1));
         $this->assertFalse(ServerFactory::isRunSelectAllowedInSettings('127.0.0.1', 1));
         $this->assertSame('disabled', ServerFactory::getRunSelectSettingsStatus('127.0.0.1', 1)['mode']);
 
-        // mcp => true, run_select => true (all IPs & users allowed)
-        ServerFactory::setAiSettingsOverride(array('mcp' => true, 'run_select' => true));
+        // ai_help => true, run_select => true (all IPs & users allowed)
+        ServerFactory::setAiSettingsOverride(array('ai_help' => true, 'run_select' => true));
         $this->assertTrue(ServerFactory::isRunSelectAllowedInSettings('203.0.113.5', null));
         $allStatus = ServerFactory::getRunSelectSettingsStatus('203.0.113.5', null);
         $this->assertSame('all', $allStatus['mode']);
         $this->assertTrue($allStatus['allowed']);
 
         // Single IP string
-        ServerFactory::setAiSettingsOverride(array('mcp' => true, 'run_select' => '127.0.0.1'));
+        ServerFactory::setAiSettingsOverride(array('ai_help' => true, 'run_select' => '127.0.0.1'));
         $this->assertTrue(ServerFactory::isRunSelectAllowedInSettings('127.0.0.1', null));
         $this->assertFalse(ServerFactory::isRunSelectAllowedInSettings('10.0.0.5', 1));
 
         // Single user ID (int) and comma-separated user IDs
-        ServerFactory::setAiSettingsOverride(array('mcp' => true, 'run_select' => 5));
+        ServerFactory::setAiSettingsOverride(array('ai_help' => true, 'run_select' => 5));
         $this->assertTrue(ServerFactory::isRunSelectAllowedInSettings('8.8.8.8', 5));
         $this->assertFalse(ServerFactory::isRunSelectAllowedInSettings('127.0.0.1', 1));
         $this->assertFalse(ServerFactory::isRunSelectAllowedInSettings('127.0.0.1', null));
@@ -336,7 +352,7 @@ final class McpLocalAndSelectTest extends TestCase
         $this->assertTrue($userStatus['allowed']);
 
         // Mixed comma-separated string (user IDs + IPs + user: prefix)
-        ServerFactory::setAiSettingsOverride(array('mcp' => true, 'run_select' => '1, user:7, 192.168.1.0/24'));
+        ServerFactory::setAiSettingsOverride(array('ai_help' => true, 'run_select' => '1, user:7, 192.168.1.0/24'));
         $this->assertTrue(ServerFactory::isRunSelectAllowedInSettings('8.8.8.8', 1));
         $this->assertTrue(ServerFactory::isRunSelectAllowedInSettings('8.8.8.8', 7));
         $this->assertTrue(ServerFactory::isRunSelectAllowedInSettings('192.168.1.42', null));
@@ -349,7 +365,7 @@ final class McpLocalAndSelectTest extends TestCase
 
         // Grouped associative array: ['ips' => ..., 'user_ids' => ...]
         ServerFactory::setAiSettingsOverride(array(
-            'mcp' => true,
+            'ai_help' => true,
             'run_select' => array(
                 'ips' => array('10.0.0.10-10.0.0.20', '172.16.5.*'),
                 'user_ids' => array(3, '9'),
@@ -363,7 +379,7 @@ final class McpLocalAndSelectTest extends TestCase
 
         // Array of IPv6 addresses / CIDRs
         ServerFactory::setAiSettingsOverride(array(
-            'mcp' => true,
+            'ai_help' => true,
             'run_select' => array('::1', '2001:db8::/32'),
         ));
         $this->assertTrue(ServerFactory::isRunSelectAllowedInSettings('::1', null));
@@ -373,13 +389,13 @@ final class McpLocalAndSelectTest extends TestCase
 
         // Non-IP / non-positive-int junk values are rejected (never treated as truthy)
         foreach (array('yes', 'true', 'false', '', '0', 0, -1, '-5') as $junk) {
-            ServerFactory::setAiSettingsOverride(array('mcp' => true, 'run_select' => $junk));
+            ServerFactory::setAiSettingsOverride(array('ai_help' => true, 'run_select' => $junk));
             $this->assertFalse(ServerFactory::isRunSelectAllowedInSettings('127.0.0.1', 1));
             $this->assertSame('disabled', ServerFactory::getRunSelectSettingsStatus('127.0.0.1', 1)['mode']);
         }
 
         // DatabaseTools::runSelect blocks when settings.ini.php does not allow current IP/user
-        ServerFactory::setAiSettingsOverride(array('mcp' => true, 'run_select' => '203.0.113.10'));
+        ServerFactory::setAiSettingsOverride(array('ai_help' => true, 'run_select' => '203.0.113.10'));
         $dbTools = new DatabaseTools();
         $this->expectException(ToolCallException::class);
         $this->expectExceptionMessage('settings/settings.ini.php');

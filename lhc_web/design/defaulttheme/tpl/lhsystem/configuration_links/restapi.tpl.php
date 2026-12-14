@@ -6,7 +6,7 @@
     <?php if ($currentUser->hasAccessTo('lhaimcp','use')) : ?>
     <li class="search-only-item" style="display: none;"><a href="<?php echo erLhcoreClassDesign::baseurl('aimcp/key')?>"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhrestapi/index','MCP Setup');?></a></li>
     <?php endif; ?>
-    <?php if (\LiveHelperChat\Mcp\ServerFactory::isMcpEnabledInSettings() && $currentUser->hasAccessTo('lhaimcp','use_ai_help')) : ?>
+    <?php if (\LiveHelperChat\Mcp\ServerFactory::isAiHelpEnabledInSettings() && $currentUser->hasAccessTo('lhaimcp','use_ai_help')) : ?>
     <li class="search-only-item" style="display: none;"><a href="<?php echo erLhcoreClassDesign::baseurl('aimcp/help')?>"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhrestapi/index','AI Help');?></a></li>
     <?php endif; ?>
 <?php endif; ?>
