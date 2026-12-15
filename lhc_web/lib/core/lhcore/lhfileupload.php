@@ -260,6 +260,53 @@ class erLhcoreClassFileUpload extends UploadHandler
         return false;
     }
 
+    /**
+     * Sanitizes user supplied file name (upload, webhook, mail attachment etc.)
+     * Removes HTML tags, markup/quote characters, path separators and control characters.
+     */
+    public static function sanitizeUploadName($name, $maxLength = 250)
+    {
+        $name = (string)$name;
+
+        // Decode HTML entities so encoded payloads (&lt; &#47; etc.) are cleaned as well
+        $name = html_entity_decode($name, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+
+        // Drop invalid UTF-8 sequences
+        if (function_exists('mb_convert_encoding')) {
+            $name = mb_convert_encoding($name, 'UTF-8', 'UTF-8');
+        }
+
+        // Remove HTML tags
+        $name = strip_tags($name);
+
+        // Remove control characters and characters dangerous in HTML/JS/filesystem/header context
+        $name = preg_replace('/[\x00-\x1F\x7F<>"\'`\\\\\/:*?|{}]/u', '', $name);
+
+        if ($name === null) {
+            $name = '';
+        }
+
+        // Collapse whitespace
+        $name = trim(preg_replace('/\s+/u', ' ', $name));
+
+        // Collapse repeated dots
+        $name = preg_replace('/\.{2,}/', '.', $name);
+
+        // No trailing dots or spaces
+        $name = rtrim($name, '. ');
+
+        if (mb_strlen($name) > $maxLength) {
+            $name = trim(mb_substr($name, -$maxLength));
+        }
+
+        // Empty name or hidden file (leading dot) gets a generic prefix
+        if ($name === '' || strpos($name, '.') === 0) {
+            $name = 'file' . $name;
+        }
+
+        return $name;
+    }
+
     public static function removeRecursiveIfEmpty($basePath, $removePath)
     {
         $removePath = trim($removePath, '/');
