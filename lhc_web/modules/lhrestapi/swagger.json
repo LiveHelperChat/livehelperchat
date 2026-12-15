@@ -2811,13 +2811,13 @@
         ]
       }
     },
-    "/restapipublic/isonlinedepartment/{department_id}": {
+    "/restapi/isonlinedepartment/{department_id}": {
       "get": {
         "tags": [
           "online"
         ],
         "summary": "Check is department online",
-        "description": "Returns status for particular department",
+        "description": "Returns status for particular department. Requires `lhdepartment`, `see_all` permission or operator to be a member of the department.",
         "produces": [
           "application/json"
         ],
@@ -2870,16 +2870,21 @@
             "schema": {
             }
           }
-        }
+        },
+        "security": [
+          {
+            "login": []
+          }
+        ]
       }
     },
-    "/restapipublic/isonlineuser/{user_id}": {
+    "/restapi/isonlineuser/{user_id}": {
       "get": {
         "tags": [
           "online"
         ],
         "summary": "Check is user online",
-        "description": "Returns status for particular user",
+        "description": "Returns status for particular user. Requires `lhuser`, `userlistonlineall` permission or `lhuser`, `userlistonline` and operator to share a department.",
         "produces": [
           "application/json"
         ],
@@ -2904,7 +2909,12 @@
             "schema": {
             }
           }
-        }
+        },
+        "security": [
+          {
+            "login": []
+          }
+        ]
       }
     },
     "/restapipublic/isonlinechat/{chat_id}": {

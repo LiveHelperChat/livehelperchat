@@ -10,20 +10,12 @@ $ViewList['onlineimage'] = array(
     'multiple_arguments' => array('department')
 );
 
-$ViewList['isonlineuser'] = array(
-    'params' => array('user_id')
-);
-
 $ViewList['isonlinechat'] = array(
     'params' => array('chat_id')
 );
 
 $ViewList['isonline'] = array(
     'params' => array()
-);
-
-$ViewList['isonlinedepartment'] = array(
-    'params' => array('department_id')
 );
 
 $ViewList['lang'] = array(

@@ -13,6 +13,9 @@ if ( isset($_POST['StoreAutologinSettings']) ) {
         'enabled' => new ezcInputFormDefinitionElement(
             ezcInputFormDefinitionElement::OPTIONAL, 'boolean'
         ),
+        'clear_secret_hash' => new ezcInputFormDefinitionElement(
+            ezcInputFormDefinitionElement::OPTIONAL, 'boolean'
+        ),
         'URL' => new ezcInputFormDefinitionElement(
             ezcInputFormDefinitionElement::OPTIONAL, 'string',
             null,
@@ -51,38 +54,65 @@ if ( isset($_POST['StoreAutologinSettings']) ) {
     $Errors = array();
     
     try {    
-        if ( $form->hasValidData( 'secret_hash' ) && erLhcoreClassUserUtils::isAutologinSecretValid($form->secret_hash, true) ) {
-            $data['secret_hash'] = $form->secret_hash;
-        } else {
-            throw new Exception(erTranslationClassLhTranslation::getInstance()->getTranslation('user/autologinconfig','Please enter secret hash. It has to be at least') . ' ' . erLhcoreClassUserUtils::AUTOLOGIN_SECRET_MIN_LENGTH . ' ' . erTranslationClassLhTranslation::getInstance()->getTranslation('user/autologinconfig','characters long and can not be a default value.'));
-        }
-        
-        if ( $form->hasValidData( 'enabled' ) && $form->enabled == true ) {
-            $data['enabled'] = 1;
-        } else {
-            $data['enabled'] = 0;
+        $newData = $data;
+        $translation = erTranslationClassLhTranslation::getInstance();
+
+        // Secrets are not rendered back to the form.
+        // Empty field keeps the stored secret, new value replaces it, clear checkbox removes it.
+        if ($form->hasValidData( 'clear_secret_hash' ) && $form->clear_secret_hash == true) {
+            $newData['secret_hash'] = '';
+        } elseif ($form->hasValidData( 'secret_hash' ) && is_string($form->secret_hash) && $form->secret_hash !== '') {
+            if (!erLhcoreClassUserUtils::isAutologinSecretValid($form->secret_hash, true)) {
+                throw new Exception($translation->getTranslation('user/autologinconfig','Please enter secret hash. It has to be at least') . ' ' . erLhcoreClassUserUtils::AUTOLOGIN_SECRET_MIN_LENGTH . ' ' . $translation->getTranslation('user/autologinconfig','characters long and can not be a default value.'));
+            }
+            $newData['secret_hash'] = $form->secret_hash;
         }
 
-        $data['autologin_options'] = array();
+        if ( $form->hasValidData( 'enabled' ) && $form->enabled == true ) {
+            $newData['enabled'] = 1;
+        } else {
+            $newData['enabled'] = 0;
+        }
+
+        // Kept secret was validated when it was saved, so runtime rules apply to it
+        if ($newData['enabled'] == 1 && !erLhcoreClassUserUtils::isAutologinSecretValid($newData['secret_hash'] ?? null)) {
+            throw new Exception($translation->getTranslation('user/autologinconfig','Please enter secret hash. It has to be at least') . ' ' . erLhcoreClassUserUtils::AUTOLOGIN_SECRET_MIN_LENGTH . ' ' . $translation->getTranslation('user/autologinconfig','characters long and can not be a default value.'));
+        }
+
+        $previousOptions = isset($newData['autologin_options']) && is_array($newData['autologin_options']) ? $newData['autologin_options'] : array();
+
+        $newData['autologin_options'] = array();
         if ( $form->hasValidData( 'UserID' ) && !empty($form->UserID)) {
             foreach ($form->UserID as $key => $userId) {
-                if (!isset($form->SecretHash[$key]) || !erLhcoreClassUserUtils::isAutologinSecretValid($form->SecretHash[$key], true)) {
-                    throw new Exception(erTranslationClassLhTranslation::getInstance()->getTranslation('user/autologinconfig','User based secret hash has to be at least') . ' ' . erLhcoreClassUserUtils::AUTOLOGIN_SECRET_MIN_LENGTH . ' ' . erTranslationClassLhTranslation::getInstance()->getTranslation('user/autologinconfig','characters long and can not be a default value.'));
+
+                // Empty row
+                if (empty($userId)) {
+                    continue;
                 }
-                $data['autologin_options'][] = array(
-                    'user_id' => $userId,
-                    'url' => $form->URL[$key],
-                    'ip' => $form->IP[$key],
-                    'secret_hash' => $form->SecretHash[$key],
-                    'site_access' => $form->siteAccess[$key]
+
+                $secretHash = isset($form->SecretHash[$key]) && is_string($form->SecretHash[$key]) ? $form->SecretHash[$key] : '';
+
+                if ($secretHash === '' && isset($previousOptions[$key]) && (int)$previousOptions[$key]['user_id'] === (int)$userId && erLhcoreClassUserUtils::isAutologinSecretValid($previousOptions[$key]['secret_hash'] ?? null)) {
+                    // Keep stored secret for the same row and user
+                    $secretHash = $previousOptions[$key]['secret_hash'];
+                } elseif (!erLhcoreClassUserUtils::isAutologinSecretValid($secretHash, true)) {
+                    throw new Exception($translation->getTranslation('user/autologinconfig','User based secret hash has to be at least') . ' ' . erLhcoreClassUserUtils::AUTOLOGIN_SECRET_MIN_LENGTH . ' ' . $translation->getTranslation('user/autologinconfig','characters long and can not be a default value.'));
+                }
+
+                $newData['autologin_options'][] = array(
+                    'user_id' => (int)$userId,
+                    'url' => isset($form->URL[$key]) ? $form->URL[$key] : '',
+                    'ip' => isset($form->IP[$key]) ? $form->IP[$key] : '',
+                    'secret_hash' => $secretHash,
+                    'site_access' => isset($form->siteAccess[$key]) ? $form->siteAccess[$key] : ''
                 );
             }
-        } else {
-            $data['autologin_options'] = [];
         }
-                   
-        $autologinData->value = serialize($data);
+
+        $autologinData->value = serialize($newData);
         $autologinData->saveThis();
+
+        $data = $newData;
         
         $CacheManager = erConfigClassLhCacheConfig::getInstance();
         $CacheManager->expireCache();

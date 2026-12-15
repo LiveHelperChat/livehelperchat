@@ -27,9 +27,16 @@
 				</div>
 				
 				<div class="form-group">
-					<label><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('users/autologin','Secret hash used for authentification token generation, min 10 characters');?></label> 
-					<input type="text" class="form-control" name="secret_hash" value="<?php (isset($autologin_data['secret_hash']) && $autologin_data['secret_hash'] != '') ? print htmlspecialchars($autologin_data['secret_hash']) : print '' ?>" />
+					<label><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('users/autologin','Secret hash used for authentification token generation, min characters');?>: <?php echo erLhcoreClassUserUtils::AUTOLOGIN_SECRET_MIN_LENGTH?></label> 
+					<?php $secretHashIsSet = isset($autologin_data['secret_hash']) && $autologin_data['secret_hash'] != ''; ?>
+					<input type="text" class="form-control" name="secret_hash" autocomplete="off" value="" placeholder="<?php if ($secretHashIsSet) : ?><?php echo htmlspecialchars(erTranslationClassLhTranslation::getInstance()->getTranslation('users/autologin','Secret hash is set. Leave empty to keep current one.'))?><?php else : ?><?php echo htmlspecialchars(erTranslationClassLhTranslation::getInstance()->getTranslation('users/autologin','Secret hash is not set'))?><?php endif; ?>" />
 				</div>
+
+				<?php if ($secretHashIsSet) : ?>
+				<div class="form-group">
+					<label><input type="checkbox" name="clear_secret_hash" value="on" /> <?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('users/autologin','Clear secret hash');?></label>
+				</div>
+				<?php endif; ?>
 				
 				<?php include(erLhcoreClassDesign::designtpl('lhkernel/csfr_token.tpl.php'));?>
 				 
@@ -40,7 +47,8 @@
             <div role="tabpanel" class="tab-pane" id="autologincustom">
                 <script>
                     function updateURL(index) {
-                       $('#copy-url-'+index).val( $('#copy-url-'+index).attr('data-original-url') + $('#site-access-'+index).val() + '/user/autologinuser' + '/'+$('#secret-hash-'+index).val());
+                       var secretHash = $('#secret-hash-'+index).val();
+                       $('#copy-url-'+index).val( $('#copy-url-'+index).attr('data-original-url') + $('#site-access-'+index).val() + '/user/autologinuser' + '/' + (secretHash != '' ? secretHash : '{secret_hash}'));
                     }
                     function copyURL(inst) {
                         $('#copy-url-'+inst.attr('data-index')).select();
@@ -93,7 +101,7 @@
                     <div class="col-3">
                         <div class="form-group">
                             <label><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('users/autologin','Secret hash')?>*</label>
-                            <input type="text" onkeyup="updateURL(<?php echo $i?>)" name="SecretHash[<?php echo $i?>]" id="secret-hash-<?php echo $i?>" class="form-control" value="<?php echo isset($autologin_data['autologin_options'][$i]) ? htmlspecialchars($autologin_data['autologin_options'][$i]['secret_hash']) : null?>" />
+                            <input type="text" autocomplete="off" onkeyup="updateURL(<?php echo $i?>)" name="SecretHash[<?php echo $i?>]" id="secret-hash-<?php echo $i?>" class="form-control" value="" <?php if (isset($autologin_data['autologin_options'][$i]['secret_hash']) && $autologin_data['autologin_options'][$i]['secret_hash'] != '') : ?>placeholder="<?php echo htmlspecialchars(erTranslationClassLhTranslation::getInstance()->getTranslation('users/autologin','Set. Leave empty to keep current one.'))?>"<?php endif; ?> />
                         </div>
                     </div>
                     <div class="col-4">
