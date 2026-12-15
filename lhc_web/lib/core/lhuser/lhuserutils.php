@@ -158,6 +158,102 @@ class erLhcoreClassUserUtils
         return $user;
     }
 
+    const AUTOLOGIN_SECRET_MIN_LENGTH = 32;
+    const AUTOLOGIN_SECRET_MIN_LENGTH_RUNTIME = 10;
+
+    /**
+     * Autologin secret can be used. Install default and short secrets are refused.
+     *
+     * @param mixed $secret
+     * @param bool $forSave stricter length requirement when secret is being saved
+     * @return bool
+     */
+    public static function isAutologinSecretValid($secret, $forSave = false)
+    {
+        if (!is_string($secret) || $secret === '' || in_array(strtolower($secret), array('please_change_me', 'secret', 'changeme', 'change_me'), true)) {
+            return false;
+        }
+
+        return strlen($secret) >= ($forSave === true ? self::AUTOLOGIN_SECRET_MIN_LENGTH : self::AUTOLOGIN_SECRET_MIN_LENGTH_RUNTIME);
+    }
+
+    /**
+     * Username/password authentication for non interactive endpoints (XML API, REST API login).
+     * Applies the same rules as user/login: IP restrictions, password login restrictions,
+     * failed attempt logging and account disabling after too many failed attempts.
+     * Extensions (e.g. 2FA) can refuse it by listening to `user.non_interactive_login`.
+     *
+     * @param mixed $username
+     * @param mixed $password
+     * @param string $source used in login log messages
+     * @return bool
+     */
+    public static function authenticateNonInteractive($username, $password, $source)
+    {
+        $username = is_string($username) ? trim($username) : '';
+        $password = is_string($password) ? $password : '';
+
+        if ($username === '' || $password === '') {
+            return false;
+        }
+
+        $user = erLhcoreClassModelUser::findOne(array(
+            'filterlor' => array(
+                'username' => array($username),
+                'email' => array($username)
+            )
+        ));
+
+        if ($user instanceof erLhcoreClassModelUser) {
+
+            $refuseReason = '';
+
+            if (self::isLoginIpAllowed($user) == false) {
+                $refuseReason = 'IP restrictions';
+            } elseif (self::isPasswordLoginAllowed($user) == false) {
+                $refuseReason = 'Password login not allowed';
+            } else {
+                $allowed = true;
+                erLhcoreClassChatEventDispatcher::getInstance()->dispatch('user.non_interactive_login', array('user' => $user, 'source' => $source, 'allowed' => & $allowed));
+                if ($allowed !== true) {
+                    $refuseReason = 'Refused by extension';
+                }
+            }
+
+            if ($refuseReason !== '') {
+                erLhcoreClassModelUserLogin::logUserAction(array(
+                    'type' => erLhcoreClassModelUserLogin::TYPE_LOGIN_ATTEMPT,
+                    'user_id' => $user->id,
+                    'msg' => erTranslationClassLhTranslation::getInstance()->getTranslation('user/login','Failed login.') . ' ' . $source . '. ' . $refuseReason
+                ));
+                return false;
+            }
+
+        } else {
+            // Global IP restrictions apply even if user does not exist
+            $passwordData = (array)erLhcoreClassModelChatConfig::fetch('password_data')->data;
+            if (isset($passwordData['allow_login_from_ip']) && $passwordData['allow_login_from_ip'] != '' && !erLhcoreClassIPDetect::isIgnored(erLhcoreClassIPDetect::getIP(), explode(',', $passwordData['allow_login_from_ip']))) {
+                return false;
+            }
+        }
+
+        if (erLhcoreClassUser::instance()->authenticate($username, $password)) {
+            return true;
+        }
+
+        if ($user instanceof erLhcoreClassModelUser) {
+            erLhcoreClassModelUserLogin::logUserAction(array(
+                'type' => erLhcoreClassModelUserLogin::TYPE_LOGIN_ATTEMPT,
+                'user_id' => $user->id,
+                'msg' => erTranslationClassLhTranslation::getInstance()->getTranslation('user/login','Failed login.') . ' ' . $source
+            ));
+
+            erLhcoreClassModelUserLogin::disableIfRequired($user);
+        }
+
+        return false;
+    }
+
     public static function updateStats($userlist)
     {
         $remap = array();

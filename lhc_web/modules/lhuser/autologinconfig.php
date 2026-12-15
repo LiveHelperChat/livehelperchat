@@ -51,10 +51,10 @@ if ( isset($_POST['StoreAutologinSettings']) ) {
     $Errors = array();
     
     try {    
-        if ( $form->hasValidData( 'secret_hash' ) && strlen($form->secret_hash) >= 10 ) {
+        if ( $form->hasValidData( 'secret_hash' ) && erLhcoreClassUserUtils::isAutologinSecretValid($form->secret_hash, true) ) {
             $data['secret_hash'] = $form->secret_hash;
         } else {
-            throw new Exception('Please enter secret hash');
+            throw new Exception(erTranslationClassLhTranslation::getInstance()->getTranslation('user/autologinconfig','Please enter secret hash. It has to be at least') . ' ' . erLhcoreClassUserUtils::AUTOLOGIN_SECRET_MIN_LENGTH . ' ' . erTranslationClassLhTranslation::getInstance()->getTranslation('user/autologinconfig','characters long and can not be a default value.'));
         }
         
         if ( $form->hasValidData( 'enabled' ) && $form->enabled == true ) {
@@ -66,6 +66,9 @@ if ( isset($_POST['StoreAutologinSettings']) ) {
         $data['autologin_options'] = array();
         if ( $form->hasValidData( 'UserID' ) && !empty($form->UserID)) {
             foreach ($form->UserID as $key => $userId) {
+                if (!isset($form->SecretHash[$key]) || !erLhcoreClassUserUtils::isAutologinSecretValid($form->SecretHash[$key], true)) {
+                    throw new Exception(erTranslationClassLhTranslation::getInstance()->getTranslation('user/autologinconfig','User based secret hash has to be at least') . ' ' . erLhcoreClassUserUtils::AUTOLOGIN_SECRET_MIN_LENGTH . ' ' . erTranslationClassLhTranslation::getInstance()->getTranslation('user/autologinconfig','characters long and can not be a default value.'));
+                }
                 $data['autologin_options'][] = array(
                     'user_id' => $userId,
                     'url' => $form->URL[$key],

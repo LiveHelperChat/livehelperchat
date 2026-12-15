@@ -2,6 +2,7 @@
 
 $tpl = erLhcoreClassTemplate::getInstance( 'lhwebhooks/newincoming.tpl.php');
 $item = new erLhcoreClassModelChatIncomingWebhook();
+$item->identifier = bin2hex(random_bytes(16));
 
 if ( isset($_POST['Cancel_action']) ) {
     erLhcoreClassModule::redirect('webhooks/incomingwebhooks');

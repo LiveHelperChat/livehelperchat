@@ -31,7 +31,7 @@ if (isset($_GET['id']) && isset($_GET['payload'])) {
 erLhcoreClassChatEventDispatcher::getInstance()->dispatch('chat.validstatus_chat',array('chat' => & $chat, 'valid_statuses' => & $validStatuses));
 
 try {
-    if ($chat->hash == $Params['user_parameters']['hash'] && (in_array($chat->status,$validStatuses)) && !in_array($chat->status_sub, array(erLhcoreClassModelChat::STATUS_SUB_SURVEY_SHOW,erLhcoreClassModelChat::STATUS_SUB_CONTACT_FORM))) {
+    if (erLhcoreClassChat::safeHashEquals($chat->hash, $Params['user_parameters']['hash']) && (in_array($chat->status,$validStatuses)) && !in_array($chat->status_sub, array(erLhcoreClassModelChat::STATUS_SUB_SURVEY_SHOW,erLhcoreClassModelChat::STATUS_SUB_CONTACT_FORM))) {
         if ($Params['user_parameters_unordered']['type'] != 'manualtrigger') {
             if (!isset($paramsPayload['id']) || !is_numeric($paramsPayload['id'])) {
                 throw new Exception('Message not provided!');

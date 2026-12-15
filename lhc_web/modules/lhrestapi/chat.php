@@ -141,7 +141,7 @@ try
             throw new Exception('Chat could not be found!');
         }
 
-        if (isset($_GET['hash']) && $chat->hash != $_GET['hash']) {
+        if (isset($_GET['hash']) && !erLhcoreClassChat::safeHashEquals($chat->hash, $_GET['hash'])) {
             throw new Exception('Invalid hash');
         }
 

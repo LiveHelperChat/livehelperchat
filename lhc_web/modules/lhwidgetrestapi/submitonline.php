@@ -29,7 +29,7 @@ $inputData->trigger_id = '';
 $inputData->validate_start_chat = $inputData->validate_start_chat = isset($requestPayload['mode']) && $requestPayload['mode'] == 'popup' ? true : false;
 $inputData->priority = (isset($requestPayload['fields']['priority']) && is_numeric($requestPayload['fields']['priority'])) ? (int)$requestPayload['fields']['priority'] : false;
 $inputData->only_bot_online = isset($_POST['onlyBotOnline']) ? (int)$_POST['onlyBotOnline'] : 0;
-$inputData->vid = isset($requestPayload['vid']) && $requestPayload['vid'] != '' ? (string)$requestPayload['vid'] : '';
+$inputData->vid = isset($requestPayload['vid']) && erLhcoreClassModelChatOnlineUser::isValidVid($requestPayload['vid']) ? $requestPayload['vid'] : '';
 $inputData->skip_bot = false;
 
 if (isset($requestPayload['fields']['DepartamentID']) && !empty($requestPayload['fields']['DepartamentID'])) {

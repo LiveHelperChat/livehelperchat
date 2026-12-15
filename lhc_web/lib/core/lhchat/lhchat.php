@@ -1368,6 +1368,28 @@ class erLhcoreClassChat {
        return $rows;
     }
 
+    /**
+     * Constant time comparison of a stored secret (chat hash, file security hash etc.) with user input.
+     * Loose `==` comparison is not used because of PHP type juggling ("0e123" == "0", arrays etc.)
+     *
+     * @param mixed $known stored value
+     * @param mixed $user user supplied value
+     * @return bool
+     */
+    public static function safeHashEquals($known, $user) {
+        if (!is_scalar($known) || !is_scalar($user) || is_bool($known) || is_bool($user)) {
+            return false;
+        }
+
+        $known = (string)$known;
+
+        if ($known === '') {
+            return false;
+        }
+
+        return hash_equals($known, (string)$user);
+    }
+
     public static function isOnlineUser($user_id, $params = array()) {    	
     	$isOnlineUser = isset($params['online_timeout']) ? $params['online_timeout'] : (int)erLhcoreClassModelChatConfig::fetch('sync_sound_settings')->data['online_timeout'];
     	    	
@@ -2620,8 +2642,8 @@ class erLhcoreClassChat {
                            }
                        }
 
-                       $chat->referrer = erLhcoreClassChatValidator::sanitizeUrl(urldecode($_GET['r'] ?? ''));
-                       $chat->session_referrer = erLhcoreClassChatValidator::sanitizeUrl(urldecode($_GET['l'] ?? ''));
+                       $chat->referrer = erLhcoreClassChatValidator::sanitizeUrl(urldecode(isset($_GET['r']) && is_string($_GET['r']) ? $_GET['r'] : ''));
+                       $chat->session_referrer = erLhcoreClassChatValidator::sanitizeUrl(urldecode(isset($_GET['l']) && is_string($_GET['l']) ? $_GET['l'] : ''));
 
                        if (empty($chat->referrer)) {
                            $chat->referrer = $chat->session_referrer;

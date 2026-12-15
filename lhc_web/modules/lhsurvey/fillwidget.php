@@ -45,7 +45,7 @@ try {
         throw new Exception(erTranslationClassLhTranslation::getInstance()->getTranslation('chat/startchat','At this moment you can contact us via email only. Sorry for the inconveniences.'));
     }
 
-    if ($chat->hash == $hash)
+    if (erLhcoreClassChat::safeHashEquals($chat->hash, $hash))
     {
         $survey = erLhAbstractModelSurvey::fetch($Params['user_parameters_unordered']['survey']);
         

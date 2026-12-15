@@ -16,7 +16,7 @@ try {
 	    throw new Exception('hash has to be provided!');
 	}
 	
-	if ($chat->hash == $_POST['hash']) {
+	if (erLhcoreClassChat::safeHashEquals($chat->hash, $_POST['hash'])) {
 		
 		$data = $_POST ['data'];
 		$jsonData = json_decode ( $data, true );

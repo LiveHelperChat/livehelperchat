@@ -30,7 +30,7 @@ $content_rendered = $form->content_rendered;
 $chat = null;
 $replaceArray = ['{chat_id}' => '','{hash}' => '', '{msg_id}' => ''];
 
-/*if (isset($_GET['chat_id']) && is_numeric($_GET['chat_id']) && isset($_GET['hash']) && ($chat = erLhcoreClassModelChat::fetch($_GET['chat_id'])) instanceof erLhcoreClassModelChat && $chat->hash == $_GET['hash'] && $chat->status !== erLhcoreClassModelChat::STATUS_CLOSED_CHAT) {
+/*if (isset($_GET['chat_id']) && is_numeric($_GET['chat_id']) && isset($_GET['hash']) && ($chat = erLhcoreClassModelChat::fetch($_GET['chat_id'])) instanceof erLhcoreClassModelChat && erLhcoreClassChat::safeHashEquals($chat->hash, $_GET['hash']) && $chat->status !== erLhcoreClassModelChat::STATUS_CLOSED_CHAT) {
     $tpl->setArray(array(
         'hash' => $_GET['hash'],
         'chat_id' => $_GET['chat_id'],
@@ -46,7 +46,7 @@ $replaceArray = ['{chat_id}' => '','{hash}' => '', '{msg_id}' => ''];
     }
 }
 
-if (isset($_POST['chat_id']) && is_numeric($_POST['chat_id']) && isset($_POST['hash']) && ($chat = erLhcoreClassModelChat::fetch($_POST['chat_id'])) instanceof erLhcoreClassModelChat && $chat->hash == $_POST['hash'] && $chat->status !== erLhcoreClassModelChat::STATUS_CLOSED_CHAT) {
+if (isset($_POST['chat_id']) && is_numeric($_POST['chat_id']) && isset($_POST['hash']) && ($chat = erLhcoreClassModelChat::fetch($_POST['chat_id'])) instanceof erLhcoreClassModelChat && erLhcoreClassChat::safeHashEquals($chat->hash, $_POST['hash']) && $chat->status !== erLhcoreClassModelChat::STATUS_CLOSED_CHAT) {
     $tpl->setArray(array(
         'hash' => $_POST['hash'],
         'chat_id' => $_POST['chat_id'],
@@ -75,7 +75,7 @@ foreach (array('GET','POST') as $method) {
     if (isset($input['chat_id']) && is_numeric($input['chat_id']) && isset($input['hash'])) {
 
         $chat = erLhcoreClassModelChat::fetch($input['chat_id']);
-        if ($chat instanceof erLhcoreClassModelChat && $chat->hash == $input['hash'] && $chat->status !== erLhcoreClassModelChat::STATUS_CLOSED_CHAT) {
+        if ($chat instanceof erLhcoreClassModelChat && erLhcoreClassChat::safeHashEquals($chat->hash, $input['hash']) && $chat->status !== erLhcoreClassModelChat::STATUS_CLOSED_CHAT) {
 
             $tpl->setArray(array(
                 'hash' => $input['hash'],
@@ -107,8 +107,8 @@ foreach (array('GET','POST') as $method) {
 $chatClosed = false;
 if (
     (
-        (isset($_GET['chat_id']) && is_numeric($_GET['chat_id']) && isset($_GET['hash']) && ($chat = erLhcoreClassModelChat::fetch($_GET['chat_id'])) instanceof erLhcoreClassModelChat && $chat->hash == $_GET['hash']) ||
-        (isset($_POST['chat_id']) && is_numeric($_POST['chat_id']) && isset($_POST['hash']) && ($chat = erLhcoreClassModelChat::fetch($_POST['chat_id'])) instanceof erLhcoreClassModelChat && $chat->hash == $_POST['hash'])
+        (isset($_GET['chat_id']) && is_numeric($_GET['chat_id']) && isset($_GET['hash']) && ($chat = erLhcoreClassModelChat::fetch($_GET['chat_id'])) instanceof erLhcoreClassModelChat && erLhcoreClassChat::safeHashEquals($chat->hash, $_GET['hash'])) ||
+        (isset($_POST['chat_id']) && is_numeric($_POST['chat_id']) && isset($_POST['hash']) && ($chat = erLhcoreClassModelChat::fetch($_POST['chat_id'])) instanceof erLhcoreClassModelChat && erLhcoreClassChat::safeHashEquals($chat->hash, $_POST['hash']))
     )
     && $chat->status == erLhcoreClassModelChat::STATUS_CLOSED_CHAT
 ) {

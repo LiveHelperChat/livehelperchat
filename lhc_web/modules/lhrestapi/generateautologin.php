@@ -19,8 +19,8 @@ try
         throw new Exception('Auto login module is disabled!');
     }
 
-    if ($data['secret_hash'] == '') {
-        throw new Exception('Secret hash value is empty. Please set it in back office!');
+    if (!erLhcoreClassUserUtils::isAutologinSecretValid($data['secret_hash'] ?? null)) {
+        throw new Exception('Secret hash value is empty, too short or default. Please set it in back office!');
     }
 
     if (!erLhcoreClassRestAPIHandler::hasAccessTo('lhuser', 'userautologin')) {

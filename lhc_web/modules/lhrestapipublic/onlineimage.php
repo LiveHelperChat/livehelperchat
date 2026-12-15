@@ -37,7 +37,7 @@ if ($online === false && isset($_GET['offline']) && $_GET['offline'] == '0') {
     exit;
 }
 
-$width = $_GET['w'] && is_numeric($_GET['w']) && $_GET['w'] < 1000 ? (int)$_GET['w'] : 200;
+$width = isset($_GET['w']) && is_numeric($_GET['w']) && $_GET['w'] > 0 && $_GET['w'] < 1000 ? (int)$_GET['w'] : 200;
 $height = 40;
 $image = ImageCreate($width, $height);
 $white = ImageColorAllocate($image, 255, 255, 255);
@@ -45,7 +45,7 @@ $black = ImageColorAllocate($image, 0, 0, 0);
 $green = ImageColorAllocate($image, 72, 194, 33);
 
 ImageFill($image, 0, 0, $white);
-imagettftext($image, 14, 0, 30,25, ($online ? $green : $black), 'design/defaulttheme/fonts/arial.ttf',($online ? (isset($_GET['online']) && strlen($_GET['online']) < 1000 ? $_GET['online'] : 'I\'m online') : (isset($_GET['offline']) && strlen($_GET['offline']) < 1000 ? $_GET['offline'] : 'I\'m offline')));
+imagettftext($image, 14, 0, 30,25, ($online ? $green : $black), 'design/defaulttheme/fonts/arial.ttf',($online ? (isset($_GET['online']) && is_string($_GET['online']) && strlen($_GET['online']) < 1000 ? $_GET['online'] : 'I\'m online') : (isset($_GET['offline']) && is_string($_GET['offline']) && strlen($_GET['offline']) < 1000 ? $_GET['offline'] : 'I\'m offline')));
 
 $font = 'design/defaulttheme/fonts/MaterialIcons-Regularv2.ttf';
 imagettftext($image, 20, 0, 2,33, ($online ? $green : $black), $font,$online ? '&#xe3e7;' : '&#xe3e6;');

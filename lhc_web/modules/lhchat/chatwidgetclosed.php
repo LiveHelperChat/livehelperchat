@@ -94,7 +94,7 @@ if ($Params['user_parameters_unordered']['hash'] != '') {
 
         $explicitClosed = false;
 
-        if ($chat instanceof erLhcoreClassModelChat && $chat->hash == $hash && $Params['user_parameters_unordered']['eclose'] == 'survey' && $chat->status_sub != erLhcoreClassModelChat::STATUS_SUB_SURVEY_COMPLETED) {
+        if ($chat instanceof erLhcoreClassModelChat && erLhcoreClassChat::safeHashEquals($chat->hash, $hash) && $Params['user_parameters_unordered']['eclose'] == 'survey' && $chat->status_sub != erLhcoreClassModelChat::STATUS_SUB_SURVEY_COMPLETED) {
             $chat->status_sub = erLhcoreClassModelChat::STATUS_SUB_SURVEY_COMPLETED;
             $chat->updateThis(array('update' => array(
                 'status_sub'
@@ -103,7 +103,7 @@ if ($Params['user_parameters_unordered']['hash'] != '') {
             $explicitClosed = true;
         }
 
-        if ($chat instanceof erLhcoreClassModelChat && $chat->hash == $hash && $chat->user_status != 1) {
+        if ($chat instanceof erLhcoreClassModelChat && erLhcoreClassChat::safeHashEquals($chat->hash, $hash) && $chat->user_status != 1) {
 
             // User closed chat
             $chat->user_status = erLhcoreClassModelChat::USER_STATUS_CLOSED_CHAT;
@@ -206,7 +206,7 @@ if ($Params['user_parameters_unordered']['hash'] != '') {
             }
 
 
-        } elseif ($chat instanceof erLhcoreClassModelChat && $chat->hash == $hash && $Params['user_parameters_unordered']['eclose'] == 't' && $chat->status_sub != erLhcoreClassModelChat::STATUS_SUB_USER_CLOSED_CHAT) {
+        } elseif ($chat instanceof erLhcoreClassModelChat && erLhcoreClassChat::safeHashEquals($chat->hash, $hash) && $Params['user_parameters_unordered']['eclose'] == 't' && $chat->status_sub != erLhcoreClassModelChat::STATUS_SUB_USER_CLOSED_CHAT) {
 
             erLhcoreClassChat::lockDepartment($chat->dep_id, $db);
 

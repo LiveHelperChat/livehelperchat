@@ -1623,9 +1623,16 @@ class erLhcoreClassAdminChatValidatorHelper {
 
         if ( $form->hasValidData( 'identifier' ))
         {
-            $webhook->identifier = $form->identifier;
+            $webhook->identifier = trim($form->identifier);
         } else {
             $webhook->identifier = '';
+        }
+
+        // Identifier is the only secret of incoming webhook, so it has to be long and URL safe
+        if (strlen($webhook->identifier) < 20 || !preg_match('/^[a-zA-Z0-9_\-]+$/', $webhook->identifier)) {
+            $Errors[] = erTranslationClassLhTranslation::getInstance()->getTranslation('chat/webhooks','Identifier has to be at least 20 characters long and contain only letters, numbers, dash or underscore. Use random value.');
+        } elseif (erLhcoreClassModelChatIncomingWebhook::getCount(array('filter' => array('identifier' => $webhook->identifier), 'filternot' => array('id' => (int)$webhook->id))) > 0) {
+            $Errors[] = erTranslationClassLhTranslation::getInstance()->getTranslation('chat/webhooks','Webhook with this identifier already exists.');
         }
 
         if ( $form->hasValidData( 'scope' ))

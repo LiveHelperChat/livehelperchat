@@ -856,7 +856,7 @@ class erLhcoreClassGenericBotWorkflow {
 
                                 if (is_object($file)) {
                                     // Check that user has permission to see the chat. Let say if user purposely types file bbcode
-                                    if ($partsFile[1] == $file->security_hash) {
+                                    if (erLhcoreClassChat::safeHashEquals($file->security_hash, $partsFile[1])) {
                                         if (preg_match('/' . $eventData['content']['preg_match'] . '/', $file->extension)) {
                                             $invalidMessage = false;
                                         } else {

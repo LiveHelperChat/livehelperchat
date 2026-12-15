@@ -15,7 +15,7 @@ if (isset($Params['user_parameters_unordered']['hash']) && (string)$Params['user
 
     $chat = erLhcoreClassModelChat::fetch($chatID);
 
-    if ($chat instanceof erLhcoreClassModelChat && $chat->hash == $hash) {
+    if ($chat instanceof erLhcoreClassModelChat && erLhcoreClassChat::safeHashEquals($chat->hash, $hash)) {
 
         $isUnsub = isset($Params['user_parameters_unordered']['action']) && $Params['user_parameters_unordered']['action'] == 'unsub';
 

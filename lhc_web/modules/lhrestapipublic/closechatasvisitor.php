@@ -19,7 +19,7 @@ if ($_GET['hash'] != '') {
     
     try {
 	        $chat = erLhcoreClassChat::getSession()->load( 'erLhcoreClassModelChat', $chatID);
-	        if ($chat->hash == $hash && $chat->user_status != 1) {
+	        if (erLhcoreClassChat::safeHashEquals($chat->hash, $hash) && $chat->user_status != 1) {
 	        	       	
 		        	$db = ezcDbInstance::get();
 		        	$db->beginTransaction();

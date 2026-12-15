@@ -52,7 +52,7 @@ if ($collectedId > 0 && (int)$form->agent_evaluation === 1) {
     }
 }
 
-if (isset($_GET['chat_id']) && is_numeric($_GET['chat_id']) && ((($chat = erLhcoreClassModelChat::fetch($_GET['chat_id'])) instanceof erLhcoreClassModelChat && isset($_GET['hash']) && $chat->hash == $_GET['hash'] && $chat->status !== erLhcoreClassModelChat::STATUS_CLOSED_CHAT) || ($form->form_type == erLhAbstractModelForm::FORM_TYPE_INTERNAL && erLhcoreClassUser::instance()->hasAccessTo('lhform', 'fill_private')))) {
+if (isset($_GET['chat_id']) && is_numeric($_GET['chat_id']) && ((($chat = erLhcoreClassModelChat::fetch($_GET['chat_id'])) instanceof erLhcoreClassModelChat && isset($_GET['hash']) && erLhcoreClassChat::safeHashEquals($chat->hash, $_GET['hash']) && $chat->status !== erLhcoreClassModelChat::STATUS_CLOSED_CHAT) || ($form->form_type == erLhAbstractModelForm::FORM_TYPE_INTERNAL && erLhcoreClassUser::instance()->hasAccessTo('lhform', 'fill_private')))) {
     $replace_array = array(
             '{hash}' => (isset($_GET['hash']) ? $_GET['hash'] : ''),
             '{chat_id}' => $_GET['chat_id'],
@@ -62,7 +62,7 @@ if (isset($_GET['chat_id']) && is_numeric($_GET['chat_id']) && ((($chat = erLhco
         'hash' => (isset($_GET['hash']) ? $_GET['hash'] : ''),
         'chat_id' => $_GET['chat_id'],
     ));
-} if (isset($_POST['chat_id']) && is_numeric($_POST['chat_id']) && ((($chat = erLhcoreClassModelChat::fetch($_POST['chat_id'])) instanceof erLhcoreClassModelChat && isset($_POST['hash']) && $chat->hash == $_POST['hash'] && $chat->status !== erLhcoreClassModelChat::STATUS_CLOSED_CHAT) || ($form->form_type == erLhAbstractModelForm::FORM_TYPE_INTERNAL && erLhcoreClassUser::instance()->hasAccessTo('lhform', 'fill_private')))) {
+} if (isset($_POST['chat_id']) && is_numeric($_POST['chat_id']) && ((($chat = erLhcoreClassModelChat::fetch($_POST['chat_id'])) instanceof erLhcoreClassModelChat && isset($_POST['hash']) && erLhcoreClassChat::safeHashEquals($chat->hash, $_POST['hash']) && $chat->status !== erLhcoreClassModelChat::STATUS_CLOSED_CHAT) || ($form->form_type == erLhAbstractModelForm::FORM_TYPE_INTERNAL && erLhcoreClassUser::instance()->hasAccessTo('lhform', 'fill_private')))) {
     $replace_array = array(
             '{hash}' => (isset($_POST['hash']) ? $_POST['hash'] : ''),
             '{chat_id}' => $_POST['chat_id'],

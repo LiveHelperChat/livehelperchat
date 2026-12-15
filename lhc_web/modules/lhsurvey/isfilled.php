@@ -10,7 +10,7 @@ if ($chat instanceof erLhcoreClassModelChat) {
 
     erLhcoreClassChat::setTimeZoneByChat($chat);
 
-    if ($chat->hash == $Params['user_parameters']['hash']) {
+    if (erLhcoreClassChat::safeHashEquals($chat->hash, $Params['user_parameters']['hash'])) {
         $survey = erLhAbstractModelSurvey::fetch($Params['user_parameters']['survey']);
         if ($survey instanceof erLhAbstractModelSurvey) {
             $surveyItem = erLhAbstractModelSurveyItem::getInstance($chat, $survey);

@@ -17,7 +17,7 @@ $validStatuses = array(
 
 erLhcoreClassChatEventDispatcher::getInstance()->dispatch('chat.validstatus_chat',array('chat' => & $chat, 'valid_statuses' => & $validStatuses));
 
-if ($chat->hash == $Params['user_parameters']['hash'] && (in_array($chat->status,$validStatuses))) {
+if (erLhcoreClassChat::safeHashEquals($chat->hash, $Params['user_parameters']['hash']) && (in_array($chat->status,$validStatuses))) {
 
     $statusWorkflow = erLhcoreClassChatEventDispatcher::getInstance()->dispatch('chat.transfer_to_human',array('chat' => & $chat, 'event' => 'transfer_to_human'));
 
@@ -32,7 +32,7 @@ if ($chat->hash == $Params['user_parameters']['hash'] && (in_array($chat->status
             $chat = erLhcoreClassModelChat::fetchAndLock($Params['user_parameters']['chat_id']);
 
             // Re-check after the lock was acquired, chat could have been closed/transferred in the meantime
-            if (!is_object($chat) || $chat->hash != $Params['user_parameters']['hash'] || !in_array($chat->status,$validStatuses)) {
+            if (!is_object($chat) || !erLhcoreClassChat::safeHashEquals($chat->hash, $Params['user_parameters']['hash']) || !in_array($chat->status,$validStatuses)) {
                 $db->rollback();
                 echo json_encode(array('error' => true));
                 exit;

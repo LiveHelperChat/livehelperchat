@@ -65,7 +65,7 @@ if (!in_array($instance->SiteAccess,$possibleLoginSiteAccess)) {
 
 $data = erLhcoreClassModelChatConfig::fetch('autologin_data')->data;
 
-if ($data['enabled'] == 1) {
+if ($data['enabled'] == 1 && erLhcoreClassUserUtils::isAutologinSecretValid($data['secret_hash'] ?? null)) {
     
     $dataRequest = array(
         'r' => base64_decode(rawurldecode($Params['user_parameters_unordered']['r'])),
@@ -79,7 +79,7 @@ if ($data['enabled'] == 1) {
     
     $validateHash = hash_hmac('sha256', implode(',', $dataRequest), $data['secret_hash']);
     
-    if (hash_equals($validateHash, $Params['user_parameters']['hash'])) {
+    if (is_string($Params['user_parameters']['hash']) && hash_equals($validateHash, $Params['user_parameters']['hash'])) {
         
         if (!isset($dataRequest['t']) || $dataRequest['t'] <= 0 || $dataRequest['t'] < time()) {
             die(erTranslationClassLhTranslation::getInstance()->getTranslation('users/autologin','Autologin hash has expired'));

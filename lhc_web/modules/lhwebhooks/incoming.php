@@ -6,14 +6,19 @@ $dummyPayload = isset($dummyPayload) ? $dummyPayload : null;
 
 try {
 
-    $incomingWebhook = erLhcoreClassModelChatIncomingWebhook::findOne(array('filter' => array('identifier' => $Params['user_parameters']['identifier'])));
+    $webhookIdentifier = $Params['user_parameters']['identifier'];
 
-    if (!($incomingWebhook instanceof erLhcoreClassModelChatIncomingWebhook)) {
-       throw new Exception('Incoming webhook could not be found!');
+    // Empty identifier must never match a webhook saved without one
+    if (!is_string($webhookIdentifier) || trim($webhookIdentifier) === '') {
+        throw new Exception('Incoming webhook could not be found!');
     }
 
-    if ($incomingWebhook->disabled == 1) {
-        throw new Exception('Incoming webhook is disabled!');
+    $incomingWebhook = erLhcoreClassModelChatIncomingWebhook::findOne(array('filter' => array('identifier' => $webhookIdentifier)));
+
+    // Same response for missing and disabled webhooks, so identifiers can not be enumerated
+    if (!($incomingWebhook instanceof erLhcoreClassModelChatIncomingWebhook) || $incomingWebhook->disabled == 1) {
+        $incomingWebhook = null;
+        throw new Exception('Incoming webhook could not be found!');
     }
 
     if (!is_array($dummyPayload)) {

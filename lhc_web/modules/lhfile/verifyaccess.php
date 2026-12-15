@@ -5,7 +5,7 @@ try {
 	$file = erLhcoreClassModelChatFile::fetch((int)$Params['user_parameters']['file_id']);
 	$hash = $Params['user_parameters']['hash'];
 
-	if ( $hash == $file->security_hash ) {
+	if ( $file instanceof erLhcoreClassModelChatFile && erLhcoreClassChat::safeHashEquals($file->security_hash, $hash) ) {
 
         if (isset($Params['user_parameters_unordered']['reverify']) && $Params['user_parameters_unordered']['reverify'] == 'true') {
             erLhcoreClassChatEventDispatcher::getInstance()->dispatch('file.verify_img_file', array('chat'=> $file->chat, 'chat_file' => $file));

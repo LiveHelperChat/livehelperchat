@@ -4,15 +4,10 @@ try {
 
     $cfgSite = erConfigClassLhConfig::getInstance();
 
+    // Installed instance does not expose installer at all
     if ($cfgSite->getSetting( 'site', 'installed' ) == true)
     {
-        $Params['module']['functions'] = array('install');
-        include_once('modules/lhkernel/nopermission.php');
-
-        $Result['pagelayout'] = 'install';
-        $Result['path'] = array(array('title' => 'Live helper chat installation'));
-        return $Result;
-
+        http_response_code(404);
         exit;
     }
 

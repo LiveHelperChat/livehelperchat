@@ -112,18 +112,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
 
 // Everything under aimcp requires explicit opt-in in settings/settings.ini.php (`'ai' => ['mcp' => true]`).
 if (!\LiveHelperChat\Mcp\ServerFactory::isMcpEnabledInSettings()) {
-    lhaimcp_output(array('error' => true, 'message' => 'AI MCP server is disabled in settings/settings.ini.php.'), 403);
+    lhaimcp_output(array('error' => true, 'message' => 'Not found'), 404);
 }
 
 // A missing token disables the endpoint. The query parameter is supported for clients which cannot
 // configure a custom Authorization header, but URL tokens can be exposed in logs.
 if ($McpToken === '') {
-    lhaimcp_output(array('error' => true, 'message' => 'MCP endpoint is not configured. Set an access token first.'), 503);
+    // Not configured endpoint looks the same as a missing one
+    lhaimcp_output(array('error' => true, 'message' => 'Not found'), 404);
 }
 
 $authorization = lhaimcp_header('Authorization');
-$queryToken = isset($_GET['token']) ? trim((string)$_GET['token']) : '';
-$headerValid = $authorization !== null && hash_equals('Bearer ' . $McpToken, $authorization);
+$queryToken = isset($_GET['token']) && is_string($_GET['token']) ? trim($_GET['token']) : '';
+$headerValid = is_string($authorization) && hash_equals('Bearer ' . $McpToken, $authorization);
 $queryValid = $queryToken !== '' && hash_equals($McpToken, $queryToken);
 
 if (!$headerValid && !$queryValid) {

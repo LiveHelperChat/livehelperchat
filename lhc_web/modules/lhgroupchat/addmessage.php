@@ -29,7 +29,9 @@ if (isset($_GET['rest_api']) && $_GET['rest_api'] == 'true') {
     $currentUser = erLhcoreClassUser::instance();
 
     if (!$currentUser->hasAccessTo('lhgroupchat','use')) {
-        throw new Exception('You do not have permission to use group chats');
+        http_response_code(403);
+        echo erLhcoreClassChat::safe_json_encode(array('error' => true, 'result' => 'You do not have permission to use group chats.'));
+        exit;
     }
 
     $payload = json_decode(file_get_contents('php://input'),true);

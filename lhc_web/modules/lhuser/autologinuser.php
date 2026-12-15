@@ -22,7 +22,7 @@ $autologinConfiguration = false;
 
 if (isset($data['autologin_options'])) {
     foreach ($data['autologin_options'] as $loginData) {
-        if ($loginData['secret_hash'] != '' && $loginData['secret_hash'] == $hash && $loginData['ip'] != '' && erLhcoreClassIPDetect::isIgnored(erLhcoreClassIPDetect::getIP(),explode(',',$loginData['ip']))) {
+        if (erLhcoreClassUserUtils::isAutologinSecretValid($loginData['secret_hash'] ?? null) && is_string($hash) && hash_equals((string)$loginData['secret_hash'], $hash) && $loginData['ip'] != '' && erLhcoreClassIPDetect::isIgnored(erLhcoreClassIPDetect::getIP(),explode(',',$loginData['ip']))) {
             $autologinConfiguration = $loginData;
             break;
         }
@@ -61,6 +61,17 @@ if (is_array($autologinConfiguration)) {
         return $Result;
     }
 } else {
+    erLhcoreClassLog::write('Invalid autologin user hash from IP ' . erLhcoreClassIPDetect::getIP(),
+        ezcLog::SUCCESS_AUDIT,
+        array(
+            'source' => 'lhc',
+            'category' => 'autologin_failed',
+            'line' => __LINE__,
+            'file' => __FILE__,
+            'object_id' => 0
+        )
+    );
+
     $tpl = erLhcoreClassTemplate::getInstance( 'lhkernel/validation_error_autologin_user.tpl.php');
     $tpl->set('errors',array(erTranslationClassLhTranslation::getInstance()->getTranslation('users/autologin','Invalid autologin hash')));
     $Result['content'] = $tpl->fetch();

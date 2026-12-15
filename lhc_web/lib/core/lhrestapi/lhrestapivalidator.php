@@ -1052,8 +1052,12 @@ class erLhcoreClassRestAPIHandler
         
             $json = json_encode($data, $options);
             
-            if (isset($_GET['callback'])) {
-                echo strip_tags($_GET['callback']) . '(' . $json . ')';
+            // Only plain JavaScript identifiers are accepted as JSONP callback. Arbitrary callback
+            // would turn this endpoint into a same origin script gadget and bypass CSP `script-src 'self'`
+            if (isset($_GET['callback']) && is_string($_GET['callback']) && preg_match('/^[A-Za-z_$][A-Za-z0-9_$.]{0,63}$/', $_GET['callback'])) {
+                header('Content-Type: application/javascript; charset=utf-8');
+                header('X-Content-Type-Options: nosniff');
+                echo '/**/' . $_GET['callback'] . '(' . $json . ')';
             } else {
                 echo $json;
             }

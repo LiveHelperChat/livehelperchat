@@ -48,7 +48,7 @@ try {
         throw new Exception(erTranslationClassLhTranslation::getInstance()->getTranslation('chat/startchat','At this moment you can contact us via email only. Sorry for the inconveniences.'),100);
     }
 
-    if ($chat->hash == $hash)
+    if (erLhcoreClassChat::safeHashEquals($chat->hash, $hash))
     {
         if (isset($theme) && $theme instanceof erLhAbstractModelWidgetTheme) {
             $theme->translate(['ou' => $chat->online_user]);

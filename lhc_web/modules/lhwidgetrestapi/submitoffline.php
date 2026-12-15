@@ -37,7 +37,7 @@ if (isset($requestPayload['chat_id']) && isset($requestPayload['chat_hash'])) {
 $inputData->validate_start_chat = $inputData->validate_start_chat = isset($requestPayload['mode']) && $requestPayload['mode'] == 'popup' ? true : false;
 $inputData->priority = is_numeric($Params['user_parameters_unordered']['priority']) ? (int)$Params['user_parameters_unordered']['priority'] : false;
 $inputData->only_bot_online = isset($_POST['onlyBotOnline']) ? (int)$_POST['onlyBotOnline'] : 0;
-$inputData->vid = isset($requestPayload['vid']) && $requestPayload['vid'] != '' ? (string)$requestPayload['vid'] : '';
+$inputData->vid = isset($requestPayload['vid']) && erLhcoreClassModelChatOnlineUser::isValidVid($requestPayload['vid']) ? $requestPayload['vid'] : '';
 
 if (isset($requestPayload['fields']['DepartamentID']) && !empty($requestPayload['fields']['DepartamentID'])) {
     $Params['user_parameters_unordered']['department'] = [$requestPayload['fields']['DepartamentID']];

@@ -1,7 +1,14 @@
 <?php
 
+$options = erLhcoreClassModelChatConfig::fetch('mobile_options')->data;
+
+if (!isset($options['notifications']) || !$options['notifications']) {
+    exit;
+}
+
+
 $currentUser = erLhcoreClassUser::instance();
-if (!$currentUser->isLogged() && !$currentUser->authenticate($_POST['username'],$_POST['password']))
+if (!$currentUser->isLogged() && !erLhcoreClassUserUtils::authenticateNonInteractive($_POST['username'] ?? '', $_POST['password'] ?? '', 'XML'))
 {
     exit;
 }

@@ -3,7 +3,17 @@
 erLhcoreClassRestAPIHandler::setHeaders();
 erTranslationClassLhTranslation::$htmlEscape = false;
 
-$chat = erLhcoreClassModelChat::fetch($Params['user_parameters']['id']);
+$chat = is_numeric($Params['user_parameters']['id']) ? erLhcoreClassModelChat::fetch((int)$Params['user_parameters']['id']) : false;
+
+if (!($chat instanceof erLhcoreClassModelChat)) {
+    echo json_encode(array(
+        'vi_status' => erLhcoreClassModelChatVoiceVideo::STATUS_VI_PENDING,
+        'op_status' => erLhcoreClassModelChatVoiceVideo::STATUS_OP_PENDING,
+        'status' => erLhcoreClassModelChatVoiceVideo::STATUS_PENDING,
+        'token' => '',
+    ));
+    exit;
+}
 
 $validStatuses = array(
     erLhcoreClassModelChat::STATUS_PENDING_CHAT,
@@ -13,7 +23,7 @@ $validStatuses = array(
 
 erLhcoreClassChatEventDispatcher::getInstance()->dispatch('chat.validstatus_chat',array('chat' => & $chat, 'valid_statuses' => & $validStatuses));
 
-if ($chat->hash == $Params['user_parameters']['hash'] && (in_array($chat->status,$validStatuses)) && !in_array($chat->status_sub, array(erLhcoreClassModelChat::STATUS_SUB_SURVEY_SHOW,erLhcoreClassModelChat::STATUS_SUB_CONTACT_FORM))) // Allow add messages only if chat is active
+if (erLhcoreClassChat::safeHashEquals($chat->hash, $Params['user_parameters']['hash']) && (in_array($chat->status,$validStatuses)) && !in_array($chat->status_sub, array(erLhcoreClassModelChat::STATUS_SUB_SURVEY_SHOW,erLhcoreClassModelChat::STATUS_SUB_CONTACT_FORM))) // Allow add messages only if chat is active
 {
     $vvcall = erLhcoreClassModelChatVoiceVideo::getInstance($chat->id);
 

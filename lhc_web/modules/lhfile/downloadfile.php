@@ -60,7 +60,7 @@ try {
 	$file = erLhcoreClassModelChatFile::fetch((int)$Params['user_parameters']['file_id']);
 	$hash = $Params['user_parameters']['hash'];
 
-	if ( is_object($file) && $hash == $file->security_hash ) {
+	if ( is_object($file) && erLhcoreClassChat::safeHashEquals($file->security_hash, $hash) ) {
 
         $fileData = (array)erLhcoreClassModelChatConfig::fetch('file_configuration')->data;
 

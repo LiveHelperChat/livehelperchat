@@ -9,7 +9,7 @@ if (!isset($options['notifications']) || !$options['notifications']) {
 header('Content-type: application/json');
 
 $currentUser = erLhcoreClassUser::instance();
-if (!$currentUser->isLogged() && !$currentUser->authenticate($_POST['username'],$_POST['password']))
+if (!$currentUser->isLogged() && !erLhcoreClassUserUtils::authenticateNonInteractive($_POST['username'] ?? '', $_POST['password'] ?? '', 'XML'))
 {
     exit;
 }

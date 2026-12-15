@@ -100,8 +100,8 @@ class erLhcoreClassFormRenderer {
             $path = explode('.', $errorLocation);
             if ($path[0] == 'chat_variable') {
                 if (
-                    (isset($_POST['chat_id']) && is_numeric($_POST['chat_id']) && isset($_POST['hash']) && ($chat = erLhcoreClassModelChat::fetch($_POST['chat_id'])) instanceof erLhcoreClassModelChat && $chat->hash == $_POST['hash'] && $chat->status !== erLhcoreClassModelChat::STATUS_CLOSED_CHAT) ||
-                    (isset($_GET['chat_id']) && is_numeric($_GET['chat_id']) && isset($_GET['hash']) && ($chat = erLhcoreClassModelChat::fetch($_GET['chat_id'])) instanceof erLhcoreClassModelChat && $chat->hash == $_GET['hash'] && $chat->status !== erLhcoreClassModelChat::STATUS_CLOSED_CHAT)
+                    (isset($_POST['chat_id']) && is_numeric($_POST['chat_id']) && isset($_POST['hash']) && ($chat = erLhcoreClassModelChat::fetch($_POST['chat_id'])) instanceof erLhcoreClassModelChat && erLhcoreClassChat::safeHashEquals($chat->hash, $_POST['hash']) && $chat->status !== erLhcoreClassModelChat::STATUS_CLOSED_CHAT) ||
+                    (isset($_GET['chat_id']) && is_numeric($_GET['chat_id']) && isset($_GET['hash']) && ($chat = erLhcoreClassModelChat::fetch($_GET['chat_id'])) instanceof erLhcoreClassModelChat && erLhcoreClassChat::safeHashEquals($chat->hash, $_GET['hash']) && $chat->status !== erLhcoreClassModelChat::STATUS_CLOSED_CHAT)
                 ) {
                     if (isset($chat->chat_variables_array[$path[1]]) && $chat->chat_variables_array[$path[1]] === true) {
                         self::$errors[] = $errorValue;
@@ -342,7 +342,7 @@ class erLhcoreClassFormRenderer {
 
     public static function extractValue($params)
     {
-        if (isset($params['chat_attr']) && (isset($_GET['chat_id']) && is_numeric($_GET['chat_id']) && isset($_GET['hash']) && ($chat = erLhcoreClassModelChat::fetch($_GET['chat_id'])) instanceof erLhcoreClassModelChat && $chat->hash == $_GET['hash'] && $chat->status !== erLhcoreClassModelChat::STATUS_CLOSED_CHAT)) {
+        if (isset($params['chat_attr']) && (isset($_GET['chat_id']) && is_numeric($_GET['chat_id']) && isset($_GET['hash']) && ($chat = erLhcoreClassModelChat::fetch($_GET['chat_id'])) instanceof erLhcoreClassModelChat && erLhcoreClassChat::safeHashEquals($chat->hash, $_GET['hash']) && $chat->status !== erLhcoreClassModelChat::STATUS_CLOSED_CHAT)) {
             $path = explode('.', $params['chat_attr']);
             if ($path[0] == 'chat' && $chat->{$path[1]} != '') {
                 return $chat->{$path[1]};
@@ -883,7 +883,7 @@ class erLhcoreClassFormRenderer {
         $chatAttributes = [];
         $formAttributes = [];
 
-        if (isset($_POST['chat_id']) && is_numeric($_POST['chat_id']) && ($chat = erLhcoreClassModelChat::fetch($_POST['chat_id'])) instanceof erLhcoreClassModelChat && ((isset($_POST['hash']) && $chat->hash == $_POST['hash'] && $chat->status !== erLhcoreClassModelChat::STATUS_CLOSED_CHAT) || ($form->form_type == erLhAbstractModelForm::FORM_TYPE_INTERNAL && erLhcoreClassUser::instance()->hasAccessTo('lhform', 'fill_private')))) {
+        if (isset($_POST['chat_id']) && is_numeric($_POST['chat_id']) && ($chat = erLhcoreClassModelChat::fetch($_POST['chat_id'])) instanceof erLhcoreClassModelChat && ((isset($_POST['hash']) && erLhcoreClassChat::safeHashEquals($chat->hash, $_POST['hash']) && $chat->status !== erLhcoreClassModelChat::STATUS_CLOSED_CHAT) || ($form->form_type == erLhAbstractModelForm::FORM_TYPE_INTERNAL && erLhcoreClassUser::instance()->hasAccessTo('lhform', 'fill_private')))) {
             // Check does this form only chat modifying form or also information collecting form
             foreach ($collectedInformation as $fieldName => $params) {
                 $chatFormElement = false;
@@ -1025,7 +1025,7 @@ class erLhcoreClassFormRenderer {
             }
         }
 
-        if (isset($_POST['chat_id']) && is_numeric($_POST['chat_id']) && ($chat = erLhcoreClassModelChat::fetch($_POST['chat_id'])) instanceof erLhcoreClassModelChat && ((isset($_POST['hash']) && $chat->hash == $_POST['hash'] && $chat->status !== erLhcoreClassModelChat::STATUS_CLOSED_CHAT) || ($form->form_type == erLhAbstractModelForm::FORM_TYPE_INTERNAL && erLhcoreClassUser::instance()->hasAccessTo('lhform', 'fill_private')))) {
+        if (isset($_POST['chat_id']) && is_numeric($_POST['chat_id']) && ($chat = erLhcoreClassModelChat::fetch($_POST['chat_id'])) instanceof erLhcoreClassModelChat && ((isset($_POST['hash']) && erLhcoreClassChat::safeHashEquals($chat->hash, $_POST['hash']) && $chat->status !== erLhcoreClassModelChat::STATUS_CLOSED_CHAT) || ($form->form_type == erLhAbstractModelForm::FORM_TYPE_INTERNAL && erLhcoreClassUser::instance()->hasAccessTo('lhform', 'fill_private')))) {
 
             if ($chatForm === false) {
                 $formCollected->chat_id = $chat->id;

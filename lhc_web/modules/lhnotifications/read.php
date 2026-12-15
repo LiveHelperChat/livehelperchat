@@ -31,7 +31,7 @@ try {
 
     $chat = erLhcoreClassChat::getSession()->load( 'erLhcoreClassModelChat', $Params['user_parameters_unordered']['id']);
 
-    if ($chat->hash == $Params['user_parameters_unordered']['hashread'])
+    if (erLhcoreClassChat::safeHashEquals($chat->hash, $Params['user_parameters_unordered']['hashread']))
     {
         $tpl->set('chat',$chat);
         $detect = new Mobile_Detect;

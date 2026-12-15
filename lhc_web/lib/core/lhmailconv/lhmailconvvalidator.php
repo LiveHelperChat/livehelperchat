@@ -668,7 +668,7 @@ class erLhcoreClassMailconvValidator {
         foreach ($matches[1] as $index => $file) {
             $paramsFile = explode('/',trim($file,'/'));
             $fileObj = erLhcoreClassModelChatFile::fetch($paramsFile[0]);
-            if ($fileObj instanceof erLhcoreClassModelChatFile && $fileObj->security_hash == $paramsFile[1]) {
+            if ($fileObj instanceof erLhcoreClassModelChatFile && erLhcoreClassChat::safeHashEquals($fileObj->security_hash, $paramsFile[1])) {
                 $content = str_replace($matches[0][$index],'href="' . erLhcoreClassSystem::getHost() . erLhcoreClassDesign::baseurldirect('file/downloadfile') . "/{$fileObj->id}/{$fileObj->security_hash}\"",$content);
             }
         }
@@ -678,7 +678,7 @@ class erLhcoreClassMailconvValidator {
         foreach ($matches[1] as $index => $file) {
             $paramsFile = explode('/',trim($file,'/'));
             $fileObj = erLhcoreClassModelChatFile::fetch($paramsFile[0]);
-            if ($fileObj instanceof erLhcoreClassModelChatFile && $fileObj->security_hash == $paramsFile[1]) {
+            if ($fileObj instanceof erLhcoreClassModelChatFile && erLhcoreClassChat::safeHashEquals($fileObj->security_hash, $paramsFile[1])) {
                 $content = str_replace($matches[0][$index],'href="' . erLhcoreClassSystem::getHost() . erLhcoreClassDesign::baseurldirect('file/downloadfile') . "/{$fileObj->id}/{$fileObj->security_hash}\"",$content);
             }
         }
@@ -690,7 +690,7 @@ class erLhcoreClassMailconvValidator {
         foreach ($matches[1] as $index => $file) {
             $paramsFile = explode('/',trim($file,'/'));
             $fileObj = erLhcoreClassModelChatFile::fetch($paramsFile[0]);
-            if ($fileObj instanceof erLhcoreClassModelChatFile && $fileObj->security_hash == $paramsFile[1]) {
+            if ($fileObj instanceof erLhcoreClassModelChatFile && erLhcoreClassChat::safeHashEquals($fileObj->security_hash, $paramsFile[1])) {
                 $cid = 'lhc-file-' . $fileObj->id . '-' . time();
                 if (strpos($content,$matches[0][$index]) !== false) {
                     $replacedImages[] = $matches[0][$index];

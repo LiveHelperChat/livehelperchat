@@ -813,8 +813,18 @@ class erLhcoreClassModule{
             self::attatchExtensionListeners();
         }
 
-        self::$currentModuleName = preg_replace('/[^a-zA-Z0-9\-_]/', '', (string)$url->getParam( 'module' ));
-        self::$currentView = preg_replace('/[^a-zA-Z0-9\-_]/', '', (string)$url->getParam( 'function' ));
+        $rawModuleName = (string)$url->getParam( 'module' );
+        $rawView = (string)$url->getParam( 'function' );
+
+        // Invalid characters are rejected, not stripped. Stripping made `restapi;`, `rest.api`, `restapi%3b`
+        // resolve to `restapi` and bypass path based web server/proxy restrictions.
+        if (($rawModuleName !== '' && !preg_match('/^[a-zA-Z0-9\-_]+$/', $rawModuleName)) || ($rawView !== '' && !preg_match('/^[a-zA-Z0-9\-_]+$/', $rawView))) {
+            http_response_code(404);
+            exit;
+        }
+
+        self::$currentModuleName = $rawModuleName;
+        self::$currentView = $rawView;
 
         if (self::$currentModuleName == '' || (self::$currentModule = self::getModule(self::$currentModuleName)) === false) {
             $params = $cfg->getOverrideValue('site','default_url');

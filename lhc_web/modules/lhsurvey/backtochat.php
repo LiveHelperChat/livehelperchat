@@ -19,7 +19,7 @@ try {
 
     erLhcoreClassChat::setTimeZoneByChat($chat);
 
-    if ($chat->hash == $hash)
+    if (erLhcoreClassChat::safeHashEquals($chat->hash, $hash))
     {
         $survey = erLhAbstractModelSurvey::fetch($Params['user_parameters']['survey']);
         

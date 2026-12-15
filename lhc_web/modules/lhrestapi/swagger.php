@@ -24,6 +24,17 @@ if (isset($passwordData['allow_login_from_ip']) && $passwordData['allow_login_fr
     exit;
 }
 
+// Documentation is available only for logged in back office users or valid REST API credentials
+/*if (!erLhcoreClassUser::instance()->isLogged()) {
+    try {
+        erLhcoreClassRestAPIHandler::validateRequest();
+    } catch (Exception $e) {
+        http_response_code(401);
+        echo json_encode(array('error' => true, 'message' => 'Authorization required'));
+        exit;
+    }
+}*/
+
 ob_start();
 include 'modules/lhrestapi/swagger.json';
 $content = ob_get_clean();

@@ -1,9 +1,9 @@
 <?php
 
 erLhcoreClassRestAPIHandler::setHeaders();
-$chat = erLhcoreClassChat::getSession()->load( 'erLhcoreClassModelChat', $Params['user_parameters']['chat_id']);
+$chat = is_numeric($Params['user_parameters']['chat_id']) ? erLhcoreClassModelChat::fetch((int)$Params['user_parameters']['chat_id']) : false;
 
-if ($chat->hash == $Params['user_parameters']['hash'] && ($chat->status == erLhcoreClassModelChat::STATUS_BOT_CHAT || $chat->status == erLhcoreClassModelChat::STATUS_PENDING_CHAT || $chat->status == erLhcoreClassModelChat::STATUS_ACTIVE_CHAT)) // Allow add messages only if chat is active
+if ($chat instanceof erLhcoreClassModelChat && erLhcoreClassChat::safeHashEquals($chat->hash, $Params['user_parameters']['hash']) && ($chat->status == erLhcoreClassModelChat::STATUS_BOT_CHAT || $chat->status == erLhcoreClassModelChat::STATUS_PENDING_CHAT || $chat->status == erLhcoreClassModelChat::STATUS_ACTIVE_CHAT)) // Allow add messages only if chat is active
 {
         if ($Params['user_parameters']['type'] == 1) {
         	$chat->fbst = $chat->fbst == 1 ? 0 : 1;
