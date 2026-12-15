@@ -816,7 +816,7 @@
 	function drawChartCountry() {
 		<?php if (!empty($countryStats)) : ?>
         var barChartData = {
-            labels: [<?php $key = 0; foreach ($countryStats as $data) : echo ($key > 0 ? ',' : ''),'\''.$data['country_name'].'\'';$key++; endforeach;?>],
+            labels: [<?php $key = 0; foreach ($countryStats as $data) : echo ($key > 0 ? ',' : ''),json_encode((string)$data['country_name'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP);$key++; endforeach;?>],
             datasets: [{
                 backgroundColor: '#36c',
                 borderColor: '#36c',

@@ -263,7 +263,7 @@
         function drawChartVisitorsCountry() {
             <?php if (!empty($visitors_statistic['visitors_country']) && in_array('visitors_country',is_array($input->chart_type) ? $input->chart_type : array())) : ?>
             var barChartData = {
-                labels: [<?php $key = 0; foreach ($visitors_statistic['visitors_country']['labels'] as $monthUnix => $data) : echo ($key > 0 ? ',' : ''),'\'' . ($monthUnix > 24 ? date($visitors_statistic['visitors_country']['group_date'],$monthUnix) : $monthUnix) . '\'';$key++; endforeach;?>],
+                labels: [<?php $key = 0; foreach ($visitors_statistic['visitors_country']['labels'] as $monthUnix => $data) : echo ($key > 0 ? ',' : ''),json_encode((string)($monthUnix > 24 ? date($visitors_statistic['visitors_country']['group_date'],$monthUnix) : $monthUnix), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP);$key++; endforeach;?>],
                 datasets: [
                     <?php foreach ($visitors_statistic['visitors_country']['data'] as $data) : ?>
                     {
@@ -350,7 +350,7 @@
         function drawChartVisitorsCity() {
             <?php if (!empty($visitors_statistic['visitors_city']) && in_array('visitors_city',is_array($input->chart_type) ? $input->chart_type : array())) : ?>
             var barChartData = {
-                labels: [<?php $key = 0; foreach ($visitors_statistic['visitors_city']['labels'] as $monthUnix => $data) : echo ($key > 0 ? ',' : ''),'\'' . ($monthUnix > 24 ? date($visitors_statistic['visitors_city']['group_date'],$monthUnix) : $monthUnix) . '\'';$key++; endforeach;?>],
+                labels: [<?php $key = 0; foreach ($visitors_statistic['visitors_city']['labels'] as $monthUnix => $data) : echo ($key > 0 ? ',' : ''),json_encode((string)($monthUnix > 24 ? date($visitors_statistic['visitors_city']['group_date'],$monthUnix) : $monthUnix), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP);$key++; endforeach;?>],
                 datasets: [
                     <?php foreach ($visitors_statistic['visitors_city']['data'] as $data) : ?>
                     {

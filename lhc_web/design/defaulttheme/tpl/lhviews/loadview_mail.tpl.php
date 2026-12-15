@@ -64,7 +64,7 @@
                 <?php endif; ?>
 
             </td>
-            <td><?php echo htmlspecialchars($item->from_name)?> &lt;<?php echo $item->from_address?>&gt;</td>
+            <td><?php echo htmlspecialchars($item->from_name)?> &lt;<?php echo htmlspecialchars($item->from_address)?>&gt;</td>
             <td nowrap="nowrap"><?php echo htmlspecialchars($item->user)?></td>
             <td nowrap="nowrap">
                 <?php echo htmlspecialchars($item->department),', ',htmlspecialchars($item->mailbox_front['mail'])?>

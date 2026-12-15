@@ -19,7 +19,7 @@ if (!empty($windowAdditionalColumns) || !empty($chat->additional_data)) : ?>
                                 <?php if (isset($addItem['key'])) : ?>
                                     <?php echo htmlspecialchars($addItem['key'])?> - <?php echo htmlspecialchars($addItem['value'])?>
                                 <?php else : ?>
-                                    <?php echo htmlspecialchars($keyItem)?> - <?php echo json_encode($addItem); ?>
+                                    <?php echo htmlspecialchars($keyItem)?> - <?php echo htmlspecialchars(json_encode($addItem)); ?>
                                 <?php endif; ?>
                             </li>
                         <?php endif; endforeach;?>

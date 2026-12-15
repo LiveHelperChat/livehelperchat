@@ -87,7 +87,7 @@
             'loadErrorDesc' => erTranslationClassLhTranslation::getInstance()->getTranslation('jitsi/call', 'The embedded Jitsi script could not be loaded. You can try opening the call directly instead.'),
             'openDirectly' => erTranslationClassLhTranslation::getInstance()->getTranslation('jitsi/call', 'Open call directly'),
         ],
-    ], JSON_UNESCAPED_SLASHES); ?>;
+    ], JSON_UNESCAPED_SLASHES | JSON_HEX_TAG); ?>;
 
     var container = document.getElementById('lhc-jitsi-container');
     var loadingEl = document.getElementById('lhc-jitsi-loading');
