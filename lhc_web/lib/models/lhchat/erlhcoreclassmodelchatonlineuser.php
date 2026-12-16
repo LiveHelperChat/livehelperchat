@@ -865,7 +865,7 @@ class erLhcoreClassModelChatOnlineUser
                         }
                     }
 
-                    $item->identifier = (isset($paramsHandle['identifier']) && !empty($paramsHandle['identifier'])) ? $paramsHandle['identifier'] : $item->identifier;
+                    $item->identifier = (isset($paramsHandle['identifier']) && !empty($paramsHandle['identifier']) && is_string($paramsHandle['identifier'])) ? erLhcoreClassChatValidator::sanitizePlainText($paramsHandle['identifier'], 50) : $item->identifier;
 
                     if (isset($paramsHandle['department']) && is_array($paramsHandle['department']) && count($paramsHandle['department']) == 1) {
                         $item->dep_id = array_shift($paramsHandle['department']);
@@ -877,7 +877,7 @@ class erLhcoreClassModelChatOnlineUser
                     $item = new erLhcoreClassModelChatOnlineUser();
                     $item->ip = isset($paramsHandle['ip']) ? $paramsHandle['ip'] : erLhcoreClassIPDetect::getIP();
                     $item->vid = mb_substr($paramsHandle['vid'],0,50);
-                    $item->identifier = (isset($paramsHandle['identifier']) && !empty($paramsHandle['identifier'])) ? $paramsHandle['identifier'] : '';
+                    $item->identifier = (isset($paramsHandle['identifier']) && !empty($paramsHandle['identifier']) && is_string($paramsHandle['identifier'])) ? erLhcoreClassChatValidator::sanitizePlainText($paramsHandle['identifier'], 50) : '';
                     $item->referrer = erLhcoreClassChatValidator::sanitizeUrl(isset($_GET['r']) && is_string($_GET['r']) ? rawurldecode($_GET['r']) : '');
                     $item->total_visits = 1;
                     $item->last_visit_prev = time();
@@ -934,6 +934,11 @@ class erLhcoreClassModelChatOnlineUser
                             $decodedOnAttr,
                             erLhcoreClassChatValidator::isVisitorNickAllowed((int)$item->dep_id)
                         );
+                        $decodedOnAttr = erLhcoreClassChatValidator::filterCustomAttributes(
+                            $decodedOnAttr,
+                            erLhcoreClassChatValidator::getAllowedCustomAttributes(erLhcoreClassChatValidator::getStartChatSettingsByDepartment($item->dep_id))
+                        );
+                        $decodedOnAttr = erLhcoreClassChatValidator::sanitizePlainTextArray($decodedOnAttr);
                         $encodedOnAttr = json_encode($decodedOnAttr);
                         if ($item->online_attr != $encodedOnAttr) {
                             $item->online_attr = $encodedOnAttr;
@@ -954,10 +959,14 @@ class erLhcoreClassModelChatOnlineUser
 
                 $visitorNickAllowed = (isset($paramsHandle['rest_api']) && $paramsHandle['rest_api'] === true) || erLhcoreClassChatValidator::isVisitorNickAllowed((int)$item->dep_id);
 
+                // Custom attributes passed by visitor are disabled by default, REST API calls are trusted
+                $customAttrAllowed = (isset($paramsHandle['rest_api']) && $paramsHandle['rest_api'] === true) ? null : erLhcoreClassChatValidator::getAllowedCustomAttributes(erLhcoreClassChatValidator::getStartChatSettingsByDepartment($item->dep_id));
+
                 if (isset($_GET['onattr']) && is_array($_GET['onattr']) && !(empty($_GET['onattr']))) {
                     $onlineAttr = $_GET['onattr'];
                     if (!(isset($paramsHandle['rest_api']) && $paramsHandle['rest_api'] === true)) {
                         $onlineAttr = erLhcoreClassChatValidator::sanitizeUntrustedOnlineAttr($onlineAttr, $visitorNickAllowed);
+                        $onlineAttr = erLhcoreClassChatValidator::filterCustomAttributes($onlineAttr, $customAttrAllowed);
                     }
                 }
 
@@ -1007,6 +1016,10 @@ class erLhcoreClassModelChatOnlineUser
 
                     foreach ( $_GET['name'] as $key => $name_item ) {
 
+                        if (!erLhcoreClassChatValidator::isCustomAttributeAllowed($name_item, $customAttrAllowed)) {
+                            continue;
+                        }
+
                         $valueStore = isset($valuesArray[$key]) ? trim($valuesArray[$key]) : '';
                         $secure = false;
 
@@ -1032,6 +1045,10 @@ class erLhcoreClassModelChatOnlineUser
 
                 if (isset($_GET['prefill']) && is_array($_GET['prefill'])) {
                     foreach ($_GET['prefill'] as $key => $value) {
+                        // Only built-in start chat fields can be prefilled
+                        if (!in_array($key, array('username', 'email', 'phone', 'question'), true) || !is_string($value)) {
+                            continue;
+                        }
                         if ($key === 'username' && $visitorNickAllowed === false) {
                             continue;
                         }
@@ -1041,6 +1058,11 @@ class erLhcoreClassModelChatOnlineUser
 
                 if (isset($paramsHandle['tag']) && $paramsHandle['tag'] != '') {
                     $onlineAttr['tag'] = array('h' => false, 'identifier' => 'tag', 'key' => 'Tags', 'value' => implode(',',array_unique(explode(',',$paramsHandle['tag']))));
+                }
+
+                // Visitor supplied attributes are stored as plain text only. REST API calls are trusted.
+                if (!(isset($paramsHandle['rest_api']) && $paramsHandle['rest_api'] === true) && is_array($onlineAttr)) {
+                    $onlineAttr = erLhcoreClassChatValidator::sanitizePlainTextArray($onlineAttr);
                 }
 
                 if ($newVisitor === true) {
@@ -1089,13 +1111,13 @@ class erLhcoreClassModelChatOnlineUser
 
             // Update variables only if it's not JS to check for operator message
             if (!isset($paramsHandle['check_message_operator']) || (isset($paramsHandle['pages_count']) && $paramsHandle['pages_count'] == true)) {
-                $item->user_agent = isset($_POST['ua']) && is_string($_POST['ua']) ? $_POST['ua'] : (isset($_SERVER['HTTP_USER_AGENT']) ? (string)$_SERVER['HTTP_USER_AGENT'] : '');
+                $item->user_agent = erLhcoreClassChatValidator::sanitizePlainText(isset($_POST['ua']) && is_string($_POST['ua']) ? $_POST['ua'] : (isset($_SERVER['HTTP_USER_AGENT']) ? (string)$_SERVER['HTTP_USER_AGENT'] : ''));
                 $location = isset($_POST['l']) && is_string($_POST['l']) ? $_POST['l'] : (isset($_GET['l']) && is_string($_GET['l']) ? rawurldecode($_GET['l']) : ($item->current_page == '' ? self::getReferer() : null));
                 $locationPrevious = $item->current_page;
                 if ($location !== null) {
                     $item->current_page = erLhcoreClassChatValidator::sanitizeUrl($location);
                 }
-                $item->page_title = isset($_POST['dt']) && is_string($_POST['dt']) ? mb_substr($_POST['dt'],0,250) : (isset($_GET['dt']) && is_string($_GET['dt']) ? mb_substr(rawurldecode($_GET['dt']),0,250) : $item->page_title);
+                $item->page_title = isset($_POST['dt']) && is_string($_POST['dt']) ? erLhcoreClassChatValidator::sanitizePlainText($_POST['dt'], 250) : (isset($_GET['dt']) && is_string($_GET['dt']) ? erLhcoreClassChatValidator::sanitizePlainText(rawurldecode($_GET['dt']), 250) : $item->page_title);
                 $item->last_visit = time();
                 $item->store_chat = true;
                 $logPageView = true;

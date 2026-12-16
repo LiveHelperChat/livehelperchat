@@ -846,6 +846,12 @@ class erLhcoreClassAdminChatValidatorHelper {
 	        'CustomFieldsRequireAuthEnc' => new ezcInputFormDefinitionElement(
 	            ezcInputFormDefinitionElement::OPTIONAL, 'boolean'
 	        ),
+	        'CustomAttrEnabled' => new ezcInputFormDefinitionElement(
+	            ezcInputFormDefinitionElement::OPTIONAL, 'boolean'
+	        ),
+	        'CustomAttrAllowed' => new ezcInputFormDefinitionElement(
+	            ezcInputFormDefinitionElement::OPTIONAL, 'unsafe_raw'
+	        ),
             'pre_conditions' => new ezcInputFormDefinitionElement(
 	            ezcInputFormDefinitionElement::OPTIONAL, 'unsafe_raw'
 	        ),
@@ -1128,6 +1134,19 @@ class erLhcoreClassAdminChatValidatorHelper {
 	        $data['custom_fields_require_auth_enc'] = true;
 	    } else {
 	        $data['custom_fields_require_auth_enc'] = false;
+	    }
+
+	    // Custom attributes passed from JS (LHCChatOptions.attr / name_items)
+	    if ( $form->hasValidData( 'CustomAttrEnabled' ) && $form->CustomAttrEnabled == true ) {
+	        $data['custom_attr_enabled'] = true;
+	    } else {
+	        $data['custom_attr_enabled'] = false;
+	    }
+
+	    if ( $form->hasValidData( 'CustomAttrAllowed' ) && trim($form->CustomAttrAllowed) != '' ) {
+	        $data['custom_attr_allowed'] = implode("\n", array_values(array_unique(array_filter(array_map('trim', preg_split('/[\r\n]+/', $form->CustomAttrAllowed)), 'strlen'))));
+	    } else {
+	        $data['custom_attr_allowed'] = '';
 	    }
 
 	    // Name offline

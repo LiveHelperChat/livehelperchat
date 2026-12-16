@@ -438,6 +438,16 @@
             <br/>
             <label><input type="checkbox" value="on" name="RequireLockForPassedDepartment" <?php (isset($start_chat_data['requires_dep_lock']) && $start_chat_data['requires_dep_lock'] == true) ? print 'checked="checked"' : ''?> /> <?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/startchatformsettings','User can not change passed department.');?></label>
 
+            <h4><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/startchatformsettings','Custom JS attributes')?></h4>
+
+            <div class="form-group" ng-non-bindable>
+                <label><input type="checkbox" value="on" name="CustomAttrEnabled" <?php (isset($start_chat_data['custom_attr_enabled']) && $start_chat_data['custom_attr_enabled'] == true) ? print 'checked="checked"' : ''?> /> <?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/startchatformsettings','Enable custom variables passing (LHCChatOptions.attr)');?></label>
+                <p class="small text-muted mb-1"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/startchatformsettings','Unchecked - all attributes passed by LHCChatOptions.attr are ignored. Checked and list below is empty - any attribute is accepted. Checked and list is not empty - only listed attributes are accepted.');?></p>
+                <label class="d-block"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/startchatformsettings','Allowed attribute names, one per line. Case insensitive.');?></label>
+                <textarea class="form-control form-control-sm" rows="3" name="CustomAttrAllowed" placeholder="Bet ID"><?php (isset($start_chat_data['custom_attr_allowed'])) ? print htmlspecialchars($start_chat_data['custom_attr_allowed']) : ''?></textarea>
+                <p class="small text-muted mb-0"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/startchatformsettings','Fields defined in this form (attr_prefill_admin) and Chat variables (jsvar) are always limited to the ones defined in back office.');?></p>
+            </div>
+
             <h4><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/startchatformsettings','Encryption')?></h4>
 
             <div class="row">

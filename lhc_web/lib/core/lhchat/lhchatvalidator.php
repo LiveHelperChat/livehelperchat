@@ -82,6 +82,64 @@ class erLhcoreClassChatValidator {
      * from visitor-supplied text. Loops until stable so nested or split tags cannot
      * survive or reassemble across fields.
      */
+    /**
+     * Makes untrusted visitor supplied text safe to store as plain text.
+     * Removes HTML tags, any left angle brackets and control characters.
+     */
+    public static function sanitizePlainText($text, $maxLength = null)
+    {
+        if (!is_string($text) || $text === '') {
+            return $text;
+        }
+
+        $text = strip_tags($text);
+        $text = str_replace(array('<', '>'), '', $text);
+        $text = preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/u', '', $text);
+
+        if ($text === null) {
+            return '';
+        }
+
+        if ($maxLength !== null) {
+            $text = mb_substr($text, 0, $maxLength);
+        }
+
+        return trim($text);
+    }
+
+    /**
+     * Recursively sanitizes keys and string values of untrusted visitor supplied attributes.
+     */
+    public static function sanitizePlainTextArray(array $data, $depth = 0)
+    {
+        if ($depth > 5) {
+            return array();
+        }
+
+        $sanitized = array();
+
+        foreach ($data as $key => $value) {
+            if (is_string($key)) {
+                $key = self::sanitizePlainText($key, 100);
+                if ($key === '') {
+                    continue;
+                }
+            }
+
+            if (is_array($value)) {
+                $value = self::sanitizePlainTextArray($value, $depth + 1);
+            } elseif (is_string($value)) {
+                $value = self::sanitizePlainText($value);
+            } elseif (!is_scalar($value) && $value !== null) {
+                continue;
+            }
+
+            $sanitized[$key] = $value;
+        }
+
+        return $sanitized;
+    }
+
     public static function stripHtmlBBCode($text)
     {
         if (!is_string($text) || $text === '' || stripos($text, 'html') === false) {
@@ -853,9 +911,16 @@ class erLhcoreClassChatValidator {
         	}
         	
         	$inputForm->name_items = $form->name_items;
-        	
+
+        	$customAttrAllowed = self::getAllowedCustomAttributes($start_data_fields);
+
         	foreach ($form->name_items as $key => $name_item) {
-        	 
+
+        	    // Ignore attributes if passing is disabled or attribute is not in allowed list
+        	    if (!self::isCustomAttributeAllowed($name_item, $customAttrAllowed)) {
+        	        continue;
+        	    }
+
         		if (isset($inputForm->values_req[$key]) && $inputForm->values_req[$key] == 't' && ($inputForm->value_show[$key] == 'b' || $inputForm->value_show[$key] == (isset($additionalParams['offline']) ? 'off' : 'on')) && (!isset($valuesArray[$key]) || trim($valuesArray[$key]) == '')) {
         		    if (!isset($additionalParams['ignore_required'])){
                         $Errors['additional_'.$key] = trim($name_item).' : '.erTranslationClassLhTranslation::getInstance()->getTranslation('chat/startchat','is required');
@@ -1182,7 +1247,7 @@ class erLhcoreClassChatValidator {
 
         // Detect device
         $detect = new Mobile_Detect;
-        $chat->uagent = mb_substr((string)$detect->getUserAgent(), 0, 250);
+        $chat->uagent = self::sanitizePlainText((string)$detect->getUserAgent(), 250);
         $chat->device_type = ($detect->isMobile() ? ($detect->isTablet() ? 2 : 1) : 0);
 
         // Set priority by additional variables
@@ -1377,6 +1442,8 @@ class erLhcoreClassChatValidator {
            unset($onlineAttr['init']);
            $onlineAttr['init'] = trim(str_replace('NEW_VID:','VID:', $initData) . (!empty($onlineAttr) ? " | " . json_encode($onlineAttr) : "") . (!empty($onlineAttrSystem) ? " | " . $visitor->online_attr_system : ""));
        }
+
+        $onlineAttr = is_array($onlineAttr) ? self::sanitizePlainTextArray($onlineAttr) : array();
 
         $visitor->online_attr = json_encode($onlineAttr);
         $visitor->online_attr_array = $onlineAttr;
@@ -1947,6 +2014,77 @@ class erLhcoreClassChatValidator {
             'require_varexp' => isset($jsVar->require_varexp) && $jsVar->require_varexp == 1,
             'require_key_binding' => isset($jsVar->require_key_binding) && $jsVar->require_key_binding == 1,
         );
+    }
+
+    /**
+     * Custom attributes passed by LHCChatOptions.attr (name_items) are disabled by default.
+     * Returns false if passing is disabled, null if all attribute names are accepted,
+     * otherwise an array of allowed lowercase attribute names.
+     */
+    public static function getAllowedCustomAttributes($start_data_fields)
+    {
+        if (!is_array($start_data_fields) || !isset($start_data_fields['custom_attr_enabled']) || $start_data_fields['custom_attr_enabled'] != true) {
+            return false;
+        }
+
+        $allowed = array();
+
+        if (isset($start_data_fields['custom_attr_allowed']) && is_string($start_data_fields['custom_attr_allowed'])) {
+            foreach (preg_split('/[\r\n]+/', $start_data_fields['custom_attr_allowed']) as $name) {
+                $name = mb_strtolower(trim($name));
+                if ($name !== '') {
+                    $allowed[] = $name;
+                }
+            }
+        }
+
+        return empty($allowed) ? null : $allowed;
+    }
+
+    /**
+     * Returns start chat form settings for department. Department specific settings are used if they exist.
+     */
+    public static function getStartChatSettingsByDepartment($depId)
+    {
+        $depId = (int)$depId;
+
+        if ($depId > 0) {
+            $startDataDepartment = erLhcoreClassModelChatStartSettings::findOne(array('customfilter' => array("((`dep_ids` != '' AND JSON_CONTAINS(`dep_ids`,'" . $depId . "','$')) OR department_id = " . $depId . ")")));
+            if ($startDataDepartment instanceof erLhcoreClassModelChatStartSettings) {
+                return $startDataDepartment->data_array;
+            }
+        }
+
+        return (array)erLhcoreClassModelChatConfig::fetch('start_chat_data')->data;
+    }
+
+    /**
+     * Checks custom attribute name against result of getAllowedCustomAttributes
+     */
+    public static function isCustomAttributeAllowed($name, $customAttrAllowed)
+    {
+        if ($customAttrAllowed === false) {
+            return false;
+        }
+
+        if ($customAttrAllowed === null) {
+            return true;
+        }
+
+        return is_scalar($name) && in_array(mb_strtolower(trim((string)$name)), $customAttrAllowed, true);
+    }
+
+    /**
+     * Removes untrusted custom attributes which are not allowed by start chat form settings
+     */
+    public static function filterCustomAttributes(array $attributes, $customAttrAllowed)
+    {
+        foreach ($attributes as $key => $value) {
+            if (!self::isCustomAttributeAllowed($key, $customAttrAllowed)) {
+                unset($attributes[$key]);
+            }
+        }
+        return $attributes;
     }
 
     public static function decryptAdditionalField($valueStore, $chat = null, $fieldIdentifier = '', array $options = array())
