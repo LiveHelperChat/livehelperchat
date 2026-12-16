@@ -1,6 +1,6 @@
 <?php
 
-echo json_encode(array(
+echo erLhcoreClassChat::safe_json_encode(array(
     "message" => [
         "enter_message" => erTranslationClassLhTranslation::getInstance()->getTranslation('chat/startchat','Enter a message'),
     ],

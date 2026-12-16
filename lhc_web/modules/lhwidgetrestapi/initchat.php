@@ -8,11 +8,15 @@ if (!empty($_GET) && $_SERVER['REQUEST_METHOD'] === 'GET') {
     $requestPayload = json_decode(file_get_contents('php://input'),true);
 }
 
+if (!is_array($requestPayload)) {
+    $requestPayload = [];
+}
+
 try {
     $db = ezcDbInstance::get();
     $db->beginTransaction();
 
-    $chat = erLhcoreClassModelChat::fetchAndLock($requestPayload['id']);
+    $chat = erLhcoreClassModelChat::fetchAndLock($requestPayload['id'] ?? 0);
 
     // Chat does not exists
     if (!($chat instanceof erLhcoreClassModelChat)) {
@@ -29,7 +33,7 @@ try {
 
     erLhcoreClassChat::setTimeZoneByChat($chat);
 
-    if ($chat->hash === $requestPayload['hash'])
+    if ($chat->hash === ($requestPayload['hash'] ?? null))
     {
         // User online
         if ($chat->user_status != 0 && (!isset($requestPayload['debug']) || $requestPayload['debug'] === false)) {

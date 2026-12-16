@@ -1,3 +1,4 @@
+<div ng-non-bindable>
 <h1><?php echo htmlspecialchars($collected->form)?> - <?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('form/viewcollected','collected information');?></h1>
 
 <div  ng-non-bindable>
@@ -40,3 +41,4 @@
 <?php endif; ?>
 
 <a class="btn btn-secondary" href="<?php echo erLhcoreClassDesign::baseurl('form/downloaditem')?>/<?php echo $collected->id?>"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('form/viewcollected','Download');?></a>
+</div>

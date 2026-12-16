@@ -3,7 +3,7 @@
 if ((string)$Params['user_parameters_unordered']['action'] == 'statusdb' || (string)$Params['user_parameters_unordered']['action'] == 'statusdbdoupdate') {
 
 	if (!isset($_SERVER['HTTP_X_CSRFTOKEN']) || !$currentUser->validateCSFRToken($_SERVER['HTTP_X_CSRFTOKEN'])) {
-		echo json_encode(array('error' => 'true', 'result' => 'Invalid CSRF Token' ));		
+		echo erLhcoreClassChat::safe_json_encode(array('error' => 'true', 'result' => 'Invalid CSRF Token' ));		
 		exit;
 	}
 
@@ -40,7 +40,7 @@ if ((string)$Params['user_parameters_unordered']['action'] == 'statusdb' || (str
 
 	$tpl->set('tables',$tables);
 	$tpl->set('scope',$Params['user_parameters_unordered']['scope']);
-	echo json_encode(array('result' => $tpl->fetch()));
+	echo erLhcoreClassChat::safe_json_encode(array('result' => $tpl->fetch()));
 	exit;
 }
 
@@ -170,6 +170,7 @@ $tpl->set('security_check', array(
     // Password policy and brute force protection
     'password_length' => (int)(isset($passwordData['length']) ? $passwordData['length'] : 0),
     'password_max_attempts' => (int)(isset($passwordData['max_attempts']) ? $passwordData['max_attempts'] : 0),
+    'login_ip_throttle' => (int)(isset($passwordData['ip_throttle_attempts']) ? $passwordData['ip_throttle_attempts'] : 0),
     'password_expires_in' => (int)(isset($passwordData['expires_in']) ? $passwordData['expires_in'] : 0),
     'login_ip_restriction' => isset($passwordData['allow_login_from_ip']) && trim($passwordData['allow_login_from_ip']) != '',
     'one_login_per_account' => $configInstance->getSetting( 'site', 'one_login_per_account', false ) == true,

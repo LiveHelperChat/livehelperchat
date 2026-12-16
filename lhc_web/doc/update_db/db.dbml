@@ -2977,8 +2977,8 @@ Ref: "lh_departament"."id" < "lh_abstract_content_chunk_dep"."dep_id"
 
 Table "lh_users_login" {
   "id" bigint(20) [pk, not null, increment, note: 'Unique login audit event ID']
-  "user_id" bigint(20) [not null, note: 'FK -> lh_users.id']
-  "type" int(11) [not null, note: 'Event type: 0 = failed login attempt, 1 = successful login, 2 = password reset request, 3 = password updated, 4 = account disabled due to too many failed logins']
+  "user_id" bigint(20) [not null, note: 'FK -> lh_users.id. 0 for unknown usernames/e-mails and IP block events']
+  "type" int(11) [not null, note: 'Event type: 0 = failed login attempt, 1 = successful login, 2 = password reset forced by administrator, 3 = password updated, 4 = account disabled due to too many failed logins, 5 = IP blocked by login and password reset throttling, 6 = password reset requested by user']
   "ctime" bigint(20) [not null, note: 'Unix timestamp (seconds) when the event occurred']
   "status" int(11) [not null, note: 'Action status: 0 = pending, 1 = completed']
   "ip" varchar(100) [not null, note: 'Client IP address of the request']
@@ -2986,8 +2986,9 @@ Table "lh_users_login" {
 
   Indexes {
     (user_id, type) [name: "user_id_type"]
+    (ip, type, ctime) [name: "ip_type_ctime"]
   }
-  Note: 'Security audit log of operator authentication events (logins, failed attempts, password resets, and lockouts). One row represents a single authentication event for a user. Filter by type = 1 for successful logins or type = 0 for failed attempts.'
+  Note: 'Security audit log of operator authentication events (logins, failed attempts, password resets, lockouts and IP throttling blocks). One row represents a single authentication event. Filter by type = 1 for successful logins or type = 0 for failed attempts. IP throttling counts type 0 and type 6 rows by ip and ctime.'
 }
 
 Table "lh_users_online_session" {

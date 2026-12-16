@@ -6,7 +6,7 @@ if ($chat instanceof erLhcoreClassModelGroupChat)
 {
     // Private group chats history is readable only by their members
     if ($chat->type == erLhcoreClassModelGroupChat::PRIVATE_CHAT && erLhcoreClassModelGroupChatMember::getCount(array('filter' => array('group_id' => $chat->id, 'user_id' => $currentUser->getUserID()))) == 0) {
-        echo json_encode(array('error' => true));
+        echo erLhcoreClassChat::safe_json_encode(array('error' => true));
         exit;
     }
 
@@ -14,7 +14,7 @@ if ($chat instanceof erLhcoreClassModelGroupChat)
     if ($chat->type == erLhcoreClassModelGroupChat::SUPPORT_CHAT && erLhcoreClassModelGroupChatMember::getCount(array('filter' => array('group_id' => $chat->id, 'user_id' => $currentUser->getUserID()))) == 0) {
         $linkedChat = (int)$chat->chat_id > 0 ? erLhcoreClassModelChat::fetch((int)$chat->chat_id) : false;
         if (!($linkedChat instanceof erLhcoreClassModelChat) || !erLhcoreClassChat::hasAccessToRead($linkedChat)) {
-            echo json_encode(array('error' => true));
+            echo erLhcoreClassChat::safe_json_encode(array('error' => true));
             exit;
         }
     }
@@ -26,7 +26,7 @@ if ($chat instanceof erLhcoreClassModelGroupChat)
     $tpl->set('chat', $chat);
     $tpl->set('initial', $Params['user_parameters_unordered']['initial'] == 1);
 
-    echo json_encode(array(
+    echo erLhcoreClassChat::safe_json_encode(array(
         'result' => trim($tpl->fetch()),
         'has_messages' => $result['has_messages'],
         'message_id' => (int)$result['message_id'],
@@ -35,7 +35,7 @@ if ($chat instanceof erLhcoreClassModelGroupChat)
     ));
 
 } else {
-    echo json_encode(array('error' => true));
+    echo erLhcoreClassChat::safe_json_encode(array('error' => true));
 }
 
 exit;

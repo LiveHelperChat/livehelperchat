@@ -110,7 +110,8 @@ if ($security_check['csp_enabled'] && !empty($security_check['csp_log_violations
 $lhSecAdd($lhSecCspLevel, erTranslationClassLhTranslation::getInstance()->getTranslation('system/update','Content Security Policy (CSP)'), $lhSecStatus, $lhSecLink('https://doc.livehelperchat.com/docs/security#content-security-policy-csp', erTranslationClassLhTranslation::getInstance()->getTranslation('system/update','More information'), true));
 
 // Password policy
-if ($security_check['password_length'] < 8 || $security_check['password_max_attempts'] <= 0) {
+$lhSecLoginThrottle = isset($security_check['login_ip_throttle']) ? (int)$security_check['login_ip_throttle'] : 0;
+if ($security_check['password_length'] < 8 || ($security_check['password_max_attempts'] <= 0 && $lhSecLoginThrottle <= 0)) {
     $lhSecPasswordLevel = 'danger';
 } elseif ($security_check['password_expires_in'] <= 0 || !$security_check['login_ip_restriction']) {
     $lhSecPasswordLevel = 'warning';
@@ -118,7 +119,14 @@ if ($security_check['password_length'] < 8 || $security_check['password_max_atte
     $lhSecPasswordLevel = 'success';
 }
 $lhSecStatus = $lhSecBadge($security_check['password_length'] >= 8 ? 'success' : 'danger', (int)$security_check['password_length'] . ' ' . erTranslationClassLhTranslation::getInstance()->getTranslation('system/update','characters'));
-$lhSecStatus .= $security_check['password_max_attempts'] > 0 ? $lhSecBadge('success', (int)$security_check['password_max_attempts'] . ' ' . erTranslationClassLhTranslation::getInstance()->getTranslation('system/update','attempts')) : $lhSecBadge('danger', erTranslationClassLhTranslation::getInstance()->getTranslation('system/update','no attempt limit'));
+if ($lhSecLoginThrottle > 0) {
+    $lhSecStatus .= $lhSecBadge('success', erTranslationClassLhTranslation::getInstance()->getTranslation('system/update','IP throttling after') . ' ' . $lhSecLoginThrottle . ' ' . erTranslationClassLhTranslation::getInstance()->getTranslation('system/update','attempts'));
+}
+if ($security_check['password_max_attempts'] > 0) {
+    $lhSecStatus .= $lhSecBadge($lhSecLoginThrottle > 0 ? 'secondary' : 'success', erTranslationClassLhTranslation::getInstance()->getTranslation('system/update','account disabled after') . ' ' . (int)$security_check['password_max_attempts'] . ' ' . erTranslationClassLhTranslation::getInstance()->getTranslation('system/update','attempts'));
+} elseif ($lhSecLoginThrottle <= 0) {
+    $lhSecStatus .= $lhSecBadge('danger', erTranslationClassLhTranslation::getInstance()->getTranslation('system/update','no attempt limit'));
+}
 $lhSecStatus .= $security_check['password_expires_in'] > 0 ? $lhSecBadge('success', erTranslationClassLhTranslation::getInstance()->getTranslation('system/update','expires in') . ' ' . (int)$security_check['password_expires_in'] . ' ' . erTranslationClassLhTranslation::getInstance()->getTranslation('system/update','days')) : $lhSecBadge('warning', erTranslationClassLhTranslation::getInstance()->getTranslation('system/update','never expires'));
 $lhSecStatus .= $lhSecBadge($security_check['login_ip_restriction'] ? 'success' : 'warning', $security_check['login_ip_restriction'] ? erTranslationClassLhTranslation::getInstance()->getTranslation('system/update','IP restriction set') : erTranslationClassLhTranslation::getInstance()->getTranslation('system/update','no IP restriction'));
 $lhSecAdd($lhSecPasswordLevel, erTranslationClassLhTranslation::getInstance()->getTranslation('system/update','Password policy'), $lhSecStatus, $lhSecLink(erLhcoreClassDesign::baseurl('user/passwordrequirements'), erTranslationClassLhTranslation::getInstance()->getTranslation('system/update','Configure')));

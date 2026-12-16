@@ -18,7 +18,7 @@ try {
         throw new Exception(erTranslationClassLhTranslation::getInstance()->getTranslation('lhexport/export','Access denied because of IP restrictions'));
     }
 
-	if ( sha1('getlist'.$hashSecret) == $hash ) {
+	if (hash_equals(sha1('getlist'.$hashSecret), $hash)) {
 
 		$filter = array();
 

@@ -1,3 +1,4 @@
+<div ng-non-bindable>
 <?php if (!isset($popup)) : ?>
 <?php $modalHeaderTitle = erTranslationClassLhTranslation::getInstance()->getTranslation('chat/adminchat', 'Online profile')?>
 <?php include(erLhcoreClassDesign::designtpl('lhkernel/modal_header.tpl.php'));?>
@@ -78,3 +79,5 @@
 <?php if (!isset($popup)) : ?>
 <?php include(erLhcoreClassDesign::designtpl('lhkernel/modal_footer.tpl.php'));?>
 <?php endif; ?>
+
+</div>

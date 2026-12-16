@@ -93,7 +93,10 @@ class erLhcoreClassUser{
 
    function authenticate($username, $password, $remember = false)
    {
-        session_regenerate_id(true);
+        // No session in CLI (cron, tests), nothing to regenerate
+        if (session_status() === PHP_SESSION_ACTIVE) {
+            session_regenerate_id(true);
+        }
 
 		$this->session->destroy();
 
@@ -107,7 +110,7 @@ class erLhcoreClassUser{
 		));  
 
 		if ($user === false) {
-            password_verify($password, '$2y$10$TSJv59MKTA7CjWa2EdecfOwsw9omyl1IHMfCLD8x9VuPaFpO4V4m2');
+            password_verify((string)$password, '$2y$10$TSJv59MKTA7CjWa2EdecfOwsw9omyl1IHMfCLD8x9VuPaFpO4V4m2');
             return false;
 		} else {
             $fieldAuthentificated = $user->email == $username ? 'email' : 'username';
@@ -121,7 +124,7 @@ class erLhcoreClassUser{
 		    $changePassword = true;
         } else {
 
-    		if (!password_verify($password, $user->password)) {
+    		if (!password_verify((string)$password, (string)$user->password)) {
     			return false;
     		};
 
@@ -239,7 +242,9 @@ class erLhcoreClassUser{
                 return false;
             }
 
-            session_regenerate_id(true);
+            if (session_status() === PHP_SESSION_ACTIVE) {
+                session_regenerate_id(true);
+            }
 	   		$this->credentials = new ezcAuthenticationIdCredentials( $user_id );
 	   		$this->authentication = new ezcAuthentication( $this->credentials );
 

@@ -27,7 +27,7 @@ try {
 
     erLhcoreClassChat::setTimeZoneByChat($chat);
 
-    if ($chat->hash === $requestPayload['hash'])
+    if ($chat->hash === ($requestPayload['hash'] ?? null))
     {
         $outputResponse = array(
             'operator' => 'operator',

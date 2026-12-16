@@ -6,5 +6,5 @@ if (isset($_SERVER['HTTP_X_CSRFTOKEN']) && $currentUser->validateCSFRToken($_SER
     $form->removeResource((string)$Params['user_parameters']['context'], (string)$Params['user_parameters']['hash']);
 }
 
-echo json_encode(array('error' => false));
+echo erLhcoreClassChat::safe_json_encode(array('error' => false));
 exit;

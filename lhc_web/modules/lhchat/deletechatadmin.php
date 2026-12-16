@@ -3,7 +3,7 @@
 $currentUser = erLhcoreClassUser::instance();
 
 if (!isset($_SERVER['HTTP_X_CSRFTOKEN']) || !$currentUser->validateCSFRToken($_SERVER['HTTP_X_CSRFTOKEN'])) {
-	echo json_encode(array('error' => 'true', 'result' => 'Invalid CSRF Token' ));
+	echo erLhcoreClassChat::safe_json_encode(array('error' => 'true', 'result' => 'Invalid CSRF Token' ));
 	exit;
 }
 
@@ -17,16 +17,16 @@ try {
     {
         erLhcoreClassChatEventDispatcher::getInstance()->dispatch('chat.delete',array('chat' => & $chat, 'user' => $currentUser));
         $chat->removeThis();
-        echo json_encode(array('error' => false, 'result' => 'ok' ));
+        echo erLhcoreClassChat::safe_json_encode(array('error' => false, 'result' => 'ok' ));
     } else {
-        echo json_encode(array('error' => true, 'result' => erTranslationClassLhTranslation::getInstance()->getTranslation('chat/deletechatadmin','You do not have rights to delete a chat') ));
+        echo erLhcoreClassChat::safe_json_encode(array('error' => true, 'result' => erTranslationClassLhTranslation::getInstance()->getTranslation('chat/deletechatadmin','You do not have rights to delete a chat') ));
     }
 
     $db->commit();
 
 } catch (Exception $e) {
     erLhcoreClassLog::write($e->getTraceAsString());
-    echo json_encode(array('error' => true, 'result' => $e->getMessage() ));
+    echo erLhcoreClassChat::safe_json_encode(array('error' => true, 'result' => $e->getMessage() ));
     $db->rollback();
 }
 

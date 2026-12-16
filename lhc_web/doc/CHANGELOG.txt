@@ -1,3 +1,23 @@
+5.07v
+
+
+🔐 Security release: add IP throttling for failed logins and password reset requests, add AI Help assistant, ClamAV upload scanning and new geolocation providers, and harden SSRF, JSON output, site access and visitor input handling
+
+- 🚦 Add failed login throttling by IP in `user/passwordrequirements` (`ip_throttle_attempts`, `ip_throttle_window`, `ip_throttle_block`, `ip_throttle_whitelist`). After too many failed logins or password reset requests from one IP, that IP is blocked for a set time instead of the account being disabled. It applies to `user/login`, `user/forgotpassword`, XML and mobile app logins (`erLhcoreClassUserUtils::authenticateNonInteractive()`) and REST API username/password authorization. A blocked IP is refused before the password or e-mail is checked and gets a `Retry-After` header. Unknown usernames and e-mails are logged with `user_id = 0`, and IP blocks (type `5`) and user password reset requests (type `6`) are shown in `audit/loginhistory`. Off by default, 10 attempts recommended. The account-disabling `max_attempts` option now warns that it lets anyone lock an operator out, and `system/update` counts IP throttling as brute force protection
+- 🗄️ Add `ip_type_ctime` index to `lh_users_login` via `update_369.sql`, both install scripts, `structure.json`, `db.dbml` and `db.json`
+- 🐛 Fix login history cleanup: `lh_users_login.ctime` was read with `strtotime()`, so with audit log retention set every cleanup kept only the latest 500 login history rows
+- 🤖 Add AI Help assistant (`aimcp/help`, `aimcp/ask`) and MCP tool runner, with `ai.ai_help`, `ai.mcp`, `ai.run_select` and `ai.run_select_mcp` settings controlling access to AI Help, the external MCP endpoint and read-only database tools
+- 🦠 Add ClamAV virus scanning settings and a `file/testclamav` test page for uploaded files, and list `jpg` and `jpeg` separately in the default allowed file types
+- 🌍 Add geolocation provider handlers (`abstractapi`, `freegeoip`, `ipapi`, `ipinfodbcom`, `locatorhq`, `mod_geoip2`, `php_geoip`, InternetData and IP2Location.io)
+- 🛡️ Add `erLhcoreClassIPDetect::isPublicIP()` and use it for web push, incoming webhook attachments, bot REST API calls, online visitor requests and `file/downloadfile`, so SSRF checks also block CGNAT (`100.64.0.0/10`), benchmarking, TEST-NET and IPv4-mapped/NAT64 IPv6 addresses. Mobile notifications get SSRF protection as well
+- 🔐 General security hardening of site access handling, hash validation, JSON output escaping and back office templates. Group chat sync for the mobile app is available as `restapi/groupchatsync`
+- 🧹 Remove the `restapipublic/isonlinedepartment` and `isonlineuser` endpoints, and handle malformed visitor input (non-string `vid`, non-array payloads, `dep_default`, `lmgsid`, user agent) in widget REST API endpoints without PHP warnings
+- ✨ Add chat variable integration code generator, clear auth toggle and clone reference for bot REST API parameters, a setting to require authenticated encryption for start chat custom fields, render times and graceful chat tab load failures in the back office, and safer request logging (`getLoggableServerVars()`)
+- 🧪 Add Playwright end-to-end tests with a CI workflow, a test database reset script (`composer test:reset-db`) and unit tests for login throttling, public IP validation and SSRF protection. Release packages now exclude development files
+- 🔄 Bump `LHC_RELEASE` to 507 and `DB_VERSION` to 369
+
+execute doc/update_db/update_369.sql for update
+
 5.06v
 
 

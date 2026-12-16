@@ -143,12 +143,12 @@ if ($canContinue === true && $user instanceof erLhcoreClassModelUser && ($dep in
     if ($Params['user_parameters_unordered']['action'] == 'toggle_readonly') {
 
         if (!isset($_SERVER['HTTP_X_CSRFTOKEN']) || !$currentUser->validateCSFRToken($_SERVER['HTTP_X_CSRFTOKEN'])) {
-            echo json_encode(array('error' => true, 'message' => erTranslationClassLhTranslation::getInstance()->getTranslation('chat/subject','Invalid CSRF token')));
+            echo erLhcoreClassChat::safe_json_encode(array('error' => true, 'message' => erTranslationClassLhTranslation::getInstance()->getTranslation('chat/subject','Invalid CSRF token')));
             exit;
         }
 
         if (!$userDep) {
-            echo json_encode(array('error' => true, 'message' => erTranslationClassLhTranslation::getInstance()->getTranslation('kernel/messages','Error occurred')));
+            echo erLhcoreClassChat::safe_json_encode(array('error' => true, 'message' => erTranslationClassLhTranslation::getInstance()->getTranslation('kernel/messages','Error occurred')));
             exit;
         }
 
@@ -186,19 +186,19 @@ if ($canContinue === true && $user instanceof erLhcoreClassModelUser && ($dep in
             )
         ));
 
-        echo json_encode(array('error' => false, 'read_only' => (get_class($userDep) == 'erLhcoreClassModelUserDep' ? $userDep->ro : $userDep->read_only)));
+        echo erLhcoreClassChat::safe_json_encode(array('error' => false, 'read_only' => (get_class($userDep) == 'erLhcoreClassModelUserDep' ? $userDep->ro : $userDep->read_only)));
         exit;
     }
 
     if ($Params['user_parameters_unordered']['action'] == 'remove') {
 
         if (!isset($_SERVER['HTTP_X_CSRFTOKEN']) || !$currentUser->validateCSFRToken($_SERVER['HTTP_X_CSRFTOKEN'])) {
-            echo json_encode(array('error' => true, 'message' => erTranslationClassLhTranslation::getInstance()->getTranslation('chat/subject','Invalid CSRF token')));
+            echo erLhcoreClassChat::safe_json_encode(array('error' => true, 'message' => erTranslationClassLhTranslation::getInstance()->getTranslation('chat/subject','Invalid CSRF token')));
             exit;
         }
 
         if (!is_object($userDep)) {
-            echo json_encode(array('error' => true, 'message' => erTranslationClassLhTranslation::getInstance()->getTranslation('chat/subject','Assignment record was not found')));
+            echo erLhcoreClassChat::safe_json_encode(array('error' => true, 'message' => erTranslationClassLhTranslation::getInstance()->getTranslation('chat/subject','Assignment record was not found')));
             exit;
         }
 
@@ -232,12 +232,12 @@ if ($canContinue === true && $user instanceof erLhcoreClassModelUser && ($dep in
     if (ezcInputForm::hasPostData()) {
 
         if (!isset($_SERVER['HTTP_X_CSRFTOKEN']) || !$currentUser->validateCSFRToken($_SERVER['HTTP_X_CSRFTOKEN'])) {
-            echo json_encode(array('error' => true, 'message' => erTranslationClassLhTranslation::getInstance()->getTranslation('chat/subject','Invalid CSRF token')));
+            echo erLhcoreClassChat::safe_json_encode(array('error' => true, 'message' => erTranslationClassLhTranslation::getInstance()->getTranslation('chat/subject','Invalid CSRF token')));
             exit;
         }
 
         if (!is_object($userDep)) {
-            echo json_encode(array('error' => true, 'message' => erTranslationClassLhTranslation::getInstance()->getTranslation('chat/subject','Assignment record was not found')));
+            echo erLhcoreClassChat::safe_json_encode(array('error' => true, 'message' => erTranslationClassLhTranslation::getInstance()->getTranslation('chat/subject','Assignment record was not found')));
             exit;
         }
 

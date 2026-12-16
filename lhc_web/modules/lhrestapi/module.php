@@ -107,6 +107,11 @@ $ViewList['startchatwithoperator'] = array(
     'params' => array('id','initiator_user_id')
 );
 
+$ViewList['groupchatsync'] = array(
+    'params' => array(),
+    'uparams' => array('opt')
+);
+
 $ViewList['groupsbyobject'] = array(
     'params' => array('object_id','type')
 );

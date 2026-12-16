@@ -1,4 +1,4 @@
-<form action="" method="get">
+<form action="" method="get" ng-non-bindable>
 
 <div class="row form-group" ng-non-bindable>
     

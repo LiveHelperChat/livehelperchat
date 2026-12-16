@@ -9,7 +9,7 @@ try {
 
         if (isset($Params['user_parameters_unordered']['reverify']) && $Params['user_parameters_unordered']['reverify'] == 'true') {
             erLhcoreClassChatEventDispatcher::getInstance()->dispatch('file.verify_img_file', array('chat'=> $file->chat, 'chat_file' => $file));
-            echo json_encode(array('rescheduled' => true));
+            echo erLhcoreClassChat::safe_json_encode(array('rescheduled' => true));
             exit;
         }
 
@@ -59,7 +59,7 @@ try {
 
 		erLhcoreClassChatEventDispatcher::getInstance()->dispatch('file.verify', array('response' => & $response, 'chat_file' => $file));
 
-        echo json_encode($response);
+        echo erLhcoreClassChat::safe_json_encode($response);
   	}
 
 } catch (Exception $e) {

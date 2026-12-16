@@ -255,8 +255,8 @@ class OfflineRequestHtmlBBCodeTest extends LegacyTestCase
             'Click',
         ]);
         $this->assertTrue(
-            strpos($btnHtml, "lhinst.buttonAction(\$(this),'x\\&#039;);alert(1);//')") !== false,
-            '_make_button_action escapes single quote inside onclick JS string'
+            strpos($btnHtml, "lhinst.buttonAction(\$(this),'xalert1')") !== false,
+            '_make_button_action strips characters outside identifier set from payload'
         );
 
         $btnBackslash = \erLhcoreClassBBCode::_make_button_action([
@@ -265,8 +265,28 @@ class OfflineRequestHtmlBBCodeTest extends LegacyTestCase
             'Click',
         ]);
         $this->assertTrue(
-            strpos($btnBackslash, "lhinst.buttonAction(\$(this),'x\\\\\\&#039;);alert(1);//')") !== false,
-            '_make_button_action escapes backslash before single quote'
+            strpos($btnBackslash, "lhinst.buttonAction(\$(this),'xalert1')") !== false,
+            '_make_button_action strips backslash and single quote from payload'
+        );
+
+        $btnTraversal = \erLhcoreClassBBCode::_make_button_action([
+            '[button_action=../../user/delete/1]Click[/button_action]',
+            '../../user/delete/1',
+            'Click',
+        ]);
+        $this->assertTrue(
+            strpos($btnTraversal, "lhinst.buttonAction(\$(this),'....userdelete1')") !== false,
+            '_make_button_action does not allow path separators in payload'
+        );
+
+        $btnValid = \erLhcoreClassBBCode::_make_button_action([
+            '[button_action=send_manual_message]Send[/button_action]',
+            'send_manual_message',
+            'Send',
+        ]);
+        $this->assertTrue(
+            strpos($btnValid, "lhinst.buttonAction(\$(this),'send_manual_message')") !== false,
+            '_make_button_action keeps valid identifier payloads'
         );
 
         $imgJs = \erLhcoreClassBBCode::make_clickable(htmlspecialchars('[img=javascript:alert(1)]https://example.com/a.png[/img]'), ['sender' => 0]);

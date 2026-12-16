@@ -2,6 +2,9 @@
 
 try {
 
+    $chat = false;
+    $hash = '';
+
     if (is_numeric((string)$Params['user_parameters']['chat_id']) && $Params['user_parameters']['chat_id'] > 0) {
 
         if ((string)$Params['user_parameters']['hash'] != '') {
@@ -13,8 +16,12 @@ try {
         }
 
     } else if ((string)$Params['user_parameters']['hash'] != '') {
-        list($chatID,$hash) = explode('_',$Params['user_parameters']['hash']);
+        list($chatID,$hash) = array_pad(explode('_',(string)$Params['user_parameters']['hash'],2),2,'');
         $chat = erLhcoreClassModelChat::fetch($chatID);
+    }
+
+    if (!($chat instanceof erLhcoreClassModelChat)) {
+        throw new Exception('Chat could not be found!');
     }
 
     erLhcoreClassChat::setTimeZoneByChat($chat);
@@ -71,7 +78,7 @@ try {
  
             $chat->saveThis();
 
-            echo json_encode(array('result' => true, 'closed' => $closed));
+            echo erLhcoreClassChat::safe_json_encode(array('result' => true, 'closed' => $closed));
 
             flush();
 
@@ -86,8 +93,7 @@ try {
     }
     
 } catch(Exception $e) {
-   $tpl->setFile('lhchat/errors/chatnotexists.tpl.php');
-   print_r($e);
+   echo erLhcoreClassChat::safe_json_encode(array('result' => false));
 }
 
 exit;

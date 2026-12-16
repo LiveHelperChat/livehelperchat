@@ -132,11 +132,14 @@
                     <?php echo $item->id?>
                 </td>
                 <td>
-                    <?php echo $item->user_id?>
+                    <?php echo $item->user_id > 0 ? (int)$item->user_id : '-'?>
                 </td>
                 <td title="<?php echo $item->type?>">
                     <?php if ($item->status == erLhcoreClassModelUserLogin::STATUS_COMPLETED) : ?>
                         <span class="material-icons text-success">done</span>
+                    <?php endif; ?>
+                    <?php if ($item->type == erLhcoreClassModelUserLogin::TYPE_IP_THROTTLED) : ?>
+                        <span class="material-icons text-danger" title="<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('user/userlist','IP blocked');?>">block</span>
                     <?php endif; ?>
                     <?php echo htmlspecialchars($item->msg)?>
                 </td>

@@ -19,10 +19,10 @@ try {
         erLhcoreClassChatEventDispatcher::getInstance()->dispatch('file.file_new_admin.file_store', array('chat_file' => $upload_handler->uploadedFile));
     }
 
-    echo json_encode(['location' => erLhcoreClassDesign::baseurl('file/downloadfile') . "/{$upload_handler->uploadedFile->id}/{$upload_handler->uploadedFile->security_hash}"]);
+    echo erLhcoreClassChat::safe_json_encode(['location' => erLhcoreClassDesign::baseurl('file/downloadfile') . "/{$upload_handler->uploadedFile->id}/{$upload_handler->uploadedFile->security_hash}"]);
 
 } catch (Exception $e) {
-    echo json_encode(['location' => erLhcoreClassDesign::design('images/icons/delete.png')]);
+    echo erLhcoreClassChat::safe_json_encode(['location' => erLhcoreClassDesign::design('images/icons/delete.png')]);
 }
 
 exit;

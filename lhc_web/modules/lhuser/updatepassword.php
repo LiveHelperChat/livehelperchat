@@ -14,7 +14,7 @@ if (!erLhcoreClassUserUtils::validateLoginSiteAccess()) {
     $secretHash = erConfigClassLhConfig::getInstance()->getSetting( 'site', 'secrethash' );
     $hashToVerify = hash_hmac('sha256', implode(',', array($userId,$ts)), $secretHash);
 
-    if ($hashToVerify == $hash) {
+    if (is_string($hash) && hash_equals($hashToVerify, $hash)) {
 
         $user = erLhcoreClassModelUser::fetch($userId);
 

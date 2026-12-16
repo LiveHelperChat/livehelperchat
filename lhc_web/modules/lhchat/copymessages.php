@@ -36,7 +36,7 @@ if ( erLhcoreClassChat::hasAccessToRead($chat) )
     }
 
     if (isset($_GET['system']) || isset($_GET['meta']) || isset($_GET['user_data']) || isset($_GET['no_parse']) ) {
-        echo json_encode(array('result' => $tplPlain->fetch()));
+        echo erLhcoreClassChat::safe_json_encode(array('result' => $tplPlain->fetch()));
         exit;
     }
 

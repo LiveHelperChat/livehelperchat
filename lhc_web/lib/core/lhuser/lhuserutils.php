@@ -197,6 +197,11 @@ class erLhcoreClassUserUtils
             return false;
         }
 
+        // Blocked IP is refused before the password is checked
+        if (erLhcoreClassModelUserLogin::getThrottleSecondsLeft() > 0) {
+            return false;
+        }
+
         $user = erLhcoreClassModelUser::findOne(array(
             'filterlor' => array(
                 'username' => array($username),
@@ -241,15 +246,7 @@ class erLhcoreClassUserUtils
             return true;
         }
 
-        if ($user instanceof erLhcoreClassModelUser) {
-            erLhcoreClassModelUserLogin::logUserAction(array(
-                'type' => erLhcoreClassModelUserLogin::TYPE_LOGIN_ATTEMPT,
-                'user_id' => $user->id,
-                'msg' => erTranslationClassLhTranslation::getInstance()->getTranslation('user/login','Failed login.') . ' ' . $source
-            ));
-
-            erLhcoreClassModelUserLogin::disableIfRequired($user);
-        }
+        erLhcoreClassModelUserLogin::logFailedLogin($user, erTranslationClassLhTranslation::getInstance()->getTranslation('user/login','Failed login.') . ' ' . $source);
 
         return false;
     }

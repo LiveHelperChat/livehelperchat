@@ -9,13 +9,17 @@ if (!empty($_GET) && $_SERVER['REQUEST_METHOD'] === 'GET') {
     $payload = json_decode(file_get_contents('php://input'),true);
 }
 
+if (!is_array($payload)) {
+    $payload = [];
+}
+
 if (isset($payload['vid_id']) && is_numeric($payload['vid_id'])) {
     $onlineUser = erLhcoreClassModelChatOnlineUser::fetch($payload['vid_id']);
 } else {
-    $onlineUser = erLhcoreClassModelChatOnlineUser::fetchByVid($payload['vid']);
+    $onlineUser = erLhcoreClassModelChatOnlineUser::fetchByVid((string)($payload['vid'] ?? ''));
 }
 
-if (!($onlineUser instanceof erLhcoreClassModelChatOnlineUser) || $onlineUser->vid != $payload['vid']) {
+if (!($onlineUser instanceof erLhcoreClassModelChatOnlineUser) || $onlineUser->vid != ($payload['vid'] ?? '')) {
     erLhcoreClassRestAPIHandler::outputResponse(array('status' => false));
     exit;
 }

@@ -1539,8 +1539,7 @@ class erLhcoreClassGenericBotActionRestapi
                     $pinHostNames[] = $host . ':' . $port . ':' . $resolvedIp;
                 }
 
-                if (filter_var($resolvedIp, FILTER_VALIDATE_IP,
-                        FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) === false) {
+                if (erLhcoreClassIPDetect::isPublicIP($resolvedIp) === false) {
 
                     return array(
                         'content' => 'Blocked: private/reserved IP '.$url,

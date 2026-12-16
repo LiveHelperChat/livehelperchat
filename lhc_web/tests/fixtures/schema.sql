@@ -3501,7 +3501,8 @@ CREATE TABLE `lh_users_login` (
   `ip` varchar(100) NOT NULL,
   `msg` varchar(250) COLLATE utf8mb4_unicode_ci NOT NULL,
   PRIMARY KEY (`id`),
-  KEY `user_id_type` (`user_id`,`type`)
+  KEY `user_id_type` (`user_id`,`type`),
+  KEY `ip_type_ctime` (`ip`,`type`,`ctime`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 INSERT INTO `lh_users_login` (`id`, `user_id`, `type`, `ctime`, `status`, `ip`, `msg`) VALUES

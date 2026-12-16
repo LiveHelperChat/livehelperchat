@@ -21,6 +21,9 @@ if (isset($Params['user_parameters_unordered']['theme']) && ($themeId = erLhcore
 }
 
 try {
+
+    $chat = false;
+    $hash = '';
   
     if (is_numeric((string)$Params['user_parameters_unordered']['chatid']) && $Params['user_parameters_unordered']['chatid'] > 0) {
         
@@ -33,10 +36,14 @@ try {
         }
         
     } else if ((string)$Params['user_parameters_unordered']['hash'] != '') {
-        list($chatID,$hash) = explode('_',$Params['user_parameters_unordered']['hash']);    
+        list($chatID,$hash) = array_pad(explode('_',(string)$Params['user_parameters_unordered']['hash'],2),2,'');    
         $chat = erLhcoreClassModelChat::fetch($chatID);
     }
     
+    if (!($chat instanceof erLhcoreClassModelChat)) {
+        throw new Exception('Chat could not be found!');
+    }
+
     erLhcoreClassChat::setTimeZoneByChat($chat);
 
     $chatVariables = $chat->chat_variables_array;

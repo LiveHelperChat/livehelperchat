@@ -4,7 +4,7 @@ erLhcoreClassRestAPIHandler::setHeaders();
 
 $chat = erLhcoreClassModelChat::fetch($Params['user_parameters']['chat_id']);
 
-if($chat->hash === $Params['user_parameters']['hash']) {
+if ($chat instanceof erLhcoreClassModelChat && erLhcoreClassChat::safeHashEquals($chat->hash, $Params['user_parameters']['hash'])) {
     $fileData = (array)erLhcoreClassModelChatConfig::fetch('file_configuration')->data;
 
     echo json_encode([

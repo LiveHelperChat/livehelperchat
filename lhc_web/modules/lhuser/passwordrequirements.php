@@ -42,11 +42,23 @@ if ( isset($_POST['StorePasswordSettings']) ) {
         ),
         'bypass_ip_user_id' => new ezcInputFormDefinitionElement(
             ezcInputFormDefinitionElement::OPTIONAL, 'unsafe_raw'
+        ),
+        'ip_throttle_attempts' => new ezcInputFormDefinitionElement(
+            ezcInputFormDefinitionElement::OPTIONAL, 'int', array('min_range' => 0)
+        ),
+        'ip_throttle_window' => new ezcInputFormDefinitionElement(
+            ezcInputFormDefinitionElement::OPTIONAL, 'int', array('min_range' => 1, 'max_range' => 1440)
+        ),
+        'ip_throttle_block' => new ezcInputFormDefinitionElement(
+            ezcInputFormDefinitionElement::OPTIONAL, 'int', array('min_range' => 1, 'max_range' => 1440)
+        ),
+        'ip_throttle_whitelist' => new ezcInputFormDefinitionElement(
+            ezcInputFormDefinitionElement::OPTIONAL, 'unsafe_raw'
         )
     );
 
     if (!isset($_POST['csfr_token']) || !$currentUser->validateCSFRToken($_POST['csfr_token'])) {
-        erLhcoreClassModule::redirect('user/autologinconfig');
+        erLhcoreClassModule::redirect('user/passwordrequirements');
         exit;
     }
 
@@ -78,6 +90,11 @@ if ( isset($_POST['StorePasswordSettings']) ) {
     } else {
         $data['bypass_ip_user_id'] = '';
     }
+
+    $data['ip_throttle_attempts'] = $form->hasValidData( 'ip_throttle_attempts' ) ? $form->ip_throttle_attempts : 0;
+    $data['ip_throttle_window'] = $form->hasValidData( 'ip_throttle_window' ) ? $form->ip_throttle_window : erLhcoreClassModelUserLogin::THROTTLE_DEFAULT_WINDOW;
+    $data['ip_throttle_block'] = $form->hasValidData( 'ip_throttle_block' ) ? $form->ip_throttle_block : erLhcoreClassModelUserLogin::THROTTLE_DEFAULT_BLOCK;
+    $data['ip_throttle_whitelist'] = $form->hasValidData( 'ip_throttle_whitelist' ) ? trim($form->ip_throttle_whitelist) : '';
 
     if ( $form->hasValidData( 'generate_manually' ) && $form->generate_manually == true ) {
         $data['generate_manually'] = 1;

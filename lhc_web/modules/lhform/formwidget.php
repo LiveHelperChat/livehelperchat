@@ -10,7 +10,7 @@ try {
 	exit;
 }
 
-if ($form->active == 0) {
+if (!($form instanceof erLhAbstractModelForm) || $form->active == 0) {
 	erLhcoreClassModule::redirect();
 	exit;
 }

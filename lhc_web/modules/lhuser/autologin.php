@@ -31,7 +31,7 @@ if (!in_array($instance->SiteAccess,$possibleLoginSiteAccess)) {
     } else {
 
         if ($currentUser->isLogged() && !empty($Params['user_parameters_unordered']['r'])) {
-            $redirectPath = base64_decode(rawurldecode($Params['user_parameters_unordered']['r']));
+            $redirectPath = base64_decode(rawurldecode((string)$Params['user_parameters_unordered']['r']));
 
             if (!erLhcoreClassUserUtils::isValidRedirectPath($redirectPath)) {
                 $redirectPath = '';
@@ -41,22 +41,22 @@ if (!in_array($instance->SiteAccess,$possibleLoginSiteAccess)) {
             exit;
         }
 
-        $redirect = base64_decode(rawurldecode($Params['user_parameters_unordered']['r']));
+        $redirect = base64_decode(rawurldecode((string)$Params['user_parameters_unordered']['r']));
         $redirectFull = $redirect != '' ? '/(r)/' . rawurlencode(base64_encode($redirect)) : '';
 
-        $redirect = rawurldecode($Params['user_parameters_unordered']['u']);
+        $redirect = rawurldecode((string)$Params['user_parameters_unordered']['u']);
         $redirectFull .= $redirect != '' ? '/(u)/' . rawurlencode($redirect) : '';
 
-        $redirect = rawurldecode($Params['user_parameters_unordered']['l']);
+        $redirect = rawurldecode((string)$Params['user_parameters_unordered']['l']);
         $redirectFull .= $redirect != '' ? '/(l)/' . rawurlencode($redirect) : '';
 
-        $redirect = rawurldecode($Params['user_parameters_unordered']['t']);
+        $redirect = rawurldecode((string)$Params['user_parameters_unordered']['t']);
         $redirectFull .= $redirect != '' ? '/(t)/' . rawurlencode($redirect) : '';
 
-        $redirect = rawurldecode($Params['user_parameters_unordered']['n']);
+        $redirect = rawurldecode((string)$Params['user_parameters_unordered']['n']);
         $redirectFull .= $redirect != '' ? '/(n)/' . rawurlencode($redirect) : '';
 
-        $redirectHash = rawurlencode(rawurldecode($Params['user_parameters']['hash']));
+        $redirectHash = rawurlencode(rawurldecode((string)$Params['user_parameters']['hash']));
 
         header('Location: ' . erLhcoreClassDesign::baseurldirect('site_admin/user/autologin') . '/' . $redirectHash . $redirectFull);
         exit;
@@ -65,14 +65,14 @@ if (!in_array($instance->SiteAccess,$possibleLoginSiteAccess)) {
 
 $data = erLhcoreClassModelChatConfig::fetch('autologin_data')->data;
 
-if ($data['enabled'] == 1 && erLhcoreClassUserUtils::isAutologinSecretValid($data['secret_hash'] ?? null)) {
+if (isset($data['enabled']) && $data['enabled'] == 1 && erLhcoreClassUserUtils::isAutologinSecretValid($data['secret_hash'] ?? null)) {
     
     $dataRequest = array(
-        'r' => base64_decode(rawurldecode($Params['user_parameters_unordered']['r'])),
+        'r' => base64_decode(rawurldecode((string)$Params['user_parameters_unordered']['r'])),
         'u' => rawurldecode(isset($Params['user_parameters_unordered']['u']) ? $Params['user_parameters_unordered']['u'] : ''),
         'l' => rawurldecode(isset($Params['user_parameters_unordered']['l']) ? $Params['user_parameters_unordered']['l'] : ''),
         'n' => rawurldecode(isset($Params['user_parameters_unordered']['n']) ? $Params['user_parameters_unordered']['n'] : ''),
-        't' => rawurldecode($Params['user_parameters_unordered']['t']),
+        't' => rawurldecode((string)$Params['user_parameters_unordered']['t']),
     );
 
     $dataRequest = array_filter($dataRequest);

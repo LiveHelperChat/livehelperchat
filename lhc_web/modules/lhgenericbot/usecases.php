@@ -124,7 +124,7 @@ if ($Params['user_parameters']['type'] == 'restapi') {
                     $chatVariables = json_decode((string)$_POST['chat_variables'], true);
 
                     if (!is_array($chatVariables)) {
-                        echo json_encode(array('output' => '<div class="alert alert-danger">' . erTranslationClassLhTranslation::getInstance()->getTranslation('bot/conditions', 'Chat variables has to be a valid JSON object') . '</div>'));
+                        echo erLhcoreClassChat::safe_json_encode(array('output' => '<div class="alert alert-danger">' . erTranslationClassLhTranslation::getInstance()->getTranslation('bot/conditions', 'Chat variables has to be a valid JSON object') . '</div>'));
                         exit;
                     }
 
@@ -142,7 +142,7 @@ if ($Params['user_parameters']['type'] == 'restapi') {
                 $output = $msg;
             }
 
-            echo json_encode(array('output' => htmlspecialchars($output)));
+            echo erLhcoreClassChat::safe_json_encode(array('output' => htmlspecialchars($output)));
             exit;
         }
 

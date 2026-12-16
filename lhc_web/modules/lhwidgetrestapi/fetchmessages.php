@@ -95,7 +95,7 @@ if (is_object($chat) && $chat->hash === $requestPayload['hash'])
 				        $tpl->set('chat',$chat);
 				        $tpl->set('sync_mode','');
 
-				        if ($requestPayload['lmgsid'] == 0) {
+				        if (!isset($requestPayload['lmgsid']) || (int)$requestPayload['lmgsid'] == 0) {
                             if (isset($requestPayload['new_chat']) && $requestPayload['new_chat'] == true) {
                                 $tpl->set('chat_started_now',true);
                                 if (isset($requestPayload['old_msg_id']) && is_numeric($requestPayload['old_msg_id']) && $requestPayload['old_msg_id'] > 0) {

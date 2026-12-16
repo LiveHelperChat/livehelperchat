@@ -1,4 +1,4 @@
-<form action="" method="get" autocomplete="off" id="form-statistic-action">
+<form action="" method="get" ng-non-bindable autocomplete="off" id="form-statistic-action">
     <div class="row form-group">
         <div class="col-md-2">
             <div class="form-group">

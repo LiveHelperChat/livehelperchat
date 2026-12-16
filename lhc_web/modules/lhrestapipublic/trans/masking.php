@@ -43,4 +43,4 @@ $transItems = array(
     "masking.phone_allow_list" => erTranslationClassLhTranslation::getInstance()->getTranslation('abstract/message_protection', 'Phone Allow List (one per line). You can use wildcard at the end of phone.'),
 );
 
-echo json_encode($transItems);
+echo erLhcoreClassChat::safe_json_encode($transItems);

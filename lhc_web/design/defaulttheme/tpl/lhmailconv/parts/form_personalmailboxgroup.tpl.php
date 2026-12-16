@@ -47,8 +47,8 @@
         <input type="hidden" name="mailbox_id[]" value="<?php echo $mailboxId?>">
         <input type="hidden" name="user_id[<?php echo $mailboxId?>]" value="<?php echo $userId?>">
         <div class="row pb-2">
-            <div class="col-12"><b><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('module/mailconvmb','Mailbox');?>: </b><?php echo erLhcoreClassModelMailconvMailbox::fetch($mailboxId, true)->mail,' | ', erLhcoreClassModelMailconvMailbox::fetch($mailboxId, true)->name?></div>
-            <div class="col-12"><b><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('module/mailconvmb','Operator');?>: </b><?php echo erLhcoreClassModelUser::fetch($userId, true)->name_official,' | ', erLhcoreClassModelUser::fetch($userId, true)->email?></div>
+            <div class="col-12"><b><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('module/mailconvmb','Mailbox');?>: </b><?php echo htmlspecialchars(erLhcoreClassModelMailconvMailbox::fetch($mailboxId, true)->mail),' | ', htmlspecialchars(erLhcoreClassModelMailconvMailbox::fetch($mailboxId, true)->name)?></div>
+            <div class="col-12"><b><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('module/mailconvmb','Operator');?>: </b><?php echo htmlspecialchars(erLhcoreClassModelUser::fetch($userId, true)->name_official),' | ', htmlspecialchars(erLhcoreClassModelUser::fetch($userId, true)->email)?></div>
         </div>
         <button onclick="$('#mailbox-user-<?php echo $mailboxId?>').remove()" type="button" class="btn btn-xs btn-danger"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('module/mailconvmb','Delete');?></button>
     </div>

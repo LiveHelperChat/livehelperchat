@@ -537,8 +537,7 @@ class erLhcoreClassModelChatOnlineUser
             }
         }
 
-        if (filter_var($resolvedIp, FILTER_VALIDATE_IP,
-                FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) === false) {
+        if (erLhcoreClassIPDetect::isPublicIP($resolvedIp) === false) {
             throw new \Exception('Blocked: private/reserved IP');
         }
 
@@ -739,6 +738,12 @@ class erLhcoreClassModelChatOnlineUser
     public static function fetchByVid($vid, $useCache = false)
     {
         static $items = [];
+
+        if (!is_scalar($vid) || (string)$vid === '') {
+            return false;
+        }
+
+        $vid = (string)$vid;
 
         if (isset($items[$vid]) && $useCache === true) {
             return $items[$vid];

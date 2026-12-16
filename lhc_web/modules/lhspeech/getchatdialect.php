@@ -14,12 +14,12 @@ if (is_numeric($Params['user_parameters']['chat_id']))
 
             erLhcoreClassChatEventDispatcher::getInstance()->dispatch('speech.getchatdialect',array('chat' => & $chat));
 
-            echo json_encode(array('error' => false, 'dialect' => $chatSpeech->dialect));
+            echo erLhcoreClassChat::safe_json_encode(array('error' => false, 'dialect' => $chatSpeech->dialect));
         } else {
-            echo json_encode(array('error' => true, 'result' => 'No permission'));
+            echo erLhcoreClassChat::safe_json_encode(array('error' => true, 'result' => 'No permission'));
         }
     } else {
-        echo json_encode(array('error' => true, 'result' => implode(PHP_EOL, $errors)));
+        echo erLhcoreClassChat::safe_json_encode(array('error' => true, 'result' => implode(PHP_EOL, $errors)));
     }
 
 }

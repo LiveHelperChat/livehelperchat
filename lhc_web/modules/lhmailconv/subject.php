@@ -37,7 +37,7 @@ if ($item instanceof erLhcoreClassModelMailconvResponseTemplate)
         }
 
         $db->commit();
-        echo json_encode($response);
+        echo erLhcoreClassChat::safe_json_encode($response);
         exit;
     }
 

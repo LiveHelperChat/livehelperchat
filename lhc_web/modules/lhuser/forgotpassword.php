@@ -48,19 +48,32 @@ if (isset($_POST['Forgotpassword'])) {
         exit;
     }
     
-    if ( !$form->hasValidData( 'Email' ) )
+    // A blocked IP gets no further. Checked before the e-mail lookup, so the answer is the same for any e-mail.
+    $throttleSecondsLeft = erLhcoreClassModelUserLogin::getThrottleSecondsLeft();
+
+    if ($throttleSecondsLeft > 0) {
+        header('Retry-After: ' . $throttleSecondsLeft);
+        $Errors[] = erLhcoreClassModelUserLogin::getThrottleMessage($throttleSecondsLeft);
+    } elseif ( !$form->hasValidData( 'Email' ) )
     {
         $Errors[] =  erTranslationClassLhTranslation::getInstance()->getTranslation('user/forgotpassword','Invalid e-mail address!');
     }
 
-    $captchaValidation = \LiveHelperChat\Validators\CaptchaValidator::validateAuthCaptcha($_POST, 'forgot_password_action');
-    if ($captchaValidation['valid'] !== true) {
-        $Errors[] = erTranslationClassLhTranslation::getInstance()->getTranslation('user/login','Captcha validation failed');
+    if ($throttleSecondsLeft == 0) {
+        $captchaValidation = \LiveHelperChat\Validators\CaptchaValidator::validateAuthCaptcha($_POST, 'forgot_password_action');
+        if ($captchaValidation['valid'] !== true) {
+            $Errors[] = erTranslationClassLhTranslation::getInstance()->getTranslation('user/login','Captcha validation failed');
+        }
     }
 
 	if (count($Errors) == 0) {
 
-		if (($userID = erLhcoreClassModelUser::fetchUserByEmail($form->Email)) !== false) {
+		$userID = erLhcoreClassModelUser::fetchUserByEmail($form->Email);
+
+		// Counts toward the IP throttle whether the e-mail exists or not
+		erLhcoreClassModelUserLogin::logForgotPasswordRequest($userID);
+
+		if ($userID !== false) {
 
             $host = erConfigClassLhConfig::getInstance()->getSetting( 'site', 'site_address', false);
 

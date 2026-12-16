@@ -72,7 +72,7 @@ class erLhcoreClassURL extends ezcUrl {
                     $urlInstance->setParam('function',$urlInstance->getParam( 'function' ));
                 }
                                
-                if (isset($_POST['switchLang']) && in_array($_POST['switchLang'], $availableSiteaccess)){                	                	
+                if (isset($_POST['switchLang']) && is_string($_POST['switchLang']) && in_array($_POST['switchLang'], $availableSiteaccess) && !self::isAdminSiteAccess($_POST['switchLang'], $optionsSiteAccessAdmin)){                	                	
                 	$optionsSiteAccessOverride = $cfgSite->getSetting('site_access_options', $_POST['switchLang']);
                 	$sysConfiguration->Language = $optionsSiteAccessOverride['locale'];                	
                 	$sysConfiguration->SiteAccess = $_POST['switchLang'];
@@ -95,7 +95,7 @@ class erLhcoreClassURL extends ezcUrl {
                 $sysConfiguration->ThemeSite = $optionsSiteAccess['theme'];
                 $sysConfiguration->ContentLanguage = $optionsSiteAccess['content_language'];
 
-                if (isset($_POST['switchLang']) && in_array($_POST['switchLang'], $availableSiteaccess)){
+                if (isset($_POST['switchLang']) && is_string($_POST['switchLang']) && in_array($_POST['switchLang'], $availableSiteaccess) && !self::isAdminSiteAccess($_POST['switchLang'], $optionsSiteAccessAdmin)){
                 	$optionsSiteAccessOverride = $cfgSite->getSetting('site_access_options',$_POST['switchLang']);
                 	$sysConfiguration->Language = $optionsSiteAccessOverride['locale'];
                 	$sysConfiguration->SiteAccess = $_POST['switchLang'];                	
@@ -133,6 +133,16 @@ class erLhcoreClassURL extends ezcUrl {
             self::$instance =  $urlInstance;
         }
         return self::$instance;
+    }
+
+    /**
+     * Back office site access can be entered only by URL prefix, never by the `switchLang` POST parameter.
+     * Otherwise a back office view can be reached by a public URL (/index.php/user/login) and bypass
+     * web server/firewall rules which protect the back office path.
+     */
+    public static function isAdminSiteAccess($siteaccess, $optionsSiteAccessAdmin)
+    {
+        return $siteaccess == 'site_admin' || (is_array($optionsSiteAccessAdmin) && in_array($siteaccess, $optionsSiteAccessAdmin));
     }
 
     public static function getTranslatedURL($url, $suburl = '')

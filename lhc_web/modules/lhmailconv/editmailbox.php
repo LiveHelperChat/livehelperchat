@@ -99,7 +99,7 @@ if (isset($Params['user_parameters_unordered']['action']) && $Params['user_param
 if (isset($Params['user_parameters_unordered']['action']) && $Params['user_parameters_unordered']['action'] == 'delete_folder') {
     
     if (!isset($_SERVER['HTTP_X_CSRFTOKEN']) || !$currentUser->validateCSFRToken($_SERVER['HTTP_X_CSRFTOKEN'])) {
-        echo json_encode(['error' => 'Invalid CSRF token']);
+        echo erLhcoreClassChat::safe_json_encode(['error' => 'Invalid CSRF token']);
         exit;
     }
 
@@ -119,7 +119,7 @@ if (isset($Params['user_parameters_unordered']['action']) && $Params['user_param
     erLhcoreClassAbstract::setAuditTrail($item, $currentUser->getUserID());
     $item->saveThis();
     
-    echo json_encode(['success' => true]);
+    echo erLhcoreClassChat::safe_json_encode(['success' => true]);
     exit;
 }
 

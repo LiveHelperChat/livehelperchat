@@ -228,4 +228,4 @@ erLhcoreClassChatEventDispatcher::getInstance()->dispatch('chat.trans_lhcbo', ar
     'trans' => & $transItems,
 ));
 
-echo json_encode($transItems);
+echo erLhcoreClassChat::safe_json_encode($transItems);

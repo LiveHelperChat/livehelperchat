@@ -15,7 +15,7 @@ if (trim($form->operation) != '') {
     $currentUser = erLhcoreClassUser::instance();
     
     if (! isset($_SERVER['HTTP_X_CSRFTOKEN']) || ! $currentUser->validateCSFRToken($_SERVER['HTTP_X_CSRFTOKEN'])) {
-        echo json_encode(array(
+        echo erLhcoreClassChat::safe_json_encode(array(
             'error' => 'true',
             'result' => 'Invalid CSRF Token'
         ));
@@ -23,23 +23,23 @@ if (trim($form->operation) != '') {
     }
 
     if (!($onlineuser instanceof erLhcoreClassModelChatOnlineUser)) {
-        echo json_encode(array('error' => 'true', 'result' => 'Visitor was not found'));
+        echo erLhcoreClassChat::safe_json_encode(array('error' => 'true', 'result' => 'Visitor was not found'));
         exit();
     }
 
     if (!\LiveHelperChat\Helpers\Chat\OnlineUser::hasAccessToOnlineVisitor($onlineuser, array('current_user' => $currentUser, 'write' => true))) {
-        echo json_encode(array('error' => 'true', 'result' => 'No permission to access this visitor'));
+        echo erLhcoreClassChat::safe_json_encode(array('error' => 'true', 'result' => 'No permission to access this visitor'));
         exit();
     }
     
     $onlineuser->operation_chat .= $form->operation . "\n";
     $onlineuser->saveThis();
     
-    echo json_encode(array(
+    echo erLhcoreClassChat::safe_json_encode(array(
         'error' => 'false'
     ));
 } else {
-    echo json_encode(array(
+    echo erLhcoreClassChat::safe_json_encode(array(
         'error' => 'true'
     ));
 }

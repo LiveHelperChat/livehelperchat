@@ -7594,7 +7594,7 @@
             }
         },
         "lh_users_login": {
-            "note": "Security audit log of operator authentication events (logins, failed attempts, password resets, and lockouts). One row represents a single authentication event for a user. Filter by type = 1 for successful logins or type = 0 for failed attempts.",
+            "note": "Security audit log of operator authentication events (logins, failed attempts, password resets, lockouts and IP throttling blocks). One row represents a single authentication event. Filter by type = 1 for successful logins or type = 0 for failed attempts. IP throttling counts type 0 and type 6 rows by ip and ctime.",
             "columns": {
                 "id": {
                     "type": "bigint(20)",
@@ -7603,11 +7603,11 @@
                 },
                 "user_id": {
                     "type": "bigint(20)",
-                    "note": "FK -> lh_users.id"
+                    "note": "FK -> lh_users.id. 0 for unknown usernames/e-mails and IP block events"
                 },
                 "type": {
                     "type": "int(11)",
-                    "note": "Event type: 0 = failed login attempt, 1 = successful login, 2 = password reset request, 3 = password updated, 4 = account disabled due to too many failed logins"
+                    "note": "Event type: 0 = failed login attempt, 1 = successful login, 2 = password reset forced by administrator, 3 = password updated, 4 = account disabled due to too many failed logins, 5 = IP blocked by login and password reset throttling, 6 = password reset requested by user"
                 },
                 "ctime": {
                     "type": "bigint(20)",

@@ -28,7 +28,7 @@ if (!isset($_GET['wopen']) || (isset($_GET['isproactive']) && $_GET['isproactive
 if (erLhcoreClassModelChatConfig::fetch('track_is_online')->current_value && !isset($_GET['dot'])) {
     $ignorable_ip = erLhcoreClassModelChatConfig::fetch('ignorable_ip')->current_value;
     if ( $ignorable_ip == '' || !erLhcoreClassIPDetect::isIgnored(erLhcoreClassIPDetect::getIP(),explode(',',$ignorable_ip))) {
-        if ((string)$_GET['vid'] != '') {
+        if ((string)($_GET['vid'] ?? '') != '') {
             $db = ezcDbInstance::get();
 
             $resetActivity = ", operation = '', operation_chat = ''";
@@ -40,7 +40,7 @@ if (erLhcoreClassModelChatConfig::fetch('track_is_online')->current_value && !is
                  * Perhaps there is some pending operations for online visitor
                  * */
                 $stmt = $db->prepare('SELECT operation FROM lh_chat_online_user WHERE vid = :vid');
-                $stmt->bindValue(':vid',(string)$_GET['vid']);
+                $stmt->bindValue(':vid',(string)($_GET['vid'] ?? ''));
                 $stmt->execute();
                 $operation = $stmt->fetch(PDO::FETCH_COLUMN);
                 $resetActivity = '';
@@ -48,7 +48,7 @@ if (erLhcoreClassModelChatConfig::fetch('track_is_online')->current_value && !is
 
             $stmt = $db->prepare("UPDATE lh_chat_online_user SET last_check_time = :time{$resetActivity}, user_active = :user_active WHERE vid = :vid");
             $stmt->bindValue(':time',time(),PDO::PARAM_INT);
-            $stmt->bindValue(':vid',(string)$_GET['vid']);
+            $stmt->bindValue(':vid',(string)($_GET['vid'] ?? ''));
             $stmt->bindValue(':user_active',(isset($_GET['uactiv']) ? 1 : 0),PDO::PARAM_INT);
             $stmt->execute();
 

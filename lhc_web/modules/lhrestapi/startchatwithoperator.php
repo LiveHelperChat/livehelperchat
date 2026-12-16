@@ -111,7 +111,7 @@ HAVING
     }
 
     $db->commit();
-    echo json_encode($groupChat->getState());
+    echo erLhcoreClassChat::safe_json_encode($groupChat->getState());
 
 } catch (Exception $e) {
     http_response_code(400);

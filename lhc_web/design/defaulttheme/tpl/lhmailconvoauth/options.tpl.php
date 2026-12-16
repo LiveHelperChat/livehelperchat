@@ -25,7 +25,7 @@
 
     <div class="form-group">
         <label><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('module/msauth','Login URL to set in APP settings')?></label>
-        <input readonly type="text" class="form-control form-control-sm" value="https://<?php echo $_SERVER['HTTP_HOST']?><?php echo erLhcoreClassDesign::baseurl('mailconvoauth/msoauth')?>">
+        <input readonly type="text" class="form-control form-control-sm" value="https://<?php echo htmlspecialchars((string)$_SERVER['HTTP_HOST'], ENT_QUOTES)?><?php echo erLhcoreClassDesign::baseurl('mailconvoauth/msoauth')?>">
         <p><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('module/msauth','Set this URL as Authentication Redirect URLs under Web platform.')?></p>
     </div>
 

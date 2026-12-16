@@ -19,7 +19,7 @@ try {
     }
 
     if (isset($fileData['mail_img_verify_skip']) && in_array($file->extension, explode('|',$fileData['mail_img_verify_skip']))) {
-        echo json_encode(['verified' => true]);
+        echo erLhcoreClassChat::safe_json_encode(['verified' => true]);
         exit;
     }
 
@@ -51,7 +51,7 @@ try {
     }
 
     if ($validRequest === false) {
-        echo json_encode(['verified' => true, "error_msg" => "Access denied"]);
+        echo erLhcoreClassChat::safe_json_encode(['verified' => true, "error_msg" => "Access denied"]);
         exit;
     }
 
@@ -128,7 +128,7 @@ try {
 
     erLhcoreClassChatEventDispatcher::getInstance()->dispatch('mailconv.file.verify', array('response' => & $response, 'chat_file' => $file));
 
-    echo json_encode($response);    
+    echo erLhcoreClassChat::safe_json_encode($response);    
 
 } catch (Exception $e) {
     header('Location: /');

@@ -1,6 +1,6 @@
 <?php
 
-echo json_encode(array(
+echo erLhcoreClassChat::safe_json_encode(array(
     "voice_call" => [
         "join_call" => erTranslationClassLhTranslation::getInstance()->getTranslation('chat/voice_video','Join call'),
         "cancel_join" => erTranslationClassLhTranslation::getInstance()->getTranslation('chat/voice_video','Cancel'),

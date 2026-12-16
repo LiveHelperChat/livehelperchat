@@ -8,7 +8,7 @@ if ( erLhcoreClassChat::hasAccessToRead($chat) )
     if (ezcInputForm::hasPostData()) {
 
         if (!isset($_SERVER['HTTP_X_CSRFTOKEN']) || !$currentUser->validateCSFRToken($_SERVER['HTTP_X_CSRFTOKEN'])) {
-            echo json_encode(array('error' => false, 'message' => erTranslationClassLhTranslation::getInstance()->getTranslation('chat/subject','Invalid CSRF token!')));
+            echo erLhcoreClassChat::safe_json_encode(array('error' => false, 'message' => erTranslationClassLhTranslation::getInstance()->getTranslation('chat/subject','Invalid CSRF token!')));
             exit;
         }
 
@@ -47,7 +47,7 @@ if ( erLhcoreClassChat::hasAccessToRead($chat) )
         }
 
         $db->commit();
-        echo json_encode($response);
+        echo erLhcoreClassChat::safe_json_encode($response);
         exit;
     }
 

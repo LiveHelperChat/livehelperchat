@@ -18,7 +18,7 @@ try {
         throw new Exception(erTranslationClassLhTranslation::getInstance()->getTranslation('lhexport/export','Access denied because of IP restrictions'));
     }
 
-	if ( sha1('getchat'.$hashSecret) == $hash ) {
+	if (hash_equals(sha1('getchat'.$hashSecret), $hash)) {
 
 		$chat = erLhcoreClassModelChat::fetch((string)$Params['user_parameters']['chat_id']);
 

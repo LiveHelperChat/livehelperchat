@@ -1,4 +1,4 @@
-<form action="<?php echo erLhcoreClassDesign::baseurl('statistic/statistic')?>/(tab)/departments" method="get" autocomplete="off">
+<form action="<?php echo erLhcoreClassDesign::baseurl('statistic/statistic')?>/(tab)/departments" method="get" ng-non-bindable autocomplete="off">
 
     <div class="row form-group">
 

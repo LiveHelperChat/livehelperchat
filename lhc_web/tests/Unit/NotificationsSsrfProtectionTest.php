@@ -173,15 +173,15 @@ class NotificationsSsrfProtectionTest extends LegacyTestCase
     #[DataProvider('blockedIpsProvider')]
     public function test_private_and_reserved_ips_are_blocked(string $ip): void
     {
-        $this->assertFalse(\erLhcoreClassNotifications::isPublicIp($ip), "Expected IP {$ip} to be blocked");
+        $this->assertFalse(\erLhcoreClassIPDetect::isPublicIP($ip), "Expected IP {$ip} to be blocked");
     }
 
     public function test_public_ips_are_allowed(): void
     {
-        $this->assertTrue(\erLhcoreClassNotifications::isPublicIp('142.250.190.46'));
-        $this->assertTrue(\erLhcoreClassNotifications::isPublicIp('8.8.8.8'));
-        $this->assertTrue(\erLhcoreClassNotifications::isPublicIp('1.1.1.1'));
-        $this->assertTrue(\erLhcoreClassNotifications::isPublicIp('2607:f8b0:4005:80b::200a'));
+        $this->assertTrue(\erLhcoreClassIPDetect::isPublicIP('142.250.190.46'));
+        $this->assertTrue(\erLhcoreClassIPDetect::isPublicIP('8.8.8.8'));
+        $this->assertTrue(\erLhcoreClassIPDetect::isPublicIP('1.1.1.1'));
+        $this->assertTrue(\erLhcoreClassIPDetect::isPublicIP('2607:f8b0:4005:80b::200a'));
     }
 
     public function test_dns_resolution_rejects_unresolvable_or_any_private_ip_record(): void

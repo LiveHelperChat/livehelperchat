@@ -1156,7 +1156,7 @@ function lh(){
 
     this.buttonAction = function(inst,payload) {
         var row = inst.closest('.message-row');
-        $.postJSON(this.wwwDir + 'chat/abstractclick/' + row.attr('id').replace('msg-','') + '/' + payload, {}, function(data) {
+        $.postJSON(this.wwwDir + 'chat/abstractclick/' + row.attr('id').replace('msg-','') + '/' + encodeURIComponent(payload), {}, function(data) {
             if (data.error) {
                 alert(data.error);
             } else if (data.replace_id && data.html) {

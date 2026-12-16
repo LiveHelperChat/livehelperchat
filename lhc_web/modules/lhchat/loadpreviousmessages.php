@@ -23,7 +23,7 @@ if ($chat instanceof erLhcoreClassModelChat && erLhcoreClassChat::hasAccessToRea
             $tpl->set('message_start', (int)$Params['user_parameters']['message_id']);
             $tpl->set('see_sensitive_information',  !((int)erLhcoreClassModelChatConfig::fetch('guardrails_enabled')->current_value == 1) || $currentUser->hasAccessTo('lhchat','see_sensitive_information'));
             
-            echo json_encode(array(
+            echo erLhcoreClassChat::safe_json_encode(array(
                 'error' => false,
                 'result' => $tpl->fetch(),
                 'has_messages' => $result['has_messages'],
@@ -36,7 +36,7 @@ if ($chat instanceof erLhcoreClassModelChat && erLhcoreClassChat::hasAccessToRea
         }
 
 } else {
-    echo json_encode(array('error' => true));
+    echo erLhcoreClassChat::safe_json_encode(array('error' => true));
 }
 
 exit;

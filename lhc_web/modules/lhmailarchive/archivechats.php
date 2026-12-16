@@ -1,7 +1,7 @@
 <?php
 
 if (!isset($_SERVER['HTTP_X_CSRFTOKEN']) || !$currentUser->validateCSFRToken($_SERVER['HTTP_X_CSRFTOKEN'])) {
-	echo json_encode(array('error' => 'true', 'result' => 'Invalid CSFR Token' ));
+	echo erLhcoreClassChat::safe_json_encode(array('error' => 'true', 'result' => 'Invalid CSFR Token' ));
 	exit;
 }
 
@@ -17,7 +17,7 @@ $form = new ezcInputForm( INPUT_POST, $definition );
 $Errors = array();
 
 if ( !$form->hasValidData( 'id' ) ) {
-	echo json_encode(array('error' => 'true', 'result' => 'Invalid archive ID' ));
+	echo erLhcoreClassChat::safe_json_encode(array('error' => 'true', 'result' => 'Invalid archive ID' ));
 	exit;
 } else {
 	$archiveChat = \LiveHelperChat\Models\mailConv\Archive\Range::fetch($form->id);
@@ -28,7 +28,7 @@ if ( !$form->hasValidData( 'id' ) ) {
 	$tpl->set('archive', $archiveChat);
 	$status['result'] = $tpl->fetch();
 
-	echo json_encode($status);
+	echo erLhcoreClassChat::safe_json_encode($status);
 }
 
 exit;

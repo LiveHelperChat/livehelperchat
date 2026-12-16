@@ -6,7 +6,7 @@ if (!($chat instanceof erLhcoreClassModelChat) || !erLhcoreClassChat::hasAccessT
     if (is_numeric($Params['user_parameters']['survey_id'])) {
         $tpl = erLhcoreClassTemplate::getInstance('lhkernel/validation_error.tpl.php');
         $tpl->set('errors', [erTranslationClassLhTranslation::getInstance()->getTranslation('chat/transferchat', 'No permission to access this chat.')]);
-        echo json_encode(array('error' => 'true', 'chat_id' => 0, 'result' => $tpl->fetch()));
+        echo erLhcoreClassChat::safe_json_encode(array('error' => 'true', 'chat_id' => 0, 'result' => $tpl->fetch()));
         exit;
     }
 
@@ -30,7 +30,7 @@ if (is_numeric($Params['user_parameters']['survey_id'])) {
         $tpl->set('errors',[erTranslationClassLhTranslation::getInstance()->getTranslation('survey/choosesurvey', 'Chat is on hold and can not be forwarded to survey')]);
     }
 
-    echo json_encode(array('error' => 'false', 'chat_id' => $chat->id, 'result' => $tpl->fetch()));
+    echo erLhcoreClassChat::safe_json_encode(array('error' => 'false', 'chat_id' => $chat->id, 'result' => $tpl->fetch()));
     exit;
 }
 

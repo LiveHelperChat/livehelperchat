@@ -50,7 +50,7 @@ if (!in_array($instance->SiteAccess, $possibleLoginSiteAccess)) {
         return;
     } else {
         if ($currentUser->isLogged() && !empty($Params['user_parameters_unordered']['r'])) {
-            $redirectPath = base64_decode(rawurldecode($Params['user_parameters_unordered']['r']));
+            $redirectPath = base64_decode(rawurldecode((string)$Params['user_parameters_unordered']['r']));
 
             if (erLhcoreClassUserUtils::isValidRedirectPath($redirectPath)) {
                 header('Location: ' .erLhcoreClassDesign::baseurldirect('site_admin').'/'.$redirectPath);
@@ -61,7 +61,7 @@ if (!in_array($instance->SiteAccess, $possibleLoginSiteAccess)) {
             exit;
         }
 
-        $redirect = rawurldecode($Params['user_parameters_unordered']['r']);
+        $redirect = rawurldecode((string)$Params['user_parameters_unordered']['r']);
         $redirectFull = $redirect != '' ? '/(r)/'.rawurlencode($redirect) : '';
 
         header('Location: ' .erLhcoreClassDesign::baseurldirect('site_admin/user/login').$redirectFull );
@@ -69,7 +69,7 @@ if (!in_array($instance->SiteAccess, $possibleLoginSiteAccess)) {
     }
 
 } elseif ($currentUser->isLogged() && !empty($Params['user_parameters_unordered']['r'])) {
-    $redirectPath = base64_decode(rawurldecode($Params['user_parameters_unordered']['r']));
+    $redirectPath = base64_decode(rawurldecode((string)$Params['user_parameters_unordered']['r']));
 
     if (!erLhcoreClassUserUtils::isValidRedirectPath($redirectPath)) {
         $redirectPath = '';
@@ -102,7 +102,7 @@ if (isset($_POST['Login']))
     if (!isset($_POST['csfr_token']) || !$currentUser->validateCSFRToken($_POST['csfr_token'])) {
         if($isExternalRequest) {
             $tpl->set('errors', array(erTranslationClassLhTranslation::getInstance()->getTranslation('user/login','CSFR token is invalid, try to resubmit form')));
-            echo json_encode(array('success' => false, 'result' => $tpl->fetch()));
+            echo erLhcoreClassChat::safe_json_encode(array('success' => false, 'result' => $tpl->fetch()));
             exit;
         }
 
@@ -112,12 +112,20 @@ if (isset($_POST['Login']))
 
     $beforeLoginAuthenticateErrors = array();
 
-    erLhcoreClassChatEventDispatcher::getInstance()->dispatch('user.login_before_authenticate', array('errors' => & $beforeLoginAuthenticateErrors, 'tpl' => & $tpl));
+    // Checked before the password, so a blocked IP learns nothing about it
+    $throttleSecondsLeft = erLhcoreClassModelUserLogin::getThrottleSecondsLeft();
+
+    if ($throttleSecondsLeft > 0) {
+        header('Retry-After: ' . $throttleSecondsLeft);
+        $beforeLoginAuthenticateErrors[] = erLhcoreClassModelUserLogin::getThrottleMessage($throttleSecondsLeft);
+    } else {
+        erLhcoreClassChatEventDispatcher::getInstance()->dispatch('user.login_before_authenticate', array('errors' => & $beforeLoginAuthenticateErrors, 'tpl' => & $tpl));
+    }
 
     if (!empty($beforeLoginAuthenticateErrors)) {
         $tpl->set('errors', $beforeLoginAuthenticateErrors);
         if($isExternalRequest) {
-            echo json_encode(array('success' => false, 'result' => $tpl->fetch()));
+            echo erLhcoreClassChat::safe_json_encode(array('success' => false, 'result' => $tpl->fetch()));
             exit;
         }
     } else {
@@ -185,20 +193,19 @@ if (isset($_POST['Login']))
                     $Error = erTranslationClassLhTranslation::getInstance()->getTranslation('user/login','Incorrect username or password');
                 }
 
-                if ($isThirdPartyLogin === false && ($userAttempt = erLhcoreClassModelUser::findOne(array('filter' => array('username' => $_POST['Username'])))) instanceof erLhcoreClassModelUser) {
-                    erLhcoreClassModelUserLogin::logUserAction(array(
-                        'type' => erLhcoreClassModelUserLogin::TYPE_LOGIN_ATTEMPT,
-                        'user_id' => $userAttempt->id,
-                        'msg' => erTranslationClassLhTranslation::getInstance()->getTranslation('user/login','Failed login. WEB')
-                    ));
+                // Unknown usernames are logged too, so IP throttling covers them
+                $usernameAttempt = isset($_POST['Username']) && is_string($_POST['Username']) ? $_POST['Username'] : '';
+                $userAttempt = $usernameAttempt !== '' ? erLhcoreClassModelUser::findOne(array('filterlor' => array(
+                    'username' => array($usernameAttempt),
+                    'email' => array($usernameAttempt)
+                ))) : false;
 
-                    erLhcoreClassModelUserLogin::disableIfRequired($userAttempt);
-                }
+                erLhcoreClassModelUserLogin::logFailedLogin($userAttempt, erTranslationClassLhTranslation::getInstance()->getTranslation('user/login','Failed login. WEB'));
             }
 
             $tpl->set('errors',array($Error));
             if ($isExternalRequest) {
-                echo json_encode(array('success' => false, 'result' => $tpl->fetch()));
+                echo erLhcoreClassChat::safe_json_encode(array('success' => false, 'result' => $tpl->fetch()));
                 exit;
             }
 
@@ -242,7 +249,7 @@ if (isset($_POST['Login']))
 
                 if ($isExternalRequest) {
                     $tpl->set('msg', erTranslationClassLhTranslation::getInstance()->getTranslation('user/login','Logged in successfully'));
-                    echo json_encode(array('success' => true, 'result' => $tpl->fetch()));
+                    echo erLhcoreClassChat::safe_json_encode(array('success' => true, 'result' => $tpl->fetch()));
                     exit;
                 }
 

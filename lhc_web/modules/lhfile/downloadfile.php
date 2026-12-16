@@ -45,7 +45,7 @@ try {
             }
         }
 
-        if (filter_var($resolvedIp, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) === false) {
+        if (erLhcoreClassIPDetect::isPublicIP($resolvedIp) === false) {
             http_response_code(403);
             exit;
         }

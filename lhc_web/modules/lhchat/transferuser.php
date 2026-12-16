@@ -63,7 +63,7 @@ if (is_numeric($Params['user_parameters']['chat_id']) && is_numeric($Params['use
 
                     erLhcoreClassChatEventDispatcher::getInstance()->dispatch('chat.chat_owner_changed', array('chat' => & $Chat, 'user' => $currentUser->getUserData()));
 
-                    echo json_encode(['error' => 'false', 'result' => $tpl->fetch(), 'chat_id' => $Params['user_parameters']['chat_id']]);
+                    echo erLhcoreClassChat::safe_json_encode(['error' => 'false', 'result' => $tpl->fetch(), 'chat_id' => $Params['user_parameters']['chat_id']]);
                 } else {
                     throw new Exception('You do not have permission to change department!');
                 }
@@ -131,7 +131,7 @@ if (is_numeric($Params['user_parameters']['chat_id']) && is_numeric($Params['use
 
                         erLhcoreClassChatEventDispatcher::getInstance()->dispatch('chat.chat_owner_changed', array('chat' => & $Chat, 'user' => $user));
 
-                        echo json_encode(['error' => 'false', 'result' => $tpl->fetch(), 'chat_id' => $Params['user_parameters']['chat_id']]);
+                        echo erLhcoreClassChat::safe_json_encode(['error' => 'false', 'result' => $tpl->fetch(), 'chat_id' => $Params['user_parameters']['chat_id']]);
                     } else {
                         throw new Exception('User could not be found!');
                     }
@@ -284,13 +284,13 @@ if (is_numeric($Params['user_parameters']['chat_id']) && is_numeric($Params['use
 
                 erLhcoreClassChatEventDispatcher::getInstance()->dispatch('chat.chat_transfered', array('scope' => $transferScope, 'chat' => & $Chat, 'transfer' => $Transfer));
 
-                echo json_encode(['error' => 'false', 'result' => $tpl->fetch(), 'chat_id' => $Params['user_parameters']['chat_id']]);
+                echo erLhcoreClassChat::safe_json_encode(['error' => 'false', 'result' => $tpl->fetch(), 'chat_id' => $Params['user_parameters']['chat_id']]);
             }
 
         } elseif (!empty($errors)) {
             $tpl = erLhcoreClassTemplate::getInstance('lhkernel/validation_error.tpl.php');
             $tpl->set('errors', $errors);
-            echo json_encode(['error' => 'false', 'result' => $tpl->fetch(), 'chat_id' => $Params['user_parameters']['chat_id']]);
+            echo erLhcoreClassChat::safe_json_encode(['error' => 'false', 'result' => $tpl->fetch(), 'chat_id' => $Params['user_parameters']['chat_id']]);
         }
         $db->commit();
     } catch (Exception $e) {
@@ -298,7 +298,7 @@ if (is_numeric($Params['user_parameters']['chat_id']) && is_numeric($Params['use
 
         $tpl = erLhcoreClassTemplate::getInstance('lhkernel/validation_error.tpl.php');
         $tpl->set('errors', array($e->getMessage()));
-        echo json_encode(['error' => 'false', 'result' => $tpl->fetch(), 'chat_id' => $Params['user_parameters']['chat_id']]);
+        echo erLhcoreClassChat::safe_json_encode(['error' => 'false', 'result' => $tpl->fetch(), 'chat_id' => $Params['user_parameters']['chat_id']]);
     }
 }
 exit;

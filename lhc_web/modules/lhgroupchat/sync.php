@@ -1,7 +1,22 @@
 <?php
 
-if (isset($_GET['rest_api']) && $_GET['rest_api'] == 'true') {
+// REST API mode is used only by the mobile app. Dedicated endpoint is /restapi/groupchatsync
+// `?rest_api=true` is kept for backward compatibility with older mobile app versions.
+if ((isset($groupChatSyncRestAPI) && $groupChatSyncRestAPI === true) || (isset($_GET['rest_api']) && $_GET['rest_api'] == 'true')) {
     $restAPI = true;
+
+    header('content-type: application/json; charset=utf-8');
+
+    // Legacy `?rest_api=true` call is used only by the mobile app
+    if (!isset($groupChatSyncRestAPI) || $groupChatSyncRestAPI !== true) {
+        $mobileOptions = erLhcoreClassModelChatConfig::fetch('mobile_options')->data;
+
+        if (!isset($mobileOptions['notifications']) || !$mobileOptions['notifications']) {
+            http_response_code(403);
+            echo erLhcoreClassChat::safe_json_encode(array('error' => true, 'result' => 'Mobile app is not enabled.'));
+            exit;
+        }
+    }
 
     try {
         erLhcoreClassRestAPIHandler::validateRequest();
@@ -28,6 +43,25 @@ if (isset($_GET['rest_api']) && $_GET['rest_api'] == 'true') {
 } else {
     $restAPI = false;
     header ( 'content-type: application/json; charset=utf-8' );
+
+    // Session based sync is allowed only from back office site access, same as user/login
+    $possibleLoginSiteAccess = array();
+    $adminSiteAccess = erConfigClassLhConfig::getInstance()->getSetting('site', 'default_admin_site_access', false);
+
+    if (is_array($adminSiteAccess)) {
+        $possibleLoginSiteAccess = $adminSiteAccess;
+    } else {
+        $possibleLoginSiteAccess[] = 'site_admin';
+    }
+
+    erLhcoreClassChatEventDispatcher::getInstance()->dispatch('user.login_site_access', array('loginSiteAccess' => & $possibleLoginSiteAccess));
+
+    if (!in_array(erLhcoreClassSystem::instance()->SiteAccess, $possibleLoginSiteAccess)) {
+        http_response_code(403);
+        echo erLhcoreClassChat::safe_json_encode(array('error' => true, 'result' => 'Invalid back office URL'));
+        exit;
+    }
+
     $currentUser = erLhcoreClassUser::instance();
     if (!$currentUser->hasAccessTo('lhgroupchat','use')) {
         http_response_code(403);
@@ -150,7 +184,7 @@ if (is_array($payload) && count($payload) > 0)
                     $stmt->execute();
                 }
 
-                if ($lastGroupSync < time() - 15 || $Params['user_parameters_unordered']['opt'] == 'status') {
+                if ($lastGroupSync < time() - 15 || (isset($Params['user_parameters_unordered']['opt']) && $Params['user_parameters_unordered']['opt'] == 'status')) {
                     $resultStatusItem = array(
                         'chat_id' => $chat_id,
                         'lgsync' => time(),

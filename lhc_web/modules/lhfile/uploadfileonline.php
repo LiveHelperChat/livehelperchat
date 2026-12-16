@@ -47,11 +47,11 @@ if ($online_user !== false && isset($online_user->online_attr_system_array['isha
             'chat_file' => $upload_handler->uploadedFile
         ));
     } elseif (is_object($upload_handler->uploadedFile)) {
-        echo json_encode(array('error' => 'true', 'error_msg' => $upload_handler->uploadedFile->error ));
+        echo erLhcoreClassChat::safe_json_encode(array('error' => 'true', 'error_msg' => $upload_handler->uploadedFile->error ));
         exit;
     }
     
-    echo json_encode(array(
+    echo erLhcoreClassChat::safe_json_encode(array(
         'error' => 'false'
     ));
 }

@@ -1,3 +1,4 @@
+<div ng-non-bindable>
 <h1><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('webhook/push', 'New chat based on incoming webhook'); ?></h1>
 
 <?php if (isset($errors)) : ?>
@@ -102,3 +103,4 @@ $chatId2Default = !empty($item->chat_id_2) ? htmlspecialchars($item->chat_id_2) 
 <?php endif; ?>
 
 </form>
+</div>

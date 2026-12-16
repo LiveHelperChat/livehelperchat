@@ -8,7 +8,7 @@ try {
 
     if ($conv instanceof erLhcoreClassModelMailconvConversation && erLhcoreClassChat::hasAccessToRead($conv) )
     {
-        echo json_encode($message->subjects);
+        echo erLhcoreClassChat::safe_json_encode($message->subjects);
         exit;
     } else {
         throw new Exception(erTranslationClassLhTranslation::getInstance()->getTranslation('module/mailconv','No permission to read conversation.'));

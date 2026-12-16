@@ -6,7 +6,7 @@ $fileData = (array)erLhcoreClassModelChatConfig::fetch('file_configuration')->da
 
 $chat = erLhcoreClassModelChat::fetch($Params['user_parameters']['chat_id']);
 
-$chatVariables = $chat->chat_variables_array;
+$chatVariables = $chat instanceof erLhcoreClassModelChat ? $chat->chat_variables_array : [];
 
 if (isset($fileData['active_user_upload']) && $fileData['active_user_upload'] == true || (isset($chatVariables['lhc_fu']) && $chatVariables['lhc_fu'] == 1)) {
 

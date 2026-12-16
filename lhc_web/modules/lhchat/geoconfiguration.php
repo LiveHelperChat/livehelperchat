@@ -17,7 +17,7 @@ if ( isset($_POST['test_ip_button']) ) {
     $onlineUser = new erLhcoreClassModelChatOnlineUser();
     $onlineUser->ip = $_POST['test_ip'];
     erLhcoreClassModelChatOnlineUser::detectLocation($onlineUser);
-    echo json_encode(['result' =>
+    echo erLhcoreClassChat::safe_json_encode(['result' =>
         json_encode([
             'user_country_name' => $onlineUser->user_country_name,
             'user_country_code' => $onlineUser->user_country_code,

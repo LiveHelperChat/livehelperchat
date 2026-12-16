@@ -3602,13 +3602,16 @@
         ]
       }
     },
-    "/groupchat/sync?rest_api=true": {
+    "/restapi/groupchatsync": {
       "post": {
         "tags": [
           "operators_chats"
         ],
         "summary": "Sync for a new group chat messages",
-        "description": "Required permissions - `lhgroupchat`, `use`",
+        "description": "Used by mobile app.\nRequired permissions - `lhgroupchat`, `use`. Private group chats are returned only to their members.\nAppend `/(opt)/status` to the URL to always include `result_status` (members list).",
+        "consumes": [
+          "application/json"
+        ],
         "produces": [
           "application/json"
         ],
@@ -3616,10 +3619,19 @@
           {
             "in": "body",
             "name": "body",
-            "description": "Sync request body",
+            "description": "Sync request body. Each item is `group_chat_id,last_message_id,last_group_sync_timestamp`",
             "required": true,
             "schema": {
-              "$ref": "#/definitions/User"
+              "type": "object",
+              "properties": {
+                "chats": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "example": ["12,345,0"]
+                }
+              }
             }
           }
         ],

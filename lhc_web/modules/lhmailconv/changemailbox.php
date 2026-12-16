@@ -17,7 +17,7 @@ $inputData = [
 if (ezcInputForm::hasPostData($mail)) {
 
     if (!isset($_SERVER['HTTP_X_CSRFTOKEN']) || !$currentUser->validateCSFRToken($_SERVER['HTTP_X_CSRFTOKEN'])) {
-        echo json_encode(['error' => true, 'message' => erTranslationClassLhTranslation::getInstance()->getTranslation('module/mailconv', 'Invalid CSRF token')]);
+        echo erLhcoreClassChat::safe_json_encode(['error' => true, 'message' => erTranslationClassLhTranslation::getInstance()->getTranslation('module/mailconv', 'Invalid CSRF token')]);
         exit;
     }
 

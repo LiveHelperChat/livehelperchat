@@ -3,7 +3,7 @@
 $csrfToken = $_SERVER['HTTP_X_CSRFTOKEN'] ?? ($_POST['csfr_token'] ?? '');
 if ($csrfToken === '' || !$currentUser->validateCSFRToken($csrfToken)) {
     http_response_code(403);
-    echo json_encode(array('error' => 'true', 'error_msg' => 'Invalid CSRF token!'));
+    echo erLhcoreClassChat::safe_json_encode(array('error' => 'true', 'error_msg' => 'Invalid CSRF token!'));
     exit;
 }
 
@@ -41,13 +41,13 @@ if ( erLhcoreClassChat::hasAccessToRead($chat) && $currentUser->hasAccessTo('lhf
             erLhcoreClassChatEventDispatcher::getInstance()->dispatch('file.uploadfileadmin.file_store', array('chat'=> $chat, 'chat_file' => $upload_handler->uploadedFile));
             $msg = '[file=' . $upload_handler->uploadedFile->id . '_' . $upload_handler->uploadedFile->security_hash . (in_array($upload_handler->uploadedFile->extension,['jfif','jpg','jpeg','png']) ? '_img' : '') . ']';
         } elseif (is_object($upload_handler->uploadedFile)) {
-            echo json_encode(array('error' => 'true', 'error_msg' => $upload_handler->uploadedFile->error ));
+            echo erLhcoreClassChat::safe_json_encode(array('error' => 'true', 'error_msg' => $upload_handler->uploadedFile->error ));
             exit;
         }
 
-        echo json_encode(array('error' => 'false','msg' => $msg));
+        echo erLhcoreClassChat::safe_json_encode(array('error' => 'false','msg' => $msg));
     } else {
-        echo json_encode(array('error' => 'true', 'error_msg' => implode(PHP_EOL, $errors)));
+        echo erLhcoreClassChat::safe_json_encode(array('error' => 'true', 'error_msg' => implode(PHP_EOL, $errors)));
     }
 }
 

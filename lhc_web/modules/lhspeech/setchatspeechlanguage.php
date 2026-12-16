@@ -16,7 +16,7 @@ if (is_numeric($Params['user_parameters']['chat_id']))
              $currentUser = erLhcoreClassUser::instance();
              
              if (!isset($_SERVER['HTTP_X_CSRFTOKEN']) || !$currentUser->validateCSFRToken($_SERVER['HTTP_X_CSRFTOKEN'])) {
-                 echo json_encode(array('error' => 'true', 'result' => 'Invalid CSRF Token' ));
+                 echo erLhcoreClassChat::safe_json_encode(array('error' => 'true', 'result' => 'Invalid CSRF Token' ));
                  exit;
              }
              
@@ -40,7 +40,7 @@ if (is_numeric($Params['user_parameters']['chat_id']))
              }
              
              $chatSpeech->saveThis();
-             echo json_encode(array('error' => 'false', 'dialect' => $chatSpeech->dialect));
+             echo erLhcoreClassChat::safe_json_encode(array('error' => 'false', 'dialect' => $chatSpeech->dialect));
              exit;
          }
          

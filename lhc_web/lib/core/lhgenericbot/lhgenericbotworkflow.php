@@ -2086,7 +2086,7 @@ class erLhcoreClassGenericBotWorkflow {
                 $chat->syncAndLock();
                 $trigger = erLhcoreClassModelGenericBotTrigger::fetch($payload);
 
-                if ($trigger->as_argument != 1) {
+                if (!($trigger instanceof erLhcoreClassModelGenericBotTrigger) || $trigger->as_argument != 1) {
                     throw new Exception('Trigger can not be passed as argument.');
                 }
 

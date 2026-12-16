@@ -23,10 +23,10 @@ if (isset($departament->product_configuration_array['products_enabled']) && $dep
     $tpl->set('product_id', (int)$Params['user_parameters']['product_id']);
     $tpl->set('required',isset($departament->product_configuration_array['products_required']) && $departament->product_configuration_array['products_required'] == 1);
     
-    echo json_encode(array('result' => $tpl->fetch()));
+    echo erLhcoreClassChat::safe_json_encode(array('result' => $tpl->fetch()));
     
 } else {
-    echo json_encode(array('result' => ''));
+    echo erLhcoreClassChat::safe_json_encode(array('result' => ''));
 }
 
 

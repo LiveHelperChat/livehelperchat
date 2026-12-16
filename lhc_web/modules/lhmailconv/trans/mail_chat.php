@@ -1,6 +1,6 @@
 <?php
 
-echo json_encode(array(
+echo erLhcoreClassChat::safe_json_encode(array(
     "mail" => [
         "follow_up" => erTranslationClassLhTranslation::getInstance()->getTranslation('module/mailconv','Follow up of'),
         "related_chat" => erTranslationClassLhTranslation::getInstance()->getTranslation('module/mailconv','Related chat'),

@@ -6,7 +6,7 @@ header("Pragma: no-cache");
 header("Content-Type: image/png");
 echo hex2bin('89504e470d0a1a0a0000000d494844520000000100000001010300000025db56ca00000003504c5445000000a77a3dda0000000174524e530040e6d8660000000a4944415408d76360000000020001e221bc330000000049454e44ae426082');
 
-if (strlen($Params['user_parameters']['id']) != 40) {
+if (strlen((string)$Params['user_parameters']['id']) != 40) {
     exit;
 }
 

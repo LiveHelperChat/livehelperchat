@@ -181,6 +181,13 @@ class erLhcoreClassRestAPIHandler
                     throw new Exception(erTranslationClassLhTranslation::getInstance()->getTranslation('user/login','Authorization failed!'));
                 }
 
+                // Blocked IP is refused before the password is checked
+                $throttleSecondsLeft = erLhcoreClassModelUserLogin::getThrottleSecondsLeft();
+                if ($throttleSecondsLeft > 0) {
+                    header('Retry-After: ' . $throttleSecondsLeft);
+                    throw new Exception(erLhcoreClassModelUserLogin::getThrottleMessage($throttleSecondsLeft));
+                }
+
                 $user = erLhcoreClassModelUser::findOne(array('filter' => array('username' => $apiData[0])));
 
                 if (!($user instanceof erLhcoreClassModelUser)) {
@@ -193,15 +200,7 @@ class erLhcoreClassRestAPIHandler
 
                 if (!($user instanceof erLhcoreClassModelUser) || !$passwordValid) {
 
-                    if ($user instanceof erLhcoreClassModelUser) {
-                        erLhcoreClassModelUserLogin::logUserAction(array(
-                            'type' => erLhcoreClassModelUserLogin::TYPE_LOGIN_ATTEMPT,
-                            'user_id' => $user->id,
-                            'msg' => erTranslationClassLhTranslation::getInstance()->getTranslation('user/login','Failed login. API')
-                        ));
-
-                        erLhcoreClassModelUserLogin::disableIfRequired($user);
-                    }
+                    erLhcoreClassModelUserLogin::logFailedLogin($user, erTranslationClassLhTranslation::getInstance()->getTranslation('user/login','Failed login. API'));
 
                     throw new Exception(erTranslationClassLhTranslation::getInstance()->getTranslation('lhrestapi/validation', 'Authorization failed!'));
                 } else {

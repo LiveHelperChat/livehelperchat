@@ -184,7 +184,7 @@ try {
             $conv->updateThis();
         }
 
-        echo json_encode([
+        echo erLhcoreClassChat::safe_json_encode([
             'intro' => (!empty($signature) && $conv->mailbox->signature_under == 1 ? '<div class="gmail_signature">' . $signature . '</div>' : '') . $prepend,
             'user_id' => $conv->user_id,
             'is_owner' => (erLhcoreClassUser::instance()->getUserID() == $conv->user_id),
@@ -197,7 +197,7 @@ try {
             'reply' => $replyRecipientsMapped,
             'cc' => $message->cc_data_array,
             'bcc' => $message->bcc_data_array]
-        ],\JSON_INVALID_UTF8_IGNORE);
+        ]);
         exit;
 
     } else {

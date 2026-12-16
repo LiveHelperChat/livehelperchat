@@ -166,7 +166,7 @@ if (is_array($Params['user_parameters_unordered']['department'])) {
 if (!(is_numeric($departament_id) && $departament_id > 0)) {
     if (isset($Params['user_parameters_unordered']['dep_default']) && is_numeric($Params['user_parameters_unordered']['dep_default']) && $Params['user_parameters_unordered']['dep_default'] > 0) {
         $department_id_form = (int)$Params['user_parameters_unordered']['dep_default'];
-    } elseif ($Params['user_parameters_unordered']['dep_default'] && !empty($Params['user_parameters_unordered']['dep_default'])) {
+    } elseif (!empty($Params['user_parameters_unordered']['dep_default'])) {
         $parametersDepartmentDefault = erLhcoreClassChat::extractDepartment([$Params['user_parameters_unordered']['dep_default']],true, $Params['user_parameters_unordered']);
         $department_id_form = $parametersDepartmentDefault['system'][0] ?? 0;
         if ($department_id_form !== 0) {

@@ -1814,7 +1814,7 @@ class erLhcoreClassChat {
 
    public static function setTimeZoneByChat($chat)
    {
-       if ($chat->user_tz_identifier != '') {
+       if (is_object($chat) && $chat->user_tz_identifier != '') {
            erLhcoreClassModule::$defaultTimeZone = $chat->user_tz_identifier;
            date_default_timezone_set(erLhcoreClassModule::$defaultTimeZone);           
        } 
@@ -2468,7 +2468,8 @@ class erLhcoreClassChat {
     * */
    public static function safe_json_encode($value) {
         
-       $encoded = json_encode($value);
+       // HEX flags keep output valid JSON but prevent it being interpreted as HTML if served as text/html
+       $encoded = json_encode($value, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
         
        switch (json_last_error()) {
            case JSON_ERROR_NONE:

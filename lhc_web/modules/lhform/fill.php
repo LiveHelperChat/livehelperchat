@@ -9,7 +9,7 @@ try {
 	exit;
 }
 
-if ($form->active == 0) {
+if (!($form instanceof erLhAbstractModelForm) || $form->active == 0) {
 	erLhcoreClassModule::redirect();
 	exit;
 }
@@ -54,8 +54,8 @@ if ($collectedId > 0 && (int)$form->agent_evaluation === 1) {
 
 if (isset($_GET['chat_id']) && is_numeric($_GET['chat_id']) && ((($chat = erLhcoreClassModelChat::fetch($_GET['chat_id'])) instanceof erLhcoreClassModelChat && isset($_GET['hash']) && erLhcoreClassChat::safeHashEquals($chat->hash, $_GET['hash']) && $chat->status !== erLhcoreClassModelChat::STATUS_CLOSED_CHAT) || ($form->form_type == erLhAbstractModelForm::FORM_TYPE_INTERNAL && erLhcoreClassUser::instance()->hasAccessTo('lhform', 'fill_private')))) {
     $replace_array = array(
-            '{hash}' => (isset($_GET['hash']) ? $_GET['hash'] : ''),
-            '{chat_id}' => $_GET['chat_id'],
+            '{hash}' => (isset($_GET['hash']) ? preg_replace('/[^a-zA-Z0-9]/', '', (string)$_GET['hash']) : ''),
+            '{chat_id}' => (int)$_GET['chat_id'],
     );
     $tpl->set('replace_array',$replace_array);    
     $tpl->setArray(array(
@@ -64,8 +64,8 @@ if (isset($_GET['chat_id']) && is_numeric($_GET['chat_id']) && ((($chat = erLhco
     ));
 } if (isset($_POST['chat_id']) && is_numeric($_POST['chat_id']) && ((($chat = erLhcoreClassModelChat::fetch($_POST['chat_id'])) instanceof erLhcoreClassModelChat && isset($_POST['hash']) && erLhcoreClassChat::safeHashEquals($chat->hash, $_POST['hash']) && $chat->status !== erLhcoreClassModelChat::STATUS_CLOSED_CHAT) || ($form->form_type == erLhAbstractModelForm::FORM_TYPE_INTERNAL && erLhcoreClassUser::instance()->hasAccessTo('lhform', 'fill_private')))) {
     $replace_array = array(
-            '{hash}' => (isset($_POST['hash']) ? $_POST['hash'] : ''),
-            '{chat_id}' => $_POST['chat_id'],
+            '{hash}' => (isset($_POST['hash']) ? preg_replace('/[^a-zA-Z0-9]/', '', (string)$_POST['hash']) : ''),
+            '{chat_id}' => (int)$_POST['chat_id'],
     );
     $tpl->set('replace_array',$replace_array);
     $tpl->setArray(array(

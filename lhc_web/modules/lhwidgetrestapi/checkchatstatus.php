@@ -8,6 +8,10 @@ if (!empty($_GET) && $_SERVER['REQUEST_METHOD'] === 'GET') {
     $requestPayload = json_decode(file_get_contents('php://input'),true);
 }
 
+if (!is_array($requestPayload)) {
+    $requestPayload = [];
+}
+
 $Params['user_parameters_unordered'] = $requestPayload;
 $Params['user_parameters'] = $requestPayload;
 
@@ -26,9 +30,9 @@ try {
     $db = ezcDbInstance::get();
     $db->beginTransaction();
     
-    $chat = erLhcoreClassModelChat::fetch($Params['user_parameters']['chat_id']);
+    $chat = erLhcoreClassModelChat::fetch($Params['user_parameters']['chat_id'] ?? 0);
     
-    if (($themeId = erLhcoreClassChat::extractTheme($Params['user_parameters_unordered']['theme'])) !== false) {
+    if (($themeId = erLhcoreClassChat::extractTheme($Params['user_parameters_unordered']['theme'] ?? null)) !== false) {
         $theme = erLhAbstractModelWidgetTheme::fetch($themeId);
         $theme->translate(['ou' => ($chat instanceof erLhcoreClassModelChat ? $chat->online_user : null)]);
         $tpl->set('theme',$theme);

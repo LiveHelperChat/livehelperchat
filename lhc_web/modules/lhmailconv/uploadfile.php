@@ -19,15 +19,15 @@ try {
         erLhcoreClassChatEventDispatcher::getInstance()->dispatch('file.file_new_admin.file_store', array('chat_file' => $upload_handler->uploadedFile));
     }
 
-    echo json_encode([
+    echo erLhcoreClassChat::safe_json_encode([
         'name' => $upload_handler->uploadedFile->upload_name,
         'id' => $upload_handler->uploadedFile->id,
         'new' => true,
         'url' => erLhcoreClassDesign::baseurl('file/downloadfile') . "/{$upload_handler->uploadedFile->id}/{$upload_handler->uploadedFile->security_hash}"
-    ],\JSON_INVALID_UTF8_IGNORE);
+    ]);
 
 } catch (Exception $e) {
-    echo json_encode(['error' => $e->getMessage()]);
+    echo erLhcoreClassChat::safe_json_encode(['error' => $e->getMessage()]);
 }
 
 exit;
