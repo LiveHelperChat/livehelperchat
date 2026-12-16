@@ -15,3 +15,4 @@
 /lhc_web/package.json export-ignore
 /lhc_web/package-lock.json export-ignore
 /lhc_web/doc/update_db/db.dbml export-ignore
+/lhc_web/doc/CHANGELOG.txt export-ignore

@@ -5,10 +5,7 @@ var gulp = require('gulp'),
 	webpack = require('webpack'),
 	webpackConfig = require('./webpack.config.js');
 var babel = require('gulp-babel');
-var newer = require('gulp-newer');
 var eslint = require('gulp-eslint-new');
-var sourcemaps = require('gulp-sourcemaps');
-var browserify = require('browserify');
 var source = require('vinyl-source-stream');
 var buffer = require('vinyl-buffer');
 
@@ -113,15 +110,11 @@ gulp.task('js-lh-plugin', function () {
 		.pipe(gulp.dest('design/defaulttheme/js'));
 });
 
-var sourcemaps = require('gulp-sourcemaps');
-
 gulp.task('js-static', function () {
 	var stylePath = ['design/defaulttheme/js/js_static/*.js'];
-	return gulp.src(stylePath)
-		.pipe(sourcemaps.init({ loadMaps: true }))
+	return gulp.src(stylePath, { sourcemaps: true })
 		.pipe(terser())
-		.pipe(sourcemaps.write('./'))
-		.pipe(gulp.dest('design/defaulttheme/js/js_static'));
+		.pipe(gulp.dest('design/defaulttheme/js/js_static', { sourcemaps: '.' }));
 });
 
 gulp.task('js-lh-canned', function () {
