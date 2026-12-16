@@ -145,3 +145,22 @@ uploaded as the `playwright-report` artifact.
   to the expected position. Also covers the start → end → start another chat
   flow on desktop and mobile (iPhone emulation). Runs in the
   `chromium-anonymous` project via the `E2E_SECRET` bypass.
+- `tests/required-chat-variables-widget.spec.ts` — department *Required chat
+  variables* (department edit → Miscellaneous): the widget on department 2 may
+  start a chat only when valid data is passed for one of the required chat
+  variables via `lhc_var`. Covers a missing or optional-only variable, an
+  encrypted variable passed as plain text, with a wrong key, without
+  identifier binding or expired (all rejected with an abort message), and a
+  valid plain or encrypted variable (chat started). Runs in the
+  `chromium-anonymous` project via the `E2E_SECRET` bypass.
+- `tests/required-chat-variables-admin.spec.ts` — the *Required chat
+  variables* checkbox list on the department edit page lists only applicable
+  variables, shows the saved requirement and saves/removes it (department 3).
+
+Fixture data for the required chat variables specs lives in
+`lhc_web/tests/fixtures/schema.sql`: hidden departments 2 (requires chat
+variables 1 `req_plain` and 2 `req_secure`; variable 3 `opt_note` is optional)
+and 3 (variables 4 and 5, no requirement, edited by the admin spec), plus
+department 2 start chat settings holding the encryption key used by the widget
+spec. `lhc_web/tests/Unit/RequiredChatVariablesTest.php` (PHPUnit) uses the
+same data.

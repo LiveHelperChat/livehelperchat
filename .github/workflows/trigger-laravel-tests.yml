@@ -1,10 +1,14 @@
 name: Trigger Laravel Tests
 
+# Disabled: tests now run in this repository (see tests.yml).
+# Can still be triggered manually from the Actions tab.
+# To re-enable automatic runs, restore the push trigger below.
 on:
-  push:
-    branches:
-      - master
-      - '*.x'
+  workflow_dispatch:
+#  push:
+#    branches:
+#      - master
+#      - '*.x'
 
 jobs:
   trigger:

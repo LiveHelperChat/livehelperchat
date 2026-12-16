@@ -997,6 +997,9 @@ class erLhcoreClassChatValidator {
 
         $identifiers = [];
 
+        // Chat variables ID's which were passed with valid data
+        $validChatVarIds = [];
+
         foreach (erLhAbstractModelChatVariable::getList(array('customfilter' => array('dep_id = 0 OR dep_id = ' . (int)$chat->dep_id))) as $jsVar) {
             if (($form->hasValidData( 'jsvar' ) && isset($additionalParams['payload_data']['jsvar'][$jsVar->id]) && $additionalParams['payload_data']['jsvar'][$jsVar->id] !== null && $additionalParams['payload_data']['jsvar'][$jsVar->id] !== '') || ($jsVar->type == 5 && isset($_COOKIE[$jsVar->js_variable]))) {
 
@@ -1057,6 +1060,10 @@ class erLhcoreClassChatValidator {
                         $chat->chat_variables = json_encode($chatVariables);
                     }
 
+                    if (self::isChatVariableDataValid($jsVar, $val, $encryptFailed, $secure)) {
+                        $validChatVarIds[] = (int)$jsVar->id;
+                    }
+
                     if (isset($Errors['email']) && $lhcVar == 'email' && $encryptFailed === false && $val != '') {
                         unset($Errors['email']);
                     }
@@ -1111,6 +1118,10 @@ class erLhcoreClassChatValidator {
                         }
                     }
 
+                    if (self::isChatVariableDataValid($jsVar, $val, $decryptFailed, $secure)) {
+                        $validChatVarIds[] = (int)$jsVar->id;
+                    }
+
                     if ($decryptFailed === false) {
                         if ($jsVar->inv == 1) {
                             $chatVariables = $chat->chat_variables_array;
@@ -1136,6 +1147,10 @@ class erLhcoreClassChatValidator {
 
             }
         }
+
+        // Checked against department visitor started chat in. Priority rules can change department later.
+        $requiredChatVarsSatisfied = self::isRequiredChatVariablesSatisfied($department, $validChatVarIds);
+
 
 
         if (isset($start_data_fields['custom_fields']) && $start_data_fields['custom_fields'] != '') {
@@ -1283,6 +1298,13 @@ class erLhcoreClassChatValidator {
 
         if (isset($Errors['blocked_user']) && isset($additionalParams['theme']) && $additionalParams['theme'] !== false && isset($additionalParams['theme']->bot_configuration_array['blocked_visitor']) && !empty($additionalParams['theme']->bot_configuration_array['blocked_visitor'])) {
             $Errors['blocked_user'] = erLhcoreClassBBCode::make_clickable(htmlspecialchars(erLhcoreClassGenericBotWorkflow::translateMessage($additionalParams['theme']->bot_configuration_array['blocked_visitor'], array('chat' => $chat, 'args' => ['chat' => $chat]))));
+        }
+
+        // Department requires at least one of the chat variables to be passed with valid data.
+        // Encrypted variables count only if they were successfully decrypted.
+        // Reported as blocked_user so widget aborts start chat and shows the message in any start chat layout.
+        if (!isset($Errors['blocked_user']) && !(isset($additionalParams['offline']) && $additionalParams['offline'] == true) && $requiredChatVarsSatisfied === false) {
+            $Errors['blocked_user'] = htmlspecialchars(erTranslationClassLhTranslation::getInstance()->getTranslation('chat/startchat','Chat cannot be started because required information is missing or invalid.'));
         }
 
         erLhcoreClassChatEventDispatcher::getInstance()->dispatch('chat.validate_start_chat',array('errors' => & $Errors, 'input_form' => & $inputForm, 'start_data_fields' => & $start_data_fields, 'chat' => & $chat,'additional_params' => & $additionalParams));
@@ -2005,6 +2027,52 @@ class erLhcoreClassChatValidator {
                 )
             );
         }
+    }
+
+    /**
+     * Chat variable ID's department requires. At least one of them has to be passed with valid data for chat to be started.
+     */
+    public static function getRequiredChatVariableIds($department) : array
+    {
+        if (!is_object($department) || !isset($department->bot_configuration_array['required_chat_vars']) || !is_array($department->bot_configuration_array['required_chat_vars'])) {
+            return array();
+        }
+
+        return array_values(array_unique(array_filter(array_map('intval', $department->bot_configuration_array['required_chat_vars']))));
+    }
+
+    /**
+     * Returns true if department has no required chat variables or at least one of them was passed with valid data.
+     *
+     * @param array $validChatVarIds ID's of chat variables which were passed with valid data
+     */
+    public static function isRequiredChatVariablesSatisfied($department, array $validChatVarIds) : bool
+    {
+        $requiredIds = self::getRequiredChatVariableIds($department);
+
+        if (empty($requiredIds)) {
+            return true;
+        }
+
+        return !empty(array_intersect($requiredIds, array_map('intval', $validChatVarIds)));
+    }
+
+    /**
+     * Was chat variable passed with valid data.
+     * Value has to be non empty and processed without failure.
+     * Encrypted variables (type encrypted or try to decrypt first) have to be successfully decrypted.
+     */
+    public static function isChatVariableDataValid($jsVar, $val, bool $failed, bool $secure) : bool
+    {
+        if ($failed === true || $val === '' || $val === null) {
+            return false;
+        }
+
+        if ((int)$jsVar->type === 3 || (int)$jsVar->try_decrypt === 1) {
+            return $secure === true;
+        }
+
+        return true;
     }
 
     public static function getChatVariableDecryptOptions($jsVar) : array

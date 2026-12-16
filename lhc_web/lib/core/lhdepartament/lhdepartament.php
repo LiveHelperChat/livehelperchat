@@ -185,6 +185,9 @@ class erLhcoreClassDepartament{
                 'hide_send_email' => new ezcInputFormDefinitionElement(
 	   					ezcInputFormDefinitionElement::OPTIONAL, 'boolean'
 	   			),
+                'required_chat_vars' => new ezcInputFormDefinitionElement(
+	   					ezcInputFormDefinitionElement::OPTIONAL, 'int', array('min_range' => 1), FILTER_REQUIRE_ARRAY
+	   			),
                 'dep_offline' => new ezcInputFormDefinitionElement(
 	   					ezcInputFormDefinitionElement::OPTIONAL, 'boolean'
 	   			),
@@ -813,10 +816,54 @@ class erLhcoreClassDepartament{
            $botConfiguration['hide_send_email'] = false;
        }
 
+       // Chat variables, at least one of which must be passed with valid data before chat can be started.
+       // REST API calls which do not pass this attribute keep the previous configuration.
+       if (!isset($additionalParams['payload_data']) || isset($additionalParams['payload_data']['required_chat_vars'])) {
+           $requiredChatVars = self::filterRequiredChatVariables(
+               $form->hasValidData('required_chat_vars') && is_array($form->required_chat_vars) ? $form->required_chat_vars : array(),
+               (int)$department->id
+           );
+
+           if (!empty($requiredChatVars)) {
+               $botConfiguration['required_chat_vars'] = $requiredChatVars;
+           } elseif (isset($botConfiguration['required_chat_vars'])) {
+               unset($botConfiguration['required_chat_vars']);
+           }
+       }
+
        $department->bot_configuration_array = $botConfiguration;
        $department->bot_configuration = json_encode($botConfiguration);
 
 	   return $Errors;   	
+   }
+
+   /**
+    * Keeps only chat variables which apply to the department (global or assigned to this department).
+    *
+    * @return int[] sorted unique chat variable ID's
+    */
+   public static function filterRequiredChatVariables(array $chatVariableIds, int $depId) : array
+   {
+       $chatVariableIds = array_values(array_unique(array_filter(array_map('intval', $chatVariableIds), function ($id) {
+           return $id > 0;
+       })));
+
+       if (empty($chatVariableIds)) {
+           return array();
+       }
+
+       $requiredChatVars = array();
+       foreach (erLhAbstractModelChatVariable::getList(array(
+           'limit' => false,
+           'filterin' => array('id' => $chatVariableIds),
+           'customfilter' => array('(dep_id = 0 OR dep_id = ' . $depId . ')')
+       )) as $chatVariable) {
+           $requiredChatVars[] = (int)$chatVariable->id;
+       }
+
+       sort($requiredChatVars);
+
+       return $requiredChatVars;
    }
 
    public static function validateDepartmentProducts(erLhcoreClassModelDepartament $departament)

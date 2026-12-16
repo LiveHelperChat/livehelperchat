@@ -615,6 +615,35 @@
                    <label><input type="checkbox" name="hide_send_email" value="on" <?php if (isset($departament->bot_configuration_array['hide_send_email']) && $departament->bot_configuration_array['hide_send_email'] == 1) : ?>checked="checked"<?php endif;?> /> <?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/operatorsbalancing','Hide send e-mail button for operators in chat window');?></label>
                </div>
 
+               <?php
+                   $requiredChatVars = isset($departament->bot_configuration_array['required_chat_vars']) && is_array($departament->bot_configuration_array['required_chat_vars']) ? array_map('intval', $departament->bot_configuration_array['required_chat_vars']) : array();
+                   $departmentChatVars = erLhAbstractModelChatVariable::getList(array('limit' => false, 'sort' => 'var_name ASC', 'customfilter' => array('(dep_id = 0 OR dep_id = ' . (int)$departament->id . ')')));
+                   $missingRequiredChatVars = array_diff($requiredChatVars, array_keys($departmentChatVars));
+               ?>
+               <div class="form-group">
+                   <label class="fw-bold"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('department/edit','Required chat variables');?></label>
+                   <p class="text-muted fs13 mb-1"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('department/edit','Chat will be started only if valid data is passed for at least one of the checked variables. Encrypted variables must be passed encrypted and successfully decrypted.');?></p>
+                   <?php if (empty($departmentChatVars)) : ?>
+                       <p class="text-muted fs13"><i><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('department/edit','There are no chat variables applicable to this department.');?></i></p>
+                   <?php else : ?>
+                       <div class="mx275">
+                       <?php foreach ($departmentChatVars as $departmentChatVar) : ?>
+                           <div class="form-check">
+                               <label class="form-check-label">
+                                   <input type="checkbox" class="form-check-input" name="required_chat_vars[]" value="<?php echo (int)$departmentChatVar->id?>" <?php if (in_array((int)$departmentChatVar->id, $requiredChatVars, true)) : ?>checked="checked"<?php endif;?> />
+                                   <?php echo htmlspecialchars($departmentChatVar->var_name)?> <code><?php echo htmlspecialchars($departmentChatVar->var_identifier)?></code>
+                                   <?php if ($departmentChatVar->type == 3 || $departmentChatVar->try_decrypt == 1) : ?><span class="badge bg-info"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('department/edit','encrypted');?></span><?php endif; ?>
+                                   <?php if ($departmentChatVar->dep_id == 0) : ?><span class="badge bg-secondary"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('department/edit','all departments');?></span><?php endif; ?>
+                               </label>
+                           </div>
+                       <?php endforeach; ?>
+                       </div>
+                   <?php endif; ?>
+                   <?php if (!empty($missingRequiredChatVars)) : ?>
+                       <div class="alert alert-warning fs13 p-2 mt-1"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('department/edit','Some required chat variables no longer exist or no longer apply to this department. They will be removed on save. IDs');?>: <?php echo htmlspecialchars(implode(', ', $missingRequiredChatVars))?></div>
+                   <?php endif; ?>
+               </div>
+
                 <h6><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('department/edit','Department groups');?></h6>
                 <ul>
                 <?php foreach (erLhcoreClassModelDepartamentGroupMember::getList(['filter' => ['dep_id' => $departament->id]]) as $departmentGroupMember) : ?>
