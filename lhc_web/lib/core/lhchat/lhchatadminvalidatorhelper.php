@@ -840,6 +840,9 @@ class erLhcoreClassAdminChatValidatorHelper {
             'customFieldCondition' => new ezcInputFormDefinitionElement(
 	            ezcInputFormDefinitionElement::OPTIONAL, 'unsafe_raw', null, FILTER_REQUIRE_ARRAY
 	        ),
+	        'CustomFieldsEncryptionRemove' => new ezcInputFormDefinitionElement(
+	            ezcInputFormDefinitionElement::OPTIONAL, 'boolean'
+	        ),
 	        'CustomFieldsEncryption' => new ezcInputFormDefinitionElement(
 	            ezcInputFormDefinitionElement::OPTIONAL, 'unsafe_raw'
 	        ),
@@ -1120,13 +1123,17 @@ class erLhcoreClassAdminChatValidatorHelper {
 	        $data['name_require_option'] = 'required';
 	    }
 
-	    if ( $form->hasValidData( 'CustomFieldsEncryption' ) && $form->CustomFieldsEncryption != '' ) {
+	    // The saved key is never rendered back to the form. An empty field keeps the current key,
+	    // it is removed only when explicitly requested.
+	    if ( $form->hasValidData( 'CustomFieldsEncryptionRemove' ) && $form->CustomFieldsEncryptionRemove == true ) {
+	        $data['custom_fields_encryption'] = '';
+	    } elseif ( $form->hasValidData( 'CustomFieldsEncryption' ) && $form->CustomFieldsEncryption != '' ) {
 	        if (strlen($form->CustomFieldsEncryption) < 40) {
 	            $Errors[] = erTranslationClassLhTranslation::getInstance()->getTranslation('chat/startchatformsettings','Minimum 40 characters for encryption key!');
 	        } else {
 	           $data['custom_fields_encryption'] = $form->CustomFieldsEncryption;
 	        }
-	    } else {
+	    } elseif ( !isset($data['custom_fields_encryption']) ) {
 	        $data['custom_fields_encryption'] = '';
 	    }
 

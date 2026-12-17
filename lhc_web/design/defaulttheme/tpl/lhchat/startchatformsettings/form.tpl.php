@@ -454,7 +454,14 @@
                 <div class="col-4">
                     <div class="form-group" ng-non-bindable>
                         <label><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/startchatformsettings','Encryption key, min length 40');?></label>
-                        <input class="form-control" type="text" id="encryption-key" name="CustomFieldsEncryption" value="<?php (isset($start_chat_data['custom_fields_encryption'])) ? print htmlspecialchars($start_chat_data['custom_fields_encryption']) : ''?>" />
+                        <?php $encryptionKeyIsSet = isset($start_chat_data['custom_fields_encryption']) && $start_chat_data['custom_fields_encryption'] != ''; ?>
+                        <div class="input-group">
+                            <input class="form-control" type="password" autocomplete="new-password" id="encryption-key" name="CustomFieldsEncryption" value="" placeholder="<?php if ($encryptionKeyIsSet) : ?><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/startchatformsettings','Key is set. Leave empty to keep the current key.');?><?php endif; ?>" />
+                            <button class="btn btn-outline-secondary" type="button" title="<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/startchatformsettings','Show/hide');?>" onclick="var i=document.getElementById('encryption-key');var s=i.type==='password';i.type=s?'text':'password';this.querySelector('.material-icons').textContent=s?'visibility_off':'visibility';"><span class="material-icons me-0">visibility</span></button>
+                        </div>
+                        <?php if ($encryptionKeyIsSet) : ?>
+                        <label class="mt-2 small d-block"><input type="checkbox" value="on" name="CustomFieldsEncryptionRemove" /> <?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/startchatformsettings','Remove encryption key');?></label>
+                        <?php endif; ?>
                         <label class="mt-2 small"><input type="checkbox" value="on" id="custom-fields-require-auth-enc" name="CustomFieldsRequireAuthEnc" <?php (isset($start_chat_data['custom_fields_require_auth_enc']) && $start_chat_data['custom_fields_require_auth_enc'] == true) ? print 'checked="checked"' : ''?> /> <?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/startchatformsettings','Require AES-256-GCM (v2) for custom/legacy encrypted fields');?></label>
                     </div>
                 </div>
@@ -546,6 +553,7 @@
                                         'op': operation,
                                         'format': 'json',
                                         'key': $('#encryption-key').val(),
+                                        'settings_id': <?php echo isset($start_chat_item) ? ($start_chat_item->id > 0 ? (int)$start_chat_item->id : -1) : 0?>,
                                         'val': $('#encrypted-val').val(),
                                         'aad': aadVal,
                                         'js_var': jsVarName,
