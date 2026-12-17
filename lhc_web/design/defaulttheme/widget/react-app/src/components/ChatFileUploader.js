@@ -155,7 +155,7 @@ class ChatFileUploader extends PureComponent {
                 reject(req);
             });
 
-            req.open("POST", this.props.base_url + '/file/uploadfile/' + this.props.chat_id + '/' + this.props.hash);
+            req.open("POST", this.props.base_url + 'file/uploadfile/' + this.props.chat_id + '/' + this.props.hash);
             req.send(formData);
         });
     }

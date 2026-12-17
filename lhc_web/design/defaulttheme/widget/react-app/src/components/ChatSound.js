@@ -42,9 +42,9 @@ class ChatSound extends PureComponent {
     playSoundFile = (file) => {
         var sound = new Howl({
             src: [
-                window.lhcChat['base_url'] + "/widgetrestapi/loadsound/"+file+"_mp3",
-                window.lhcChat['base_url'] + "/widgetrestapi/loadsound/"+file+"_ogg",
-                window.lhcChat['base_url'] + "/widgetrestapi/loadsound/"+file+"_wav"],
+                window.lhcChat['base_url'] + "widgetrestapi/loadsound/"+file+"_mp3",
+                window.lhcChat['base_url'] + "widgetrestapi/loadsound/"+file+"_ogg",
+                window.lhcChat['base_url'] + "widgetrestapi/loadsound/"+file+"_wav"],
             format: ['mp3', 'ogg', 'wav'],
             autoplay : true
         });

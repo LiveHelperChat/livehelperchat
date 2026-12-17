@@ -250,7 +250,7 @@ class VoiceMessage extends PureComponent {
         const req = new XMLHttpRequest();
         const formData = new FormData();
         formData.append("files", this.state.recording, "record.mp3");
-        req.open("POST", this.props.base_url + '/file/uploadfile/' + this.props.chat_id + '/' + this.props.hash);
+        req.open("POST", this.props.base_url + 'file/uploadfile/' + this.props.chat_id + '/' + this.props.hash);
         req.upload.addEventListener("progress", event => {
             if (event.lengthComputable) {
                 progress(t('file.uploading') + ' ' + Math.round((event.loaded / event.total) * 100) + '%');

@@ -53,11 +53,16 @@ class erLhcoreClassModule{
 	                   	return $Result;
                    	} else {
                    	    if (isset($Params['module']['ajax']) && $Params['module']['ajax'] == true){
-                            header('X-Robots-Tag: noindex');
+                            header('X-Robots-Tag: noindex, nofollow, noarchive');
                    	        echo json_encode(array('error' => true, 'error_url' => erLhcoreClassDesign::baseurl('user/login') . '/(noaccess)/true'));
                    	        exit;
                    	    } else {
-                               $r = '/(r)/'.rawurlencode(base64_encode(substr($url->buildUrl(), strrpos($url->buildUrl(),self::$currentModuleName.'/'.self::$currentView))));
+                               // Return path is only kept when module/view is in the URL. For `/site_admin` they come from
+                               // default_url, strrpos() returned false and the whole URL (`/site_admin//`) was used,
+                               // which after login sent the operator to /site_admin/site_admin//
+                               $builtUrl = $url->buildUrl();
+                               $pathPosition = strrpos($builtUrl, self::$currentModuleName.'/'.self::$currentView);
+                               $r = $pathPosition !== false ? '/(r)/'.rawurlencode(base64_encode(substr($builtUrl, $pathPosition))) : '';
                                self::redirect('user/login',$r);
                                exit;
                    	    }
@@ -270,12 +275,18 @@ class erLhcoreClassModule{
             return $Result;
         } else {
 
-            // Default module view
+            // A view was named but the module has no such view
+            if (self::$currentView != '') {
+                self::notFound();
+            }
+
+            // No view given, use the module's default view
             if (($viewDefault = self::getModuleDefaultView(self::$currentModuleName)) !== false) {
                 self::redirect(self::$currentModuleName . '/' . $viewDefault);
                 exit;
             }
-            // No sutch module etc, redirect to frontpage
+
+            // Module named without a view and it has no default view: keep the old front page redirect
             self::redirect();
             exit;
         }
@@ -808,6 +819,12 @@ class erLhcoreClassModule{
 
         $url = erLhcoreClassURL::getInstance();
 
+        // Back office pages, including login, redirects and 404s, must never be indexed.
+        // Operators paste /site_admin/... links into Slack, tickets etc. and crawlers follow them.
+        if (erLhcoreClassURL::isAdminSiteAccess(erLhcoreClassSystem::instance()->SiteAccess, $cfg->getSetting('site', 'default_admin_site_access', false))) {
+            header('X-Robots-Tag: noindex, nofollow, noarchive');
+        }
+
         if (!isset($params['ignore_extensions'])){
             // Attatch extension listeners
             self::attatchExtensionListeners();
@@ -819,8 +836,7 @@ class erLhcoreClassModule{
         // Invalid characters are rejected, not stripped. Stripping made `restapi;`, `rest.api`, `restapi%3b`
         // resolve to `restapi` and bypass path based web server/proxy restrictions.
         if (($rawModuleName !== '' && !preg_match('/^[a-zA-Z0-9\-_]+$/', $rawModuleName)) || ($rawView !== '' && !preg_match('/^[a-zA-Z0-9\-_]+$/', $rawView))) {
-            http_response_code(404);
-            exit;
+            self::notFound();
         }
 
         self::$currentModuleName = $rawModuleName;
@@ -829,10 +845,9 @@ class erLhcoreClassModule{
         if (self::$currentModuleName == '' || (self::$currentModule = self::getModule(self::$currentModuleName)) === false) {
             $params = $cfg->getOverrideValue('site','default_url');
 
+            // Unknown module. Used to be a 301 to the front page, which turned every probe into a redirect.
             if (self::$currentModuleName != '') {
-            	header("HTTP/1.1 301 Moved Permanently");
-            	self::redirect();
-            	exit;
+                self::notFound();
             }
 
             self::$currentView = $params['view'];
@@ -854,6 +869,16 @@ class erLhcoreClassModule{
         self::$currentModuleName = $module;
     }
             
+    public static function notFound()
+    {
+        http_response_code(404);
+        header('Content-Type: text/plain; charset=UTF-8');
+        header('Cache-Control: no-store');
+        header('X-Robots-Tag: noindex, nofollow, noarchive');
+        echo 'Not Found';
+        exit;
+    }
+
     static function redirect($url = '/', $appendURL = '')
     {
         header('Location: '. erLhcoreClassDesign::baseurl($url).$appendURL );

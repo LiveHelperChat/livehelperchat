@@ -132,7 +132,7 @@ export class userSession {
                 });
 
                 var xhr = new XMLHttpRequest();
-                xhr.open( "POST", this.attributes.LHC_API.args.lhc_base_url + '/chat/updatejsvars' + this.getAppendVariables(), true);
+                xhr.open( "POST", this.attributes.LHC_API.args.lhc_base_url + 'chat/updatejsvars' + this.getAppendVariables(), true);
                 xhr.setRequestHeader("Content-type", "application/x-www-form-urlencoded");
                 xhr.send( "data=" + encodeURIComponent( this.JSON.stringify(lhc_var_prefill) ) );
             }
@@ -225,7 +225,7 @@ export class userSession {
         let varsJSON = this.getVars(vars);
 
         var xhr = new XMLHttpRequest();
-        xhr.open( "POST", this.attributes.LHC_API.args.lhc_base_url + '/chat/updatejsvars' + this.getAppendVariables() + (this.attributes.LHC_API.args.vars_encrypted ? '/(encrypted)/true' : ''), true);
+        xhr.open( "POST", this.attributes.LHC_API.args.lhc_base_url + 'chat/updatejsvars' + this.getAppendVariables() + (this.attributes.LHC_API.args.vars_encrypted ? '/(encrypted)/true' : ''), true);
         xhr.setRequestHeader("Content-type", "application/x-www-form-urlencoded");
         if (this.withCredentials == true) {
             xhr.withCredentials = true;
