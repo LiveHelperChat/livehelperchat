@@ -156,6 +156,14 @@ uploaded as the `playwright-report` artifact.
 - `tests/required-chat-variables-admin.spec.ts` — the *Required chat
   variables* checkbox list on the department edit page lists only applicable
   variables, shows the saved requirement and saves/removes it (department 3).
+- `tests/widget-theme.spec.ts` — a widget theme passed to the widget
+  (`/site_admin/chat/demo/(department)/1/(theme)/2`, handed over as
+  `LHC_API.args.theme = 'e2e_theme'`) is loaded: the settings request resolves
+  the theme alias, and the need-help bubble, message placeholder and intro
+  message show the theme's texts. Without a theme the default theme (1) is
+  used. Runs in the `chromium-anonymous` project via the `E2E_SECRET` bypass.
+  Fixture: theme 2 `E2E Provided Theme` (alias `e2e_theme`) in
+  `lhc_web/tests/fixtures/schema.sql`.
 
 Fixture data for the required chat variables specs lives in
 `lhc_web/tests/fixtures/schema.sql`: hidden departments 2 (requires chat
