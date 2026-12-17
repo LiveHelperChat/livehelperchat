@@ -1,0 +1,6 @@
+# Default security.txt shipped with Live Helper Chat (RFC 9116).
+# If you host your own instance, replace Contact with your own security
+# address and keep Expires less than a year in the future.
+Contact: https://github.com/LiveHelperChat/livehelperchat/security/advisories/new
+Expires: 2027-12-17T00:00:00.000Z
+Preferred-Languages: en

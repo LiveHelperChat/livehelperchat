@@ -1,0 +1,5 @@
+# Live Helper Chat is an application, not a content site.
+# Nothing here should be crawled or indexed (chat transcripts, widget pages,
+# back office, REST API). Embedding the widget on other sites is not affected.
+User-agent: *
+Disallow: /
