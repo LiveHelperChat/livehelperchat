@@ -8,7 +8,7 @@ if ($Params['user_parameters_unordered']['action'] == 1) {
 
     header('Content-type: application/csv');
     header('Content-Disposition: attachment; filename=' . $filename);
-    fputcsv($fp, [
+    \LiveHelperChat\Helpers\CSVHelper::fputcsv($fp, [
         erTranslationClassLhTranslation::getInstance()->getTranslation('permission/explorer', 'Module'),
         erTranslationClassLhTranslation::getInstance()->getTranslation('permission/explorer', 'Permission'),
         erTranslationClassLhTranslation::getInstance()->getTranslation('permission/explorer', 'Explain'),
@@ -24,7 +24,7 @@ if ($Params['user_parameters_unordered']['action'] == 1) {
                         $url[] = erLhcoreClassSystem::getHost() . erLhcoreClassDesign::baseurl('/') . preg_replace('/^lh/', '', $urlData);
                     }
                 }
-                fputcsv($fp, [
+                \LiveHelperChat\Helpers\CSVHelper::fputcsv($fp, [
                     '[' . $key . '] ' . $Module['name'],
                     $keyFunction,
                     $function['explain'],

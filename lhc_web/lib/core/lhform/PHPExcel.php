@@ -30,6 +30,11 @@
 if (!defined('PHPEXCEL_ROOT')) {
     define('PHPEXCEL_ROOT', dirname(__FILE__) . '/');
     require(PHPEXCEL_ROOT . 'PHPExcel/Autoloader.php');
+
+    // LHC: protection against formula injection, strings are never converted to formulas implicitly
+    if (class_exists('\LiveHelperChat\Helpers\ExcelSafeValueBinder')) {
+        PHPExcel_Cell::setValueBinder(new \LiveHelperChat\Helpers\ExcelSafeValueBinder());
+    }
 }
 
 

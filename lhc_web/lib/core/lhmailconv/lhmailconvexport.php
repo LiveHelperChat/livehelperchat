@@ -46,7 +46,7 @@ class erLhcoreClassMailconvExport {
             'log',
         ];
 
-        fputcsv($df, $firstRow);
+        \LiveHelperChat\Helpers\CSVHelper::fputcsv($df, $firstRow);
 
         $chunks = ceil(erLhcoreClassModelMailconvMailingCampaignRecipient::getCount($filter)/300);
 
@@ -80,7 +80,7 @@ class erLhcoreClassMailconvExport {
                 $itemCSV[] = (string)$item->conversation_id;
                 $itemCSV[] = (string)$item->type == 1 ? 'manual' : 'list';
                 $itemCSV[] = (string)$item->log;
-                fputcsv($df, $itemCSV);
+                \LiveHelperChat\Helpers\CSVHelper::fputcsv($df, $itemCSV);
             }
         }
 
@@ -150,7 +150,7 @@ class erLhcoreClassMailconvExport {
         erLhcoreClassChatEventDispatcher::getInstance()->dispatch('mail.list_export_columns',array('items' => & $firstRow));
 
         // First row
-        fputcsv($df, $firstRow);
+        \LiveHelperChat\Helpers\CSVHelper::fputcsv($df, $firstRow);
 
         $attributes = array(
             'department',
@@ -320,7 +320,7 @@ class erLhcoreClassMailconvExport {
 
                 erLhcoreClassChatEventDispatcher::getInstance()->dispatch('mail.list_export_item_data',array('item' => & $itemCSV, 'conversation' => $item));
 
-                fputcsv($df, $itemCSV);
+                \LiveHelperChat\Helpers\CSVHelper::fputcsv($df, $itemCSV);
             }
         }
 

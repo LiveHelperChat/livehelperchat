@@ -298,7 +298,7 @@ class erLhcoreClassSurveyExporter {
         $firstRow[] = erTranslationClassLhTranslation::getInstance()->getTranslation('survey/collected','Time');
         
         // First row
-        fputcsv($df, $firstRow);
+        \LiveHelperChat\Helpers\CSVHelper::fputcsv($df, $firstRow);
 
         $chunks = ceil(erLhAbstractModelSurveyItem::getCount($filter)/300);
 
@@ -333,7 +333,7 @@ class erLhcoreClassSurveyExporter {
 
                 $row[] = $item->ftime_front;
 
-                fputcsv($df, $row);
+                \LiveHelperChat\Helpers\CSVHelper::fputcsv($df, $row);
             }
         }
 

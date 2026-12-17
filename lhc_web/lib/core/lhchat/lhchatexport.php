@@ -28,9 +28,9 @@ class erLhcoreClassChatExport {
             $values['tags_plain'] = $message->tags_plain;
             $values['department_ids_front'] = implode(',',$message->department_ids_front);
             if ($counter == 0) {
-                fputcsv($fp, array_keys($values));
+                \LiveHelperChat\Helpers\CSVHelper::fputcsv($fp, array_keys($values));
             }
-            fputcsv($fp, $values);
+            \LiveHelperChat\Helpers\CSVHelper::fputcsv($fp, $values);
             $counter++;
         }
         exit;
@@ -55,9 +55,9 @@ class erLhcoreClassChatExport {
             }
 
             if ($counter == 0) {
-                fputcsv($fp, array_keys($values));
+                \LiveHelperChat\Helpers\CSVHelper::fputcsv($fp, array_keys($values));
             }
-            fputcsv($fp, $values);
+            \LiveHelperChat\Helpers\CSVHelper::fputcsv($fp, $values);
             $counter++;
         }
 
@@ -103,9 +103,9 @@ class erLhcoreClassChatExport {
             $values['last_login'] = $lastLogin instanceof erLhcoreClassModelUserLogin ? date(erLhcoreClassModule::$dateDateHourFormat,$lastLogin->ctime) : '';
 
             if ($counter == 0) {
-                fputcsv($fp, array_keys($values));
+                \LiveHelperChat\Helpers\CSVHelper::fputcsv($fp, array_keys($values));
             }
-            fputcsv($fp, $values);
+            \LiveHelperChat\Helpers\CSVHelper::fputcsv($fp, $values);
             $counter++;
         }
         exit;
@@ -152,9 +152,9 @@ class erLhcoreClassChatExport {
             $values['department_transfer_name'] = $item->department_transfer_id > 0 ? (string)erLhcoreClassModelDepartament::fetch($item->department_transfer_id) : '';
 
             if ($counter == 0) {
-                fputcsv($fp, array_keys($values));
+                \LiveHelperChat\Helpers\CSVHelper::fputcsv($fp, array_keys($values));
             }
-            fputcsv($fp, $values);
+            \LiveHelperChat\Helpers\CSVHelper::fputcsv($fp, $values);
             $counter++;
         }
         exit;
@@ -480,7 +480,7 @@ class erLhcoreClassChatExport {
             $df = fopen("php://output", 'w');
 
             // First row
-            fputcsv($df, $chatArray[0]);
+            \LiveHelperChat\Helpers\CSVHelper::fputcsv($df, $chatArray[0]);
         }
 
         $emailVisible = erLhcoreClassUser::instance()->hasAccessTo('lhchat','chat_see_email') && erLhcoreClassUser::instance()->hasAccessTo('lhchat','chat_see_unhidden_email') && erLhcoreClassUser::instance()->hasAccessTo('lhchat','chat_export_email');
@@ -720,7 +720,7 @@ class erLhcoreClassChatExport {
                 erLhcoreClassChatEventDispatcher::getInstance()->dispatch('chat.list_export_item_data',array('item' => & $itemData, 'chat' => $item));
 
                 if ($params['csv'] && $params['csv'] == true) {
-                    fputcsv($df, $itemData);
+                    \LiveHelperChat\Helpers\CSVHelper::fputcsv($df, $itemData);
                 } else {
                     $chatArray[] = $itemData;
                 }
@@ -764,9 +764,9 @@ class erLhcoreClassChatExport {
             $values['subject'] = implode(',', $message->subject_name_front);
             $values['department_ids_front'] = implode(',',$message->department_ids_front);
             if ($counter == 0) {
-                fputcsv($fp, array_keys($values));
+                \LiveHelperChat\Helpers\CSVHelper::fputcsv($fp, array_keys($values));
             }
-            fputcsv($fp, $values);
+            \LiveHelperChat\Helpers\CSVHelper::fputcsv($fp, $values);
             $counter++;
         }
         exit;

@@ -1111,9 +1111,9 @@ class erLhcoreClassChatStatistic {
                 header('Content-type: application/csv');
                 header('Content-Disposition: attachment; filename='.$filename);
 
-                fputcsv($fp, ['ID','Title','Used']);
+                \LiveHelperChat\Helpers\CSVHelper::fputcsv($fp, ['ID','Title','Used']);
                 foreach ($stats as $key => $data) {
-                    fputcsv($fp,[
+                    \LiveHelperChat\Helpers\CSVHelper::fputcsv($fp,[
                         $data['canned_id'],
                         (string)erLhcoreClassModelCannedMsg::fetch($data['canned_id']),
                         $data['number_of_chats'],
@@ -4750,9 +4750,9 @@ class erLhcoreClassChatStatistic {
         );
 
         if ($type == 'numberOfChatsPerMonth') {
-            fputcsv($fp, ['date','closed','active','operators','pending','bot','total_chats']);
+            \LiveHelperChat\Helpers\CSVHelper::fputcsv($fp, ['date','closed','active','operators','pending','bot','total_chats']);
             foreach ($statistic['numberOfChatsPerMonth'] as $key => $data) {
-                fputcsv($fp,[
+                \LiveHelperChat\Helpers\CSVHelper::fputcsv($fp,[
                     date('Y-m-d H:i:s',$key),
                     $data['closed'],
                     $data['active'],
@@ -4763,9 +4763,9 @@ class erLhcoreClassChatStatistic {
                 ]);
             }
         } else if ($type == 'proactivevsdefault') {
-            fputcsv($fp, ['date','Proactive','Visitor initiated','Manual invitation']);
+            \LiveHelperChat\Helpers\CSVHelper::fputcsv($fp, ['date','Proactive','Visitor initiated','Manual invitation']);
             foreach ($statistic['numberOfChatsPerMonth'] as $key => $data) {
-                fputcsv($fp,[
+                \LiveHelperChat\Helpers\CSVHelper::fputcsv($fp,[
                     date('Y-m-d H:i:s',$key),
                     $data['chatinitproact'],
                     $data['chatinitdefault'],
@@ -4773,9 +4773,9 @@ class erLhcoreClassChatStatistic {
                 ]);
             }
         } else if ($type == 'devicetype') {
-            fputcsv($fp, ['date','Desktop','Mobile','Tablet']);
+            \LiveHelperChat\Helpers\CSVHelper::fputcsv($fp, ['date','Desktop','Mobile','Tablet']);
             foreach ($statistic['numberOfChatsPerMonth'] as $key => $data) {
-                fputcsv($fp,[
+                \LiveHelperChat\Helpers\CSVHelper::fputcsv($fp,[
                     date('Y-m-d H:i:s',$key),
                     $data['desktopinit'],
                     $data['mobileinit'],
@@ -4783,26 +4783,26 @@ class erLhcoreClassChatStatistic {
                 ]);
             }
         } else if ($type == 'country') {
-            fputcsv($fp, ['Country name','Number of chats']);
+            \LiveHelperChat\Helpers\CSVHelper::fputcsv($fp, ['Country name','Number of chats']);
             foreach ($statistic['countryStats'] as $data) {
-                fputcsv($fp,[
+                \LiveHelperChat\Helpers\CSVHelper::fputcsv($fp,[
                     (isset($data['country_name']) && !empty($data['country_name']) ? $data['country_name'] : 'not set'),
                     $data['number_of_chats']
                 ]);
             }
         } else if ($type == 'waitmonth') {
-            fputcsv($fp, ['Date','Value']);
+            \LiveHelperChat\Helpers\CSVHelper::fputcsv($fp, ['Date','Value']);
             foreach ($statistic['numberOfChatsPerWaitTimeMonth'] as $date => $value) {
-                fputcsv($fp,[
+                \LiveHelperChat\Helpers\CSVHelper::fputcsv($fp,[
                    date('Y-m-d H:i:s',$date),
                     $value
                 ]);
             }
         } else if ($type == 'waitbyoperator') {
-            fputcsv($fp, ['User ID','Wait time','Name']);
+            \LiveHelperChat\Helpers\CSVHelper::fputcsv($fp, ['User ID','Wait time','Name']);
             foreach ($statistic['userWaitTimeByOperator'] as $date => $value) {
                 $obUser = erLhcoreClassModelUser::fetch($value['user_id'],true);
-                fputcsv($fp,[
+                \LiveHelperChat\Helpers\CSVHelper::fputcsv($fp,[
                    $value['user_id'],
                    $value['avg_wait_time'],
                    (is_object($obUser) ? $obUser->name_official : $value['user_id'])
@@ -4817,7 +4817,7 @@ class erLhcoreClassChatStatistic {
                 $dates[] = date('Y-m-d H:i:s',$date);
             }
 
-            fputcsv($fp, array_merge($dates,['Total']));
+            \LiveHelperChat\Helpers\CSVHelper::fputcsv($fp, array_merge($dates,['Total']));
             $agents = [];
             foreach ($statistic[$groupField]['labels'] as $date => $value) {
                 $agents = array_unique(array_merge($agents,(isset($value['nick']) ? $value['nick'] : [])));
@@ -4833,37 +4833,37 @@ class erLhcoreClassChatStatistic {
                         $agentRow[] = 0;
                     }
                 }
-                fputcsv($fp,array_merge([(string)json_decode($agent)],$agentRow,[array_sum($agentRow)]));
+                \LiveHelperChat\Helpers\CSVHelper::fputcsv($fp,array_merge([(string)json_decode($agent)],$agentRow,[array_sum($agentRow)]));
             }
 
         } else if ($type == 'unanswered') {
-            fputcsv($fp, ['Date','Chats number']);
+            \LiveHelperChat\Helpers\CSVHelper::fputcsv($fp, ['Date','Chats number']);
             foreach ($statistic['numberOfChatsPerMonth'] as $date => $value) {
-                fputcsv($fp,[
+                \LiveHelperChat\Helpers\CSVHelper::fputcsv($fp,[
                     date('Y-m-d H:i:s',$date),
                     $value['unanswered']
                 ]);
             }
         } else if ($type == 'canned') {
-            fputcsv($fp, ['Canned ID', 'Title', 'Chats number']);
+            \LiveHelperChat\Helpers\CSVHelper::fputcsv($fp, ['Canned ID', 'Title', 'Chats number']);
             foreach ($statistic['cannedStatistic'] as $value) {
-                fputcsv($fp,[
+                \LiveHelperChat\Helpers\CSVHelper::fputcsv($fp,[
                     $value['canned_id'],
                     (string)erLhcoreClassModelCannedMsg::fetch($value['canned_id'],true),
                     $value['number_of_chats']
                 ]);
             }
         } else if ($type == 'subject') {
-            fputcsv($fp, ['Subject ID','Subject','Chats number']);
+            \LiveHelperChat\Helpers\CSVHelper::fputcsv($fp, ['Subject ID','Subject','Chats number']);
             foreach ($statistic['subjectsStatistic'] as $value) {
-                fputcsv($fp,[
+                \LiveHelperChat\Helpers\CSVHelper::fputcsv($fp,[
                     $value['subject_id'],
                     (string)erLhAbstractModelSubject::fetch($value['subject_id'],true),
                     $value['number_of_chats']
                 ]);
             }
         } else if ($type == 'usermsg') {
-            fputcsv($fp, ['User','Chats number']);
+            \LiveHelperChat\Helpers\CSVHelper::fputcsv($fp, ['User','Chats number']);
             foreach ($statistic['numberOfMsgByUser'] as $value) {
                 if ($value['user_id'] == 0) {
                     $operator = 'Visitor';
@@ -4879,35 +4879,35 @@ class erLhcoreClassChatStatistic {
                         $operator = '['.$value['user_id'].']';
                     }
                 }
-                fputcsv($fp,[
+                \LiveHelperChat\Helpers\CSVHelper::fputcsv($fp,[
                     $operator,
                     $value['number_of_chats']
                 ]);
             }
         } else if ($type == 'chatbyuserparticipant') {
-            fputcsv($fp, ['User','Chats number']);
+            \LiveHelperChat\Helpers\CSVHelper::fputcsv($fp, ['User','Chats number']);
             foreach ($statistic['userChatsParticipantStats'] as $value) {
                 $obUser = erLhcoreClassModelUser::fetch($value['user_id'],true);
                 $operator = (is_object($obUser) ? $obUser->name_official : $value['user_id']);
-                fputcsv($fp,[
+                \LiveHelperChat\Helpers\CSVHelper::fputcsv($fp,[
                     $operator,
                     $value['number_of_chats']
                 ]);
             }
         } else if ($type == 'chatbyuser' || $type == 'chatbytransferuser') {
-            fputcsv($fp, ['User','Chats number']);
+            \LiveHelperChat\Helpers\CSVHelper::fputcsv($fp, ['User','Chats number']);
             foreach ($statistic[$type == 'chatbyuser' ? 'userChatsStats' : 'userTransferChatsStats'] as $value) {
                 $obUser = erLhcoreClassModelUser::fetch($value['user_id'],true);
                 $operator = (is_object($obUser) ? $obUser->name_official : $value['user_id']);
-                fputcsv($fp,[
+                \LiveHelperChat\Helpers\CSVHelper::fputcsv($fp,[
                     $operator,
                     $value['number_of_chats']
                 ]);
             }
         } else if ($type == 'msgdelop') {
-            fputcsv($fp, ['Date','Pending','Sent','Delivered','Read','Rejected']);
+            \LiveHelperChat\Helpers\CSVHelper::fputcsv($fp, ['Date','Pending','Sent','Delivered','Read','Rejected']);
             foreach ($statistic['numberOfChatsPerMonth'] as $date => $value) {
-                fputcsv($fp,[
+                \LiveHelperChat\Helpers\CSVHelper::fputcsv($fp,[
                     date('Y-m-d H:i:s',$date),
                     (isset($value['msgdelop'][0]) ? $value['msgdelop'][0] : 0),
                     (isset($value['msgdelop'][1]) ? $value['msgdelop'][1] : 0),
@@ -4917,9 +4917,9 @@ class erLhcoreClassChatStatistic {
                 ]);
             }
         } else if ($type == 'msgdelbot') {
-            fputcsv($fp, ['Date','Pending','Sent','Delivered','Read','Rejected']);
+            \LiveHelperChat\Helpers\CSVHelper::fputcsv($fp, ['Date','Pending','Sent','Delivered','Read','Rejected']);
             foreach ($statistic['numberOfChatsPerMonth'] as $date => $value) {
-                fputcsv($fp,[
+                \LiveHelperChat\Helpers\CSVHelper::fputcsv($fp,[
                     date('Y-m-d H:i:s',$date),
                     (isset($value['msgdelbot'][0]) ? $value['msgdelbot'][0] : 0),
                     (isset($value['msgdelbot'][1]) ? $value['msgdelbot'][1] : 0),
@@ -4929,9 +4929,9 @@ class erLhcoreClassChatStatistic {
                 ]);
             }
         } else if ($type == 'msgtype') {
-            fputcsv($fp, ['Date','Visitor','User','System','Bot']);
+            \LiveHelperChat\Helpers\CSVHelper::fputcsv($fp, ['Date','Visitor','User','System','Bot']);
             foreach ($statistic['numberOfChatsPerMonth'] as $date => $value) {
-                fputcsv($fp,[
+                \LiveHelperChat\Helpers\CSVHelper::fputcsv($fp,[
                     date('Y-m-d H:i:s',$date),
                     $value['msg_user'],
                     $value['msg_operator'],
@@ -4940,31 +4940,31 @@ class erLhcoreClassChatStatistic {
                 ]);
             }
         } else if ($type == 'thumbsup') {
-            fputcsv($fp, ['User','User ID','Number of thumbs up']);
+            \LiveHelperChat\Helpers\CSVHelper::fputcsv($fp, ['User','User ID','Number of thumbs up']);
             foreach ($statistic['userStats']['thumbsup'] as $value) {
                 $nameUser = erLhcoreClassModelUser::fetch($value['user_id'],true);
                 $operator = (is_object($nameUser) ? $nameUser->name_official : '-');
-                fputcsv($fp,[
+                \LiveHelperChat\Helpers\CSVHelper::fputcsv($fp,[
                     $operator,
                     $value['user_id'],
                     $value['number_of_chats'],
                 ]);
             }
         } else if ($type == 'thumbdown') {
-            fputcsv($fp, ['User','User ID','Number of thumbsdown']);
+            \LiveHelperChat\Helpers\CSVHelper::fputcsv($fp, ['User','User ID','Number of thumbsdown']);
             foreach ($statistic['userStats']['thumbdown'] as $value) {
                 $nameUser = erLhcoreClassModelUser::fetch($value['user_id'],true);
                 $operator = (is_object($nameUser) ? $nameUser->name_official : '-');
-                fputcsv($fp,[
+                \LiveHelperChat\Helpers\CSVHelper::fputcsv($fp,[
                     $operator,
                     $value['user_id'],
                     $value['number_of_chats'],
                 ]);
             }
         } else if ($type == 'hourbyhour') {
-            fputcsv($fp, ['Hour', 'Average number of chats', 'Max chats per hour', 'Peak date']);
+            \LiveHelperChat\Helpers\CSVHelper::fputcsv($fp, ['Hour', 'Average number of chats', 'Max chats per hour', 'Peak date']);
             foreach ($statistic['numberOfChatsPerHour']['byday'] as $hour => $value) {
-                fputcsv($fp,[
+                \LiveHelperChat\Helpers\CSVHelper::fputcsv($fp,[
                     $hour,
                     $value,
                     (isset($statistic['numberOfChatsPerHour']['bydaymax'][$hour]['total_records']) ? $statistic['numberOfChatsPerHour']['bydaymax'][$hour]['total_records'] : ''),
@@ -4972,28 +4972,28 @@ class erLhcoreClassChatStatistic {
                 ]);
             }
         } else if ($type == 'chatperhour') {
-            fputcsv($fp, ['Hour','Total chats']);
+            \LiveHelperChat\Helpers\CSVHelper::fputcsv($fp, ['Hour','Total chats']);
             foreach ($statistic['numberOfChatsPerHour']['total'] as $hour => $value) {
-                fputcsv($fp,[
+                \LiveHelperChat\Helpers\CSVHelper::fputcsv($fp,[
                     $hour,
                     $value,
                 ]);
             }
         } else if ($type == 'chatbydep') {
-            fputcsv($fp, ['Department', 'Department ID', 'Number of chats']);
+            \LiveHelperChat\Helpers\CSVHelper::fputcsv($fp, ['Department', 'Department ID', 'Number of chats']);
             foreach ($statistic['depChatsStats'] as $value) {
                $obUser = erLhcoreClassModelDepartament::fetch($value['dep_id'],true);
                $department = (is_object($obUser) ? $obUser->name : $value['dep_id']);
-               fputcsv($fp,[
+               \LiveHelperChat\Helpers\CSVHelper::fputcsv($fp,[
                     $department,
                     $value['dep_id'],
                     $value['number_of_chats'],
                 ]);
             }
         } else if ($type == 'nickgroupingdate') {
-            fputcsv($fp, ['Date', 'Number of records']);
+            \LiveHelperChat\Helpers\CSVHelper::fputcsv($fp, ['Date', 'Number of records']);
             foreach ($statistic['nickgroupingdate'] as $date => $value) {
-               fputcsv($fp,[
+               \LiveHelperChat\Helpers\CSVHelper::fputcsv($fp,[
                     date('Y-m-d H:i:s', $date),
                     $value['unique'],
                 ]);
@@ -5001,17 +5001,17 @@ class erLhcoreClassChatStatistic {
         }
         // Chats statistic tab exports
         else if ($type == 'cs_total_chats') {
-            fputcsv($fp, ['Date', 'Number of chats']);
+            \LiveHelperChat\Helpers\CSVHelper::fputcsv($fp, ['Date', 'Number of chats']);
             foreach ($statistic['numberOfChatsPerMonth'] as $monthUnix => $value) {
-               fputcsv($fp,[
+               \LiveHelperChat\Helpers\CSVHelper::fputcsv($fp,[
                    ($monthUnix > 10 ? date('Y-m-d H:i:s',$monthUnix) : $weekDays[(int)$monthUnix]),
                     $value['total_chats'],
                 ]);
             }
         } else if ($type == 'cs_msgtype') {
-            fputcsv($fp, ['Date','Visitor','User','System','Bot']);
+            \LiveHelperChat\Helpers\CSVHelper::fputcsv($fp, ['Date','Visitor','User','System','Bot']);
             foreach ($statistic['numberOfChatsPerMonth'] as $monthUnix => $value) {
-                fputcsv($fp,[
+                \LiveHelperChat\Helpers\CSVHelper::fputcsv($fp,[
                     ($monthUnix > 10 ? date('Y-m-d H:i:s',$monthUnix) : $weekDays[(int)$monthUnix]),
                     $value['msg_user'],
                     $value['msg_operator'],
@@ -5020,9 +5020,9 @@ class erLhcoreClassChatStatistic {
                 ]);
             }
         } else if ($type == 'cs_nickgroupingdate') {
-            fputcsv($fp, ['Date','Unique records']);
+            \LiveHelperChat\Helpers\CSVHelper::fputcsv($fp, ['Date','Unique records']);
             foreach ($statistic['nickgroupingdate'] as $monthUnix => $value) {
-                fputcsv($fp,[
+                \LiveHelperChat\Helpers\CSVHelper::fputcsv($fp,[
                     ($monthUnix > 10 ? date('Y-m-d H:i:s',$monthUnix) : $weekDays[(int)$monthUnix]),
                     $value['unique']
                 ]);
@@ -5038,7 +5038,7 @@ class erLhcoreClassChatStatistic {
                 }
                 $labels[] = $label;
             }
-            fputcsv($fp, $labels);
+            \LiveHelperChat\Helpers\CSVHelper::fputcsv($fp, $labels);
 
             foreach ($statistic['by_channel'] as $monthUnix => $data) {
                 $itemData = [
@@ -5048,13 +5048,13 @@ class erLhcoreClassChatStatistic {
                 foreach ($data as $dataItem) {
                     $itemData[] = (int)$dataItem;
                 }
-                fputcsv($fp,$itemData);
+                \LiveHelperChat\Helpers\CSVHelper::fputcsv($fp,$itemData);
             }
 
         } else if ($type == 'cs_active') {
-            fputcsv($fp, ['date','closed','active','operators','pending','bot','total_chats']);
+            \LiveHelperChat\Helpers\CSVHelper::fputcsv($fp, ['date','closed','active','operators','pending','bot','total_chats']);
             foreach ($statistic['numberOfChatsPerMonth'] as $monthUnix => $data) {
-                fputcsv($fp,[
+                \LiveHelperChat\Helpers\CSVHelper::fputcsv($fp,[
                     ($monthUnix > 10 ? date('Y-m-d H:i:s',$monthUnix) : $weekDays[(int)$monthUnix]),
                     $data['closed'],
                     $data['active'],
@@ -5065,36 +5065,36 @@ class erLhcoreClassChatStatistic {
                 ]);
             }
         } else if ($type == 'cs_proactivevsdefault') {
-            fputcsv($fp, ['Date','Proactive','Visitor initiated']);
+            \LiveHelperChat\Helpers\CSVHelper::fputcsv($fp, ['Date','Proactive','Visitor initiated']);
             foreach ($statistic['numberOfChatsPerMonth'] as $monthUnix => $data) {
-                fputcsv($fp,[
+                \LiveHelperChat\Helpers\CSVHelper::fputcsv($fp,[
                     ($monthUnix > 10 ? date('Y-m-d H:i:s',$monthUnix) : $weekDays[(int)$monthUnix]),
                     $data['chatinitproact'],
                     $data['chatinitdefault']
                 ]);
             }
         } else if ($type == 'cs_unanswered') {
-            fputcsv($fp, ['Date','Chats number']);
+            \LiveHelperChat\Helpers\CSVHelper::fputcsv($fp, ['Date','Chats number']);
             foreach ($statistic['numberOfChatsPerMonth'] as $monthUnix => $value) {
-                fputcsv($fp,[
+                \LiveHelperChat\Helpers\CSVHelper::fputcsv($fp,[
                     ($monthUnix > 10 ? date('Y-m-d H:i:s',$monthUnix) : $weekDays[(int)$monthUnix]),
                     $value['unanswered']
                 ]);
             }
         } else if ($type == 'visitors_referrers') {
 
-            fputcsv($fp, ['Referrer','Referred times']);
+            \LiveHelperChat\Helpers\CSVHelper::fputcsv($fp, ['Referrer','Referred times']);
             foreach ($statistic['visitors_referrers'] as $data) {
-                fputcsv($fp,[
+                \LiveHelperChat\Helpers\CSVHelper::fputcsv($fp,[
                     $data['total_records'],
                     $data['referrer']
                 ]);
             }
 
         } else if ($type == 'cs_waitmonth') {
-            fputcsv($fp, ['Date','Value']);
+            \LiveHelperChat\Helpers\CSVHelper::fputcsv($fp, ['Date','Value']);
             foreach ($statistic['numberOfChatsPerWaitTimeMonth'] as $monthUnix => $value) {
-                fputcsv($fp,[
+                \LiveHelperChat\Helpers\CSVHelper::fputcsv($fp,[
                     ($monthUnix > 10 ? date('Y-m-d H:i:s',$monthUnix) : $weekDays[(int)$monthUnix]),
                     $value
                 ]);

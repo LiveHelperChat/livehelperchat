@@ -48,12 +48,12 @@ class erLhAbstractModelAudit
         header('Content-type: application/csv');
         header('Content-Disposition: attachment; filename='.$filename);
 
-        fputcsv($fp, ['id','category','file','line','message','severity','source','time','object_id']);
+        \LiveHelperChat\Helpers\CSVHelper::fputcsv($fp, ['id','category','file','line','message','severity','source','time','object_id']);
 
         $filter['limit'] = 5000;
 
         foreach (self::getList($filter) as $data) {
-            fputcsv($fp,[
+            \LiveHelperChat\Helpers\CSVHelper::fputcsv($fp,[
                 $data->id,
                 $data->category,
                 $data->file,

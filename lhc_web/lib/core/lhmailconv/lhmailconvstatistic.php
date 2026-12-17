@@ -477,14 +477,14 @@ class erLhcoreClassMailconvStatistic {
         );
 
         if ($type == 'cs_mmsgperinterval') {
-            fputcsv($fp, ['date',
+            \LiveHelperChat\Helpers\CSVHelper::fputcsv($fp, ['date',
                 erTranslationClassLhTranslation::getInstance()->getTranslation('module/mailconv','Responded by e-mail'),
                 erTranslationClassLhTranslation::getInstance()->getTranslation('module/mailconv','No reply required'),
                 erTranslationClassLhTranslation::getInstance()->getTranslation('module/mailconv','We have send this message as reply or forward'),
                 erTranslationClassLhTranslation::getInstance()->getTranslation('module/mailconv','Unresponded')
             ]);
             foreach ($statistic['mmsgperinterval'] as $key => $data) {
-                fputcsv($fp,[
+                \LiveHelperChat\Helpers\CSVHelper::fputcsv($fp,[
                     date('Y-m-d H:i:s',$key),
                     $data['normal'],
                     $data['notrequired'],
@@ -493,9 +493,9 @@ class erLhcoreClassMailconvStatistic {
                 ]);
             }
         } else if ($type == 'cs_mmintperdep') {
-            fputcsv($fp, ['department','department_id','interaction_time']);
+            \LiveHelperChat\Helpers\CSVHelper::fputcsv($fp, ['department','department_id','interaction_time']);
             foreach ($statistic['mmintperdep'] as $key => $data) {
-                fputcsv($fp,[
+                \LiveHelperChat\Helpers\CSVHelper::fputcsv($fp,[
                     ((string)erLhcoreClassModelDepartament::fetch($data['dep_id'])),
                     $data['dep_id'],
                     $data['interaction_time'],
@@ -510,7 +510,7 @@ class erLhcoreClassMailconvStatistic {
                 $dates[] = date('Y-m-d H:i:s',$date);
             }
 
-            fputcsv($fp, array_merge($dates,['Total']));
+            \LiveHelperChat\Helpers\CSVHelper::fputcsv($fp, array_merge($dates,['Total']));
             $agents = [];
             foreach ($statistic[$groupField]['labels'] as $date => $value) {
                 $agents = array_unique(array_merge($agents,(isset($value['nick']) ? $value['nick'] : [])));
@@ -526,40 +526,40 @@ class erLhcoreClassMailconvStatistic {
                         $agentRow[] = 0;
                     }
                 }
-                fputcsv($fp,array_merge([(string)json_decode($agent)],$agentRow,[array_sum($agentRow)]));
+                \LiveHelperChat\Helpers\CSVHelper::fputcsv($fp,array_merge([(string)json_decode($agent)],$agentRow,[array_sum($agentRow)]));
             }
 
         } else if ($type == 'cs_mattrgroup') {
             $counter = 0;
             foreach ($statistic['nickgroupingdatenick']['labels'] as $date => $value) {
-                fputcsv($fp,array_merge(array('Date'),(isset($value['nick']) ? $value['nick'] : [])));
-                fputcsv($fp,array_merge(array(date('Y-m-d H:i:s',$date)),(isset($value['data']) ? $value['data'] : [])));
+                \LiveHelperChat\Helpers\CSVHelper::fputcsv($fp,array_merge(array('Date'),(isset($value['nick']) ? $value['nick'] : [])));
+                \LiveHelperChat\Helpers\CSVHelper::fputcsv($fp,array_merge(array(date('Y-m-d H:i:s',$date)),(isset($value['data']) ? $value['data'] : [])));
                 $counter++;
             }
         } else if ($type == 'cs_mmsgperuser') {
-            fputcsv($fp, ['user','user_id','total_records']);
+            \LiveHelperChat\Helpers\CSVHelper::fputcsv($fp, ['user','user_id','total_records']);
             foreach ($statistic['mmsgperuser'] as $date => $value) {
                 $obUser = erLhcoreClassModelUser::fetch($value['user_id'],true);
-                fputcsv($fp,[
+                \LiveHelperChat\Helpers\CSVHelper::fputcsv($fp,[
                     (string)$obUser,
                     $value['user_id'],
                     $value['total_records'],
                 ]);
             }
         } else if ($type == 'cs_mmintperuser') {
-            fputcsv($fp, ['user','user_id','interaction_time']);
+            \LiveHelperChat\Helpers\CSVHelper::fputcsv($fp, ['user','user_id','interaction_time']);
             foreach ($statistic['mmintperuser'] as $date => $value) {
                 $obUser = erLhcoreClassModelUser::fetch($value['user_id'],true);
-                fputcsv($fp,[
+                \LiveHelperChat\Helpers\CSVHelper::fputcsv($fp,[
                     (string)$obUser,
                     $value['user_id'],
                     $value['interaction_time'],
                 ]);
             }
         } else if ($type == 'cs_msgperhour') {
-            fputcsv($fp, ['hour','total','avg','avg_response_time']);
+            \LiveHelperChat\Helpers\CSVHelper::fputcsv($fp, ['hour','total','avg','avg_response_time']);
             foreach ($statistic['msgperhour']['total'] as $hour => $value) {
-                fputcsv($fp,[
+                \LiveHelperChat\Helpers\CSVHelper::fputcsv($fp,[
                     $hour,
                     $value,
                     $statistic['msgperhour']['byday'][$hour],
@@ -567,18 +567,18 @@ class erLhcoreClassMailconvStatistic {
                 ]);
             }
         } else if ($type == 'cs_mmsgperdep') {
-            fputcsv($fp, ['department','department_id','total_records']);
+            \LiveHelperChat\Helpers\CSVHelper::fputcsv($fp, ['department','department_id','total_records']);
             foreach ($statistic['mmsgperdep'] as $value) {
-                fputcsv($fp,[
+                \LiveHelperChat\Helpers\CSVHelper::fputcsv($fp,[
                     ((string)erLhcoreClassModelDepartament::fetch($value['dep_id'])),
                     $value['dep_id'],
                     $value['total_records']
                 ]);
             }
         } else if ($type == 'cs_mavgwaittime') {
-            fputcsv($fp, ['date', 'avg_wait_time']);
+            \LiveHelperChat\Helpers\CSVHelper::fputcsv($fp, ['date', 'avg_wait_time']);
             foreach ($statistic['mmsgperinterval'] as $date => $value) {
-                fputcsv($fp,[
+                \LiveHelperChat\Helpers\CSVHelper::fputcsv($fp,[
                     date('Y-m-d H:i:s',$date),
                     $value['avg_wait_time']
                 ]);
