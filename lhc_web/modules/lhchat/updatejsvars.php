@@ -2,28 +2,25 @@
 
 erLhcoreClassRestAPIHandler::setHeaders('Content-Type: application/json', (isset($_SERVER['HTTP_ORIGIN']) ? $_SERVER['HTTP_ORIGIN'] : (isset($_POST['host']) && $_POST['host'] != '' ? $_POST['host'] : "*")));
 
-$checkHash = true;
 $vid = false;
 $chatID = null;
+$hash = '';
 
+// Chat variables are updated only with the chat hash. `vid` alone used to pick the visitor's current chat
+// without any hash, so anyone knowing the `vid` could rewrite the variables of an ongoing chat.
 if ($Params ['user_parameters_unordered'] ['hash'] != '') {
-    list ( $chatID, $hash ) = explode ( '_', $Params ['user_parameters_unordered'] ['hash'] );
+    list ( $chatID, $hash ) = array_pad(explode ( '_', (string)$Params ['user_parameters_unordered'] ['hash'], 2 ), 2, '');
 } else if ($Params ['user_parameters_unordered'] ['hash_resume'] != '') {
-    list ( $chatID, $hash ) = explode ( '_', $Params ['user_parameters_unordered'] ['hash_resume'] );
+    list ( $chatID, $hash ) = array_pad(explode ( '_', (string)$Params ['user_parameters_unordered'] ['hash_resume'], 2 ), 2, '');
 }
 
 if ($Params ['user_parameters_unordered'] ['vid'] != '') {
     $vid = erLhcoreClassModelChatOnlineUser::fetchByVid($Params ['user_parameters_unordered'] ['vid']);
-
-    if ($chatID === null && is_object($vid)) {
-        $chatID = $vid->chat_id;
-        $checkHash = false;
-    }
 }
 
 try {
 
-    if ($chatID > 0) {
+    if (is_numeric($chatID) && $chatID > 0) {
         $chat = erLhcoreClassChat::getSession ()->load ( 'erLhcoreClassModelChat', $chatID );
     } else {
         $chat = false;
@@ -39,7 +36,7 @@ try {
         }
 
         if (
-            (($checkHash == true && is_object($chat) && erLhcoreClassChat::safeHashEquals($chat->hash, $hash)) || ($checkHash == false && is_object($chat))) &&
+            is_object($chat) && $hash !== '' && erLhcoreClassChat::safeHashEquals($chat->hash, $hash) &&
             ($chat->status == erLhcoreClassModelChat::STATUS_BOT_CHAT || $chat->status == erLhcoreClassModelChat::STATUS_PENDING_CHAT || $chat->status == erLhcoreClassModelChat::STATUS_ACTIVE_CHAT) &&
             (!in_array($chat->status_sub, array(erLhcoreClassModelChat::STATUS_SUB_SURVEY_COMPLETED, erLhcoreClassModelChat::STATUS_SUB_USER_CLOSED_CHAT, erLhcoreClassModelChat::STATUS_SUB_SURVEY_SHOW, erLhcoreClassModelChat::STATUS_SUB_CONTACT_FORM)))
         ) {
