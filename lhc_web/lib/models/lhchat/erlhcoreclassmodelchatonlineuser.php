@@ -4,6 +4,9 @@ class erLhcoreClassModelChatOnlineUser
 {
     use erLhcoreClassDBTrait;
 
+    // How many invitations offered by `checkinvitation` are remembered per visit
+    const OFFERED_INVITATIONS_LIMIT = 50;
+
     public static $dbTable = 'lh_chat_online_user';
 
     public static $dbTableId = 'id';
@@ -796,6 +799,74 @@ class erLhcoreClassModelChatOnlineUser
     }
 
     /**
+     * Remember invitations `widgetrestapi/checkinvitation` offered to this visitor as dynamic
+     * (mouse out, idle) or inject HTML invitations. Ids are added to the ones offered earlier
+     * during this visit, so a listener armed on another open page keeps working.
+     *
+     * @return bool true if the list changed and `online_attr_system` has to be saved
+     */
+    public function rememberOfferedInvitations(array $invitationIds)
+    {
+        $onlineAttrSystem = $this->online_attr_system_array;
+        if (!is_array($onlineAttrSystem)) {
+            $onlineAttrSystem = [];
+        }
+
+        $current = (isset($onlineAttrSystem['lhc_inv_offered']) && is_array($onlineAttrSystem['lhc_inv_offered'])) ? array_map('intval', $onlineAttrSystem['lhc_inv_offered']) : [];
+
+        $offered = $current;
+        foreach ($invitationIds as $invitationId) {
+            $invitationId = (int)$invitationId;
+            if ($invitationId > 0 && !in_array($invitationId, $offered, true)) {
+                $offered[] = $invitationId;
+            }
+        }
+
+        // Keep the newest ones only
+        $offered = array_slice($offered, -self::OFFERED_INVITATIONS_LIMIT);
+
+        if ($offered === $current) {
+            return false;
+        }
+
+        $onlineAttrSystem['lhc_inv_offered'] = $offered;
+        $this->online_attr_system_array = $onlineAttrSystem;
+        $this->online_attr_system = json_encode($onlineAttrSystem);
+
+        return true;
+    }
+
+    /**
+     * `widgetrestapi/getinvitation` assigns the invitation the visitor names, which writes its text
+     * into `operator_message` and fills `{nick}` from the visitor's last chat. The visitor may only
+     * name the invitation the server assigned or one `checkinvitation` offered, never an arbitrary id.
+     *
+     * @param mixed $invitationId
+     * @return bool
+     */
+    public function canShowInvitation($invitationId)
+    {
+        if (is_string($invitationId) && ctype_digit($invitationId)) {
+            $invitationId = (int)$invitationId;
+        }
+
+        if (!is_int($invitationId) || $invitationId <= 0) {
+            return false;
+        }
+
+        if ((int)$this->invitation_id === $invitationId) {
+            return true;
+        }
+
+        $onlineAttrSystem = $this->online_attr_system_array;
+
+        return is_array($onlineAttrSystem) &&
+            isset($onlineAttrSystem['lhc_inv_offered']) &&
+            is_array($onlineAttrSystem['lhc_inv_offered']) &&
+            in_array($invitationId, array_map('intval', $onlineAttrSystem['lhc_inv_offered']), true);
+    }
+
+    /**
      * Fetch online visitor for a widget request. Numeric `vid_id` is only a lookup shortcut,
      * the request must still prove ownership with the matching `vid`.
      */
@@ -890,7 +961,14 @@ class erLhcoreClassModelChatOnlineUser
                             $item->online_attr_system = json_encode($onlineAttrSystem);
                             $item->online_attr_system_array = $onlineAttrSystem;
                         }
-                        
+
+                        // Invitations offered during the previous visit
+                        if (isset($onlineAttrSystem['lhc_inv_offered'])) {
+                            unset($onlineAttrSystem['lhc_inv_offered']);
+                            $item->online_attr_system = json_encode($onlineAttrSystem);
+                            $item->online_attr_system_array = $onlineAttrSystem;
+                        }
+
                         $returningVisitor = true;
 
                         if (isset($onlineAttrSystem['lhc_ir'])) {

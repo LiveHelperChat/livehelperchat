@@ -16,6 +16,10 @@ import crypto from 'node:crypto';
  *   - subject 1 "E2E protected subject"
  *   - bot 1 "IntroBot" with trigger 2 "E2E protected trigger" (can be passed as
  *     argument), which writes TRIGGER_MESSAGE
+ *   - trigger 3 "E2E trigger args" (can be passed as argument) writes
+ *     "E2E trigger args: one=[{message_invisible_1}] two=[{message_invisible_2}]"
+ *   - department 4 also protects `trigger_args`: every value is encrypted on its
+ *     own, bound to its slot name (`message_invisible_1` ... `message_invisible_10`)
  *
  * Server side effects are read with the REST API (`restapi/chat`,
  * `restapi/fetchchatmessages`) using the operator credentials from e2e/.env, so
@@ -39,6 +43,8 @@ const TRIGGER_ID = 2;
 // (erLhcoreClassModelChatOnlineUser::handleRequest), protected or not.
 const PLAIN_UUID = 'customer-uuid-plain-0000000042';
 const TRIGGER_MESSAGE = 'E2E protected trigger message';
+const TRIGGER_ARGS_ID = 3;
+const TRIGGER_ARGS_PREFIX = 'E2E trigger args:';
 const STATUS_BOT_CHAT = 5;
 const ENCRYPTION_KEY = 'e2e-protected-widget-args-key-0123456789abcdef';
 
@@ -105,12 +111,19 @@ async function loadWidget(page: Page, extraArgs: Record<string, string | number>
     return { vid: body.vid ?? '', requestUrl: response.url() };
 }
 
-/** Opens the widget, starts a chat and returns its id and hash. */
+/**
+ * Opens the widget, starts a chat and returns its id and hash.
+ *
+ * `apiData` is set the way a website does it, with
+ * `window.$_LHC.eventListener.emitEvent('sendChildEvent', [{cmd: 'attr_set', arg: {attr: ['api_data'], ...}}])`,
+ * and is sent as chat start fields.
+ */
 async function startChat(
     page: Page,
     extraArgs: Record<string, string | number>,
     text: string,
     departmentId = DEPARTMENT_ID,
+    apiData?: Record<string, unknown>,
 ) {
     await loadWidget(page, extraArgs, departmentId);
 
@@ -118,13 +131,33 @@ async function startChat(
     const frame = widget(page);
     const input = frame.getByRole('textbox', { name: 'Type your message here...' });
     await expect(input).toBeVisible();
+
+    if (apiData !== undefined) {
+        await page.evaluate((data) => {
+            const lhc = (window as unknown as {
+                $_LHC: { eventListener: { emitEvent: (name: string, args: unknown[]) => void } };
+            }).$_LHC;
+            lhc.eventListener.emitEvent('sendChildEvent', [
+                { cmd: 'attr_set', arg: { type: 'attr_set', attr: ['api_data'], data } },
+            ]);
+        }, apiData);
+    }
+
     await input.click();
     await input.fill(text);
 
-    const [response] = await Promise.all([
+    const [request, response] = await Promise.all([
+        page.waitForRequest((req) => req.url().includes('/widgetrestapi/submitonline')),
         page.waitForResponse((resp) => resp.url().includes('/widgetrestapi/submitonline')),
         frame.getByTitle('Start a chat').click(),
     ]);
+
+    if (apiData !== undefined) {
+        // The widget really sent the api_data, so the server decides what is kept.
+        // Sent as a JSON string with a form content type, so postDataJSON() can't be used.
+        const fields = (JSON.parse(request.postData() ?? '{}') as { fields?: Record<string, unknown> }).fields ?? {};
+        expect(fields.trigger_args, 'api_data should be sent with the chat start').toEqual(apiData.trigger_args);
+    }
 
     expect(response.ok()).toBe(true);
     const result = (await response.json()) as {
@@ -350,6 +383,89 @@ test.describe('Protected widget arguments', () => {
         });
     });
 
+    test.describe('trigger_args', () => {
+        // Bot and trigger are passed valid, so only the trigger_args values differ between cases.
+        const botArgs = () => ({ bot_id: protect('bot_id', BOT_ID), trigger_id: protect('trigger_id', TRIGGER_ARGS_ID) });
+
+        /** The trigger's message, with `{message_invisible_N}` replaced by the kept values. */
+        async function triggerMessage(request: APIRequestContext, chatId: number) {
+            const message = (await fetchMessages(request, chatId)).find((msg) => msg.startsWith(TRIGGER_ARGS_PREFIX));
+            expect(message, 'trigger 3 should run').toBeDefined();
+            return message as string;
+        }
+
+        test('valid encrypted values are used by the trigger', async ({ page, request }) => {
+            const chatData = await startChat(page, botArgs(), 'Trigger args: encrypted', DEPARTMENT_ID, {
+                trigger_args: {
+                    '{message_invisible_1}': protect('message_invisible_1', 'Gold member'),
+                    '{message_invisible_2}': protect('message_invisible_2', 'Order 1042'),
+                },
+            });
+            expect(await triggerMessage(request, chatData.id)).toBe(
+                `${TRIGGER_ARGS_PREFIX} one=[Gold member] two=[Order 1042]`,
+            );
+        });
+
+        test('plain value is dropped, encrypted one is kept', async ({ page, request }) => {
+            const chatData = await startChat(page, botArgs(), 'Trigger args: plain value', DEPARTMENT_ID, {
+                trigger_args: {
+                    '{message_invisible_1}': 'Forged plain value',
+                    '{message_invisible_2}': protect('message_invisible_2', 'Order 1042'),
+                },
+            });
+            const message = await triggerMessage(request, chatData.id);
+            expect(message).not.toContain('Forged plain value');
+            expect(message).toContain('two=[Order 1042]');
+        });
+
+        test('token issued for another slot is dropped', async ({ page, request }) => {
+            const chatData = await startChat(page, botArgs(), 'Trigger args: moved token', DEPARTMENT_ID, {
+                trigger_args: {
+                    '{message_invisible_1}': protect('message_invisible_1', 'Slot one value'),
+                    // A token the site issued for slot 1, moved by the visitor into slot 2.
+                    '{message_invisible_2}': protect('message_invisible_1', 'Moved value'),
+                },
+            });
+            const message = await triggerMessage(request, chatData.id);
+            expect(message).toContain('one=[Slot one value]');
+            expect(message).not.toContain('Moved value');
+        });
+
+        const droppedCases: Array<{ title: string; token: () => string }> = [
+            { title: 'token bound to trigger_args is dropped', token: () => protect('trigger_args', 'Secret') },
+            { title: 'token bound to another argument is dropped', token: () => protect('priority', 'Secret') },
+            {
+                title: 'token without expiry is dropped',
+                token: () => lhcEncrypt('Secret', ENCRYPTION_KEY, 'message_invisible_1'),
+            },
+            {
+                title: 'expired token is dropped',
+                token: () => lhcEncrypt(`Secret__varex${now() - 60}`, ENCRYPTION_KEY, 'message_invisible_1'),
+            },
+            {
+                title: 'token encrypted with a wrong key is dropped',
+                token: () =>
+                    lhcEncrypt(
+                        `Secret__varex${validUntil()}`,
+                        'wrong-key-wrong-key-wrong-key-wrong-key-0000',
+                        'message_invisible_1',
+                    ),
+            },
+        ];
+
+        for (const { title, token } of droppedCases) {
+            test(title, async ({ page, request }) => {
+                const chatData = await startChat(page, botArgs(), `Trigger args: ${title}`, DEPARTMENT_ID, {
+                    trigger_args: { '{message_invisible_1}': token() },
+                });
+                const message = await triggerMessage(request, chatData.id);
+                expect(message).not.toContain('one=[Secret]');
+                // Neither the plain value nor the token itself ends up in the message.
+                expect(message).not.toContain('v2:');
+            });
+        }
+    });
+
     test.describe('not protected arguments keep working as plain values', () => {
         const dep = UNPROTECTED_DEPARTMENT_ID;
 
@@ -380,6 +496,19 @@ test.describe('Protected widget arguments', () => {
             expect(Number(chat.gbot_id)).toBe(BOT_ID);
             expect(Number(chat.status)).toBe(STATUS_BOT_CHAT);
             expect(await fetchMessages(request, chatData.id)).toContain(TRIGGER_MESSAGE);
+        });
+
+        test('trigger_args', async ({ page, request }) => {
+            const chatData = await startChat(
+                page,
+                { bot_id: BOT_ID, trigger_id: TRIGGER_ARGS_ID },
+                'Unprotected: trigger_args',
+                dep,
+                { trigger_args: { '{message_invisible_1}': 'Plain one', '{message_invisible_2}': 'Plain two' } },
+            );
+            expect(await fetchMessages(request, chatData.id)).toContain(
+                `${TRIGGER_ARGS_PREFIX} one=[Plain one] two=[Plain two]`,
+            );
         });
 
         test('UUID is used as visitor id', async ({ page }) => {

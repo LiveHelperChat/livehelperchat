@@ -132,6 +132,72 @@ class ProtectedWidgetArgumentsTest extends TestCase
         Assert::assertSame(['identifier' => 'vip_page'], \erLhcoreClassChatValidator::sanitizeWidgetArguments(['identifier' => $this->token('vip_page', 'identifier')], $startData));
     }
 
+    public function test_trigger_args_not_protected_are_filtered_only(): void
+    {
+        $this->load();
+        $args = [
+            '{message_invisible_1}' => 'plain',
+            '{message_invisible_10}' => 42,
+            '{message_invisible_11}' => 'out of range',
+            'message_invisible_2' => 'no braces',
+            '{message_invisible_3}' => ['nested'],
+            '{message_invisible_4}' => 1.5,
+        ];
+        $expected = ['{message_invisible_1}' => 'plain', '{message_invisible_10}' => 42];
+
+        Assert::assertSame($expected, \erLhcoreClassChatValidator::sanitizeTriggerArgs($args, ['custom_fields_encryption' => self::KEY]));
+        Assert::assertSame(['trigger_args' => $args], \erLhcoreClassChatValidator::sanitizeWidgetArguments(['trigger_args' => $args], ['custom_fields_encryption' => self::KEY]), 'Not protected - left for submitonline to filter');
+        Assert::assertSame([], \erLhcoreClassChatValidator::sanitizeTriggerArgs('{message_invisible_1}', []));
+        Assert::assertSame([], \erLhcoreClassChatValidator::sanitizeTriggerArgs(null, []));
+    }
+
+    public function test_protected_trigger_args_keep_only_encrypted_values(): void
+    {
+        $this->load();
+        $startData = ['custom_fields_encryption' => self::KEY, 'protected_args' => ['trigger_args']];
+
+        $result = \erLhcoreClassChatValidator::sanitizeWidgetArguments([
+            'trigger_args' => [
+                '{message_invisible_1}' => $this->token('vip customer', 'message_invisible_1'),
+                '{message_invisible_10}' => $this->token('tenth slot', 'message_invisible_10'),
+                '{message_invisible_2}' => 'spoofed plain value',
+                '{message_invisible_3}' => $this->token('bound elsewhere', 'priority'),
+                '{message_invisible_4}' => $this->token('expired', 'message_invisible_4', -5),
+                '{message_invisible_5}' => 12345,
+                '{message_invisible_6}' => \lhSecurity::encryptLegacy('legacy__varex' . (time() + 600), self::KEY),
+                '{message_invisible_7}' => \lhSecurity::encrypt('no expiry', self::KEY, 'message_invisible_7'),
+                '{message_invisible_8}' => $this->token('argument name only', 'trigger_args'),
+                '{message_invisible_11}' => $this->token('out of range', 'message_invisible_11'),
+            ],
+            'priority' => 3,
+        ], $startData);
+
+        Assert::assertSame(['trigger_args' => ['{message_invisible_1}' => 'vip customer', '{message_invisible_10}' => 'tenth slot'], 'priority' => 3], $result);
+
+        // Nothing valid - argument removed
+        Assert::assertSame([], \erLhcoreClassChatValidator::sanitizeWidgetArguments(['trigger_args' => ['{message_invisible_1}' => 'spoofed']], $startData));
+        Assert::assertSame([], \erLhcoreClassChatValidator::sanitizeWidgetArguments(['trigger_args' => 'spoofed'], $startData));
+
+        // URL safe token is accepted as well
+        $urlSafe = strtr($this->token('url safe', 'message_invisible_9'), '+/', '-_');
+        Assert::assertSame(['{message_invisible_9}' => 'url safe'], \erLhcoreClassChatValidator::sanitizeTriggerArgs(['{message_invisible_9}' => $urlSafe], $startData));
+
+        // submitonline filters the already decrypted values again without start data: they stay
+        Assert::assertSame(['{message_invisible_1}' => 'vip customer', '{message_invisible_10}' => 'tenth slot'], \erLhcoreClassChatValidator::sanitizeTriggerArgs($result['trigger_args'], []));
+    }
+
+    public function test_protected_trigger_args_token_can_not_be_moved_to_another_slot(): void
+    {
+        $this->load();
+        $startData = ['custom_fields_encryption' => self::KEY, 'protected_args' => ['trigger_args']];
+
+        $tokenForFirst = $this->token('issued for slot 1', 'message_invisible_1');
+
+        Assert::assertSame(['{message_invisible_1}' => 'issued for slot 1'], \erLhcoreClassChatValidator::sanitizeTriggerArgs(['{message_invisible_1}' => $tokenForFirst], $startData));
+        Assert::assertSame([], \erLhcoreClassChatValidator::sanitizeTriggerArgs(['{message_invisible_2}' => $tokenForFirst], $startData));
+        Assert::assertSame([], \erLhcoreClassChatValidator::sanitizeTriggerArgs(['{message_invisible_10}' => $tokenForFirst], $startData), 'Slot 10 is not slot 1');
+    }
+
     public function test_unknown_protected_argument_names_are_ignored(): void
     {
         $this->load();

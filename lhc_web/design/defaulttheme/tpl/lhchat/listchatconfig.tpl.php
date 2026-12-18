@@ -152,12 +152,6 @@
     		    <?php include(erLhcoreClassDesign::designtpl('lhchat/part/chat_settings.tpl.php'));?>
 
                 <h5><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/listchatconfig','Reopen chat');?></h5>
-    		    <?php $attribute = 'reopen_chat_enabled';$boolValue = true;?>
-    		    <?php include(erLhcoreClassDesign::designtpl('lhchat/part/chat_settings.tpl.php'));?>
-
-                <?php $attribute = 'allow_reopen_closed';$boolValue = true;?>
-                <?php include(erLhcoreClassDesign::designtpl('lhchat/part/chat_settings.tpl.php'));?>
-
                 <?php $attribute = 'open_closed_chat_timeout'?>
                 <?php include(erLhcoreClassDesign::designtpl('lhchat/part/chat_settings.tpl.php'));?>
 

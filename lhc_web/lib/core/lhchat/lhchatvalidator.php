@@ -2223,7 +2223,7 @@ class erLhcoreClassChatValidator {
      */
     public static function getProtectableWidgetArguments() : array
     {
-        return array('priority', 'subject_id', 'bot_id', 'trigger_id', 'tag', 'operator', 'ignore_bot', 'identifier');
+        return array('priority', 'subject_id', 'bot_id', 'trigger_id', 'tag', 'operator', 'ignore_bot', 'identifier', 'trigger_args');
     }
 
     /**
@@ -2285,8 +2285,9 @@ class erLhcoreClassChatValidator {
      * Not protected argument is returned as it is.
      * Protected argument has to be AES-256-GCM (v2) encrypted with argument name as key binding (AAD) and with expiration (__varex).
      * Returns null if protected argument can not be decrypted. In that case argument has to be ignored.
+     * `$binding` overrides the key binding (AAD) when one argument holds several values (`trigger_args`).
      */
-    public static function resolveWidgetArgument($name, $value, $start_data_fields)
+    public static function resolveWidgetArgument($name, $value, $start_data_fields, $binding = null)
     {
         if (!self::isWidgetArgumentProtected($name, $start_data_fields)) {
             return $value;
@@ -2297,7 +2298,7 @@ class erLhcoreClassChatValidator {
         }
 
         try {
-            return self::decryptAdditionalFieldWithConfig(self::normalizeEncryptedArgument($value), self::getProtectedArgumentKeyData($start_data_fields), $name, array(
+            return self::decryptAdditionalFieldWithConfig(self::normalizeEncryptedArgument($value), self::getProtectedArgumentKeyData($start_data_fields), ($binding !== null ? $binding : $name), array(
                 'require_authenticated_encryption' => true,
                 'require_varexp' => true,
                 'require_key_binding' => true,
@@ -2319,6 +2320,16 @@ class erLhcoreClassChatValidator {
 
         foreach (self::getProtectedWidgetArguments($start_data_fields) as $name) {
             if (!array_key_exists($name, $fields) || $fields[$name] === '' || $fields[$name] === null) {
+                continue;
+            }
+
+            if ($name == 'trigger_args') {
+                $triggerArgs = self::sanitizeTriggerArgs($fields[$name], $start_data_fields);
+                if (empty($triggerArgs)) {
+                    unset($fields[$name]);
+                } else {
+                    $fields[$name] = $triggerArgs;
+                }
                 continue;
             }
 
@@ -2355,6 +2366,40 @@ class erLhcoreClassChatValidator {
         }
 
         return $fields;
+    }
+
+    /**
+     * Bot trigger arguments passed on chat start (`fields.trigger_args`), e.g. `{"{message_invisible_1}": "value"}`.
+     * Only `{message_invisible_1}` ... `{message_invisible_10}` keys with string or integer values are kept.
+     * If `trigger_args` is protected every value has to be encrypted like any other protected argument,
+     * bound to its own slot name (`message_invisible_1` ... `message_invisible_10`), so a token issued
+     * for one slot can not be moved to another. Plain or invalid values are dropped.
+     */
+    public static function sanitizeTriggerArgs($triggerArgs, $start_data_fields) : array
+    {
+        if (!is_array($triggerArgs)) {
+            return array();
+        }
+
+        $protected = self::isWidgetArgumentProtected('trigger_args', $start_data_fields);
+
+        $valid = array();
+        foreach ($triggerArgs as $argKey => $argVal) {
+            if (!is_string($argKey) || !preg_match('/^\{(message_invisible_(?:[1-9]|10))\}$/', $argKey, $matchesSlot) || !(is_int($argVal) || is_string($argVal))) {
+                continue;
+            }
+
+            if ($protected === true) {
+                $argVal = self::resolveWidgetArgument('trigger_args', (string)$argVal, $start_data_fields, $matchesSlot[1]);
+                if (!is_string($argVal)) {
+                    continue;
+                }
+            }
+
+            $valid[$argKey] = $argVal;
+        }
+
+        return $valid;
     }
 
     /**

@@ -58,6 +58,8 @@ if (isset($_POST['op']) && isset($_POST['key']) && isset($_POST['val'])) {
             $lines[] = '// ' . $jsVar . " = '<?php echo \$encrypted; ?>';";
         } elseif ($aad === 'ignore_bot') {
             $lines[] = "// Widget argument, e.g. window.\$_LHC.eventListener.emitEvent('sendChildEvent',[{'cmd' : 'attr_set', 'arg' : {'type':'attr_set','attr': ['api_data'], data : {'ignore_bot' : '<?php echo \$encrypted; ?>'}}}]);";
+        } elseif (preg_match('/^message_invisible_([1-9]|10)$/', $aad)) {
+            $lines[] = "// Widget argument trigger_args, e.g. window.\$_LHC.eventListener.emitEvent('sendChildEvent',[{'cmd' : 'attr_set', 'arg' : {'type':'attr_set','attr': ['api_data'], data : {'trigger_args' : {'{" . $aad . "}' : '<?php echo \$encrypted; ?>'}}}}]);";
         } elseif (in_array($aad, erLhcoreClassChatValidator::getProtectableWidgetArguments(), true)) {
             $lines[] = '// Widget argument, e.g. LHC_API.args.' . $aad . " = '<?php echo \$encrypted; ?>';";
         }

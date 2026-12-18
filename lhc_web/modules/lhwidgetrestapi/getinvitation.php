@@ -3,6 +3,10 @@
 
 erLhcoreClassRestAPIHandler::setHeaders();
 
+// Response carries the visitor's invitation text, never let a proxy cache it
+header("Cache-Control: no-store, no-cache, must-revalidate, max-age=0");
+header("Pragma: no-cache");
+
 if (!empty($_GET) && $_SERVER['REQUEST_METHOD'] === 'GET') {
     $payload = $_GET;
 } else {
@@ -23,7 +27,9 @@ if (!($onlineUser instanceof erLhcoreClassModelChatOnlineUser)) {
 
 $invitationData = false;
 
-if (isset($payload['invitation']) && is_numeric($payload['invitation']) && $payload['invitation'] > 0) {
+// Only the invitation assigned server side or one `checkinvitation` offered. An arbitrary id let a
+// visitor pick any invitation text, including returning visitor messages filled with `{nick}`.
+if (isset($payload['invitation']) && $onlineUser->canShowInvitation($payload['invitation'])) {
     $invitationData = erLhAbstractModelProactiveChatInvitation::setInvitation($onlineUser, (int)$payload['invitation']);
 }
 

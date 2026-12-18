@@ -454,7 +454,7 @@
                 <?php foreach (erLhcoreClassChatValidator::getProtectableWidgetArguments() as $protectableArg) : ?>
                     <label class="me-3"><input type="checkbox" name="ProtectedArgs[]" value="<?php echo htmlspecialchars($protectableArg)?>" <?php in_array($protectableArg, $protectedArgsSelected, true) ? print 'checked="checked"' : ''?> /> <?php echo htmlspecialchars($protectableArg)?></label>
                 <?php endforeach; ?>
-                <p class="small text-muted mb-0"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/startchatformsettings','Checked arguments are accepted only if they are encrypted with AES-256-GCM (v2), have an expiration time (__varex) and are bound to the argument name (use argument name as variable identifier, e.g. priority). Plain or invalid values are ignored. Use the test tool below to generate a value.');?><br><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/startchatformsettings','ignore_bot - encrypt value 1.');?></p>
+                <p class="small text-muted mb-0"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/startchatformsettings','Checked arguments are accepted only if they are encrypted with AES-256-GCM (v2), have an expiration time (__varex) and are bound to the argument name (use argument name as variable identifier, e.g. priority). Plain or invalid values are ignored. Use the test tool below to generate a value.');?><br><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/startchatformsettings','ignore_bot - encrypt value 1.');?><br><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/startchatformsettings','trigger_args - encrypt every value separately with its own name as variable identifier, e.g. the value of {message_invisible_1} with message_invisible_1.');?></p>
             </div>
 
             <h4><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/startchatformsettings','Encryption')?></h4>
@@ -502,7 +502,12 @@
                                 ?>
                                     <option value="<?php echo htmlspecialchars($chatVarItem->var_identifier)?>" data-js-var="<?php echo htmlspecialchars($chatVarItem->js_variable)?>" data-require-auth="<?php echo (int)$chatVarItem->require_auth_enc?>" data-require-varexp="<?php echo (int)$chatVarItem->require_varexp?>" data-require-key-binding="<?php echo (int)$chatVarItem->require_key_binding?>"><?php echo htmlspecialchars($chatVarItem->var_name)?></option>
                                 <?php endif; endforeach; ?>
-                                <?php foreach (erLhcoreClassChatValidator::getProtectableWidgetArguments() as $protectableArg) : if (!isset($seenAadIdentifiers[$protectableArg])) : ?>
+                                <?php foreach (erLhcoreClassChatValidator::getProtectableWidgetArguments() as $protectableArg) : if ($protectableArg == 'trigger_args') : ?>
+                                    <?php // Every trigger argument value is bound to its own slot name ?>
+                                    <?php for ($triggerArgSlot = 1; $triggerArgSlot <= 10; $triggerArgSlot++) : ?>
+                                    <option value="message_invisible_<?php echo $triggerArgSlot?>" data-js-var="" data-require-auth="1" data-require-varexp="1" data-require-key-binding="1"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/startchatformsettings','Widget argument');?> - trigger_args {message_invisible_<?php echo $triggerArgSlot?>}</option>
+                                    <?php endfor; ?>
+                                <?php elseif (!isset($seenAadIdentifiers[$protectableArg])) : ?>
                                     <option value="<?php echo htmlspecialchars($protectableArg)?>" data-js-var="" data-require-auth="1" data-require-varexp="1" data-require-key-binding="1"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/startchatformsettings','Widget argument');?> - <?php echo htmlspecialchars($protectableArg)?></option>
                                 <?php endif; endforeach; ?>
                             </datalist>
