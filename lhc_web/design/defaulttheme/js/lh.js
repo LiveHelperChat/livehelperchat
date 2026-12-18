@@ -3688,18 +3688,6 @@ function lh(){
     	});
     };
 
-    this.updateOnlineFiles = function(online_user_id) {
-    	$.postJSON(this.wwwDir + 'file/onlinefileslist/' + online_user_id, function(data){
-    		$('#online-user-files-list-'+online_user_id).html(data.result);
-    	});
-    };
-
-    this.updateOnlineFilesUser = function(online_user_vid) {
-    	$.postJSON(this.wwwDir + 'file/useronlinefileslist/' + online_user_vid, function(data){
-    		$('#user-online-files-list').html(data.result);
-    	});
-    };
-
     this.addFileUpload = function(data_config) {
     	$('#fileupload-'+data_config.chat_id).fileupload({
     		url: this.wwwDir + 'file/uploadfileadmin/'+data_config.chat_id,

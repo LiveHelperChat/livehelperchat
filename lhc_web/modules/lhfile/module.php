@@ -24,26 +24,10 @@ $ViewList['fileoptions'] = array(
 		'uparams' => array(),
 );
 
-$ViewList['uploadfileonline'] = array(
-		'params' => array('vid'),
-		'uparams' => array(),
-);
-
 $ViewList['chatfileslist'] = array(
 		'params' => array('chat_id'),
 		'uparams' => array(),
 		'functions' => array( 'use_operator' )
-);
-
-$ViewList['onlinefileslist'] = array(
-		'params' => array('online_user_id'),
-		'uparams' => array(),
-		'functions' => array( 'use_operator' )
-);
-
-$ViewList['useronlinefileslist'] = array(
-		'params' => array('vid'),
-		'uparams' => array(),
 );
 
 $ViewList['removepreview'] = array(
@@ -64,12 +48,6 @@ $ViewList['verifyaccess'] = array(
 
 $ViewList['uploadfileadmin'] = array(
 		'params' => array('chat_id'),
-		'uparams' => array(),
-		'functions' => array( 'use_operator' )
-);
-
-$ViewList['uploadfileadminonlineuser'] = array(
-		'params' => array('online_user_id'),
 		'uparams' => array(),
 		'functions' => array( 'use_operator' )
 );

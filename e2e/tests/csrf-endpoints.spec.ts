@@ -304,12 +304,6 @@ test.describe('CSRF protection on admin endpoints', () => {
                 errorText: 'Invalid CSRF token!',
             },
             {
-                url: '/site_admin/file/uploadfileadminonlineuser/999999',
-                form: { dummy: '1' },
-                errorText: 'Invalid CSRF token!',
-                verifyValidPost: true,
-            },
-            {
                 url: '/site_admin/chat/cannedmsg/?quick_action=1',
                 form: { disable_canned: 'off' },
                 errorText: 'Invalid CSRF Token',

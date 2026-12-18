@@ -585,11 +585,6 @@ PHP;
                 ['params' => ['user_parameters' => ['chat_id' => 999999], 'user_parameters_unordered' => []]],
                 'Invalid CSRF token!',
             ],
-            'file/uploadfileadminonlineuser' => [
-                'lhfile/uploadfileadminonlineuser.php',
-                ['params' => ['user_parameters' => ['online_user_id' => 999999], 'user_parameters_unordered' => []]],
-                'Invalid CSRF token!',
-            ],
             'chat/cannedmsg quick_action' => [
                 'lhchat/cannedmsg.php',
                 [
