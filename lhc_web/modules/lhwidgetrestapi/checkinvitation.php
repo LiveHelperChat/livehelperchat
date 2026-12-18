@@ -26,6 +26,17 @@ if (isset($_GET['dep'])) {
     $department = false;
 }
 
+// Protected arguments have to be passed encrypted
+$widgetStartData = erLhcoreClassChatValidator::getStartChatSettingsByDepartment(is_array($department) && !empty($department) ? reset($department) : 0);
+
+if (isset($_GET['tag'])) {
+    $_GET['tag'] = erLhcoreClassChatValidator::sanitizeWidgetTag((string)$_GET['tag'], $widgetStartData);
+}
+
+if (isset($_GET['idnt'])) {
+    $_GET['idnt'] = erLhcoreClassChatValidator::sanitizeWidgetString('identifier', $_GET['idnt'], $widgetStartData);
+}
+
 if (isset($_GET['ua'])) {
     $uarguments = explain(',',$_GET['ua']);
 } else {

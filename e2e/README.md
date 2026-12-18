@@ -165,6 +165,32 @@ uploaded as the `playwright-report` artifact.
   Fixture: theme 2 `E2E Provided Theme` (alias `e2e_theme`) in
   `lhc_web/tests/fixtures/schema.sql`.
 
+- `tests/protected-widget-arguments.spec.ts` — start chat settings *Custom JS
+  attributes* → protected arguments. Department 4 protects `priority`,
+  `operator`, `subject_id`, `bot_id` and `trigger_id`: they are accepted only
+  as v2 tokens with an unexpired `__varex` and bound to the argument name.
+  Covers plain values, tokens bound to another argument, without key binding,
+  without expiry, expired or with a wrong key (all ignored) and valid tokens
+  (applied). Department 1 (nothing protected) checks that plain values,
+  including `UUID`, keep working. The chat's `priority`, `user_id`,
+  `gbot_id`/`status`, subjects (`restapi/chat/<id>?attr=subject_ids`) and bot
+  trigger message (`restapi/fetchchatmessages`) are read back with the REST API
+  using `LHC_USERNAME` / `LHC_PASSWORD`. Runs in the `chromium-anonymous`
+  project via the `E2E_SECRET` bypass. Fixture in
+  `lhc_web/tests/fixtures/schema.sql`: department 4, start chat settings 2,
+  subject 1 and bot trigger 2 (*can be passed as argument*).
+
+- `tests/do-not-track-url.spec.ts` — embed option `do_not_track_url`. The demo
+  page (department 1) is opened with secret markers in its query string
+  (`?authToken=…&login=…`), hash (`#key=…`) and referrer (`?ref_token=…`).
+  With `LHC_API.args.do_not_track_url = true` the widget sends `dnt=1` and only
+  the page address in `l` / `r`, no request to LHC carries a marker, and LHC
+  stores the page address only: chat `referrer` / `session_referrer`, visitor
+  `current_page` / `referrer` and the `init` attribute (read back with
+  `restapi/chat/<id>?attr=online_user`). Without the option the full URL is sent
+  and stored as before. Runs in the `chromium-anonymous` project via the
+  `E2E_SECRET` bypass; no extra fixture data.
+
 Fixture data for the required chat variables specs lives in
 `lhc_web/tests/fixtures/schema.sql`: hidden departments 2 (requires chat
 variables 1 `req_plain` and 2 `req_secure`; variable 3 `opt_note` is optional)

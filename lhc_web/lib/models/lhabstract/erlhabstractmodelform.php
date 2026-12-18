@@ -28,6 +28,7 @@ class erLhAbstractModelForm {
 			'configuration' => $this->configuration,
 			'form_type'     => $this->form_type,
 			'agent_evaluation' => $this->agent_evaluation,
+			'alias'         => $this->alias,
 			'created_at' => $this->created_at,
 			'updated_at' => $this->updated_at,
 			'muser_id' => $this->muser_id,
@@ -124,6 +125,9 @@ class erLhAbstractModelForm {
 	   			
 	   			return $this->xls_columns_data = $totalParts;
 
+	   	case 'url_argument':
+	   			return $this->getUrlArgument();
+
 	   	case 'hide_delete':
 	   			return $this->hide_delete = !erLhcoreClassUser::instance()->hasAccessTo('lhform','delete_fm');
 
@@ -151,10 +155,65 @@ class erLhAbstractModelForm {
         $this->configuration = json_encode($this->configuration_array);
     }
 
+    public function validateInput($params)
+    {
+        $this->alias = trim((string)$this->alias);
+
+        if ($this->alias !== '') {
+            if (is_numeric($this->alias) || !preg_match('/^[a-zA-Z0-9_\-]+$/', $this->alias)) {
+                $params['errors']['alias'] = erTranslationClassLhTranslation::getInstance()->getTranslation('abstract/form','Alias can contain only letters, numbers, dashes and underscores and can not be numeric.');
+            } elseif (self::getCount(array('filter' => array('alias' => $this->alias), 'filternot' => array('id' => (int)$this->id))) > 0) {
+                $params['errors']['alias'] = erTranslationClassLhTranslation::getInstance()->getTranslation('abstract/form','Form with this alias already exists.');
+            }
+        }
+    }
+
+    /**
+     * Value used in public form URLs. Alias if it's set, otherwise ID.
+     */
+    public function getUrlArgument()
+    {
+        return $this->alias != '' ? $this->alias : (int)$this->id;
+    }
+
+    public static function getUrlArgumentById($id)
+    {
+        $form = self::fetch((int)$id);
+        return $form instanceof self ? $form->getUrlArgument() : (int)$id;
+    }
+
+    /**
+     * Fetches form by public URL argument. Works the same way as theme alias.
+     * Numeric value is form ID, it's rejected if form has an alias. Otherwise value is form alias.
+     */
+    public static function fetchByArgument($argument)
+    {
+        if (!is_scalar($argument) || (string)$argument === '') {
+            return false;
+        }
+
+        if (is_numeric($argument)) {
+            $form = self::fetch((int)$argument);
+            // Don't expose form which has alias
+            if ($form instanceof self && $form->alias != '') {
+                return false;
+            }
+            return $form;
+        }
+
+        if (!preg_match('/^[a-zA-Z0-9_\-]+$/', (string)$argument)) {
+            return false;
+        }
+
+        return self::findOne(array('filter' => array('alias' => (string)$argument)));
+    }
+
     public function beforeSave()
     {
         $this->configuration = json_encode($this->configuration_array);
     }
+
+    public $alias = '';
 
     const FORM_TYPE_PUBLIC = 0;
     const FORM_TYPE_INTERNAL = 1;

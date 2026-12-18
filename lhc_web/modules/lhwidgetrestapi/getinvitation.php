@@ -13,16 +13,15 @@ if (!is_array($payload)) {
     $payload = [];
 }
 
-if (isset($payload['vid_id']) && is_numeric($payload['vid_id'])) {
-    $onlineUser = erLhcoreClassModelChatOnlineUser::fetch($payload['vid_id']);
-} else {
-    $onlineUser = erLhcoreClassModelChatOnlineUser::fetchByVid((string)($payload['vid'] ?? ''));
-}
+// `vid` is the visitor secret. `vid_id` only speeds up the lookup and never replaces `vid`.
+$onlineUser = erLhcoreClassModelChatOnlineUser::fetchByVidForWidget($payload['vid'] ?? null, $payload['vid_id'] ?? null);
 
-if (!($onlineUser instanceof erLhcoreClassModelChatOnlineUser) || $onlineUser->vid != ($payload['vid'] ?? '')) {
+if (!($onlineUser instanceof erLhcoreClassModelChatOnlineUser)) {
     erLhcoreClassRestAPIHandler::outputResponse(array('status' => false));
     exit;
 }
+
+$invitationData = false;
 
 if (isset($payload['invitation']) && is_numeric($payload['invitation']) && $payload['invitation'] > 0) {
     $invitationData = erLhAbstractModelProactiveChatInvitation::setInvitation($onlineUser, (int)$payload['invitation']);

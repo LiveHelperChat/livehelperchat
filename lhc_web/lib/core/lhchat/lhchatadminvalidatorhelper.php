@@ -849,6 +849,9 @@ class erLhcoreClassAdminChatValidatorHelper {
 	        'CustomFieldsRequireAuthEnc' => new ezcInputFormDefinitionElement(
 	            ezcInputFormDefinitionElement::OPTIONAL, 'boolean'
 	        ),
+	        'ProtectedArgs' => new ezcInputFormDefinitionElement(
+	            ezcInputFormDefinitionElement::OPTIONAL, 'string', null, FILTER_REQUIRE_ARRAY
+	        ),
 	        'CustomAttrEnabled' => new ezcInputFormDefinitionElement(
 	            ezcInputFormDefinitionElement::OPTIONAL, 'boolean'
 	        ),
@@ -1154,6 +1157,13 @@ class erLhcoreClassAdminChatValidatorHelper {
 	        $data['custom_attr_allowed'] = implode("\n", array_values(array_unique(array_filter(array_map('trim', preg_split('/[\r\n]+/', $form->CustomAttrAllowed)), 'strlen'))));
 	    } else {
 	        $data['custom_attr_allowed'] = '';
+	    }
+
+	    // Widget arguments which have to be passed encrypted. Plain values are ignored.
+	    if ( $form->hasValidData( 'ProtectedArgs' ) && !empty($form->ProtectedArgs) ) {
+	        $data['protected_args'] = array_values(array_intersect(erLhcoreClassChatValidator::getProtectableWidgetArguments(), $form->ProtectedArgs));
+	    } else {
+	        $data['protected_args'] = array();
 	    }
 
 	    // Name offline

@@ -3,7 +3,8 @@
 $tpl = erLhcoreClassTemplate::getInstance( 'lhform/fill.tpl.php');
 
 try {
-	$form = erLhAbstractModelForm::fetch((int)$Params['user_parameters']['form_id']);
+	// Form can be opened by alias. Form which has alias can not be opened by ID.
+	$form = erLhAbstractModelForm::fetchByArgument($Params['user_parameters']['form_id']);
 } catch (Exception $e) {
 	erLhcoreClassModule::redirect();
 	exit;

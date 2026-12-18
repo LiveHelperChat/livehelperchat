@@ -92,8 +92,8 @@ try {
         $chat->status = erLhcoreClassModelChat::STATUS_PENDING_CHAT;
         
         $chat->hash = erLhcoreClassChat::generateHash();
-        $chat->referrer = erLhcoreClassChatValidator::sanitizeUrl(isset($_POST['URLRefer']) ? $_POST['URLRefer'] : '');
-        $chat->session_referrer = erLhcoreClassChatValidator::sanitizeUrl(isset($_POST['r']) ? $_POST['r'] : '');
+        $chat->referrer = erLhcoreClassChatValidator::trackedUrl(isset($_POST['URLRefer']) ? $_POST['URLRefer'] : '');
+        $chat->session_referrer = erLhcoreClassChatValidator::trackedUrl(isset($_POST['r']) ? $_POST['r'] : '');
         
         if ( empty($chat->nick) ) {
             $chat->nick = 'Visitor';

@@ -1,3 +1,4 @@
+import {helperFunctions} from '../lib/helperFunctions';
 
 class chatEventsHandler {
 
@@ -149,8 +150,8 @@ class chatEventsHandler {
             attr['attr_prefill_admin'] = prefilOptionsList;
         }
 
-        if (this.attributes['userSession'].getSessionReferrer() !== null && !this.attributes['do_not_track_url']) {
-            attr['ses_ref'] = this.attributes['userSession'].getSessionReferrer()
+        if (this.attributes['userSession'].getSessionReferrer() !== null) {
+            attr['ses_ref'] = this.attributes['do_not_track_url'] ? helperFunctions.stripUrlQuery(this.attributes['userSession'].getSessionReferrer()) : this.attributes['userSession'].getSessionReferrer();
         }
 
         if (this.attributes['do_not_track_url']) {

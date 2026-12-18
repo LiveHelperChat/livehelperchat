@@ -52,11 +52,73 @@ class erLhcoreClassChatValidator {
         return '';
     }
 
+    private static $doNotTrackUrl = null;
+
+    /**
+     * Endpoints reading a JSON payload (submitonline, submitoffline) set it from the payload.
+     * Pass null to fall back to the request `dnt` argument again.
+     */
+    public static function setDoNotTrackUrl($status)
+    {
+        self::$doNotTrackUrl = $status === null ? null : (bool)$status;
+    }
+
+    /**
+     * Embed option `do_not_track_url`. Widget sends `dnt=1`; only the page address (no query string,
+     * hash or ;path parameters) of the visited page / referrer is stored. See trackedUrl().
+     */
+    public static function isDoNotTrackUrl()
+    {
+        if (self::$doNotTrackUrl !== null) {
+            return self::$doNotTrackUrl;
+        }
+
+        foreach (array($_GET, $_POST) as $source) {
+            if (isset($source['dnt']) && is_scalar($source['dnt']) && in_array(strtolower((string)$source['dnt']), array('1', 'true'), true)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     /**
      * Rejects any URL that uses a scheme other than http/https.
      * Relative and protocol-relative URLs (which have no scheme) are allowed through.
      * Prevents javascript:, data:, vbscript: etc. from being rendered into a link.
      */
+    /**
+     * URL as it may be stored for an online visitor / chat (current page, referrer, page views).
+     * With do_not_track_url only the page address is kept: query string, hash and ;path parameters
+     * (where session tokens and password reset keys travel) are dropped, also when URL-encoded.
+     */
+    public static function trackedUrl($url)
+    {
+        $url = self::sanitizeUrl($url);
+
+        if ($url !== '' && self::isDoNotTrackUrl()) {
+            $url = preg_split('/[?#;]|%3f|%23|%3b/i', $url, 2)[0];
+        }
+
+        return $url;
+    }
+
+    /**
+     * do_not_track_url for free text (JS error messages, stack traces): every URL in it keeps
+     * its page address only.
+     */
+    public static function trackedUrlsInText($text)
+    {
+        $text = (string)$text;
+
+        if (!self::isDoNotTrackUrl()) {
+            return $text;
+        }
+
+        // Keeps a trailing :line:column of stack frames
+        return preg_replace('#(//[^\s?\#;"\'()<>]+)(?:[?\#;]|%3f|%23|%3b)[^\s"\'()<>]*?(:\d+(?::\d+)?)?(?=[\s"\'()<>]|$)#i', '$1$2', $text);
+    }
+
     public static function sanitizeUrl($url)
     {
         $url = trim((string)$url);
@@ -2155,6 +2217,275 @@ class erLhcoreClassChatValidator {
         return $attributes;
     }
 
+    /**
+     * Widget arguments (LHCChatOptions.opt / LHC_API.args) which can be forced to be passed only encrypted.
+     * Argument name is used as key binding (AAD) value.
+     */
+    public static function getProtectableWidgetArguments() : array
+    {
+        return array('priority', 'subject_id', 'bot_id', 'trigger_id', 'tag', 'operator', 'ignore_bot', 'identifier');
+    }
+
+    /**
+     * Protected arguments which hold string values. Others are numeric, except `tag` and `ignore_bot`.
+     */
+    private static $protectedStringArguments = array('identifier');
+
+    /**
+     * Returns list of widget arguments which have to be passed encrypted.
+     */
+    public static function getProtectedWidgetArguments($start_data_fields) : array
+    {
+        if (!is_array($start_data_fields) || !isset($start_data_fields['protected_args']) || !is_array($start_data_fields['protected_args'])) {
+            return array();
+        }
+
+        return array_values(array_intersect(self::getProtectableWidgetArguments(), $start_data_fields['protected_args']));
+    }
+
+    public static function isWidgetArgumentProtected($name, $start_data_fields) : bool
+    {
+        return in_array($name, self::getProtectedWidgetArguments($start_data_fields), true);
+    }
+
+    /**
+     * Start chat settings used for protected argument decryption.
+     * Department specific key is used if it is set, otherwise global one.
+     */
+    private static function getProtectedArgumentKeyData(array $start_data_fields) : array
+    {
+        if (isset($start_data_fields['custom_fields_encryption']) && is_string($start_data_fields['custom_fields_encryption']) && $start_data_fields['custom_fields_encryption'] !== '') {
+            return $start_data_fields;
+        }
+
+        return (array)erLhcoreClassModelChatConfig::fetch('start_chat_data')->data;
+    }
+
+    /**
+     * Encrypted argument can be passed in URL path (popup) as URL safe base64 and in query string where `+` becomes a space.
+     */
+    public static function normalizeEncryptedArgument($value) : string
+    {
+        $value = trim(str_replace(' ', '+', (string)$value));
+
+        if (strpos($value, lhSecurity::$v2Prefix) === 0) {
+            $payload = strtr(substr($value, strlen(lhSecurity::$v2Prefix)), '-_', '+/');
+            $payload = rtrim($payload, '.=');
+            if (strlen($payload) % 4 !== 0) {
+                $payload .= str_repeat('=', 4 - strlen($payload) % 4);
+            }
+            $value = lhSecurity::$v2Prefix . $payload;
+        }
+
+        return $value;
+    }
+
+    /**
+     * Resolves widget argument value.
+     * Not protected argument is returned as it is.
+     * Protected argument has to be AES-256-GCM (v2) encrypted with argument name as key binding (AAD) and with expiration (__varex).
+     * Returns null if protected argument can not be decrypted. In that case argument has to be ignored.
+     */
+    public static function resolveWidgetArgument($name, $value, $start_data_fields)
+    {
+        if (!self::isWidgetArgumentProtected($name, $start_data_fields)) {
+            return $value;
+        }
+
+        if (!is_string($value) || $value === '') {
+            return null;
+        }
+
+        try {
+            return self::decryptAdditionalFieldWithConfig(self::normalizeEncryptedArgument($value), self::getProtectedArgumentKeyData($start_data_fields), $name, array(
+                'require_authenticated_encryption' => true,
+                'require_varexp' => true,
+                'require_key_binding' => true,
+            ));
+        } catch (Exception $e) {
+            return null;
+        }
+    }
+
+    /**
+     * Removes or decrypts protected widget arguments from passed fields.
+     * Decrypted numeric arguments are casted to integer.
+     */
+    public static function sanitizeWidgetArguments($fields, $start_data_fields)
+    {
+        if (!is_array($fields)) {
+            return $fields;
+        }
+
+        foreach (self::getProtectedWidgetArguments($start_data_fields) as $name) {
+            if (!array_key_exists($name, $fields) || $fields[$name] === '' || $fields[$name] === null) {
+                continue;
+            }
+
+            if ($name == 'tag') {
+                $tag = self::sanitizeWidgetTag($fields[$name], $start_data_fields);
+                if ($tag === '') {
+                    unset($fields[$name]);
+                } else {
+                    $fields[$name] = $tag;
+                }
+                continue;
+            }
+
+            $value = self::resolveWidgetArgument($name, $fields[$name], $start_data_fields);
+
+            if ($name == 'ignore_bot') {
+                // Only explicitly enabled value is kept
+                if ($value === '1' || $value === 'true') {
+                    $fields[$name] = true;
+                } else {
+                    unset($fields[$name]);
+                }
+            } elseif (in_array($name, self::$protectedStringArguments, true)) {
+                if ($value === null || $value === '') {
+                    unset($fields[$name]);
+                } else {
+                    $fields[$name] = $value;
+                }
+            } elseif ($value === null || !is_numeric($value)) {
+                unset($fields[$name]);
+            } else {
+                $fields[$name] = (int)$value;
+            }
+        }
+
+        return $fields;
+    }
+
+    /**
+     * Returns string argument value. Empty string is returned if argument is protected and value is not valid.
+     */
+    public static function sanitizeWidgetString($name, $value, $start_data_fields) : string
+    {
+        if (!is_scalar($value) || (string)$value === '') {
+            return '';
+        }
+
+        $value = self::resolveWidgetArgument($name, (string)$value, $start_data_fields);
+
+        return is_string($value) ? $value : '';
+    }
+
+    /**
+     * Tags can be combined by `lhc.addTag`. If tag argument is protected only encrypted parts are kept.
+     */
+    public static function sanitizeWidgetTag($tag, $start_data_fields) : string
+    {
+        if (!is_string($tag) || $tag === '') {
+            return is_string($tag) ? $tag : '';
+        }
+
+        if (!self::isWidgetArgumentProtected('tag', $start_data_fields)) {
+            return $tag;
+        }
+
+        $tags = array();
+        foreach (explode(',', $tag) as $tagPart) {
+            $tagPart = trim($tagPart);
+            if ($tagPart === '') {
+                continue;
+            }
+            $value = self::resolveWidgetArgument('tag', $tagPart, $start_data_fields);
+            if (is_string($value) && $value !== '') {
+                $tags[] = $value;
+            }
+        }
+
+        return implode(',', $tags);
+    }
+
+    /**
+     * Resolves survey passed as widget argument. Works the same way as theme alias.
+     * Numeric value is survey ID, it's rejected if survey has an alias. Otherwise value is survey alias.
+     * Returns survey ID or false.
+     */
+    public static function extractSurvey($surveyArgument)
+    {
+        if (!is_scalar($surveyArgument) || (string)$surveyArgument === '') {
+            return false;
+        }
+
+        if (is_numeric($surveyArgument)) {
+            $survey = erLhAbstractModelSurvey::fetch((int)$surveyArgument);
+            // Don't expose survey which has alias
+            if ($survey instanceof erLhAbstractModelSurvey && $survey->alias != '') {
+                return false;
+            }
+        } elseif (preg_match('/^[a-zA-Z0-9_\-]+$/', (string)$surveyArgument)) {
+            $survey = erLhAbstractModelSurvey::findOne(array('filter' => array('alias' => (string)$surveyArgument)));
+        } else {
+            return false;
+        }
+
+        return $survey instanceof erLhAbstractModelSurvey ? (int)$survey->id : false;
+    }
+
+    /**
+     * Survey id's chosen by the system for the chat. These can be passed by ID even if survey has an alias.
+     */
+    public static function getTrustedSurveyIds($chat) : array
+    {
+        $ids = array();
+
+        if ($chat->status_sub_arg != '') {
+            $args = json_decode($chat->status_sub_arg, true);
+            if (isset($args['survey_id']) && (int)$args['survey_id'] > 0) {
+                $ids[] = (int)$args['survey_id'];
+            }
+        }
+
+        $chatVariables = $chat->chat_variables_array;
+        if (isset($chatVariables['lhc_ds']) && (int)$chatVariables['lhc_ds'] > 0) {
+            $ids[] = (int)$chatVariables['lhc_ds'];
+        }
+
+        if ($chat->department instanceof erLhcoreClassModelDepartament && isset($chat->department->bot_configuration_array['survey_id']) && (int)$chat->department->bot_configuration_array['survey_id'] > 0) {
+            $ids[] = (int)$chat->department->bot_configuration_array['survey_id'];
+        }
+
+        if ($chat->theme_id > 0) {
+            $theme = erLhAbstractModelWidgetTheme::fetch($chat->theme_id);
+            if ($theme instanceof erLhAbstractModelWidgetTheme && (int)$theme->widget_survey > 0) {
+                $ids[] = (int)$theme->widget_survey;
+            }
+        }
+
+        return array_values(array_unique($ids));
+    }
+
+    /**
+     * Survey visitor is filling. Survey can be passed by alias.
+     * Survey which has an alias can be passed by ID only if it was chosen by the system for this chat.
+     */
+    public static function getSurveyForChat($chat, $surveyArgument)
+    {
+        if (!is_scalar($surveyArgument) || (string)$surveyArgument === '') {
+            return null;
+        }
+
+        if (!is_numeric($surveyArgument)) {
+            $surveyId = self::extractSurvey($surveyArgument);
+            return $surveyId !== false ? erLhAbstractModelSurvey::fetch($surveyId) : null;
+        }
+
+        $survey = erLhAbstractModelSurvey::fetch((int)$surveyArgument);
+
+        if (!($survey instanceof erLhAbstractModelSurvey)) {
+            return null;
+        }
+
+        if ($survey->alias != '' && !in_array((int)$survey->id, self::getTrustedSurveyIds($chat), true)) {
+            return null;
+        }
+
+        return $survey;
+    }
+
     public static function decryptAdditionalField($valueStore, $chat = null, $fieldIdentifier = '', array $options = array())
     {
         $defaultStartData = (array)erLhcoreClassModelChatConfig::fetch('start_chat_data')->data;
@@ -2344,8 +2675,8 @@ class erLhcoreClassChatValidator {
                 $params['chat']->lsync = time();
                 $params['chat']->status = erLhcoreClassModelChat::STATUS_PENDING_CHAT;
                 $params['chat']->hash = erLhcoreClassChat::generateHash();
-                $params['chat']->referrer = self::sanitizeUrl(isset($_POST['URLRefer']) ? $_POST['URLRefer'] : '');
-                $params['chat']->session_referrer = self::sanitizeUrl(isset($_POST['r']) ? $_POST['r'] : '');
+                $params['chat']->referrer = self::trackedUrl(isset($_POST['URLRefer']) ? $_POST['URLRefer'] : '');
+                $params['chat']->session_referrer = self::trackedUrl(isset($_POST['r']) ? $_POST['r'] : '');
             }
 
             $params['chat']->status_sub = erLhcoreClassModelChat::STATUS_SUB_OFFLINE_REQUEST;

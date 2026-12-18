@@ -23,6 +23,12 @@
             <?php echo erLhcoreClassAbstract::renderInput('identifier', $fields['identifier'], $object)?>
         </div>
     </div>
+    <div class="col-6">
+        <div class="form-group">
+            <label><?php echo $fields['alias']['trans'];?></label>
+            <?php echo erLhcoreClassAbstract::renderInput('alias', $fields['alias'], $object)?>
+        </div>
+    </div>
 </div>
 
 <?php include(erLhcoreClassDesign::designtpl('lhabstract/custom/survey/custom_multiinclude.tpl.php'));?>

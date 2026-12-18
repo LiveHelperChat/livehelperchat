@@ -735,6 +735,11 @@ Table "lh_abstract_form" {
   "xls_columns" text [not null, note: 'Column mapping string for XLS export (semicolon/double-pipe delimited key=value pairs)']
   "pagelayout" varchar(200) [not null, note: 'Custom page layout template name for rendering the form']
   "post_content" text [not null, note: 'HTML/text shown to the user after successful form submission']
+  "alias" varchar(50) [not null, default: '', note: 'Alias used in public form URLs. If set, form can not be opened by ID.']
+
+  indexes {
+    alias [name: "alias"]
+  }
 
   Note: 'Custom form definitions used for standalone visitor forms, internal operator forms, and agent QA evaluation forms. Join with lh_abstract_form_collected on form_id.'
 }
@@ -1191,9 +1196,11 @@ Table "lh_abstract_survey" {
   "question_plain_5_req" int(11) [not null, note: 'Whether free-text question 5 is required: 0 = optional, 1 = required']
   "configuration" longtext [not null, note: 'JSON-encoded extra survey settings (e.g. close_widget_survey, multilingual translations)']
   "identifier" varchar(50) [not null, note: 'Optional string identifier for programmatic lookup']
+  "alias" varchar(50) [not null, default: '', note: 'Alias used as widget survey argument. If set, survey can not be passed by ID.']
 
   Indexes {
     identifier [name: "identifier"]
+    alias [name: "alias"]
   }
 
   Note: 'Defines post-chat/widget survey templates with up to 5 star-rating questions, 5 option questions, and 5 free-text questions. Submitted responses are stored in lh_abstract_survey_item.'

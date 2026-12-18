@@ -9,13 +9,28 @@ if (isset($_POST['data'])) {
     if (isset($data['log_js']) && $data['log_js'] == 1) {
         $dataLog = json_decode($_POST['data'], true);
 
-        $referrer = '';
-        if (isset($_SERVER['HTTP_REFERER']) && !empty($_SERVER['HTTP_REFERER'])) {
-            $referrer .= 'R: ' . $_SERVER['HTTP_REFERER'] . "\n";
+        if (!is_array($dataLog)) {
+            exit;
         }
 
-        if (isset($dataLog['location']) && !empty($dataLog['location'])) {
-            $referrer .= 'L: ' . $dataLog['location'] . "\n";
+        // Embed option do_not_track_url: page address only (no query string with tokens / reset keys)
+        if (!empty($dataLog['dnt'])) {
+            erLhcoreClassChatValidator::setDoNotTrackUrl(true);
+        }
+
+        $referrer = '';
+        if (isset($_SERVER['HTTP_REFERER']) && !empty($_SERVER['HTTP_REFERER'])) {
+            $referrer .= 'R: ' . erLhcoreClassChatValidator::trackedUrl($_SERVER['HTTP_REFERER']) . "\n";
+        }
+
+        if (isset($dataLog['location']) && !empty($dataLog['location']) && is_string($dataLog['location'])) {
+            $referrer .= 'L: ' . erLhcoreClassChatValidator::trackedUrl($dataLog['location']) . "\n";
+        }
+
+        foreach (array('message', 'stack', 'file') as $textField) {
+            if (isset($dataLog[$textField]) && is_string($dataLog[$textField])) {
+                $dataLog[$textField] = erLhcoreClassChatValidator::trackedUrlsInText($dataLog[$textField]);
+            }
         }
 
         $user_id = 0;

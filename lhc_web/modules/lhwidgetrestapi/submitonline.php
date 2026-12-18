@@ -2,6 +2,11 @@
 
 $requestPayload = json_decode(file_get_contents('php://input'),true);
 
+// Embed option do_not_track_url
+if (is_array($requestPayload) && (!empty($requestPayload['dnt']) || !empty($requestPayload['fields']['dnt']))) {
+    erLhcoreClassChatValidator::setDoNotTrackUrl(true);
+}
+
 erLhcoreClassRestAPIHandler::setHeaders('Content-Type: application/json', (isset($_SERVER['HTTP_ORIGIN']) ? $_SERVER['HTTP_ORIGIN'] : (isset($requestPayload['host']) && $requestPayload['host'] != '' ? $requestPayload['host'] : "*")));
 
 if (!isset($restAPI)) {
@@ -65,6 +70,22 @@ if (is_numeric($inputData->departament_id) && $inputData->departament_id > 0 && 
     $startDataFields = (array)$startData->data;
 }
 
+// Arguments which have to be passed encrypted are decrypted here, plain ones are ignored.
+if (isset($requestPayload['fields']) && is_array($requestPayload['fields'])) {
+    $requestPayload['fields'] = erLhcoreClassChatValidator::sanitizeWidgetArguments($requestPayload['fields'], $startDataFields);
+    $inputData->priority = (isset($requestPayload['fields']['priority']) && is_numeric($requestPayload['fields']['priority'])) ? (int)$requestPayload['fields']['priority'] : false;
+}
+
+// `ignore_bot` can also be passed in payload root. REST API calls are trusted.
+if (!isset($restAPI) && is_array($requestPayload) && isset($requestPayload['ignore_bot'])) {
+    $ignoreBotSanitized = erLhcoreClassChatValidator::sanitizeWidgetArguments(array('ignore_bot' => $requestPayload['ignore_bot']), $startDataFields);
+    if (isset($ignoreBotSanitized['ignore_bot'])) {
+        $requestPayload['ignore_bot'] = $ignoreBotSanitized['ignore_bot'];
+    } else {
+        unset($requestPayload['ignore_bot']);
+    }
+}
+
 if (isset($requestPayload['theme']) && ($themeId = erLhcoreClassChat::extractTheme($requestPayload['theme'])) !== false) {
     $additionalParams['theme'] = erLhAbstractModelWidgetTheme::fetch($themeId);
 }
@@ -117,6 +138,10 @@ if (!isset($Errors)) {
 
     $chat->referrer = erLhcoreClassChatValidator::sanitizeUrl($chat->referrer);
     $chat->session_referrer = erLhcoreClassChatValidator::sanitizeUrl(isset($requestPayload['fields']['r']) ? $requestPayload['fields']['r'] : '');
+
+    // do_not_track_url: page address only
+    $chat->referrer = erLhcoreClassChatValidator::trackedUrl($chat->referrer);
+    $chat->session_referrer = erLhcoreClassChatValidator::trackedUrl($chat->session_referrer);
 
     $Errors = erLhcoreClassChatValidator::validateStartChat($inputData,$startDataFields,$chat, $additionalParams);
 

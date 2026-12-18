@@ -37,6 +37,122 @@ class SecurityHardeningTest extends LegacyTestCase
         $this->assertFalse(\erLhcoreClassModelChatOnlineUser::isValidVid(['abc']));
     }
 
+    /**
+     * widgetrestapi/getinvitation used `$onlineUser->vid != $payload['vid']` after fetching by numeric
+     * `vid_id`. Payload `{"vid_id":206236352,"vid":true}` matched any visitor and returned its
+     * invitation message, returning visitor nick and pending chat id + hash.
+     */
+    public function test_online_visitor_vid_match_rejects_type_juggling()
+    {
+        $vid = bin2hex(random_bytes(16));
+        $onlineUser = new \erLhcoreClassModelChatOnlineUser();
+        $onlineUser->vid = $vid;
+
+        $this->assertTrue($onlineUser->matchesVid($vid));
+
+        $this->assertFalse($onlineUser->matchesVid(true));
+        $this->assertFalse($onlineUser->matchesVid(1));
+        $this->assertFalse($onlineUser->matchesVid(0));
+        $this->assertFalse($onlineUser->matchesVid('1'));
+        $this->assertFalse($onlineUser->matchesVid(null));
+        $this->assertFalse($onlineUser->matchesVid(''));
+        $this->assertFalse($onlineUser->matchesVid([$vid]));
+        $this->assertFalse($onlineUser->matchesVid(strtoupper($vid)));
+        $this->assertFalse($onlineUser->matchesVid(substr($vid, 0, 31)));
+
+        // Numeric looking vid must not match by numeric comparison
+        $onlineUser->vid = '1000';
+        $this->assertFalse($onlineUser->matchesVid('1e3'));
+
+        // Record without vid never matches
+        $onlineUser->vid = '';
+        $this->assertFalse($onlineUser->matchesVid(''));
+        $this->assertFalse($onlineUser->matchesVid(true));
+    }
+
+    public function test_fetch_by_vid_for_widget_requires_valid_vid()
+    {
+        // Rejected before any lookup, so no database is needed
+        $this->assertFalse(\erLhcoreClassModelChatOnlineUser::fetchByVidForWidget(true, 206236352));
+        $this->assertFalse(\erLhcoreClassModelChatOnlineUser::fetchByVidForWidget(null, 206236352));
+        $this->assertFalse(\erLhcoreClassModelChatOnlineUser::fetchByVidForWidget('', '206236352'));
+        $this->assertFalse(\erLhcoreClassModelChatOnlineUser::fetchByVidForWidget(['x'], 1));
+    }
+
+    /**
+     * Embed option do_not_track_url: with `dnt=1` the visited page must not be taken from `l`/`r`
+     * or from the HTTP Referer/Origin fallback (casino lobby URLs carried login tokens).
+     */
+    public function test_do_not_track_url_keeps_page_address_only()
+    {
+        $backupGet = $_GET;
+        $backupPost = $_POST;
+        $backupServer = $_SERVER;
+
+        try {
+            \erLhcoreClassChatValidator::setDoNotTrackUrl(null);
+            $_GET = $_POST = [];
+            $_SERVER['HTTP_REFERER'] = 'https://cdk.example.com/lobby/?login=jwf4115&token=59F34085';
+            $_SERVER['HTTP_ORIGIN'] = 'https://cdk.example.com';
+
+            // Tracking allowed: referer is used as before
+            $this->assertFalse(\erLhcoreClassChatValidator::isDoNotTrackUrl());
+            $this->assertSame('//cdk.example.com/lobby/?login=jwf4115&token=59F34085', \erLhcoreClassModelChatOnlineUser::getReferer());
+
+            // Widget argument: page address only, query string dropped
+            $_GET['dnt'] = '1';
+            $this->assertTrue(\erLhcoreClassChatValidator::isDoNotTrackUrl());
+            $this->assertSame('//cdk.example.com/lobby/', \erLhcoreClassModelChatOnlineUser::getReferer());
+
+            // Origin fallback has no query string anyway
+            unset($_SERVER['HTTP_REFERER']);
+            $this->assertSame('//cdk.example.com', \erLhcoreClassModelChatOnlineUser::getReferer());
+
+            // Hash, ;path parameters and URL-encoded separators are dropped too
+            $this->assertSame('//pos.example.com/GSP-POS/deposit', \erLhcoreClassChatValidator::trackedUrl('//pos.example.com/GSP-POS/deposit?authToken=RS1-abc&dt=false'));
+            $this->assertSame('//www.example.com/update-password', \erLhcoreClassChatValidator::trackedUrl('//www.example.com/update-password#key=secret'));
+            $this->assertSame('//www.example.com/app', \erLhcoreClassChatValidator::trackedUrl('//www.example.com/app;jsessionid=ABC?x=1'));
+            $this->assertSame('//www.example.com/app', \erLhcoreClassChatValidator::trackedUrl('//www.example.com/app%3FauthToken%3Dabc'));
+            $this->assertSame('', \erLhcoreClassChatValidator::trackedUrl('javascript:alert(1)?x'));
+
+            $_GET = ['dnt' => 'true'];
+            $this->assertTrue(\erLhcoreClassChatValidator::isDoNotTrackUrl());
+
+            $_GET = [];
+            $_POST = ['dnt' => 1];
+            $this->assertTrue(\erLhcoreClassChatValidator::isDoNotTrackUrl());
+
+            // Only explicit true values count
+            $_POST = ['dnt' => '0'];
+            $this->assertFalse(\erLhcoreClassChatValidator::isDoNotTrackUrl());
+            $_POST = ['dnt' => ['1']];
+            $this->assertFalse(\erLhcoreClassChatValidator::isDoNotTrackUrl());
+
+            // JSON payload endpoints (submitonline/submitoffline) set it explicitly
+            $_POST = [];
+            \erLhcoreClassChatValidator::setDoNotTrackUrl(true);
+            $this->assertTrue(\erLhcoreClassChatValidator::isDoNotTrackUrl());
+            $_SERVER['HTTP_REFERER'] = 'https://cdk.example.com/lobby/?login=jwf4115&token=59F34085';
+            $this->assertSame('//cdk.example.com/lobby/', \erLhcoreClassModelChatOnlineUser::getReferer());
+
+            // JS error reports: URLs inside message / stack keep the page address only
+            $this->assertSame(
+                'TypeError at https://www.example.com/lobby/:12 "//pos.example.com/deposit" end',
+                \erLhcoreClassChatValidator::trackedUrlsInText('TypeError at https://www.example.com/lobby/?login=jwf4115&token=59F3:12 "//pos.example.com/deposit?authToken=RS1-abc" end')
+            );
+
+            // Without do_not_track_url the full URL is kept
+            \erLhcoreClassChatValidator::setDoNotTrackUrl(false);
+            $this->assertSame('at https://www.example.com/?token=1', \erLhcoreClassChatValidator::trackedUrlsInText('at https://www.example.com/?token=1'));
+            $this->assertSame('//pos.example.com/deposit?authToken=abc', \erLhcoreClassChatValidator::trackedUrl('//pos.example.com/deposit?authToken=abc'));
+        } finally {
+            \erLhcoreClassChatValidator::setDoNotTrackUrl(null);
+            $_GET = $backupGet;
+            $_POST = $backupPost;
+            $_SERVER = $backupServer;
+        }
+    }
+
     public function test_autologin_secret_validation()
     {
         $this->assertFalse(\erLhcoreClassUserUtils::isAutologinSecretValid('please_change_me'));

@@ -31,6 +31,20 @@
             e.column = column || "";
             e.stack = stack ? JSON.stringify(stack) : "";
             e.stack = e.stack.replace(/(\r\n|\n|\r)/gm, "");
+
+            // do_not_track_url: page address only, also inside the message / stack trace
+            var apiArgs = global[scopeScript+'_API']['args'] || {};
+            if (apiArgs['do_not_track_url']) {
+                var stripQuery = function (text) {
+                    // keeps a trailing :line:column of stack frames
+                    return String(text).replace(/(\/\/[^\s?#;"'()<>]+)[?#;][^\s"'()<>]*?(:\d+(?::\d+)?)?(?=[\s"'()<>]|$)/g, '$1$2');
+                };
+                e.location = e.location.split(/[?#;]/)[0];
+                e.message = stripQuery(e.message);
+                e.file = stripQuery(e.file);
+                e.stack = stripQuery(e.stack);
+                e.dnt = 1;
+            }
             var xhr = new XMLHttpRequest();
             xhr.open( "POST", global[scopeScript+'_API']['args']['lhc_base_url'] + 'audit/logjserror', true);
             xhr.setRequestHeader("Content-type", "application/x-www-form-urlencoded");
@@ -55,7 +69,7 @@
             lhc.loaded = false;
             lhc.connected = false;
             lhc.ready = false;
-            lhc.version = 285;
+            lhc.version = 286;
 
             const isMobileItem = require('ismobilejs');
             var isMobile = isMobileItem.default(global.navigator.userAgent).phone;
@@ -118,12 +132,18 @@
                 }
 
                 var doNotTrackUrl = LHC_API.args.do_not_track_url || false;
-                var referrer = doNotTrackUrl ? '' : ((document.referrer) ? document.referrer.substr(document.referrer.indexOf('://') + 1) : '');
-                var location = doNotTrackUrl ? '' : ((document.location) ? encodeURIComponent(window.location.href.substring(window.location.protocol.length)) : '');
+                var referrer = (document.referrer) ? document.referrer.substr(document.referrer.indexOf('://') + 1) : '';
+                var location = (document.location) ? window.location.href.substring(window.location.protocol.length) : '';
 
-                if (!doNotTrackUrl) {
-                    storageHandler.setSessionReferer(referrer);
+                // do_not_track_url: page address only, without query string / hash (tokens live there)
+                if (doNotTrackUrl) {
+                    referrer = helperFunctions.stripUrlQuery(referrer);
+                    location = helperFunctions.stripUrlQuery(location);
                 }
+
+                location = location ? encodeURIComponent(location) : '';
+
+                storageHandler.setSessionReferer(referrer);
 
                 referrer = referrer ? encodeURIComponent(referrer) : '';
 
@@ -295,6 +315,7 @@
                         'tz': helperFunctions.getTzOffset(),
                         'r': referrer,
                         'l': location,
+                        'dnt': (doNotTrackUrl ? 1 : null),
                         'dt': encodeURIComponent(document.title),
                         'ie': attributesWidget.isIE,
                         'dep': attributesWidget.department.join(','),

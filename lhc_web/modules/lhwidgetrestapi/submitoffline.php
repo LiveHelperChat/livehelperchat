@@ -16,6 +16,11 @@ if (isset($_POST['document'])) {
     $requestPayload = json_decode(file_get_contents('php://input'),true);
 }
 
+// Embed option do_not_track_url
+if (is_array($requestPayload) && (!empty($requestPayload['dnt']) || !empty($requestPayload['fields']['dnt']))) {
+    erLhcoreClassChatValidator::setDoNotTrackUrl(true);
+}
+
 $Params['user_parameters_unordered']['department'] = isset($requestPayload['department']) ? $requestPayload['department'] : null;
 
 $chat = new erLhcoreClassModelChat();
@@ -72,6 +77,11 @@ if (is_numeric($inputData->departament_id) && $inputData->departament_id > 0 && 
     // Start chat field options
     $startData = erLhcoreClassModelChatConfig::fetch('start_chat_data');
     $startDataFields = (array)$startData->data;
+}
+
+// Arguments which have to be passed encrypted are decrypted here, plain ones are ignored.
+if (isset($requestPayload['fields']) && is_array($requestPayload['fields'])) {
+    $requestPayload['fields'] = erLhcoreClassChatValidator::sanitizeWidgetArguments($requestPayload['fields'], $startDataFields);
 }
 
 if (!isset($startDataFields['force_leave_a_message']) || $startDataFields['force_leave_a_message'] != true) {
@@ -141,6 +151,10 @@ if (empty($Errors)) {
 
     $chat->referrer = erLhcoreClassChatValidator::sanitizeUrl(isset($requestPayload['fields']['URLRefer']) ? $requestPayload['fields']['URLRefer'] : '');
     $chat->session_referrer = erLhcoreClassChatValidator::sanitizeUrl(isset($requestPayload['fields']['r']) ? $requestPayload['fields']['r'] : '');
+
+    // do_not_track_url: page address only
+    $chat->referrer = erLhcoreClassChatValidator::trackedUrl($chat->referrer);
+    $chat->session_referrer = erLhcoreClassChatValidator::trackedUrl($chat->session_referrer);
 
     $statusGeoAdjustment = erLhcoreClassChat::getAdjustment(erLhcoreClassModelChatConfig::fetch('geoadjustment_data')->data_value, $inputData->vid);
 

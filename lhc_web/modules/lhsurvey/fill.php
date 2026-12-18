@@ -54,7 +54,12 @@ try {
             $theme->translate(['ou' => $chat->online_user]);
         }
         
-        $survey = erLhAbstractModelSurvey::fetch($Params['user_parameters_unordered']['survey']);
+        // Survey can be passed by alias. Survey with alias can be passed by ID only if it was chosen by the system.
+        $survey = erLhcoreClassChatValidator::getSurveyForChat($chat, $Params['user_parameters_unordered']['survey']);
+
+        if (!($survey instanceof erLhAbstractModelSurvey)) {
+            throw new Exception(erTranslationClassLhTranslation::getInstance()->getTranslation('chat/startchat','Provided survey does not exists!'));
+        }
         $surveyItem = erLhAbstractModelSurveyItem::getInstance($chat, $survey);
 
         if ( isset($_POST['Vote']) ) {

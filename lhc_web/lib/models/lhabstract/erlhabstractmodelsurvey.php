@@ -27,6 +27,7 @@ class erLhAbstractModelSurvey {
 			'id'         	           => $this->id,
 			'name'  		           => $this->name,
 			'identifier'  		       => $this->identifier,
+			'alias'  		           => $this->alias,
 
 			'max_stars_1_title'		   => $this->max_stars_1_title,
 			'max_stars_1'		       => $this->max_stars_1,
@@ -228,6 +229,16 @@ class erLhAbstractModelSurvey {
 
     public function validateInput($params)
     {
+        $this->alias = trim((string)$this->alias);
+
+        if ($this->alias !== '') {
+            if (is_numeric($this->alias) || !preg_match('/^[a-zA-Z0-9_\-]+$/', $this->alias)) {
+                $params['errors']['alias'] = erTranslationClassLhTranslation::getInstance()->getTranslation('abstract/survey','Alias can contain only letters, numbers, dashes and underscores and can not be numeric.');
+            } elseif (self::getCount(array('filter' => array('alias' => $this->alias), 'filternot' => array('id' => (int)$this->id))) > 0) {
+                $params['errors']['alias'] = erTranslationClassLhTranslation::getInstance()->getTranslation('abstract/survey','Survey with this alias already exists.');
+            }
+        }
+
         $params['obj'] = & $this;
         erLhcoreClassChatEventDispatcher::getInstance()->dispatch('abstract.survey_edit_validate', $params);
     }
@@ -437,6 +448,7 @@ class erLhAbstractModelSurvey {
 	public $feedback_text = '';
 	public $configuration = '';
 	public $identifier = '';
+	public $alias = '';
 
 	public $hide_add = false;
 	public $hide_delete = false;

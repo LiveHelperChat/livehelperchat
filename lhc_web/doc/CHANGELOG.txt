@@ -1,3 +1,25 @@
+5.08v
+
+
+🔐 Security release: protect widget JavaScript arguments with encrypted, expiring and key bound values, add survey and form aliases, limit custom JS attributes, add required chat variables per department, and harden CSV export and encryption key handling
+
+- 🔐 Add `Widget arguments which have to be passed encrypted` option in start chat form settings (`Custom JS attributes`, stored as `protected_args`). Checked arguments `priority`, `subject_id`, `bot_id`, `trigger_id`, `tag`, `operator`, `ignore_bot` and `identifier` are accepted only as `AES-256-GCM` (`v2:`) values with `__varex` expiration and key binding to the argument name, plain or invalid values are ignored. Department encryption key is used if it's set, otherwise the global one. Applied in `widgetrestapi/submitonline`, `submitoffline`, `onlinesettings`, `settings`, `checkinvitation`, `chat/start` and legacy `restapi/chatcheckoperatormessage`
+- 🏷️ Protected `tag` keeps only encrypted parts of comma separated tags (`addTag` appended plain tags are dropped). `ignore_bot` has to be encrypted value `1`
+- 🔗 Popup mode passes encrypted arguments as URL safe base64 in URL path, query string mangled `+` is restored. `chat/start`, `chat/startchat`, `chat/begin` and `chat/modal` now accept `/(subject)/` argument
+- 🧪 Test encrypt/decrypt tool in start chat form settings lists widget arguments as variable identifiers and generates `LHC_API.args` / `api_data` usage snippet
+- 📋 Add survey alias (`lh_abstract_survey.alias`). Survey can be passed as widget `survey` argument by alias, if alias is set survey can not be opened by ID in `survey/fillwidget` and `survey/fill` unless it was chosen by the system for that chat (`lhc_ds` chat variable, survey sent by operator, department or theme survey)
+- 📝 Add form alias (`lh_abstract_form.alias`). `form/fill`, `form/formwidget` and `form/embed` accept alias, if alias is set form can not be opened by ID. Form links, embed code generator and bot iframe forms use alias automatically. Previously generated embed codes with form ID have to be regenerated once alias is set
+- 🧩 Add custom JS attributes (`LHCChatOptions.attr`) passing option with allowed attribute names list in start chat form settings. Passing is disabled by default
+- 📌 Add required chat variables for departments. Chat can be started only if required chat variables were passed with valid data
+- 🔑 Encryption key in start chat form settings is not rendered back to the browser anymore, can be shown/hidden while typing and removed explicitly. Test tool uses saved key if key field is empty
+- 📊 Harden CSV exports against spreadsheet formula injection (`CSVHelper`, `ExcelSafeValueBinder`)
+- 🛡️ Add `.well-known/security.txt` and `robots.txt`, validate both chat ID and hash in `widgetrestapi/executejs`, improve login redirect and not found handling in `erLhcoreClassModule`
+- 🗄️ Add `alias` columns with indexes to `lh_abstract_survey` and `lh_abstract_form` via `update_370.sql`, both install scripts, `structure.json` and `db.dbml`
+- 🧪 Add unit tests for protected widget arguments, survey aliases and required chat variables, and E2E test for widget themes
+- 🔄 Bump widget version to 286, widget API version to 433, `LHC_RELEASE` to 508 and `DB_VERSION` to 370
+
+execute doc/update_db/update_370.sql for update
+
 5.07v
 
 

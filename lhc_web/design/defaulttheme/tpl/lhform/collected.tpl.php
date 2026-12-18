@@ -9,9 +9,9 @@ $canEditUsers = erLhcoreClassUser::instance()->hasAccessTo('lhuser', 'edituser')
     <div class="col-6">
         <div class="input-group">
         <span class="input-group-text"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('form/collected','URL');?></span>
-        <input type="text" class="form-control" value="<?php if ($isEvaluation) : ?><?php echo erLhcoreClassSystem::getHost()?><?php echo erLhcoreClassDesign::baseurl('form/fill')?>/<?php echo $form->id?><?php else : ?><?php echo erLhcoreClassSystem::getHost()?><?php echo erLhcoreClassDesign::baseurldirect('form/fill')?>/<?php echo $form->id?><?php endif; ?>">
+        <input type="text" class="form-control" value="<?php if ($isEvaluation) : ?><?php echo erLhcoreClassSystem::getHost()?><?php echo erLhcoreClassDesign::baseurl('form/fill')?>/<?php echo htmlspecialchars($form->getUrlArgument())?><?php else : ?><?php echo erLhcoreClassSystem::getHost()?><?php echo erLhcoreClassDesign::baseurldirect('form/fill')?>/<?php echo htmlspecialchars($form->getUrlArgument())?><?php endif; ?>">
         <?php if ($isEvaluation && erLhcoreClassUser::instance()->hasAccessTo('lhform', 'fill_private')) : ?>
-            <a class="btn btn-secondary" href="<?php echo erLhcoreClassDesign::baseurl('form/fill')?>/<?php echo $form->id?>"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('form/collected','Fill');?></a>
+            <a class="btn btn-secondary" href="<?php echo erLhcoreClassDesign::baseurl('form/fill')?>/<?php echo htmlspecialchars($form->getUrlArgument())?>"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('form/collected','Fill');?></a>
         <?php endif; ?>
         </div>
 	</div>
@@ -95,7 +95,7 @@ $canEditUsers = erLhcoreClassUser::instance()->hasAccessTo('lhuser', 'edituser')
         <td nowrap>
             <div class="btn-group" role="group" aria-label="...">
                 <?php if ($isEvaluation && erLhcoreClassUser::instance()->hasAccessTo('lhform', 'fill_private')) : ?>
-                <a class="btn btn-secondary btn-xs" href="<?php echo erLhcoreClassDesign::baseurl('form/fill')?>/<?php echo $form->id?>/(collected_id)/<?php echo $item->id?>"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('form/collected','Fill');?></a>
+                <a class="btn btn-secondary btn-xs" href="<?php echo erLhcoreClassDesign::baseurl('form/fill')?>/<?php echo htmlspecialchars($form->getUrlArgument())?>/(collected_id)/<?php echo $item->id?>"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('form/collected','Fill');?></a>
                 <?php endif; ?>
                 <a class="btn btn-secondary btn-xs" href="<?php echo erLhcoreClassDesign::baseurl('form/viewcollected')?>/<?php echo $item->id?>"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('form/collected','View');?></a>
                 <a class="btn btn-secondary btn-xs" href="<?php echo erLhcoreClassDesign::baseurl('form/downloaditem')?>/<?php echo $item->id?>"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('form/collected','Download');?></a>

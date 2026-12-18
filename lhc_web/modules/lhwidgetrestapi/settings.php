@@ -33,6 +33,17 @@ if (is_array($department)) {
     $departmentArgument = $department;
 }
 
+// Protected arguments have to be passed encrypted
+$widgetStartData = erLhcoreClassChatValidator::getStartChatSettingsByDepartment(is_array($department) && !empty($department) ? reset($department) : 0);
+
+if (isset($_GET['tag'])) {
+    $_GET['tag'] = erLhcoreClassChatValidator::sanitizeWidgetTag((string)$_GET['tag'], $widgetStartData);
+}
+
+if (isset($_GET['idnt'])) {
+    $_GET['idnt'] = erLhcoreClassChatValidator::sanitizeWidgetString('identifier', $_GET['idnt'], $widgetStartData);
+}
+
 $departmentUpdated = $department;
 
 erLhcoreClassChatEventDispatcher::getInstance()->dispatch('widgetrestapi.settings_department_verify', array('department' => & $departmentUpdated));
@@ -567,10 +578,10 @@ if (isset($startDataFields['lazy_load']) && $startDataFields['lazy_load'] == tru
 $ts = time();
 
 // Wrapper version
-$outputResponse['wv'] = 285;
+$outputResponse['wv'] = 286;
  
 // React APP versions
-$outputResponse['v'] = 432;
+$outputResponse['v'] = 433;
 
 $cfg = erConfigClassLhConfig::getInstance();
 

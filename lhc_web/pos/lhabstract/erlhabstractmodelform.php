@@ -9,7 +9,7 @@ $def->idProperty->columnName = 'id';
 $def->idProperty->propertyName = 'id';
 $def->idProperty->generator = new ezcPersistentGeneratorDefinition(  'ezcPersistentNativeGenerator' );
 
-foreach (['content','name','name_attr','intro_attr','xls_columns','recipient','pagelayout','post_content','configuration'] as $posAttr) {
+foreach (['content','name','name_attr','intro_attr','xls_columns','recipient','pagelayout','post_content','configuration','alias'] as $posAttr) {
     $def->properties[$posAttr] = new ezcPersistentObjectProperty();
     $def->properties[$posAttr]->columnName   = $posAttr;
     $def->properties[$posAttr]->propertyName = $posAttr;

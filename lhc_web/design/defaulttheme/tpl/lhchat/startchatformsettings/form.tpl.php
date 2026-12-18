@@ -448,6 +448,15 @@
                 <p class="small text-muted mb-0"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/startchatformsettings','Fields defined in this form (attr_prefill_admin) and Chat variables (jsvar) are always limited to the ones defined in back office.');?></p>
             </div>
 
+            <div class="form-group" ng-non-bindable>
+                <label class="d-block"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/startchatformsettings','Widget arguments which have to be passed encrypted (LHC_API.args)');?></label>
+                <?php $protectedArgsSelected = (isset($start_chat_data['protected_args']) && is_array($start_chat_data['protected_args'])) ? $start_chat_data['protected_args'] : array(); ?>
+                <?php foreach (erLhcoreClassChatValidator::getProtectableWidgetArguments() as $protectableArg) : ?>
+                    <label class="me-3"><input type="checkbox" name="ProtectedArgs[]" value="<?php echo htmlspecialchars($protectableArg)?>" <?php in_array($protectableArg, $protectedArgsSelected, true) ? print 'checked="checked"' : ''?> /> <?php echo htmlspecialchars($protectableArg)?></label>
+                <?php endforeach; ?>
+                <p class="small text-muted mb-0"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/startchatformsettings','Checked arguments are accepted only if they are encrypted with AES-256-GCM (v2), have an expiration time (__varex) and are bound to the argument name (use argument name as variable identifier, e.g. priority). Plain or invalid values are ignored. Use the test tool below to generate a value.');?><br><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/startchatformsettings','ignore_bot - encrypt value 1.');?></p>
+            </div>
+
             <h4><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/startchatformsettings','Encryption')?></h4>
 
             <div class="row">
@@ -492,6 +501,9 @@
                                         $seenAadIdentifiers[$chatVarItem->var_identifier] = true;
                                 ?>
                                     <option value="<?php echo htmlspecialchars($chatVarItem->var_identifier)?>" data-js-var="<?php echo htmlspecialchars($chatVarItem->js_variable)?>" data-require-auth="<?php echo (int)$chatVarItem->require_auth_enc?>" data-require-varexp="<?php echo (int)$chatVarItem->require_varexp?>" data-require-key-binding="<?php echo (int)$chatVarItem->require_key_binding?>"><?php echo htmlspecialchars($chatVarItem->var_name)?></option>
+                                <?php endif; endforeach; ?>
+                                <?php foreach (erLhcoreClassChatValidator::getProtectableWidgetArguments() as $protectableArg) : if (!isset($seenAadIdentifiers[$protectableArg])) : ?>
+                                    <option value="<?php echo htmlspecialchars($protectableArg)?>" data-js-var="" data-require-auth="1" data-require-varexp="1" data-require-key-binding="1"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/startchatformsettings','Widget argument');?> - <?php echo htmlspecialchars($protectableArg)?></option>
                                 <?php endif; endforeach; ?>
                             </datalist>
                             <input type="number" min="0" class="form-control" id="encrypted-ttl" style="max-width: 160px;" placeholder="<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/startchatformsettings','TTL sec (__varex)');?>" aria-describedby="basic-addon2">

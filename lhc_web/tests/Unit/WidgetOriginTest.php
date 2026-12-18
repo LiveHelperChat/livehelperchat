@@ -19,6 +19,10 @@ $basePath = $scenario['base_path'];
 if (!empty($scenario['skip_validator'])) {
     class erLhcoreClassChatValidator {
         public static function isAllowedWidgetOrigin($origin, $domains) { throw new Exception('VALIDATOR CALLED'); }
+        // Protected widget arguments are resolved before the controller reaches the stubbed dispatcher.
+        public static function getStartChatSettingsByDepartment($departmentId) { return []; }
+        public static function sanitizeWidgetTag($tag, $startData) { return $tag; }
+        public static function sanitizeWidgetString($name, $value, $startData) { return $value; }
     }
 } else {
     require $basePath . '/lib/core/lhchat/lhchatvalidator.php';

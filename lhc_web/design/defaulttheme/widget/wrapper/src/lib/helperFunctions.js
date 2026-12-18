@@ -3,6 +3,11 @@ class _helperFunctions {
     constructor() {
     }
 
+    // do_not_track_url: keep the page address only (scheme-less origin + path), drop query string, hash and ;path params
+    stripUrlQuery(url) {
+        return typeof url === 'string' ? url.split(/[?#;]/)[0] : '';
+    }
+
     initElement(a, c, b, k, s) {
         var e;
         a = a.createElement(c);

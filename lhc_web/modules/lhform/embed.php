@@ -9,7 +9,9 @@ header('Cache-Control: post-check=0, pre-check=0', false );
 header('Pragma: no-cache' );
 
 $tpl = erLhcoreClassTemplate::getInstance('lhform/embed.tpl.php');
-$tpl->set('form_id',(int)$Params['user_parameters']['form_id']);
+// Form can be passed by alias
+$formArgument = (string)$Params['user_parameters']['form_id'];
+$tpl->set('form_id', is_numeric($formArgument) ? (int)$formArgument : (preg_match('/^[a-zA-Z0-9_\-]+$/', $formArgument) ? $formArgument : 0));
 $tpl->set('identifier',isset($_GET['identifier']) && $_GET['identifier'] != '' ? '?identifier='.rawurlencode(rawurldecode($_GET['identifier'])) : '');
 
 echo $tpl->fetch();

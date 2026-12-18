@@ -123,6 +123,11 @@ class _helperFunctions {
         this.hasLocalStorage && localStorage.removeItem && localStorage.removeItem(this.prefix + a);
     }
 
+    // do_not_track_url: keep the page address only (scheme-less origin + path), drop query string, hash and ;path params
+    stripUrlQuery(url) {
+        return typeof url === 'string' ? url.split(/[?#;]/)[0] : '';
+    }
+
     getTimeZone() {
         try {
             var tz = Intl.DateTimeFormat().resolvedOptions().timeZone;

@@ -1,3 +1,4 @@
+import {helperFunctions} from '../helperFunctions';
 export class mainWidgetPopup {
     constructor() {
 
@@ -7,6 +8,14 @@ export class mainWidgetPopup {
         this.height = null;
         this.units = 'px';
         this.freeup();
+    }
+
+    // Encrypted arguments (v2:base64) are passed in URL path as URL safe base64
+    urlSafeArgument(value) {
+        if (typeof value === 'string' && value.indexOf('v2:') === 0) {
+            return value.replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '.');
+        }
+        return value;
     }
 
     freeup() {
@@ -91,27 +100,27 @@ export class mainWidgetPopup {
             }
 
             if (this.attributes['identifier'] != '') {
-                urlArgumetns = urlArgumetns + "/(identifier)/" + this.attributes['identifier'];
+                urlArgumetns = urlArgumetns + "/(identifier)/" + this.urlSafeArgument(this.attributes['identifier']);
             }
 
             if (this.attributes['operator']) {
-                urlArgumetns = urlArgumetns + "/(operator)/" + this.attributes['operator'];
+                urlArgumetns = urlArgumetns + "/(operator)/" + this.urlSafeArgument(this.attributes['operator']);
             }
 
             if (this.attributes['survey']) {
-                urlArgumetns = urlArgumetns + "/(survey)/" + this.attributes['survey'];
+                urlArgumetns = urlArgumetns + "/(survey)/" + this.urlSafeArgument(this.attributes['survey']);
             }
 
             if (this.attributes['bot_id']) {
-                urlArgumetns = urlArgumetns + "/(bot)/" + this.attributes['bot_id'];
+                urlArgumetns = urlArgumetns + "/(bot)/" + this.urlSafeArgument(this.attributes['bot_id']);
             }
 
             if (this.attributes['trigger_id']) {
-                urlArgumetns = urlArgumetns + "/(trigger)/" + this.attributes['trigger_id'];
+                urlArgumetns = urlArgumetns + "/(trigger)/" + this.urlSafeArgument(this.attributes['trigger_id']);
             }
 
             if (this.attributes['subject_id']) {
-                urlArgumetns = urlArgumetns + "/(subject)/" + this.attributes['subject_id'];
+                urlArgumetns = urlArgumetns + "/(subject)/" + this.urlSafeArgument(this.attributes['subject_id']);
             }
 
             if (this.attributes['vars_encrypted']) {
@@ -119,7 +128,7 @@ export class mainWidgetPopup {
             }
 
             if (this.attributes['priority']) {
-                urlArgumetns = urlArgumetns + "/(priority)/" + this.attributes['priority'];
+                urlArgumetns = urlArgumetns + "/(priority)/" + this.urlSafeArgument(this.attributes['priority']);
             }
 
             if (this.attributes['prefixLowercase'] != 'lhc') {
@@ -145,10 +154,10 @@ export class mainWidgetPopup {
                 urlArgumetns = urlArgumetns + "/(leaveamessage)/true";
             }
 
-            if (!this.attributes['do_not_track_url'] && this.attributes['userSession'].getSessionReferrer() !== null && this.attributes['userSession'].getSessionReferrer() != '') {
-                urlArgumetns = urlArgumetns + '?ses_ref=' + this.attributes['userSession'].getSessionReferrer() + this.parseOptions();
+            if (this.attributes['userSession'].getSessionReferrer() !== null && this.attributes['userSession'].getSessionReferrer() != '') {
+                urlArgumetns = urlArgumetns + '?' + (this.attributes['do_not_track_url'] ? 'dnt=1&ses_ref=' + helperFunctions.stripUrlQuery(this.attributes['userSession'].getSessionReferrer()) : 'ses_ref=' + this.attributes['userSession'].getSessionReferrer()) + this.parseOptions();
             } else {
-                urlArgumetns = urlArgumetns + '?' + this.parseOptions();
+                urlArgumetns = urlArgumetns + '?' + (this.attributes['do_not_track_url'] ? 'dnt=1' : '') + this.parseOptions();
             }
 
             const dualScreenLeft = window.screenLeft !==  undefined ? window.screenLeft : window.screenX;

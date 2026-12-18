@@ -1238,6 +1238,15 @@
         "collation": "utf8mb4_unicode_ci"
       },
       {
+        "field": "alias",
+        "type": "varchar(50)",
+        "null": "NO",
+        "key": "",
+        "default": "",
+        "extra": "",
+        "collation": "utf8mb4_unicode_ci"
+      },
+      {
         "field": "feedback_text",
         "type": "text",
         "null": "NO",
@@ -3519,6 +3528,15 @@
         "key": "",
         "default": "0",
         "extra": ""
+      },
+      {
+        "field": "alias",
+        "type": "varchar(50)",
+        "null": "NO",
+        "key": "",
+        "default": "",
+        "extra": "",
+        "collation": "utf8mb4_unicode_ci"
       },
       {
         "field": "created_at",
@@ -12860,9 +12878,16 @@
       },
       "old": []
     },
+    "lh_abstract_form": {
+      "new": {
+        "alias": "ALTER TABLE `lh_abstract_form` ADD INDEX `alias` (`alias`);"
+      },
+      "old": []
+    },
     "lh_abstract_survey": {
       "new": {
-        "identifier": "ALTER TABLE `lh_abstract_survey` ADD INDEX `identifier` (`identifier`);"
+        "identifier": "ALTER TABLE `lh_abstract_survey` ADD INDEX `identifier` (`identifier`);",
+        "alias": "ALTER TABLE `lh_abstract_survey` ADD INDEX `alias` (`alias`);"
       },
       "old": []
     },

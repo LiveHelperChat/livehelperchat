@@ -49,6 +49,15 @@ try {
     	
     	erLhcoreClassChatEventDispatcher::getInstance()->dispatch('chat.chatcheckoperatormessage', array('proactive_active' => & $proactiveInviteActive));
     
+    	// Tag argument has to be passed encrypted if it's protected
+    	$widgetStartData = erLhcoreClassChatValidator::getStartChatSettingsByDepartment(is_array($department) && !empty($department) ? reset($department) : 0);
+
+    	if (isset($_POST['tag'])) {
+    	    $_POST['tag'] = erLhcoreClassChatValidator::sanitizeWidgetTag((string)$_POST['tag'], $widgetStartData);
+    	}
+
+    	$Params['user_parameters_unordered']['identifier'] = erLhcoreClassChatValidator::sanitizeWidgetString('identifier', (string)$Params['user_parameters_unordered']['identifier'], $widgetStartData);
+
     	$userInstance = erLhcoreClassModelChatOnlineUser::handleRequest(array('rest_api' => true, 'ip' => $ip, 'tag' => isset($_POST['tag']) ? $_POST['tag'] : false, 'uactiv' => (int)$Params['user_parameters_unordered']['uactiv'], 'wopen' => (int)$Params['user_parameters_unordered']['wopen'], 'tz' => $Params['user_parameters_unordered']['tz'], 'message_seen_timeout' => erLhcoreClassModelChatConfig::fetch('message_seen_timeout')->current_value, 'department' => $department, 'identifier' => (string)$Params['user_parameters_unordered']['identifier'], 'pages_count' => ((int)$Params['user_parameters_unordered']['count_page'] == 1 ? true : false), 'vid' => (string)$vid, 'check_message_operator' => true, 'pro_active_limitation' =>  erLhcoreClassModelChatConfig::fetch('pro_active_limitation')->current_value, 'pro_active_invite' => $proactiveInviteActive));
     	
     	// Exit if not required
@@ -76,7 +85,7 @@ try {
 
             $themeId = erLhcoreClassChat::extractTheme($Params['user_parameters_unordered']['theme']);
     		$theme = is_numeric($themeId) ? $Params['user_parameters_unordered']['theme'] : false;
-    		$survey = is_numeric($Params['user_parameters_unordered']['survey']) ? (int)$Params['user_parameters_unordered']['survey'] : false;
+    		$survey = is_numeric($Params['user_parameters_unordered']['survey']) ? (int)$Params['user_parameters_unordered']['survey'] : (is_string($Params['user_parameters_unordered']['survey']) && preg_match('/^[a-zA-Z0-9_\-]+$/', $Params['user_parameters_unordered']['survey']) ? $Params['user_parameters_unordered']['survey'] : false);
     		
     		if ($userInstance->has_message_from_operator) {
     		    $urlAppend = ($department !== false ? '/(department)/'.$department : '') . ($theme !== false ? '/(theme)/'.$theme : '') . ($operator !== false ? '/(operator)/'.$operator : '') . ($priority !== false ? '/(priority)/'.$priority : '') . ($uarguments !== false ? '/(ua)/'.$uarguments : '') . ($survey !== false ? '/(survey)/'.$survey : '') . '/(vid)/' . $vid . ($userInstance->invitation_assigned == true ? '/(playsound)/true' : '');

@@ -198,6 +198,11 @@ if (is_numeric($department_id_form) && $department_id_form > 0 && ($startDataDep
     $start_data_fields = $startDataFields = (array)$startData->data;
 }
 
+// Bot and trigger used for intro message has to be passed encrypted if they are protected
+if (is_array($requestPayload)) {
+    $requestPayload = erLhcoreClassChatValidator::sanitizeWidgetArguments($requestPayload, $startDataFields);
+}
+
 if (isset($startDataFields['requires_dep']) && $startDataFields['requires_dep'] == true && ((!isset($departament_id_array) || empty($departament_id_array)) && $departament_id == 0)) {
     $department_invalid = true;
 } elseif (isset($startDataFields['requires_dep']) && $startDataFields['requires_dep'] == true && isset($startDataFields['requires_dep_lock']) && $startDataFields['requires_dep_lock'] == true) {

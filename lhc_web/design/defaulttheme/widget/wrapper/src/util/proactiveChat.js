@@ -162,6 +162,10 @@ class _proactiveChat {
 
             if (!this.attributes['do_not_track_url']) {
                 params['l'] = encodeURIComponent(window.location.href.substring(window.location.protocol.length));
+            } else {
+                // Page address only. dnt=1 makes the server strip query strings from Referer/Origin fallbacks too
+                params['l'] = encodeURIComponent(helperFunctions.stripUrlQuery(window.location.href.substring(window.location.protocol.length)));
+                params['dnt'] = 1;
             }
             params['dt'] = encodeURIComponent(document.title);
             params['init'] = this.initCall == true ? 1 : init;

@@ -732,8 +732,10 @@ try {
                   `question_plain_5_req` int(11) NOT NULL,
                   `configuration` longtext NOT NULL,
                   `identifier` varchar(50) NOT NULL,
+                  `alias` varchar(50) NOT NULL DEFAULT '',
                   PRIMARY KEY (`id`),
-                  KEY `identifier` (`identifier`)
+                  KEY `identifier` (`identifier`),
+                  KEY `alias` (`alias`)
         	   ) ENGINE=InnoDB CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
 
                     $db->query("CREATE TABLE `lh_admin_theme` (
@@ -1204,7 +1206,9 @@ try {
         	   `post_content` text NOT NULL,
         	   `form_type` tinyint(1) NOT NULL DEFAULT 0,
         	   `agent_evaluation` tinyint(1) NOT NULL DEFAULT 0,
-        	   PRIMARY KEY (`id`)
+        	   `alias` varchar(50) NOT NULL DEFAULT '',
+        	   PRIMARY KEY (`id`),
+        	   KEY `alias` (`alias`)
         	   ) ENGINE=InnoDB CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;");
 
                     $db->query("CREATE TABLE IF NOT EXISTS `lh_abstract_form_collected` (

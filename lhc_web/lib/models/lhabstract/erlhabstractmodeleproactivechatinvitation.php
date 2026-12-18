@@ -457,6 +457,11 @@ class erLhAbstractModelProactiveChatInvitation {
 
         $messageContent = $message = self::fetch($invitationId);
 
+        // Unknown invitation id, nothing to assign
+        if (!($message instanceof erLhAbstractModelProactiveChatInvitation)) {
+            return false;
+        }
+
         // This is a variation message
         if (isset($item->online_attr_system_array['lhc_inv_var_id'])) {
             $messageContent = self::fetch($item->online_attr_system_array['lhc_inv_var_id']);

@@ -34,6 +34,26 @@ if ($startDataDepartment === false) {
     $start_data_fields = $startDataFields = (array)$startData->data;
 }
 
+// Tag argument has to be passed encrypted if it's protected
+if (isset($_GET['tag'])) {
+    $_GET['tag'] = erLhcoreClassChatValidator::sanitizeWidgetTag((string)$_GET['tag'], $startDataFields);
+}
+
+if (isset($_GET['idnt'])) {
+    $_GET['idnt'] = erLhcoreClassChatValidator::sanitizeWidgetString('identifier', $_GET['idnt'], $startDataFields);
+}
+
+if (isset($Params['user_parameters_unordered']['identifier']) && $Params['user_parameters_unordered']['identifier'] != '') {
+    $Params['user_parameters_unordered']['identifier'] = erLhcoreClassChatValidator::sanitizeWidgetString('identifier', $Params['user_parameters_unordered']['identifier'], $startDataFields);
+}
+
+// Protected arguments are passed to the widget as they are, they are decrypted on chat start.
+foreach (array('priority', 'operator', 'bot', 'trigger', 'subject') as $popupArgument) {
+    if (isset($Params['user_parameters_unordered'][$popupArgument]) && is_string($Params['user_parameters_unordered'][$popupArgument]) && $Params['user_parameters_unordered'][$popupArgument] !== '' && !is_numeric($Params['user_parameters_unordered'][$popupArgument])) {
+        $Params['user_parameters_unordered'][$popupArgument] = erLhcoreClassChatValidator::normalizeEncryptedArgument($Params['user_parameters_unordered'][$popupArgument]);
+    }
+}
+
 if (!isset($demoMode) && isset($startDataFields['requires_dep']) && $startDataFields['requires_dep'] == true && empty($dep)) {
     $Result['pagelayout'] = 'userchat';
     $tpl = erLhcoreClassTemplate::getInstance( 'lhkernel/alert_info.tpl.php');
@@ -171,9 +191,10 @@ $tpl->set('identifier',$Params['user_parameters_unordered']['identifier'] != '' 
 $tpl->set('inv',$Params['user_parameters_unordered']['inv'] != '' ? $Params['user_parameters_unordered']['inv'] : null);
 $tpl->set('survey',$Params['user_parameters_unordered']['survey'] != '' ? $Params['user_parameters_unordered']['survey'] : null);
 $tpl->set('priority',$Params['user_parameters_unordered']['priority'] != '' ? $Params['user_parameters_unordered']['priority'] : null);
-$tpl->set('operator',$Params['user_parameters_unordered']['operator'] != '' ? (int)$Params['user_parameters_unordered']['operator'] : null);
-$tpl->set('bot',$Params['user_parameters_unordered']['bot'] != '' ? (int)$Params['user_parameters_unordered']['bot'] : null);
-$tpl->set('trigger',$Params['user_parameters_unordered']['trigger'] != '' ? (int)$Params['user_parameters_unordered']['trigger'] : null);
+$tpl->set('operator',$Params['user_parameters_unordered']['operator'] != '' ? (is_numeric($Params['user_parameters_unordered']['operator']) ? (int)$Params['user_parameters_unordered']['operator'] : $Params['user_parameters_unordered']['operator']) : null);
+$tpl->set('bot',$Params['user_parameters_unordered']['bot'] != '' ? (is_numeric($Params['user_parameters_unordered']['bot']) ? (int)$Params['user_parameters_unordered']['bot'] : $Params['user_parameters_unordered']['bot']) : null);
+$tpl->set('trigger',$Params['user_parameters_unordered']['trigger'] != '' ? (is_numeric($Params['user_parameters_unordered']['trigger']) ? (int)$Params['user_parameters_unordered']['trigger'] : $Params['user_parameters_unordered']['trigger']) : null);
+$tpl->set('subject',isset($Params['user_parameters_unordered']['subject']) && $Params['user_parameters_unordered']['subject'] != '' ? (is_numeric($Params['user_parameters_unordered']['subject']) ? (int)$Params['user_parameters_unordered']['subject'] : $Params['user_parameters_unordered']['subject']) : null);
 $tpl->set('online',$online);
 $tpl->set('font_size',$Params['user_parameters_unordered']['fs'] != '' ? (int)$Params['user_parameters_unordered']['fs'] : null);
 $tpl->set('mode',$Params['user_parameters_unordered']['mode'] != '' && in_array($Params['user_parameters_unordered']['mode'],['embed','popup','widget']) ? $Params['user_parameters_unordered']['mode']  : 'popup');

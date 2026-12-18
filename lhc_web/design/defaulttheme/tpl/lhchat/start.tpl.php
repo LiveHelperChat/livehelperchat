@@ -38,6 +38,11 @@
             $params['vars_encrypted'] = true;
         }
 
+        // Popup opened with do_not_track_url. Do not read opener page location as URLRefer.
+        if (erLhcoreClassChatValidator::isDoNotTrackUrl()) {
+            $params['do_not_track_url'] = true;
+        }
+
         $params['staticJS']['chunk_js'] = erLhcoreClassDesign::design('js/widgetv2');
         $params['staticJS']['dir'] = erConfigClassLhConfig::getInstance()->getDirLanguage('dir_language');
         $params['staticJS']['cl'] = erConfigClassLhConfig::getInstance()->getDirLanguage('content_language');
@@ -52,24 +57,33 @@
             );
         }
 
+        // Non numeric values are encrypted arguments. They are decrypted on chat start.
+        $popupArgumentValue = function ($value) {
+            return is_numeric($value) ? (int)$value : (string)$value;
+        };
+
         if (isset($survey) && $survey != '') {
-            $params['survey'] = (int)$survey;
+            $params['survey'] = $popupArgumentValue($survey);
         }
 
         if (isset($priority) && $priority != '') {
-            $params['priority'] = (int)$priority;
+            $params['priority'] = $popupArgumentValue($priority);
         }
 
-        if (isset($operator) && is_numeric($operator)) {
-            $params['operator'] = (int)$operator;
+        if (isset($operator) && $operator != '') {
+            $params['operator'] = $popupArgumentValue($operator);
         }
 
-        if (isset($bot) && is_numeric($bot)) {
-            $params['bot_id'] = (int)$bot;
+        if (isset($bot) && $bot != '') {
+            $params['bot_id'] = $popupArgumentValue($bot);
         }
 
-        if (isset($trigger) && is_numeric($trigger)) {
-            $params['trigger_id'] = (int)$trigger;
+        if (isset($trigger) && $trigger != '') {
+            $params['trigger_id'] = $popupArgumentValue($trigger);
+        }
+
+        if (isset($subject) && $subject != '') {
+            $params['subject_id'] = $popupArgumentValue($subject);
         }
 
         if (isset($custom_fields)) {

@@ -22,6 +22,7 @@
 	   <?php echo erLhcoreClassRenderHelper::renderCombobox( array (
 										'input_name'     => 'FormID',								
 										'display_name'   => 'name',
+										'attr_id'        => 'url_argument',
 										'selected_id'    => 0,
 	                                    'css_class'      => 'form-control',
 										'list_function'  => 'erLhAbstractModelForm::getList',

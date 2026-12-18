@@ -2658,6 +2658,10 @@ class erLhcoreClassChat {
                            }
                        }
 
+                       // do_not_track_url: page address only
+                       $chat->referrer = erLhcoreClassChatValidator::trackedUrl($chat->referrer);
+                       $chat->session_referrer = erLhcoreClassChatValidator::trackedUrl($chat->session_referrer);
+
                        // Maybe we add in the future
                        // $chat->dep_id = $dep->id;
 
