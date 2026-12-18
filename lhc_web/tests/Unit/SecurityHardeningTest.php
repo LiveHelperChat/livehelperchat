@@ -175,4 +175,47 @@ class SecurityHardeningTest extends LegacyTestCase
         $this->assertFalse(\erLhcoreClassUserUtils::authenticateNonInteractive('admin', ['x'], 'TEST'));
         $this->assertFalse(\erLhcoreClassUserUtils::authenticateNonInteractive(null, null, 'TEST'));
     }
+
+    /**
+     * Paid chat used `$hashVerify == $params['uparams']['pvhash']` with `pvhash` from JSON payload
+     * (widgetrestapi/onlinesettings, widgetrestapi/submitonline). Payload `{"phash":"x","pvhash":true}`
+     * passed the signature check and for existing paid chat returned its chat id + hash.
+     */
+    public function test_paid_chat_signature_rejects_type_juggling()
+    {
+        $config = \erLhcoreClassModelChatConfig::fetch('paidchat_data');
+        $originalValue = $config->value;
+
+        try {
+            // In memory only, the stored configuration is not changed
+            $secret = 'paid_chat_test_secret';
+            $config->value = serialize(array('paidchat_enabled' => 1, 'paidchat_secret_hash' => $secret));
+            unset($config->data);
+
+            $phash = 'paid_' . bin2hex(random_bytes(16));
+            $validPvhash = sha1($secret . sha1($secret . $phash));
+
+            $call = function ($uparams) {
+                return \erLhcoreClassChatPaid::paidChatWorkflow(array('uparams' => $uparams, 'mode' => 'chat', 'output' => 'json'));
+            };
+
+            // Valid signature for not yet stored paid chat
+            $this->assertSame(array('need_store' => true, 'hash' => $phash), $call(array('phash' => $phash, 'pvhash' => $validPvhash)));
+
+            foreach (array(true, 1, 0, '0', '1', '', null, array($validPvhash), strtoupper($validPvhash)) as $pvhash) {
+                $result = $call(array('phash' => $phash, 'pvhash' => $pvhash));
+                $this->assertTrue(isset($result['error']), 'pvhash ' . var_export($pvhash, true) . ' must be rejected');
+                $this->assertArrayNotHasKey('hash', $result);
+            }
+
+            // Non string phash
+            $result = $call(array('phash' => array($phash), 'pvhash' => true));
+            $this->assertTrue(isset($result['error']));
+            $result = $call(array('phash' => true, 'pvhash' => sha1($secret . sha1($secret . '1'))));
+            $this->assertTrue(isset($result['error']));
+        } finally {
+            $config->value = $originalValue;
+            unset($config->data);
+        }
+    }
 }

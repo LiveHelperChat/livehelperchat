@@ -19,9 +19,15 @@ class erLhcoreClassChatPaid {
         {
             $secretHash = $data['paidchat_secret_hash'];
 
-            $hashVerify = sha1($secretHash . sha1($secretHash . $params['uparams']['phash']));
+            // `phash` and `pvhash` can arrive from JSON payload, so they must be strings.
+            // Never compare with `==`, JSON `true` would loosely match any non empty hash.
+            $phash = isset($params['uparams']['phash']) && is_string($params['uparams']['phash']) ? $params['uparams']['phash'] : '';
+            $pvhash = isset($params['uparams']['pvhash']) && is_string($params['uparams']['pvhash']) ? $params['uparams']['pvhash'] : '';
+            $params['uparams']['phash'] = $phash;
 
-            if ($hashVerify == $params['uparams']['pvhash']) {
+            $hashVerify = sha1($secretHash . sha1($secretHash . $phash));
+
+            if ($phash !== '' && $pvhash !== '' && erLhcoreClassChat::safeHashEquals($hashVerify, $pvhash)) {
                 $chatExisting = erLhcoreClassModelChatPaid::findOne(array('filter' => array('hash' => $params['uparams']['phash'])));
 
                 if ($chatExisting instanceof erLhcoreClassModelChatPaid) {
