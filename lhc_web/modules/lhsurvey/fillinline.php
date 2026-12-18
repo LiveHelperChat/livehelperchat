@@ -11,11 +11,17 @@ try {
 
     $db->beginTransaction();
 
-    $chat = erLhcoreClassModelChat::fetchAndLock($payload['chat_id']);
+    $chat = isset($payload['chat_id']) && is_numeric($payload['chat_id']) ? erLhcoreClassModelChat::fetchAndLock((int)$payload['chat_id']) : false;
+
+    $survey = isset($payload['survey_id']) && is_numeric($payload['survey_id']) ? erLhAbstractModelSurvey::fetch((int)$payload['survey_id']) : false;
+
+    if (!($chat instanceof erLhcoreClassModelChat) || !($survey instanceof erLhAbstractModelSurvey) || !isset($payload['hash']) || !is_string($payload['hash']) || !hash_equals((string)$chat->hash, $payload['hash'])) {
+        $db->rollback();
+        echo json_encode(['result' => '', 'is_valid' => false]);
+        exit;
+    }
 
     erLhcoreClassChat::setTimeZoneByChat($chat);
-
-    $survey = erLhAbstractModelSurvey::fetch($payload['survey_id']);
 
     $surveyItem = erLhAbstractModelSurveyItem::getInstance($chat, $survey);
 
