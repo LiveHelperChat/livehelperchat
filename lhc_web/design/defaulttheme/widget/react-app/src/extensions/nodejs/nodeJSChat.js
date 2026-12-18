@@ -4,6 +4,40 @@ import { fetchMessages, checkChatStatus, updateMessage } from "../../actions/cha
 import socketCluster from "socketcluster-client";
 import i18n from "../../i18n";
 
+// Streamed bot output (op 'sflow', as_html) is escaped text plus link markup
+// rendered by PHP, but it reaches the widget over a socket channel, so it is not
+// trusted as-is: elements that can run or load code, event handler attributes and
+// script URLs are removed before the markup is inserted. Inline styles are kept:
+// BBCode [color] and [fs12] render them and they cannot run script.
+const STREAM_BLOCKED_TAGS = 'script,iframe,frame,frameset,object,embed,applet,style,link,meta,base,form,input,textarea,select,option,svg,math,template,noscript';
+const STREAM_URL_ATTRIBUTES = ['href', 'src', 'xlink:href', 'action', 'formaction', 'background', 'poster', 'srcset', 'data'];
+
+function isSafeStreamUrl(value) {
+    // Control characters and whitespace are ignored by browsers inside a scheme (java\tscript:)
+    const normalized = value.replace(/[\u0000-\u0020\u007f-\u009f]/g, '').toLowerCase();
+    return !/^(javascript|vbscript|data):/.test(normalized);
+}
+
+function sanitizeStreamHtml(html) {
+    const template = document.createElement('template');
+    // Template content is inert: nothing in it runs or loads while it is inspected.
+    template.innerHTML = html;
+
+    template.content.querySelectorAll(STREAM_BLOCKED_TAGS).forEach((element) => element.remove());
+
+    template.content.querySelectorAll('*').forEach((element) => {
+        Array.from(element.attributes).forEach((attribute) => {
+            const name = attribute.name.toLowerCase();
+            if (name.startsWith('on') || name === 'srcdoc' ||
+                (STREAM_URL_ATTRIBUTES.includes(name) && !isSafeStreamUrl(attribute.value))) {
+                element.removeAttribute(attribute.name);
+            }
+        });
+    });
+
+    return template.innerHTML;
+}
+
 
 class _nodeJSChat {
     constructor() {
@@ -233,9 +267,11 @@ class _nodeJSChat {
                                     }
                                 }
 
-                                if (streamFlowStarted) {
+                                if (streamFlowStarted && typeof op.msg === 'string') {
                                     if (op.as_html === true){
-                                        streamFlowStarted.innerHTML += op.msg.replaceAll('__SL__',"/");
+                                        // Sanitize the whole result rather than the chunk alone, so that
+                                        // markup split across chunks is checked once it is complete.
+                                        streamFlowStarted.innerHTML = sanitizeStreamHtml(streamFlowStarted.innerHTML + op.msg.replaceAll('__SL__',"/"));
                                     } else {
                                         streamFlowStarted.innerText += op.msg.replaceAll('__SL__',"/");
                                     }

@@ -98,12 +98,14 @@ class _nodeJSChat {
                         socket.transmitPublish('uo_' + vid, {op: 'wstatus', status: data, 'clientId' : sampleChannel.client.clientId,});
                     }, true);*/
 
-                    // Listen for chat started event and dispatch to other windows
-                    attributes.eventEmitter.addListener('chatStarted', function (data, mode) {
+                    // Disabled: chat_started carried the chat id and hash over uo_<vid>, so anyone
+                    // knowing the visitor's vid could read the chat credentials or inject a fake chat.
+                    // Other tabs of the same browser are informed through the BroadcastChannel in index.js.
+                    /*attributes.eventEmitter.addListener('chatStarted', function (data, mode) {
                         if (mode !== 'popup' || attributes.kcw === true) {
                             socket.transmitPublish('uo_' + vid, {op: 'chat_started', data: data, 'clientId' : sampleChannel.client.clientId,});
                         }
-                    });
+                    });*/
                 } catch (e) {
                     console.log(e);
                 }
@@ -113,7 +115,9 @@ class _nodeJSChat {
                             attributes.eventEmitter.emitEvent('checkMessageOperator');
                         } else if (op.op == 'is_online') {
                             socket.transmitPublish('ous_'+instance_id,{op:'vi_online', status: true, vid: vid});
-                        } else if (op.op == 'chat_started') {
+                        } /* chat_started is no longer accepted from the socket: a forged one would offer the
+                             visitor to reopen somebody else's chat. See the disabled publisher above.
+                        else if (op.op == 'chat_started') {
                             try {
                                 if (attributes.userSession.id === null && op.data.id && sampleChannel.client.clientId != op.clientId) {
                                     chatEvents.sendChildEvent('reopenNotification', [{
@@ -124,7 +128,7 @@ class _nodeJSChat {
                             } catch (e) {
                                 console.log(e);
                             }
-                        } /*else if (op.op == 'ws_isopen') {
+                        } */ /*else if (op.op == 'ws_isopen') {
                             try {
                                 if (attributes.mode != 'embed' && attributes.widgetStatus.value && sampleChannel.client.clientId != op.clientId) {
                                     socket.transmitPublish('uo_'+vid,{op:'wstatus', status: true});

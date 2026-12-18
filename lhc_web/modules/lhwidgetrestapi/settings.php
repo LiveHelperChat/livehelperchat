@@ -578,10 +578,10 @@ if (isset($startDataFields['lazy_load']) && $startDataFields['lazy_load'] == tru
 $ts = time();
 
 // Wrapper version
-$outputResponse['wv'] = 286;
+$outputResponse['wv'] = 287;
  
 // React APP versions
-$outputResponse['v'] = 433;
+$outputResponse['v'] = 434;
 
 $cfg = erConfigClassLhConfig::getInstance();
 
