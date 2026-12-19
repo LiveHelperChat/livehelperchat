@@ -5,6 +5,19 @@ erTranslationClassLhTranslation::$htmlEscape = false;
 
 $payload = json_decode(file_get_contents('php://input'),true);
 
+if (!is_array($payload)) {
+    $payload = [];
+}
+
+// `msg` must be text. JSON array or boolean would end in a TypeError (`trim`, `mb_strlen`) or a stored "1".
+if (isset($payload['msg']) && !is_string($payload['msg'])) {
+    if (is_int($payload['msg']) || is_float($payload['msg'])) {
+        $payload['msg'] = (string)$payload['msg'];
+    } else {
+        unset($payload['msg']);
+    }
+}
+
 $r = '';
 
 try {

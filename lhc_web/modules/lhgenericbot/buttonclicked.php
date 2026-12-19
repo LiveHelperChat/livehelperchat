@@ -88,7 +88,7 @@ try {
                         $iconParams = explode("|",$part);
                         $validIdentifiers[$iconParams[2]][] = $iconParams[1];
                     }
-                    if (key_exists($paramsPayload['payload-id'],$validIdentifiers) && in_array($paramsPayload['payload'],$validIdentifiers[$paramsPayload['payload-id']])) {
+                    if (isset($paramsPayload['payload-id']) && is_string($paramsPayload['payload']) && (is_string($paramsPayload['payload-id']) || is_int($paramsPayload['payload-id'])) && key_exists($paramsPayload['payload-id'],$validIdentifiers) && in_array($paramsPayload['payload'], array_map('strval', $validIdentifiers[$paramsPayload['payload-id']]), true)) {
                         $metaMessage['content']['reactions']['current'][$paramsPayload['payload-id']] = (string)$paramsPayload['payload'];
                         $action = 'add';
                         $valueAction = (string)$paramsPayload['payload'];
@@ -168,7 +168,7 @@ try {
                                 if ($oneReactionPerMessage) {
                                     unset($metaMessage['content']['reactions']['current']);
                                 }
-                                if (key_exists($paramsPayload['payload-id'],$validIdentifiers) && in_array($paramsPayload['payload'],$validIdentifiers[$paramsPayload['payload-id']])) {
+                                if (isset($paramsPayload['payload-id']) && is_string($paramsPayload['payload']) && (is_string($paramsPayload['payload-id']) || is_int($paramsPayload['payload-id'])) && key_exists($paramsPayload['payload-id'],$validIdentifiers) && in_array($paramsPayload['payload'], array_map('strval', $validIdentifiers[$paramsPayload['payload-id']]), true)) {
                                     $metaMessage['content']['reactions']['current'][$paramsPayload['payload-id']] = (string)$paramsPayload['payload'];
                                     $action = 'add';
                                     $valueAction = (string)$paramsPayload['payload'];

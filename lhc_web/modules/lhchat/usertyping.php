@@ -5,10 +5,11 @@ erLhcoreClassRestAPIHandler::setHeaders();
 $msg = '';
 
 if (isset($_POST['msg'])) {
-    $msg = $_POST['msg'];
+    $msg = is_string($_POST['msg']) ? $_POST['msg'] : '';
 } else {
     $payload = json_decode(file_get_contents('php://input'),true);
-    if (isset($payload['msg'])) {
+    // `msg` must be text, JSON array would end in a TypeError in `strip_tags`
+    if (isset($payload['msg']) && is_string($payload['msg'])) {
         $msg = $payload['msg'];
     }
 }

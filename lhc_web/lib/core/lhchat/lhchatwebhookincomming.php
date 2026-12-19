@@ -321,7 +321,7 @@ class erLhcoreClassChatWebhookIncoming {
                 $pairValid = false;
             }
 
-            if ($messageData['found'] === true && ((is_array($conditionsPairData[1]) && !in_array($messageValue, $conditionsPairData[1])) || (!is_array($conditionsPairData[1]) && !(isset($messageValue) && $messageValue == $conditionsPairData[1])))) {
+            if ($messageData['found'] === true && !self::conditionValueMatches($messageValue, $conditionsPairData[1])) {
                 $pairValid = false;
             }
 
@@ -342,6 +342,41 @@ class erLhcoreClassChatWebhookIncoming {
         }
 
         return $validConditions;
+    }
+
+    /**
+     * Compares a payload value with a condition value (`attr=value`, `attr=a,b`, `attr=true`).
+     *
+     * Payload values come from JSON, so never compare them with `==`: JSON `true` loosely equals any
+     * non empty string and numeric strings are compared as numbers (`"1e3" == "1000"`).
+     * - `true`/`false` match a JSON boolean or the integer 1/0
+     * - string values match a string or a number, compared as strings (`count=0` matches `0`)
+     * - arrays, objects and null never match
+     *
+     * @param mixed $messageValue payload value
+     * @param mixed $expected condition value: string, bool or list of strings
+     * @return bool
+     */
+    public static function conditionValueMatches($messageValue, $expected)
+    {
+        if (is_array($expected)) {
+            foreach ($expected as $expectedItem) {
+                if (self::conditionValueMatches($messageValue, $expectedItem)) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        if (is_bool($expected)) {
+            return is_bool($messageValue) ? $messageValue === $expected : (is_int($messageValue) && $messageValue === (int)$expected);
+        }
+
+        if (!is_scalar($messageValue) || is_bool($messageValue)) {
+            return false;
+        }
+
+        return (string)$messageValue === (string)$expected;
     }
 
     /**
@@ -455,7 +490,7 @@ class erLhcoreClassChatWebhookIncoming {
                 $messageData = erLhcoreClassGenericBotActionRestapi::extractAttribute($payloadMessage, $conditionsPairData[0], '.');
                 $messageValue = $messageData['value'];
 
-                if ($messageData['found'] === false || ($messageData['found'] === true && ((is_array($conditionsPairData[1]) && !in_array($messageValue, $conditionsPairData[1])) || (!is_array($conditionsPairData[1]) && !(isset($messageValue) && $messageValue == $conditionsPairData[1]))))) {
+                if ($messageData['found'] === false || ($messageData['found'] === true && !self::conditionValueMatches($messageValue, $conditionsPairData[1]))) {
                     $typeMessage = 'unknown';
                 }
 
@@ -494,7 +529,7 @@ class erLhcoreClassChatWebhookIncoming {
                     $messageData = erLhcoreClassGenericBotActionRestapi::extractAttribute($payloadMessage, $conditionsPairData[0], '.');
                     $messageValue = $messageData['value'];
 
-                    if ($messageData['found'] === false || ($messageData['found'] === true && ((is_array($conditionsPairData[1]) && !in_array($messageValue, $conditionsPairData[1])) || (!is_array($conditionsPairData[1]) && !(isset($messageValue) && $messageValue == $conditionsPairData[1]))))) {
+                    if ($messageData['found'] === false || ($messageData['found'] === true && !self::conditionValueMatches($messageValue, $conditionsPairData[1]))) {
                         $typeMessage = 'unknown';
                     }
 
@@ -534,7 +569,7 @@ class erLhcoreClassChatWebhookIncoming {
                     $messageData = erLhcoreClassGenericBotActionRestapi::extractAttribute($payloadMessage, $conditionsPairData[0], '.');
                     $messageValue = $messageData['value'];
 
-                    if ($messageData['found'] === false || ($messageData['found'] === true && ((is_array($conditionsPairData[1]) && !in_array($messageValue, $conditionsPairData[1])) || (!is_array($conditionsPairData[1]) && !(isset($messageValue) && $messageValue == $conditionsPairData[1]))))) {
+                    if ($messageData['found'] === false || ($messageData['found'] === true && !self::conditionValueMatches($messageValue, $conditionsPairData[1]))) {
                         $typeMessage = 'unknown';
                     }
 
@@ -574,7 +609,7 @@ class erLhcoreClassChatWebhookIncoming {
                     $messageData = erLhcoreClassGenericBotActionRestapi::extractAttribute($payloadMessage, $conditionsPairData[0], '.');
                     $messageValue = $messageData['value'];
 
-                    if ($messageData['found'] === false || ($messageData['found'] === true && ((is_array($conditionsPairData[1]) && !in_array($messageValue, $conditionsPairData[1])) || (!is_array($conditionsPairData[1]) && !(isset($messageValue) && $messageValue == $conditionsPairData[1]))))) {
+                    if ($messageData['found'] === false || ($messageData['found'] === true && !self::conditionValueMatches($messageValue, $conditionsPairData[1]))) {
                         $typeMessage = 'unknown';
                     }
 
@@ -614,7 +649,7 @@ class erLhcoreClassChatWebhookIncoming {
                     $messageData = erLhcoreClassGenericBotActionRestapi::extractAttribute($payloadMessage, $conditionsPairData[0], '.');
                     $messageValue = $messageData['value'];
 
-                    if ($messageData['found'] === false || ($messageData['found'] === true && ((is_array($conditionsPairData[1]) && !in_array($messageValue, $conditionsPairData[1])) || (!is_array($conditionsPairData[1]) && !(isset($messageValue) && $messageValue == $conditionsPairData[1]))))) {
+                    if ($messageData['found'] === false || ($messageData['found'] === true && !self::conditionValueMatches($messageValue, $conditionsPairData[1]))) {
                         $typeMessage = 'unknown';
                     }
 
@@ -654,7 +689,7 @@ class erLhcoreClassChatWebhookIncoming {
                     $messageData = erLhcoreClassGenericBotActionRestapi::extractAttribute($payloadMessage, $conditionsPairData[0], '.');
                     $messageValue = $messageData['value'];
 
-                    if ($messageData['found'] === false || ($messageData['found'] === true && ((is_array($conditionsPairData[1]) && !in_array($messageValue, $conditionsPairData[1])) || (!is_array($conditionsPairData[1]) && !(isset($messageValue) && $messageValue == $conditionsPairData[1]))))) {
+                    if ($messageData['found'] === false || ($messageData['found'] === true && !self::conditionValueMatches($messageValue, $conditionsPairData[1]))) {
                         $typeMessage = 'unknown';
                     }
 
@@ -694,7 +729,7 @@ class erLhcoreClassChatWebhookIncoming {
                     $messageData = erLhcoreClassGenericBotActionRestapi::extractAttribute($payloadMessage, $conditionsPairData[0], '.');
                     $messageValue = $messageData['value'];
 
-                    if ($messageData['found'] === false || ($messageData['found'] === true && ((is_array($conditionsPairData[1]) && !in_array($messageValue, $conditionsPairData[1])) || (!is_array($conditionsPairData[1]) && !(isset($messageValue) && $messageValue == $conditionsPairData[1]))))) {
+                    if ($messageData['found'] === false || ($messageData['found'] === true && !self::conditionValueMatches($messageValue, $conditionsPairData[1]))) {
                         $typeMessage = 'unknown';
                     }
 
@@ -736,7 +771,7 @@ class erLhcoreClassChatWebhookIncoming {
                     $messageData = erLhcoreClassGenericBotActionRestapi::extractAttribute($payloadMessage, $conditionsPairData[0], '.');
                     $messageValue = $messageData['value'];
 
-                    if ($messageData['found'] === false || ($messageData['found'] === true && ((is_array($conditionsPairData[1]) && !in_array($messageValue, $conditionsPairData[1])) || (!is_array($conditionsPairData[1]) && !(isset($messageValue) && $messageValue == $conditionsPairData[1]))))) {
+                    if ($messageData['found'] === false || ($messageData['found'] === true && !self::conditionValueMatches($messageValue, $conditionsPairData[1]))) {
                         $typeMessage = 'unknown';
                     }
 
@@ -774,7 +809,7 @@ class erLhcoreClassChatWebhookIncoming {
                     $messageData = erLhcoreClassGenericBotActionRestapi::extractAttribute($payloadMessage, $conditionsPairData[0], '.');
                     $messageValue = $messageData['value'];
 
-                    if ($messageData['found'] === false || ($messageData['found'] === true && ((is_array($conditionsPairData[1]) && !in_array($messageValue, $conditionsPairData[1])) || (!is_array($conditionsPairData[1]) && !(isset($messageValue) && $messageValue == $conditionsPairData[1]))))) {
+                    if ($messageData['found'] === false || ($messageData['found'] === true && !self::conditionValueMatches($messageValue, $conditionsPairData[1]))) {
                         $typeMessage = 'unknown';
                     }
                 }
@@ -807,7 +842,7 @@ class erLhcoreClassChatWebhookIncoming {
                     $messageData = erLhcoreClassGenericBotActionRestapi::extractAttribute($payloadMessage, $conditionsPairData[0], '.');
                     $messageValue = $messageData['value'];
 
-                    if ($messageData['found'] === false || ($messageData['found'] === true && ((is_array($conditionsPairData[1]) && !in_array($messageValue, $conditionsPairData[1])) || (!is_array($conditionsPairData[1]) && !(isset($messageValue) && $messageValue == $conditionsPairData[1]))))) {
+                    if ($messageData['found'] === false || ($messageData['found'] === true && !self::conditionValueMatches($messageValue, $conditionsPairData[1]))) {
                         $typeMessage = 'unknown';
                     }
                 }
@@ -849,7 +884,7 @@ class erLhcoreClassChatWebhookIncoming {
                     $messageData = erLhcoreClassGenericBotActionRestapi::extractAttribute($payloadMessage, $conditionsPairData[0], '.');
                     $messageValue = $messageData['value'];
 
-                    if ($messageData['found'] === false || ($messageData['found'] === true && ((is_array($conditionsPairData[1]) && !in_array($messageValue, $conditionsPairData[1])) || (!is_array($conditionsPairData[1]) && !(isset($messageValue) && $messageValue == $conditionsPairData[1]))))) {
+                    if ($messageData['found'] === false || ($messageData['found'] === true && !self::conditionValueMatches($messageValue, $conditionsPairData[1]))) {
                         $typeMessage = 'unknown';
                     } elseif (isset($conditions['msg_btn_cond_payload_1']) && $conditions['msg_btn_cond_payload_1'] != "") {
                         $startsWithOptions = explode(',',str_replace(' ','',$conditions['msg_btn_cond_payload_1']));
@@ -911,7 +946,7 @@ class erLhcoreClassChatWebhookIncoming {
                     $messageData = erLhcoreClassGenericBotActionRestapi::extractAttribute($payloadMessage, $conditionsPairData[0], '.');
                     $messageValue = $messageData['value'];
 
-                    if ($messageData['found'] === false || ($messageData['found'] === true && ((is_array($conditionsPairData[1]) && !in_array($messageValue, $conditionsPairData[1])) || (!is_array($conditionsPairData[1]) && !(isset($messageValue) && $messageValue == $conditionsPairData[1]))))) {
+                    if ($messageData['found'] === false || ($messageData['found'] === true && !self::conditionValueMatches($messageValue, $conditionsPairData[1]))) {
                         $typeMessage = 'unknown';
                     } elseif (isset($conditions['msg_btn_cond_payload_2']) && $conditions['msg_btn_cond_payload_2'] != "") {
                         $startsWithOptions = explode(',',str_replace(' ','',$conditions['msg_btn_cond_payload_2']));
@@ -974,7 +1009,7 @@ class erLhcoreClassChatWebhookIncoming {
                     $messageData = erLhcoreClassGenericBotActionRestapi::extractAttribute($payloadMessage, $conditionsPairData[0], '.');
                     $messageValue = $messageData['value'];
 
-                    if ($messageData['found'] === false || ($messageData['found'] === true && ((is_array($conditionsPairData[1]) && !in_array($messageValue, $conditionsPairData[1])) || (!is_array($conditionsPairData[1]) && !(isset($messageValue) && $messageValue == $conditionsPairData[1]))))) {
+                    if ($messageData['found'] === false || ($messageData['found'] === true && !self::conditionValueMatches($messageValue, $conditionsPairData[1]))) {
                         $typeMessage = 'unknown';
                     } elseif (isset($conditions['msg_btn_cond_payload_3']) && $conditions['msg_btn_cond_payload_3'] != "") {
                         $startsWithOptions = explode(',',str_replace(' ','',$conditions['msg_btn_cond_payload_3']));
@@ -1031,7 +1066,7 @@ class erLhcoreClassChatWebhookIncoming {
                     $messageData = erLhcoreClassGenericBotActionRestapi::extractAttribute($payloadMessage, $conditionsPairData[0], '.');
                     $messageValue = $messageData['value'];
 
-                    if ($messageData['found'] === false || ($messageData['found'] === true && ((is_array($conditionsPairData[1]) && !in_array($messageValue, $conditionsPairData[1])) || (!is_array($conditionsPairData[1]) && !(isset($messageValue) && $messageValue == $conditionsPairData[1]))))) {
+                    if ($messageData['found'] === false || ($messageData['found'] === true && !self::conditionValueMatches($messageValue, $conditionsPairData[1]))) {
                         $typeMessage = 'unknown';
                     }
 
@@ -1080,7 +1115,7 @@ class erLhcoreClassChatWebhookIncoming {
                     $sender = 0;
                 }
 
-                if ($messageData['found'] === true && (is_array($conditionsPairData[1]) && !in_array($messageValue, $conditionsPairData[1])) || (!is_array($conditionsPairData[1]) && !(isset($messageValue) && $messageValue == $conditionsPairData[1]))) {
+                if ($messageData['found'] === true && !self::conditionValueMatches($messageValue, $conditionsPairData[1])) {
                     $sender = 0;
                 }
 
