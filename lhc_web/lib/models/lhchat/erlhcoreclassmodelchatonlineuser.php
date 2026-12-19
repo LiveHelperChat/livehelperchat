@@ -1022,8 +1022,11 @@ class erLhcoreClassModelChatOnlineUser
                 return false;
             }
 
+            // Legacy short vid is replaced. Callers must hand the returned `$item->vid` back to the visitor (cookie / widget),
+            // otherwise the next request with the old vid creates a new online visitor record.
             if (strlen($item->vid) <= 20) {
                 $item->vid = bin2hex(random_bytes(16));
+                $item->store_chat = true;
             }
 
             $ip = isset($paramsHandle['ip']) ? $paramsHandle['ip'] : erLhcoreClassIPDetect::getIP();

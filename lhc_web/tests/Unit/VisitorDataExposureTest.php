@@ -108,4 +108,49 @@ class VisitorDataExposureTest extends LegacyTestCase
         $this->assertSame(substr(hash_hmac('sha256', 'webhook_vid_3_123456789', $secret), 0, 40), $vid);
         $this->assertNotSame(substr(hash_hmac('sha256', 'webhook_vid_3_123456789', $secret . 'x'), 0, 40), $vid);
     }
+
+    /**
+     * chat/start issued 20 char `lhc_vid` cookies. handleRequest replaces such vid, the new one must be stored
+     * and handed back so the returning visitor keeps one online visitor record instead of a new one per chat.
+     */
+    public function test_legacy_short_vid_is_replaced_and_persisted()
+    {
+        $serverBackup = $_SERVER;
+        $_SERVER['HTTP_USER_AGENT'] = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/120.0 Safari/537.36';
+        $_SERVER['REMOTE_ADDR'] = '127.0.0.1';
+
+        $legacyVid = substr(sha1(random_bytes(16)), 0, 20);
+
+        $onlineUser = new \erLhcoreClassModelChatOnlineUser();
+        $onlineUser->vid = $legacyVid;
+        $onlineUser->ip = \erLhcoreClassIPDetect::getIP();
+        $onlineUser->last_visit = time();
+        $onlineUser->last_check_time = time();
+        $onlineUser->first_visit = time();
+        $onlineUser->total_visits = 1;
+        $onlineUser->saveThis();
+
+        try {
+            // Same as widgetrestapi/submitonline, no page view is logged
+            $params = ['check_message_operator' => true, 'message_seen_timeout' => 24];
+
+            $item = \erLhcoreClassModelChatOnlineUser::handleRequest($params + ['vid' => $legacyVid]);
+
+            $this->assertInstanceOf(\erLhcoreClassModelChatOnlineUser::class, $item);
+            $this->assertSame($onlineUser->id, $item->id, 'Existing record is reused');
+            $this->assertSame(32, strlen($item->vid));
+            $this->assertNotSame($legacyVid, $item->vid);
+
+            // Stored even without a page view, otherwise the visitor would get the new vid but the record would keep the old one
+            $this->assertSame($item->vid, \erLhcoreClassModelChatOnlineUser::fetch($onlineUser->id)->vid);
+
+            // Next request with the vid handed back finds the same record
+            $again = \erLhcoreClassModelChatOnlineUser::handleRequest($params + ['vid' => $item->vid]);
+            $this->assertSame($onlineUser->id, $again->id);
+            $this->assertSame($item->vid, $again->vid);
+        } finally {
+            $_SERVER = $serverBackup;
+            \erLhcoreClassModelChatOnlineUser::fetch($onlineUser->id)->removeThis();
+        }
+    }
 }

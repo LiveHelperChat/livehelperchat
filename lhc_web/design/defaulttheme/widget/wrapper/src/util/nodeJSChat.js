@@ -42,7 +42,10 @@ class _nodeJSChat {
         var ignoreVars = false;
 
         let status = await socket.listener('connect').once();
-        if (status.isAuthenticated) {
+        // A saved login (localStorage) can belong to an earlier vid of this browser, e.g. after the
+        // lhc_per cookie was cleared or the vid was rotated. The server refuses to subscribe it to
+        // another visitor's channel, so log in again unless the token was issued for this vid.
+        if (status.isAuthenticated && socket.authToken && socket.authToken.chanelName === chanelName) {
             connectSiteVisitor();
             attributes.LHC_API.args.check_messages = false;
         } else {
