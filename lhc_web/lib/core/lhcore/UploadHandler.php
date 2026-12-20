@@ -440,7 +440,10 @@ class UploadHandler
         $min_height = @$this->options['min_height'];
 
         if (($max_width || $max_height || $min_width || $min_height)) {
-            list($img_width, $img_height) = $this->get_image_size($uploaded_file);
+            $image_size = $this->get_image_size($uploaded_file);
+            if (is_array($image_size)) {
+                list($img_width, $img_height) = $image_size;
+            }
         }
 
         if (!empty($img_width)) {
@@ -970,6 +973,11 @@ class UploadHandler
     }
 
     protected function get_image_size($file_path) {
+        // PHP 8 throws ValueError ("Path cannot be empty") from getimagesize/exif_imagetype
+        // on an empty path, e.g. a POST without a file part. The @ operator does not suppress it.
+        if (!is_string($file_path) || $file_path === '' || !is_file($file_path)) {
+            return false;
+        }
         if ($this->options['image_library']) {
             if (extension_loaded('imagick')) {
                 $image = new Imagick();
@@ -1021,6 +1029,9 @@ class UploadHandler
     }
 
     protected function is_valid_image_file($file_path) {
+        if (!is_string($file_path) || $file_path === '' || !is_file($file_path)) {
+            return false;
+        }
         if (!preg_match($this->options['image_file_types'], $file_path)) {
             return false;
         }
