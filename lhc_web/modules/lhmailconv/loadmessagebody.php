@@ -21,10 +21,14 @@ try {
             $conv = $mailData['mail'];
             $is_archive = true;
             $message = \LiveHelperChat\Models\mailConv\Archive\Message::fetchAndLock($Params['user_parameters']['id']);
+            // Message must belong to the archived conversation we check access for
+            if (!($message instanceof erLhcoreClassModelMailconvMessage) || (int)$message->conversation_id !== (int)$conv->id) {
+                $conv = false;
+            }
         }
     } else {
         $message = erLhcoreClassModelMailconvMessage::fetchAndLock($Params['user_parameters']['id']);
-        $conv = $message->conversation;
+        $conv = ($message instanceof erLhcoreClassModelMailconvMessage) ? $message->conversation : false;
     }
 
     if ($conv instanceof erLhcoreClassModelMailconvConversation && erLhcoreClassChat::hasAccessToRead($conv) )

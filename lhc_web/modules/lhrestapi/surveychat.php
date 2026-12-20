@@ -15,6 +15,10 @@ try {
             throw new Exception('Chat could not be found!');
         }
 
+        if (!erLhcoreClassRestAPIHandler::hasAccessToRead($chat) || !erLhcoreClassRestAPIHandler::hasAccessToWrite($chat)) {
+            throw new Exception('You do not have permission to modify this chat. Make sure you have assigned department');
+        }
+
         $survey = erLhAbstractModelSurvey::fetch((int)$Params['user_parameters']['survey_id']);
 
         if (!($survey instanceof erLhAbstractModelSurvey)) {
@@ -79,6 +83,10 @@ try {
             throw new Exception('Chat could not be found!');
         }
 
+        if (!erLhcoreClassRestAPIHandler::hasAccessToRead($chat)) {
+            throw new Exception('You do not have permission to read this chat!');
+        }
+
         $filter = ['filter' => ['chat_id' => $chat->id]];
 
         if (is_numeric($Params['user_parameters']['survey_id'])) {
@@ -93,6 +101,10 @@ try {
 
         if (!($chat instanceof erLhcoreClassModelChat)) {
             throw new Exception('Chat could not be found!');
+        }
+
+        if (!erLhcoreClassRestAPIHandler::hasAccessToRead($chat) || !erLhcoreClassRestAPIHandler::hasAccessToWrite($chat)) {
+            throw new Exception('You do not have permission to modify this chat. Make sure you have assigned department');
         }
 
         $filter = ['filter' => ['chat_id' => $chat->id]];

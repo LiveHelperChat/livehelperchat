@@ -2,9 +2,14 @@
 
 $chat = erLhcoreClassModelChat::fetch($Params['user_parameters']['chat_id']);
 
-if ( erLhcoreClassChat::hasAccessToRead($chat) && erLhcoreClassChat::hasAccessToWrite($chat) )
+if ( $chat instanceof erLhcoreClassModelChat && erLhcoreClassChat::hasAccessToRead($chat) && erLhcoreClassChat::hasAccessToWrite($chat) )
 {
     $command = erLhcoreClassModelGenericBotCommand::fetch($Params['user_parameters']['command_id']);
+
+    // Same scope as command execution in erLhcoreClassChatCommand: global or chat department commands only
+    if (!($command instanceof erLhcoreClassModelGenericBotCommand) || ((int)$command->dep_id !== 0 && (int)$command->dep_id !== (int)$chat->dep_id)) {
+        exit;
+    }
 
     $tpl = new erLhcoreClassTemplate( 'lhchatcommand/command.tpl.php');
     $tpl->set('chat', $chat);
