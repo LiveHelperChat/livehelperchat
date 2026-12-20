@@ -905,14 +905,48 @@ class erLhcoreClassRestAPIHandler
     {
         $AccessArray = erLhcoreClassRole::accessArrayByUserID( self::$apiKey->user->id );
 
+        return self::hasAccessToByAccessArray($AccessArray, $module, $functions, $returnLimitation);
+    }
+
+    /**
+     * Must stay in sync with erLhcoreClassUser::hasAccessTo so REST API and web UI
+     * apply identical rules, including `ex_perm` (exclude permission) entries.
+     */
+    public static function hasAccessToByAccessArray($AccessArray, $module, $functions, $returnLimitation = false)
+    {
+        // Was permission granted directly to the module function
+        $explicitGranted = false;
+        if (is_string($module)) {
+            if (is_string($functions)) {
+                $explicitGranted = isset($AccessArray[$module][$functions]);
+            } elseif (is_array($functions) && !empty($functions)) {
+                $explicitGranted = true;
+                foreach ($functions as $function) {
+                    if (!isset($AccessArray[$module][$function])) {
+                        $explicitGranted = false;
+                        break;
+                    }
+                }
+            }
+        }
+
+        // Explicit permission overrides any exclude permission
+        if ($explicitGranted == false && is_string($module) && (
+                (is_string($functions) && isset($AccessArray['ex_perm'][$module][$functions])) ||
+                (is_array($functions) && !empty($functions) && isset($AccessArray['ex_perm'][$module][$functions[0]]))
+            )
+        ) {
+            return false;
+        }
+
         // Global rights
-        if (isset($AccessArray['*']['*']) || isset($AccessArray[$module]['*']))
+        if ((isset($AccessArray['*']['*']) || isset($AccessArray[$module]['*'])) && ($returnLimitation === false || is_array($functions) || !isset($AccessArray[$module][$functions])))
         {
             if ($returnLimitation === false) {
                 return true;
             } elseif (isset($AccessArray[$module]['*']) && !is_bool($AccessArray[$module]['*'])) {
                 return $AccessArray[$module]['*'];
-            } elseif ($AccessArray['*']['*'] && !is_bool($AccessArray['*']['*'])) {
+            } elseif (isset($AccessArray['*']['*']) && !is_bool($AccessArray['*']['*'])) {
                 return $AccessArray['*']['*'];
             } else {
                 return true;
@@ -920,7 +954,7 @@ class erLhcoreClassRestAPIHandler
         }
 
         // Provided rights have to be set
-        if (is_array($functions))
+        if (is_array($functions) && count($functions) > 1)
         {
             foreach ($functions as $function)
             {
@@ -929,6 +963,12 @@ class erLhcoreClassRestAPIHandler
             }
 
         } else {
+
+            if (is_array($functions) && empty($functions)) {
+                return true;
+            }
+
+            $functions = is_array($functions) ? $functions[0] : $functions;
             if (!isset($AccessArray[$module][$functions])) {
                 return false;
             } elseif (isset($AccessArray[$module][$functions]) && $returnLimitation === true && !is_bool($AccessArray[$module][$functions])) {
