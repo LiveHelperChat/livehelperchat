@@ -15011,10 +15011,6 @@
       <translation>Všechny nepřečtené rozhovory</translation>
     </message>
     <message>
-      <source>You do not have permission to use chattabschrome function</source>
-      <translation>Nemáte oprávnění k používání funkcionality chattabschrome</translation>
-    </message>
-    <message>
       <source>Please</source>
       <translation>Prosím, </translation>
     </message>

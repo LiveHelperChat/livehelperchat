@@ -15011,10 +15011,6 @@
       <translation>כל הצ&apos;אטים שלא נקראו</translation>
     </message>
     <message>
-      <source>You do not have permission to use chattabschrome function</source>
-      <translation type="unfinished"/>
-    </message>
-    <message>
       <source>Please</source>
       <translation>אנא</translation>
     </message>

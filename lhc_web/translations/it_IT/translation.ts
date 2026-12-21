@@ -15017,10 +15017,6 @@ Icona colonna, testo icone materiale</translation>
       <translation>Tutte le chat non lette</translation>
     </message>
     <message>
-      <source>You do not have permission to use chattabschrome function</source>
-      <translation>Non hai il permesso di utilizzare la funzione Chat schede Chrome</translation>
-    </message>
-    <message>
       <source>Please</source>
       <translation>Prego</translation>
     </message>

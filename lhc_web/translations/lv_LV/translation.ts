@@ -15011,10 +15011,6 @@
       <translation>Visi nelasītie tērzējumi</translation>
     </message>
     <message>
-      <source>You do not have permission to use chattabschrome function</source>
-      <translation>Jums nav atļaujas izmantot funkciju „chattabschrome”</translation>
-    </message>
-    <message>
       <source>Please</source>
       <translation>Lūdzu</translation>
     </message>

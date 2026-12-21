@@ -15011,10 +15011,6 @@
       <translation>كافة المحادثة غير المقروءة</translation>
     </message>
     <message>
-      <source>You do not have permission to use chattabschrome function</source>
-      <translation type="unfinished"/>
-    </message>
-    <message>
       <source>Please</source>
       <translation type="unfinished"/>
     </message>

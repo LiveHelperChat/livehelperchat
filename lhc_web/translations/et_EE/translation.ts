@@ -15011,10 +15011,6 @@
       <translation>Kõik lugemata vestlused</translation>
     </message>
     <message>
-      <source>You do not have permission to use chattabschrome function</source>
-      <translation>Teil pole õiguseid kasutamaks vestluste kaardi Chrome funktsiooni</translation>
-    </message>
-    <message>
       <source>Please</source>
       <translation>Palun</translation>
     </message>

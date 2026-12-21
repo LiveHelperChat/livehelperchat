@@ -15011,10 +15011,6 @@
       <translation>Всі непрочитані чати</translation>
     </message>
     <message>
-      <source>You do not have permission to use chattabschrome function</source>
-      <translation>У вас немає дозволу на використання функції chattabschrome</translation>
-    </message>
-    <message>
       <source>Please</source>
       <translation>Будь ласка</translation>
     </message>

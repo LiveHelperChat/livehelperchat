@@ -15011,10 +15011,6 @@
       <translation>Svi nepročitani razgovori</translation>
     </message>
     <message>
-      <source>You do not have permission to use chattabschrome function</source>
-      <translation>Nemate dozvolu za korištenje funkcije chattabschrome </translation>
-    </message>
-    <message>
       <source>Please</source>
       <translation>Molimo</translation>
     </message>

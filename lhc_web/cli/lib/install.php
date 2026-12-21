@@ -2802,7 +2802,6 @@ class Install
                 ['module' => 'lhuser',        'function' => 'canseedepartmentstats'],
                 ['module' => 'lhchat',        'function' => 'use'],
                 ['module' => 'lhchat',        'function' => 'open_all'],
-                ['module' => 'lhchat',        'function' => 'chattabschrome'],
                 ['module' => 'lhchat',        'function' => 'singlechatwindow'],
                 ['module' => 'lhchat',        'function' => 'allowopenremotechat'],
                 ['module' => 'lhchat',        'function' => 'writeremotechat'],

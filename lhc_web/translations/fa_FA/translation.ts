@@ -15011,10 +15011,6 @@
       <translation>همه چت های خوانده نشده</translation>
     </message>
     <message>
-      <source>You do not have permission to use chattabschrome function</source>
-      <translation>شما برای استفاده از تابع chattabschrome حق دسترسی ندارید</translation>
-    </message>
-    <message>
       <source>Please</source>
       <translation>لطفا</translation>
     </message>

@@ -15011,10 +15011,6 @@
       <translation>Az összes olvasatlan beszélgetés</translation>
     </message>
     <message>
-      <source>You do not have permission to use chattabschrome function</source>
-      <translation>Nincs jogosultságod a „chattabschrome” funkció használatához</translation>
-    </message>
-    <message>
       <source>Please</source>
       <translation>Kérjük,</translation>
     </message>

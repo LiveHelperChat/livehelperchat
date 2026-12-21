@@ -15011,10 +15011,6 @@
       <translation>อีกเลยยังไม่ได้อ่านทั้งหมด</translation>
     </message>
     <message>
-      <source>You do not have permission to use chattabschrome function</source>
-      <translation>คุณไม่มีสิทธิ์ในการใช้ฟังก์ชัน chattabschrome</translation>
-    </message>
-    <message>
       <source>Please</source>
       <translation>กรุณา</translation>
     </message>

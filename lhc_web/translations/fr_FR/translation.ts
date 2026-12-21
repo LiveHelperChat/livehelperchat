@@ -15011,10 +15011,6 @@
       <translation>Tous les chats non lus</translation>
     </message>
     <message>
-      <source>You do not have permission to use chattabschrome function</source>
-      <translation>Vous n&apos;êtes pas autorisé à utiliser la fonction chattabschrome</translation>
-    </message>
-    <message>
       <source>Please</source>
       <translation>S&apos;il vous plaît</translation>
     </message>

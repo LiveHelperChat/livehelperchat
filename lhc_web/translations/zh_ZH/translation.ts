@@ -15011,10 +15011,6 @@
       <translation>所有未读聊天</translation>
     </message>
     <message>
-      <source>You do not have permission to use chattabschrome function</source>
-      <translation>您没有使用 chattabschrome 函数的权限</translation>
-    </message>
-    <message>
       <source>Please</source>
       <translation>请</translation>
     </message>

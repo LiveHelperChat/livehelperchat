@@ -15013,10 +15013,6 @@
       <translation>Tüm okunmamış konuşmalar</translation>
     </message>
     <message>
-      <source>You do not have permission to use chattabschrome function</source>
-      <translation>Bu fonksiyonu kullanma yetkiniz bulunmamaktadır.</translation>
-    </message>
-    <message>
       <source>Please</source>
       <translation>Lütfen</translation>
     </message>

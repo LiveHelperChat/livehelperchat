@@ -15011,10 +15011,6 @@
       <translation>ყვლა წაუკითხავი ჩეთი</translation>
     </message>
     <message>
-      <source>You do not have permission to use chattabschrome function</source>
-      <translation>თქვენ არ გაქვთ  chattabschrome ფუნქციის გამოყენების უფლება</translation>
-    </message>
-    <message>
       <source>Please</source>
       <translation>გთხოვთ</translation>
     </message>

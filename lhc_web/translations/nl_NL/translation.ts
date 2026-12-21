@@ -15011,10 +15011,6 @@
       <translation>Alle ongelezen chats</translation>
     </message>
     <message>
-      <source>You do not have permission to use chattabschrome function</source>
-      <translation>U heeft geen rechten om chattabschrome functie te gebruiken</translation>
-    </message>
-    <message>
       <source>Please</source>
       <translation>Alstublieft</translation>
     </message>

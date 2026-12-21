@@ -15011,10 +15011,6 @@
       <translation>Tất cả các cuộc trò chuyện chưa đọc</translation>
     </message>
     <message>
-      <source>You do not have permission to use chattabschrome function</source>
-      <translation>Bạn không có quyền để sử dụng chức năng chattabschrome</translation>
-    </message>
-    <message>
       <source>Please</source>
       <translation>Vui lòng</translation>
     </message>

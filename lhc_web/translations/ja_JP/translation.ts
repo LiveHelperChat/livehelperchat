@@ -15011,10 +15011,6 @@
       <translation>全ての未読チャット</translation>
     </message>
     <message>
-      <source>You do not have permission to use chattabschrome function</source>
-      <translation>チャットタブchrome機能の権限がありません</translation>
-    </message>
-    <message>
       <source>Please</source>
       <translation>どうか</translation>
     </message>

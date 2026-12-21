@@ -15011,10 +15011,6 @@
       <translation>Kaikki lukemattomat keskustelut</translation>
     </message>
     <message>
-      <source>You do not have permission to use chattabschrome function</source>
-      <translation>Sinulla ei ole oikeuksia chattabschrome-toimintoon</translation>
-    </message>
-    <message>
       <source>Please</source>
       <translation> </translation>
     </message>

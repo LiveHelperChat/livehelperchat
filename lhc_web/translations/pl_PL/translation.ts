@@ -15011,10 +15011,6 @@
       <translation>Wszystkie nieprzeczytane rozmowy</translation>
     </message>
     <message>
-      <source>You do not have permission to use chattabschrome function</source>
-      <translation>Nie masz uprawnień do funkcji zakładki rozmowy chrome</translation>
-    </message>
-    <message>
       <source>Please</source>
       <translation>Proszę</translation>
     </message>

@@ -15011,10 +15011,6 @@
       <translation>Semua percakapan yang belum terbaca</translation>
     </message>
     <message>
-      <source>You do not have permission to use chattabschrome function</source>
-      <translation>Anda tidak mempunyai wewenang untuk menggunakan fungsi chattabschrome</translation>
-    </message>
-    <message>
       <source>Please</source>
       <translation>Silahkan</translation>
     </message>

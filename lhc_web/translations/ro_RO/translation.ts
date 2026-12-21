@@ -15011,10 +15011,6 @@
       <translation>Toate conversațiile necitite</translation>
     </message>
     <message>
-      <source>You do not have permission to use chattabschrome function</source>
-      <translation>Nu ai dreptul de a folosi funcția chattabschrome </translation>
-    </message>
-    <message>
       <source>Please</source>
       <translation>Te rog</translation>
     </message>

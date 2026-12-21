@@ -15011,10 +15011,6 @@
       <translation>Todos los chats sin leer</translation>
     </message>
     <message>
-      <source>You do not have permission to use chattabschrome function</source>
-      <translation>No cuenta con permisos para usar la función chattabschrome</translation>
-    </message>
-    <message>
       <source>Please</source>
       <translation>Por favor</translation>
     </message>

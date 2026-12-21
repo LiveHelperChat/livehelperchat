@@ -15011,10 +15011,6 @@
       <translation>Tots els xats no llegits</translation>
     </message>
     <message>
-      <source>You do not have permission to use chattabschrome function</source>
-      <translation>No teniu permís per utilitzar la funció chattabschrome</translation>
-    </message>
-    <message>
       <source>Please</source>
       <translation>Si us plau,</translation>
     </message>

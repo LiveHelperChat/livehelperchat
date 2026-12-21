@@ -15011,10 +15011,6 @@
       <translation>Всички непрочетени чатове</translation>
     </message>
     <message>
-      <source>You do not have permission to use chattabschrome function</source>
-      <translation>Нямате права за ползване на функция chattabschrome</translation>
-    </message>
-    <message>
       <source>Please</source>
       <translation>Моля</translation>
     </message>

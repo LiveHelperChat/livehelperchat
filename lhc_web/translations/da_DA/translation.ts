@@ -15011,10 +15011,6 @@
       <translation>Alle ulæste chats</translation>
     </message>
     <message>
-      <source>You do not have permission to use chattabschrome function</source>
-      <translation>Du har ikke tilladelse til at bruge chattabs chromefunktion</translation>
-    </message>
-    <message>
       <source>Please</source>
       <translation>Venligst</translation>
     </message>

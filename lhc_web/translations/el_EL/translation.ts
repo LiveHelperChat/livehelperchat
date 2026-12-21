@@ -15011,10 +15011,6 @@
       <translation>Όλα τα μη αναγνωσμένα συνομιλίες</translation>
     </message>
     <message>
-      <source>You do not have permission to use chattabschrome function</source>
-      <translation>Δεν έχετε άδεια να χρησιμοποιήσετε τη λειτουργία chattabschrome</translation>
-    </message>
-    <message>
       <source>Please</source>
       <translation>Παρακαλώ</translation>
     </message>

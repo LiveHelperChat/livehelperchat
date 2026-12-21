@@ -15012,10 +15012,6 @@
       <translation>Todas os bate-papos não lidos</translation>
     </message>
     <message>
-      <source>You do not have permission to use chattabschrome function</source>
-      <translation>Você não tem permissão para usar a função chattabschrome</translation>
-    </message>
-    <message>
       <source>Please</source>
       <translation>Por gentileza</translation>
     </message>

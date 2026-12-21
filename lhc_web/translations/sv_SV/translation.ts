@@ -15011,10 +15011,6 @@
       <translation>Alla olästa chattar</translation>
     </message>
     <message>
-      <source>You do not have permission to use chattabschrome function</source>
-      <translation>Du har inte tillåtelse att använda chattabschrome funktion</translation>
-    </message>
-    <message>
       <source>Please</source>
       <translation>Var vänlig</translation>
     </message>

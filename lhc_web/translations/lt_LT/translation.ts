@@ -15011,10 +15011,6 @@
       <translation>Visi neperskaityti pokalbiai</translation>
     </message>
     <message>
-      <source>You do not have permission to use chattabschrome function</source>
-      <translation>Jūs neturite teisės naudotis chrome įskiepiu</translation>
-    </message>
-    <message>
       <source>Please</source>
       <translation>Prašome</translation>
     </message>

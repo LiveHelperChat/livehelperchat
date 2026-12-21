@@ -355,11 +355,6 @@ $ViewList['chattabs'] = array(
     'functions' => array( 'allowchattabs' )
     );
 
-$ViewList['chattabschrome'] = array(
-    'params' => array(),
-    'uparams' => array('mode')
-);
-
 $ViewList['single'] = array(
     'params' => array('chat_id'),
     'functions' => array( 'singlechatwindow' )
@@ -691,7 +686,6 @@ $FunctionList['allowreopenremote'] = array('explain' =>'Allow operator to reopen
 $FunctionList['allowtransfertoanyuser'] = array('explain' =>'Allow operator to transfer chat to any online operator, not only their own department users');
 $FunctionList['allowtransferdirectly'] = array('explain' =>'Allow operator to transfer chat directly to other operator');
 $FunctionList['use_onlineusers'] = array('explain' =>'Allow operator to view online visitors');
-$FunctionList['chattabschrome'] = array('explain' =>'Allow operator to use chrome extension');
 $FunctionList['canchangechatstatus'] = array('explain' =>'Allow operator to change chat status');
 $FunctionList['administrateinvitations'] = array('explain' =>'Allow operator to change pro active invitations');
 $FunctionList['administratecampaigs'] = array('explain' =>'Allow operator to change pro active campaigns');

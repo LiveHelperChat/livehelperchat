@@ -3042,7 +3042,6 @@ INSERT INTO `lh_rolefunction` (`id`, `role_id`, `module`, `function`, `limitatio
 (14,	2,	'lhuser',	'canseedepartmentstats',	'',	0),
 (15,	2,	'lhchat',	'use',	'',	0),
 (16,	2,	'lhchat',	'open_all',	'',	0),
-(17,	2,	'lhchat',	'chattabschrome',	'',	0),
 (18,	2,	'lhchat',	'singlechatwindow',	'',	0),
 (19,	2,	'lhchat',	'allowopenremotechat',	'',	0),
 (20,	2,	'lhchat',	'writeremotechat',	'',	0),
