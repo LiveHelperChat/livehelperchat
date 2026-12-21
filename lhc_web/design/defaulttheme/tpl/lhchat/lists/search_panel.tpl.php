@@ -765,7 +765,7 @@
                         <a target="_blank" class="btn btn-outline-secondary btn-sm" href="<?php echo $pages->serverURL?>/(print)/1?<?php echo $appendPrintExportURL?>"><span class="material-icons">print</span><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/lists/search_panel','Print');?></a>
                     <?php endif; ?>
 
-                <?php if (erLhcoreClassUser::instance()->hasAccessTo('lhchat','export_chats') && !isset($archive)) : ?>
+                <?php if ((erLhcoreClassUser::instance()->hasAccessTo('lhchat','export_chats') || erLhcoreClassUser::instance()->hasAccessTo('lhchat','export_chats_json')) && !isset($archive)) : ?>
                     <button type="button" onclick="return lhc.revealModal({'title' : 'Export', 'height':350, backdrop:true, 'url':'<?php echo $pages->serverURL?>/(export)/1?<?php echo $appendPrintExportURL?>'})" class="btn btn-outline-secondary btn-sm"><span class="material-icons">file_download</span><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/lists/search_panel','Export')?> (<?php echo $pages->items_total?> <?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/lists/search_panel','chats');?>)</button>
                 <?php endif; ?>
 

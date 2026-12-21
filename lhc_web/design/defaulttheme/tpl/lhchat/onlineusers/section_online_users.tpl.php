@@ -19,8 +19,11 @@
 	    </div>
 
 	</div>
-	<div class="col-2 pe-0">
+	<div class="col-1 pe-0">
 		<input class="form-control form-control-sm" onkeyup="ee.emitEvent('svelteOnlineUserSetting',['setQuery',this.value])" ng-model="query" type="text" value="" placeholder="<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/lists/search_panel','Type to search')?>">
+	</div>
+	<div class="col-1 pe-0">
+		<input class="form-control form-control-sm" id="svelte-vidFilter" onkeyup="ee.emitEvent('svelteOnlineUserSetting',['vidFilter',this.value])" type="text" value="" maxlength="50" title="<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/onlineusers','Search by visitor ID (vid). Visitor is shown even if inactive.')?>" placeholder="<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/onlineusers','Visitor ID (vid)')?>">
 	</div>
 	<div class="col-1 pe-0">
 		<select class="form-control form-control-sm mb-2" id="svelte-groupByField" onchange="ee.emitEvent('svelteOnlineUserSetting',['groupBy',this.value])" title="<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/onlineusers','Group list by');?>">

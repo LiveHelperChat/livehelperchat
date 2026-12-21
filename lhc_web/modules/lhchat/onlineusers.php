@@ -53,6 +53,12 @@ if (!empty($usernames)) {
     $filter['customfilter'][] = '(`lh_chat_online_user`.`online_attr_system` != \'\' AND (' . implode(' OR ',$valuesFilter) . '))';
 }
 
+// Search by visitor ID. Exact match, and visitor is shown even if not active within timeout.
+if (isset($Params['user_parameters_unordered']['vid']) && is_string($Params['user_parameters_unordered']['vid']) && preg_match('/^[A-Za-z0-9_\-]{1,50}$/', $Params['user_parameters_unordered']['vid'])) {
+    $filter['filter']['`lh_chat_online_user`.`vid`'] = $Params['user_parameters_unordered']['vid'];
+    unset($filter['filtergt']['last_visit']);
+}
+
 if (isset($Params['user_parameters_unordered']['nochat']) && $Params['user_parameters_unordered']['nochat'] == 'true') {
     $filter['filter']['`lh_chat_online_user`.`chat_id`'] = 0;
 }

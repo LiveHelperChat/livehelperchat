@@ -196,8 +196,52 @@ if ($Params['user_parameters_unordered']['print'] == 1) {
 	return;
 }
 
-if (isset($Params['user_parameters_unordered']['export']) && $Params['user_parameters_unordered']['export'] == 1 && erLhcoreClassUser::instance()->hasAccessTo('lhchat','export_chats')) {
+if (isset($Params['user_parameters_unordered']['export']) && $Params['user_parameters_unordered']['export'] == 1 && ($currentUser->hasAccessTo('lhchat','export_chats') || $currentUser->hasAccessTo('lhchat','export_chats_json'))) {
     if (ezcInputForm::hasPostData() && isset($_POST['csfr_token']) && $currentUser->validateCSFRToken($_POST['csfr_token'])) {
+
+        // Full JSON export has its own permission as it includes files content and visitor footprint
+        if (isset($_POST['JSON'])) {
+
+            if (!$currentUser->hasAccessTo('lhchat','export_chats_json')) {
+                http_response_code(403);
+                exit('No permission to export chats as JSON!');
+            }
+
+            session_write_close();
+
+            if (!$currentUser->hasAccessTo('lhaudit','ignore_view_actions')) {
+                erLhcoreClassLog::write(erLhcoreClassSearchHandler::getURLAppendFromInput($filterParams['input_form']),
+                    ezcLog::SUCCESS_AUDIT,
+                    array(
+                        'source' => 'lhc',
+                        'category' => 'chat_export_json',
+                        'line' => __LINE__,
+                        'file' => __FILE__,
+                        'object_id' => 0,
+                        'user_id' => $currentUser->getUserID()
+                    )
+                );
+            }
+
+            $ignoreFields = (new erLhcoreClassModelChat)->getState();
+            unset($ignoreFields['id']);
+
+            \LiveHelperChat\Helpers\Export\ChatJSON::exportChats(
+                erLhcoreClassModelChat::getList(array_merge($filterParams['filter'], array('limit' => 100000, 'offset' => 0, 'ignore_fields' => array_keys($ignoreFields)))),
+                array(
+                    'footprint_before' => (isset($_POST['json_footprint_before']) && is_numeric($_POST['json_footprint_before']) && (int)$_POST['json_footprint_before'] >= 0) ? (int)$_POST['json_footprint_before'] * 60 : \LiveHelperChat\Helpers\Export\ChatJSON::DEFAULT_FOOTPRINT_BEFORE,
+                    'footprint_after' => (isset($_POST['json_footprint_after']) && is_numeric($_POST['json_footprint_after']) && (int)$_POST['json_footprint_after'] >= 0) ? (int)$_POST['json_footprint_after'] * 60 : \LiveHelperChat\Helpers\Export\ChatJSON::DEFAULT_FOOTPRINT_AFTER,
+                    'max_file_size' => (isset($_POST['json_max_file_size']) && is_numeric($_POST['json_max_file_size']) && (int)$_POST['json_max_file_size'] >= 0) ? (int)$_POST['json_max_file_size'] * 1024 * 1024 : \LiveHelperChat\Helpers\Export\ChatJSON::DEFAULT_MAX_FILE_SIZE,
+                )
+            );
+            exit;
+        }
+
+        if (!$currentUser->hasAccessTo('lhchat','export_chats')) {
+            http_response_code(403);
+            exit('No permission to export chats!');
+        }
+
         $exportErrors = array();
         $toolsDefinitions = array();
 

@@ -46,6 +46,7 @@
         attrf_key_5 : "",
         attrf_val_5 : "",
         query : "",
+        vid : "",
         wasInitiated : false,
         online_connected : online_connected === 'true',
         predicate : 'last_visit',
@@ -97,6 +98,10 @@
             lhcLogic.groupByField = value;
             lhinst.changeUserSettingsIndifferent('ogroup_by',value);
             setTimeout(() => syncOnlineVisitors(),500);
+        } else if (settingName == 'vidFilter') {
+            lhcLogic.vid = value.trim();
+            clearTimeout(lhcLogic.vidTimeout);
+            lhcLogic.vidTimeout = setTimeout(() => syncOnlineVisitors(),500);
         } else if (settingName == 'setQuery') {
             lhcLogic.query = value;
         } else if (settingName == 'departments') {
@@ -205,7 +210,7 @@
 
     function getSyncFilter()
     {
-        return "/(method)/ajax/(timeout)/" + lhcLogic.timeout + ($lhcList.department_online_dpgroups.length > 0 ? '/(department_dpgroups)/' + $lhcList.department_online_dpgroups.join('/') : '' ) + ($lhcList.department_online.length > 0 ? '/(department)/' + $lhcList.department_online.join('/') : '' ) + (lhcLogic.max_rows > 0 ? '/(maxrows)/' + lhcLogic.max_rows : '' ) + (lhcLogic.country != '' ? '/(country)/' + lhcLogic.country : '' ) + (lhcLogic.time_on_site != '' ? '/(timeonsite)/' + encodeURIComponent(lhcLogic.time_on_site) : '');
+        return "/(method)/ajax/(timeout)/" + lhcLogic.timeout + ($lhcList.department_online_dpgroups.length > 0 ? '/(department_dpgroups)/' + $lhcList.department_online_dpgroups.join('/') : '' ) + ($lhcList.department_online.length > 0 ? '/(department)/' + $lhcList.department_online.join('/') : '' ) + (lhcLogic.max_rows > 0 ? '/(maxrows)/' + lhcLogic.max_rows : '' ) + (lhcLogic.country != '' ? '/(country)/' + lhcLogic.country : '' ) + (lhcLogic.time_on_site != '' ? '/(timeonsite)/' + encodeURIComponent(lhcLogic.time_on_site) : '') + (lhcLogic.vid != '' ? '/(vid)/' + encodeURIComponent(lhcLogic.vid) : '');
     }
 
     function deleteUser(ou) {

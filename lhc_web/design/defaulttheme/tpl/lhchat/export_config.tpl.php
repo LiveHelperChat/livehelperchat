@@ -4,6 +4,8 @@ $modalHeaderTitle = erTranslationClassLhTranslation::getInstance()->getTranslati
 $modalSize = 'xl';
 $modalBodyClass = 'p-1';
 $appendPrintExportURL = '';
+$canExportChats = erLhcoreClassUser::instance()->hasAccessTo('lhchat','export_chats');
+$canExportChatsJSON = erLhcoreClassUser::instance()->hasAccessTo('lhchat','export_chats_json');
 ?>
 <?php include(erLhcoreClassDesign::designtpl('lhkernel/modal_header.tpl.php'));?>
 
@@ -23,6 +25,7 @@ $appendPrintExportURL = '';
         <?php endif; ?>
 
         <ul class="nav nav-tabs" id="exportConfigTabs" role="tablist">
+            <?php if ($canExportChats) : ?>
             <li class="nav-item" role="presentation">
                 <button class="nav-link active" id="export-options-tab" data-bs-toggle="tab" data-bs-target="#export-options" type="button" role="tab" aria-controls="export-options" aria-selected="true">
                     <?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/lists/search_panel','Export options')?>
@@ -33,9 +36,18 @@ $appendPrintExportURL = '';
                     <?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/lists/search_panel','ChatML')?>
                 </button>
             </li>
+            <?php endif; ?>
+            <?php if ($canExportChatsJSON) : ?>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link<?php if (!$canExportChats) : ?> active<?php endif;?>" id="export-json-tab" data-bs-toggle="tab" data-bs-target="#export-json" type="button" role="tab" aria-controls="export-json" aria-selected="<?php echo !$canExportChats ? 'true' : 'false'?>">
+                    <?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/lists/search_panel','Full JSON')?>
+                </button>
+            </li>
+            <?php endif; ?>
         </ul>
 
         <div class="tab-content pt-3" id="exportConfigTabsContent">
+            <?php if ($canExportChats) : ?>
             <div class="tab-pane fade show active" id="export-options" role="tabpanel" aria-labelledby="export-options-tab">
                 <div class="row">
                     <div class="col-6">
@@ -96,14 +108,47 @@ $appendPrintExportURL = '';
                 </div>
 
             </div>
+            <?php endif; ?>
+
+            <?php if ($canExportChatsJSON) : ?>
+            <div class="tab-pane fade<?php if (!$canExportChats) : ?> show active<?php endif;?>" id="export-json" role="tabpanel" aria-labelledby="export-json-tab">
+                <p class="text-muted fs13 mb-2"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/lists/search_panel','Exports a JSON Lines file with one record per chat. Each record contains the chat, visitor online profile, all messages, attached files with base64 content, visitor page footprint around the chat, internal operator chats and all other records linked to the chat.')?></p>
+                <div class="row">
+                    <div class="col-4">
+                        <div class="form-group">
+                            <label for="json_footprint_before"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/lists/search_panel','Footprint before chat start (minutes)')?></label>
+                            <input type="number" min="0" step="1" id="json_footprint_before" name="json_footprint_before" class="form-control form-control-sm" value="<?php echo (int)(LiveHelperChat\Helpers\Export\ChatJSON::DEFAULT_FOOTPRINT_BEFORE / 60)?>">
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="form-group">
+                            <label for="json_footprint_after"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/lists/search_panel','Footprint after chat end (minutes)')?></label>
+                            <input type="number" min="0" step="1" id="json_footprint_after" name="json_footprint_after" class="form-control form-control-sm" value="<?php echo (int)(LiveHelperChat\Helpers\Export\ChatJSON::DEFAULT_FOOTPRINT_AFTER / 60)?>">
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="form-group">
+                            <label for="json_max_file_size"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/lists/search_panel','Max file size to embed (MB)')?></label>
+                            <input type="number" min="0" step="1" id="json_max_file_size" name="json_max_file_size" class="form-control form-control-sm" value="<?php echo (int)(LiveHelperChat\Helpers\Export\ChatJSON::DEFAULT_MAX_FILE_SIZE / 1024 / 1024)?>">
+                            <small class="text-muted d-block"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/lists/search_panel','0 - no limit. Larger files are listed without content.')?></small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <?php endif; ?>
         </div>
 
     </div>
     <input type="hidden" name="export_action" value="doExport">
     <div class="modal-footer">
+        <?php if ($canExportChatsJSON) : ?>
+        <button type="submit" name="JSON" class="btn btn-primary btn-sm"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/lists/search_panel','Export JSON')?></button>
+        <?php endif; ?>
+        <?php if ($canExportChats) : ?>
         <button type="submit" name="ChatML" class="btn btn-primary btn-sm"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/lists/search_panel','Export ChatML')?></button>
         <button type="submit" name="XLS" class="btn btn-primary btn-sm"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/lists/search_panel','Export XLS')?></button>
         <button type="submit" name="CSV" class="btn btn-primary btn-sm"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/lists/search_panel','Export CSV')?></button>
+        <?php endif; ?>
         <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('system/buttons','Close')?></button>
     </div>
 </form>
