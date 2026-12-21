@@ -6,7 +6,7 @@ class erLhcoreClassTranslateDeepL {
     private static function getTranslator($apiKey){
         if (self::$translator == null){
             try {
-                self::$translator = new DeepL\Translator(
+                self::$translator = new DeepL\DeepLClient(
                     $apiKey,
                     []
                 );
