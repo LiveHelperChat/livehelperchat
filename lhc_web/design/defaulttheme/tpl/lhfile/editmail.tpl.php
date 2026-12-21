@@ -32,6 +32,8 @@
             <label><strong>MIME Type</strong></label>
             <p><?php echo htmlspecialchars($item->type)?></p>
         </div>
+
+        <?php include(erLhcoreClassDesign::designtpl('lhfile/parts/pdf_validation.tpl.php'));?>
     </div>
 
     <div class="col-md-6">
