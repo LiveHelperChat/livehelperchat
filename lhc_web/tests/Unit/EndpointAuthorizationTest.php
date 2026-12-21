@@ -489,6 +489,8 @@ class erLhcoreClassRestAPIHandler {
     // API user is limited to department 1
     public static function hasAccessToRead($chat) { return in_array($chat->dep_id, [1]); }
     public static function hasAccessToWrite($chat) { return true; }
+    // API user can write only to department 1
+    public static function hasAccessToWriteDepartment($depId) { return in_array((int)$depId, [1]); }
     public static function outputResponse($d) { self::$output = $d; return ''; }
 }
 class erLhcoreClassModelChat {
@@ -506,7 +508,8 @@ class erLhAbstractModelSurveyItem {
     public function getState() { return []; }
 }
 
-$code = preg_replace(['/^\s*<\?php/', '/\bexit\s*\(?\s*\)?\s*;/'], ['', 'return;'], str_replace("file_get_contents('php://input')", "'{\"status\":1}'", file_get_contents($root . '/modules/lhrestapi/surveychat.php')));
+$code = preg_replace(['/^\s*<\?php/', '/\bexit\s*\(?\s*\)?\s*;/'], ['', 'return;'], str_replace("file_get_contents('php://input')", '$__body', file_get_contents($root . '/modules/lhrestapi/surveychat.php')));
+$__body = '{"status":1}';
 $results = [];
 foreach (['GET', 'DELETE', 'POST'] as $method) {
     foreach ([1, 2] as $chatId) {
@@ -517,14 +520,323 @@ foreach (['GET', 'DELETE', 'POST'] as $method) {
         $results[$method][$chatId] = \erLhcoreClassRestAPIHandler::$output;
     }
 }
-echo json_encode(['results' => $results, 'removed' => \erLhAbstractModelSurveyItem::$removed, 'saved' => \erLhAbstractModelSurveyItem::$saved]);
+$saved = \erLhAbstractModelSurveyItem::$saved;
+
+// POST to own-department chat trying to move survey item to another department
+\erLhAbstractModelSurveyItem::$saved = [];
+$_SERVER['REQUEST_METHOD'] = 'POST';
+$Params = ['user_parameters' => ['chat_id' => 1, 'survey_id' => 5]];
+foreach (['foreign' => '{"dep_id":2}', 'same' => '{"dep_id":1}'] as $case => $__body) {
+    \erLhcoreClassRestAPIHandler::$output = null;
+    eval($code);
+    $results['dep_id'][$case] = \erLhcoreClassRestAPIHandler::$output;
+}
+echo json_encode(['results' => $results, 'removed' => \erLhAbstractModelSurveyItem::$removed, 'saved' => $saved, 'saved_dep' => \erLhAbstractModelSurveyItem::$saved]);
 PHP);
+Assert::assertSame('You do not have permission to assign survey to this department!', $res['results']['dep_id']['foreign']['result'] ?? null, 'restapi/surveychat POST refuses dep_id caller can not write to');
+Assert::assertSame(true, $res['results']['dep_id']['same']['result'] ?? null, 'restapi/surveychat POST allows dep_id caller can write to');
+Assert::assertSame([1], $res['saved_dep'] ?? null, 'restapi/surveychat POST does not save survey item moved to foreign department');
 foreach (['GET', 'DELETE', 'POST'] as $method) {
     Assert::assertSame(true, $res['results'][$method][2]['error'] ?? null, "restapi/surveychat $method refuses foreign-department chat");
     Assert::assertSame(true, $res['results'][$method][1]['result'] ?? null, "restapi/surveychat $method allows own-department chat");
 }
 Assert::assertSame([1], $res['removed'] ?? null, 'restapi/surveychat DELETE removes only own-department survey items');
 Assert::assertSame([1], $res['saved'] ?? null, 'restapi/surveychat POST saves only own-department survey items');
+
+// 2i-a. erLhcoreClassRestAPIHandler::hasAccessToWriteDepartment honors assigned and read-only departments
+$res = runEndpointTest(<<<'PHP'
+$root = $argv[1];
+require_once $root . '/lib/core/lhrestapi/lhrestapivalidator.php';
+
+class erLhcoreClassUserDep {
+    public static $deps = []; public static $ro = [];
+    public static function getUserDepartaments($u = false, $c = 0) { return self::$deps; }
+    public static function getUserReadDepartments($u = false, $c = 0) { return self::$ro; }
+}
+
+$apiKey = new stdClass(); $apiKey->user = new stdClass(); $apiKey->user->id = 7; $apiKey->user->cache_version = 1;
+$prop = new ReflectionProperty('erLhcoreClassRestAPIHandler', 'apiKey');
+$prop->setAccessible(true);
+$prop->setValue(null, $apiKey);
+
+$results = [];
+// Limited operator: departments 1 and 3 assigned, 3 is read only
+$apiKey->user->all_departments = 0;
+erLhcoreClassUserDep::$deps = ['1', '3']; erLhcoreClassUserDep::$ro = ['3'];
+foreach ([1, 2, 3, '1'] as $dep) {
+    $results['limited'][] = erLhcoreClassRestAPIHandler::hasAccessToWriteDepartment($dep);
+}
+// All departments operator with department 3 read only
+$apiKey->user->all_departments = 1;
+erLhcoreClassUserDep::$deps = ['3']; erLhcoreClassUserDep::$ro = ['3'];
+foreach ([1, 2, 3] as $dep) {
+    $results['all'][] = erLhcoreClassRestAPIHandler::hasAccessToWriteDepartment($dep);
+}
+echo json_encode($results);
+PHP);
+Assert::assertSame([true, false, false, true], $res['limited'] ?? null, 'hasAccessToWriteDepartment allows only assigned writable departments');
+Assert::assertSame([true, true, false], $res['all'] ?? null, 'hasAccessToWriteDepartment allows all but read-only departments for all-departments operator');
+
+// 2i-b. restapi/file GET/DELETE must enforce the file's chat department access
+$res = runEndpointTest(<<<'PHP'
+$root = $argv[1];
+
+class erLhcoreClassRestAPIHandler {
+    public static $output = null;
+    public static function validateRequest() {}
+    public static function hasAccessTo($m, $f) { return true; }
+    // API user can read departments 1 and 3, but modify only department 1
+    public static function hasAccessToRead($chat) { return in_array($chat->dep_id, [1, 3]); }
+    public static function hasAccessToWrite($chat) { return in_array($chat->dep_id, [1]); }
+    public static function outputResponse($d) { self::$output = $d; return ''; }
+}
+class erLhcoreClassModelChat {
+    public $id; public $dep_id;
+    // chat N belongs to department N
+    public static function fetch($id) { $c = new self(); $c->id = (int)$id; $c->dep_id = (int)$id; return $c; }
+}
+class erLhcoreClassModelChatFile {
+    public $id; public $chat_id; public $security_hash = 'hash';
+    public static $removed = [];
+    // file 10 -> chat 1, file 20 -> chat 2, file 30 -> chat 3, file 40 -> no chat
+    public static function fetch($id) { $f = new self(); $f->id = (int)$id; $f->chat_id = intdiv((int)$id, 10) % 4; return $f; }
+    public function getState() { return ['id' => $this->id]; }
+    public function removeThis() { self::$removed[] = $this->id; }
+}
+
+$code = preg_replace(['/^\s*<\?php/', '/\?>\s*$/', '/\bexit\s*\(?\s*\)?\s*;/'], ['', '', 'return;'], file_get_contents($root . '/modules/lhrestapi/file.php'));
+$_GET['meta'] = 'true';
+$results = [];
+foreach (['GET', 'DELETE'] as $method) {
+    foreach ([10, 20, 30, 40] as $fileId) {
+        $_SERVER['REQUEST_METHOD'] = $method;
+        $Params = ['user_parameters' => ['id' => $fileId]];
+        \erLhcoreClassRestAPIHandler::$output = null;
+        ob_start();
+        eval($code);
+        $body = ob_get_clean();
+        $results[$method][$fileId] = \erLhcoreClassRestAPIHandler::$output ?? json_decode($body, true);
+    }
+}
+echo json_encode(['results' => $results, 'removed' => \erLhcoreClassModelChatFile::$removed]);
+PHP);
+foreach ([10 => 'own-department', 30 => 'read-only department', 40 => 'chat-less'] as $fileId => $label) {
+    Assert::assertSame($fileId, $res['results']['GET'][$fileId]['id'] ?? null, "restapi/file GET returns $label file");
+}
+Assert::assertSame(true, $res['results']['GET'][20]['error'] ?? null, 'restapi/file GET refuses foreign-department file');
+Assert::assertArrayNotHasKey('security_hash', $res['results']['GET'][20] ?? [], 'restapi/file GET does not leak foreign-department file data');
+Assert::assertSame(true, $res['results']['DELETE'][20]['error'] ?? null, 'restapi/file DELETE refuses foreign-department file');
+Assert::assertSame(true, $res['results']['DELETE'][30]['error'] ?? null, 'restapi/file DELETE refuses file of chat without write access');
+Assert::assertSame([10, 40], $res['removed'] ?? null, 'restapi/file DELETE removes only own-department and chat-less files');
+
+// 2i-c. restapi/addmsguser and restapi/isonlinechat skip chat hash, so they must enforce chat department access
+$res = runEndpointTest(<<<'PHP'
+$root = $argv[1];
+
+class erLhcoreClassRestAPIHandler {
+    public static $output = null;
+    public static function setHeaders() {}
+    public static function validateRequest() {}
+    // API user can read departments 1 and 3, but modify only department 1
+    public static function hasAccessToRead($chat) { return in_array($chat->dep_id, [1, 3]); }
+    public static function hasAccessToWrite($chat) { return in_array($chat->dep_id, [1]); }
+    public static function outputResponse($d) { self::$output = $d; return ''; }
+}
+class erLhcoreClassModelChat {
+    const STATUS_PENDING_CHAT = 0; const STATUS_ACTIVE_CHAT = 1; const STATUS_BOT_CHAT = 5;
+    const STATUS_SUB_SURVEY_SHOW = 6; const STATUS_SUB_CONTACT_FORM = 7;
+    // chat N belongs to department N. Status is not valid for messages, so allowed request stops there.
+    public $id; public $dep_id; public $hash = 'secret'; public $status = 99; public $status_sub = 0;
+    public static function fetch($id) { return self::fetchAndLock($id); }
+    public static function fetchAndLock($id) { $c = new self(); $c->id = (int)$id; $c->dep_id = (int)$id; return $c; }
+}
+class erLhcoreClassModelChatConfig {
+    public $current_value = 500; public $data = ['online_timeout' => 300];
+    public static function fetch($id) { return new self(); }
+}
+class ezcInputFormDefinitionElement { const OPTIONAL = 1; public function __construct(...$a) {} }
+class ezcInputForm {
+    public $msg = 'Hello';
+    public function __construct(...$a) {}
+    public function hasValidData($f) { return true; }
+}
+class ezcDbInstance {
+    public static function get() { return new self(); }
+    public function beginTransaction() {} public function commit() {} public function rollback() {}
+}
+class erLhcoreClassChatEventDispatcher {
+    public static function getInstance() { return new self(); }
+    public function dispatch($e, $p) { return false; }
+}
+class erTranslationClassLhTranslation {
+    public static function getInstance() { return new self(); }
+    public function getTranslation($c, $s) { return $s; }
+}
+class erLhcoreClassChat {
+    public static function safe_json_encode($d) { return json_encode($d); }
+    public static function isOnline($depId, $exclude, $params) { return true; }
+}
+
+$prepare = function ($file) use ($root) {
+    return preg_replace(['/^\s*<\?php/', '/\?>\s*$/', '/\bexit\s*\(?\s*\)?\s*;/'], ['', '', 'return;'], file_get_contents($root . $file));
+};
+
+$results = [];
+
+$addMsgUserRestAPI = true;
+$code = $prepare('/modules/lhrestapipublic/addmsguser.php');
+foreach ([1, 2, 3] as $chatId) {
+    $_POST = ['chat_id' => $chatId];
+    ob_start();
+    eval($code);
+    $results['addmsguser'][$chatId] = json_decode(ob_get_clean(), true);
+}
+
+$isOnlineChatRestAPI = true;
+$code = $prepare('/modules/lhrestapipublic/isonlinechat.php');
+foreach ([1, 2] as $chatId) {
+    $Params = ['user_parameters' => ['chat_id' => $chatId]];
+    \erLhcoreClassRestAPIHandler::$output = null;
+    eval($code);
+    $results['isonlinechat'][$chatId] = \erLhcoreClassRestAPIHandler::$output;
+}
+
+echo json_encode($results);
+PHP);
+$denied = 'You do not have permission to modify this chat. Make sure you have assigned department';
+Assert::assertSame($denied, $res['addmsguser'][2]['r'] ?? null, 'restapi/addmsguser refuses foreign-department chat');
+Assert::assertSame($denied, $res['addmsguser'][3]['r'] ?? null, 'restapi/addmsguser refuses chat without write access');
+Assert::assertSame('You cannot send messages to this chat. Please refresh your browser.', $res['addmsguser'][1]['r'] ?? null, 'restapi/addmsguser passes access check for own-department chat');
+Assert::assertSame(true, $res['isonlinechat'][2]['error'] ?? null, 'restapi/isonlinechat refuses foreign-department chat');
+Assert::assertSame(true, $res['isonlinechat'][1]['isonline'] ?? null, 'restapi/isonlinechat answers for own-department chat');
+
+// 2i-d. restapi/department(s) are limited to assigned departments unless `lhdepartment`, `manageall` (same as web UI)
+$res = runEndpointTest(<<<'PHP'
+$root = $argv[1];
+require_once $root . '/lib/core/lhrestapi/lhrestapivalidator.php';
+
+class erLhcoreClassRole {
+    public static $access = [];
+    public static function accessArrayByUserID($id) { return self::$access; }
+}
+class erLhcoreClassUserDep {
+    public static function parseUserDepartmetnsForFilter($userId, $cacheVersion = 0) { return [1, 2, 4]; }
+}
+class erLhcoreClassModelDepartament {
+    public $id; public $can_delete;
+    public static $removed = []; public static $lastFilter = null;
+    // department 2 has chats
+    public static function fetch($id) { $d = new self(); $d->id = (int)$id; $d->can_delete = ($id != 2); return $d; }
+    public static function getList($f = []) { self::$lastFilter = $f; return []; }
+    public static function getCount($f = []) { return 0; }
+    public function removeThis() { self::$removed[] = $this->id; }
+}
+class erLhcoreClassDepartament {
+    public static function validateDepartment($dep, $params) { return ['validated ' . $dep->id]; }
+}
+class erLhcoreClassSearchHandler {
+    public static function getParams($p) { return ['filter' => []]; }
+}
+
+$apiKey = new stdClass(); $apiKey->user = new stdClass(); $apiKey->user->id = 7; $apiKey->user->cache_version = 1;
+$prop = new ReflectionProperty('erLhcoreClassRestAPIHandler', 'apiKey');
+$prop->setAccessible(true);
+$prop->setValue(null, $apiKey);
+
+$prepare = function ($file) use ($root) {
+    return preg_replace(['/^\s*<\?php/', '/\?>\s*$/', '/\bexit\s*\(?\s*\)?\s*;/', '/erLhcoreClassRestAPIHandler::validateRequest\(\);/', '/^\s*header\(.*$/m'], ['', '', 'return;', '', ''], str_replace("file_get_contents('php://input')", "'{}'", file_get_contents($root . $file)));
+};
+$run = function ($code, $method, $id = null) {
+    global $Params;
+    $_SERVER['REQUEST_METHOD'] = $method;
+    $Params = ['user_parameters' => ['id' => $id]];
+    ob_start();
+    eval($code);
+    return json_decode(ob_get_clean(), true);
+};
+
+$results = [];
+$depCode = $prepare('/modules/lhrestapi/department.php');
+$listCode = $prepare('/modules/lhrestapi/departments.php');
+$listOldCode = $prepare('/modules/lhrestapi/departaments.php');
+
+// Operator without `manageall`, assigned to departments 1, 2 and 4
+erLhcoreClassRole::$access = ['lhdepartment' => ['list' => true, 'edit' => true, 'delete' => true]];
+foreach ([1, 3] as $id) {
+    $results['limited']['GET'][$id] = $run($depCode, 'GET', $id);
+    $results['limited']['PUT'][$id] = $run($depCode, 'PUT', $id);
+}
+foreach ([1, 2, 3, 4] as $id) {
+    $results['limited']['DELETE'][$id] = $run($depCode, 'DELETE', $id);
+}
+$run($listCode, 'GET');
+$results['limited']['departments'] = erLhcoreClassModelDepartament::$lastFilter;
+$run($listOldCode, 'GET');
+$results['limited']['departaments'] = erLhcoreClassModelDepartament::$lastFilter;
+$results['limited']['removed'] = erLhcoreClassModelDepartament::$removed;
+
+// Operator with `manageall`
+erLhcoreClassRole::$access = ['lhdepartment' => ['list' => true, 'edit' => true, 'manageall' => true]];
+$results['all']['GET'][3] = $run($depCode, 'GET', 3);
+$run($listCode, 'GET');
+$results['all']['departments'] = erLhcoreClassModelDepartament::$lastFilter;
+$run($listOldCode, 'GET');
+$results['all']['departaments'] = erLhcoreClassModelDepartament::$lastFilter;
+
+echo json_encode($results);
+PHP);
+$lim = $res['limited'] ?? [];
+Assert::assertSame(1, $lim['GET'][1]['result']['id'] ?? null, 'restapi/department GET returns assigned department');
+Assert::assertSame(true, $lim['GET'][3]['error'] ?? null, 'restapi/department GET refuses not assigned department');
+Assert::assertSame('validated 1', $lim['PUT'][1]['result'] ?? null, 'restapi/department PUT allows assigned department');
+Assert::assertStringContainsString('manageall', $lim['PUT'][3]['result'] ?? '', 'restapi/department PUT refuses not assigned department');
+Assert::assertStringContainsString('manageall', $lim['DELETE'][3]['result'] ?? '', 'restapi/department DELETE refuses not assigned department');
+Assert::assertSame('Default department can not be deleted!', $lim['DELETE'][1]['result'] ?? null, 'restapi/department DELETE refuses default department');
+Assert::assertSame('You can not delete department because they have chats!', $lim['DELETE'][2]['result'] ?? null, 'restapi/department DELETE refuses department with chats');
+Assert::assertSame([4], $lim['removed'] ?? null, 'restapi/department DELETE removes only assigned department without chats');
+Assert::assertSame([1, 2, 4], $lim['departments']['filterin']['id'] ?? null, 'restapi/departments lists only assigned departments');
+Assert::assertSame([1, 2, 4], $lim['departaments']['filterin']['id'] ?? null, 'restapi/departaments lists only assigned departments');
+Assert::assertSame(3, $res['all']['GET'][3]['result']['id'] ?? null, 'restapi/department GET with manageall returns any department');
+Assert::assertArrayNotHasKey('filterin', $res['all']['departments'] ?? [], 'restapi/departments with manageall lists all departments');
+Assert::assertArrayNotHasKey('filterin', $res['all']['departaments'] ?? [], 'restapi/departaments with manageall lists all departments');
+
+// 2i-e. restapi/agentstatistic is limited to operators API user can see (same as web UI)
+$res = runEndpointTest(<<<'PHP'
+$root = $argv[1];
+
+class erLhcoreClassRestAPIHandler {
+    public static $output = null;
+    public static function validateRequest() {}
+    public static function hasAccessTo($m, $f) { return true; }
+    public static function getUserId() { return 7; }
+    public static function outputResponse($d) { self::$output = $d; return ''; }
+}
+class erLhcoreClassGroupUser {
+    public static $calledWith = null;
+    public static function getConditionalUserFilter($userId = false) { self::$calledWith = $userId; return ['filterin' => ['id' => [2, 3]]]; }
+}
+class erLhcoreClassSearchHandler {
+    public static $filter = [];
+    public static function getParams($p) { return ['filter' => self::$filter]; }
+}
+class erLhcoreClassChatStatistic {
+    public static function getAgentStatistic($days, $filter) { return [['filter' => $filter]]; }
+}
+
+$code = preg_replace(['/^\s*<\?php/', '/\bexit\s*\(?\s*\)?\s*;/'], ['', 'return;'], file_get_contents($root . '/modules/lhrestapi/agentstatistic.php'));
+$results = [];
+foreach (['nofilter' => [], 'filtered' => ['filterin' => ['id' => [3, 4]]]] as $key => $filter) {
+    \erLhcoreClassSearchHandler::$filter = $filter;
+    $Params = ['user_parameters_unordered' => []];
+    eval($code);
+    $results[$key] = \erLhcoreClassRestAPIHandler::$output['result'][0]['filter']['filterin']['id'] ?? null;
+}
+$results['user'] = \erLhcoreClassGroupUser::$calledWith;
+echo json_encode($results);
+PHP);
+Assert::assertSame(7, $res['user'] ?? null, 'restapi/agentstatistic resolves visible operators for API user');
+Assert::assertSame([2, 3], $res['nofilter'] ?? null, 'restapi/agentstatistic limits to visible operators');
+Assert::assertSame([3], $res['filtered'] ?? null, 'restapi/agentstatistic intersects requested operators with visible ones');
 
 // 2j. chatcommand/command only renders global or chat-department commands (same scope as execution)
 $res = runEndpointTest(<<<'PHP'

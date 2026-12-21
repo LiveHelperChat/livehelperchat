@@ -51,6 +51,10 @@ try {
 
         foreach ($requestBody as $attr => $value) {
             if (in_array($attr,['ftime','status','user_id','dep_id'])) {
+                // Survey can be moved only to a department caller can write to
+                if ($attr == 'dep_id' && (int)$value != (int)$presentSurvey->dep_id && !erLhcoreClassRestAPIHandler::hasAccessToWriteDepartment($value)) {
+                    throw new Exception('You do not have permission to assign survey to this department!');
+                }
                 $presentSurvey->{$attr} = $value;
             }
         }

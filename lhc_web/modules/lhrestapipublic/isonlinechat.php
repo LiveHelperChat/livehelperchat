@@ -19,6 +19,11 @@ try {
         throw new Exception('Chat could not be found!');
     }
 
+    // REST API request is not verified by chat hash, so API user has to be able to read the chat
+    if ($hashRequired === false && !erLhcoreClassRestAPIHandler::hasAccessToRead($chat)) {
+        throw new Exception('You do not have permission to read this chat!');
+    }
+
     $statusWorkflow = false;
 
     $paramsOnline = array (

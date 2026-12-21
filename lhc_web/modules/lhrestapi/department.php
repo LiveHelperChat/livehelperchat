@@ -46,6 +46,10 @@ try
             throw new Exception('Department could not be found!');
         }
 
+        if (!erLhcoreClassRestAPIHandler::hasAccessToDepartment($dep->id)) {
+            throw new Exception('You do not have permission to manage this department. `lhdepartment`, `manageall` is required or department has to be assigned.');
+        }
+
         erLhcoreClassRestAPIHandler::outputResponse(array('error' => false, 'result' => $dep));
         exit;
 
@@ -60,17 +64,29 @@ try
             throw new Exception('Department could not be found!');
         }
 
+        if (!erLhcoreClassRestAPIHandler::hasAccessToDepartment($dep->id)) {
+            throw new Exception('You do not have permission to manage this department. `lhdepartment`, `manageall` is required or department has to be assigned.');
+        }
+
     } elseif ($_SERVER['REQUEST_METHOD'] == 'DELETE') {
         $dep = erLhcoreClassModelDepartament::fetch((int)$Params['user_parameters']['id']);
         if (!($dep instanceof erLhcoreClassModelDepartament)) {
             throw new Exception('Department could not be found!');
         }
 
+        if (!erLhcoreClassRestAPIHandler::hasAccessToDepartment($dep->id)) {
+            throw new Exception('You do not have permission to manage this department. `lhdepartment`, `manageall` is required or department has to be assigned.');
+        }
+
         if (!erLhcoreClassRestAPIHandler::hasAccessTo('lhdepartment', 'delete')) {
             throw new Exception('You do not have permission. `lhdepartment`, `delete` is required.');
         }
 
-        if ($dep->can_delete = true) {
+        if ($dep->id == 1) {
+            throw new Exception('Default department can not be deleted!');
+        }
+
+        if ($dep->can_delete == true) {
             $dep->removeThis();
         } else {
             throw new Exception('You can not delete department because they have chats!');

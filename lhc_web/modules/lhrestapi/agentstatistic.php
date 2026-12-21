@@ -16,6 +16,17 @@ try
         'uparams'       => $Params['user_parameters_unordered']
     ));
 
+    // Same operators scope as lhstatistic web UI (operator groups the API user can see)
+    $userFilterDefault = erLhcoreClassGroupUser::getConditionalUserFilter(erLhcoreClassRestAPIHandler::getUserId());
+
+    if (!empty($userFilterDefault)) {
+        if (isset($filterParams['filter']['filterin']['id'])) {
+            $filterParams['filter']['filterin']['id'] = array_values(array_intersect((array)$filterParams['filter']['filterin']['id'], $userFilterDefault['filterin']['id']));
+        } else {
+            $filterParams['filter']['filterin']['id'] = array_values($userFilterDefault['filterin']['id']);
+        }
+    }
+
     $items = erLhcoreClassChatStatistic::getAgentStatistic(30, $filterParams['filter']);
 
     erLhcoreClassRestAPIHandler::outputResponse(

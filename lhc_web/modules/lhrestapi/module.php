@@ -29,12 +29,6 @@ $ViewList['conversationsmessages'] = array(
     'params' => array()
 );
 
-$ViewList['onlineimage'] = array(
-    'params' => array(),
-    'uparams' => array('user_id','department'),
-    'multiple_arguments' => array ( 'department' )
-);
-
 $ViewList['extensions'] = array(
     'params' => array()
 );

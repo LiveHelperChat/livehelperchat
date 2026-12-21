@@ -901,6 +901,45 @@ class erLhcoreClassRestAPIHandler
         return !in_array($chat->dep_id, $dep);
     }
 
+    /**
+     * Can API user assign a record (e.g. survey item) to this department.
+     * Same rules as writing to a chat of that department: department has to be assigned
+     * (unless user has all departments) and not be read only.
+     */
+    public static function hasAccessToWriteDepartment($depId)
+    {
+        $depId = (int)$depId;
+
+        if (self::$apiKey->user->all_departments == 0) {
+            $userDepartaments = erLhcoreClassUserDep::getUserDepartaments(self::$apiKey->user->id, self::$apiKey->user->cache_version);
+            if (!in_array($depId, $userDepartaments)) {
+                return false;
+            }
+        }
+
+        return !in_array($depId, erLhcoreClassUserDep::getUserReadDepartments(self::$apiKey->user->id, self::$apiKey->user->cache_version));
+    }
+
+    /**
+     * Departments API user can manage (read/edit/delete). Mirrors lhdepartment web UI.
+     *
+     * @return true|array true - all departments, otherwise list of department id's ([-1] if none assigned)
+     */
+    public static function getManageableDepartments()
+    {
+        if (self::hasAccessTo('lhdepartment', 'manageall') === true) {
+            return true;
+        }
+
+        return erLhcoreClassUserDep::parseUserDepartmetnsForFilter(self::$apiKey->user->id, self::$apiKey->user->cache_version);
+    }
+
+    public static function hasAccessToDepartment($depId)
+    {
+        $departments = self::getManageableDepartments();
+        return $departments === true || in_array((int)$depId, $departments);
+    }
+
     public static function hasAccessTo($module, $functions, $returnLimitation = false)
     {
         $AccessArray = erLhcoreClassRole::accessArrayByUserID( self::$apiKey->user->id );
@@ -994,8 +1033,15 @@ class erLhcoreClassRestAPIHandler
      */
     public static function validateDepartaments()
     {
-        $departaments = erLhcoreClassModelDepartament::getList();
-        $departamentsCount = erLhcoreClassModelDepartament::getCount();
+        $filter = array();
+
+        $userDepartments = self::getManageableDepartments();
+        if ($userDepartments !== true) {
+            $filter['filterin']['id'] = $userDepartments;
+        }
+
+        $departaments = erLhcoreClassModelDepartament::getList($filter);
+        $departamentsCount = erLhcoreClassModelDepartament::getCount($filter);
         
         // Chats list
         return array(

@@ -37,6 +37,11 @@ if ($form->hasValidData( 'msg' ) && trim($form->msg) != '' && trim(str_replace('
             throw new Exception(erTranslationClassLhTranslation::getInstance()->getTranslation('chat/startchat','Chat could not be found!'));
         }
 
+        // REST API request is not verified by chat hash, so API user has to be able to read and modify the chat
+        if ($hashRequired === false && (!erLhcoreClassRestAPIHandler::hasAccessToRead($chat) || !erLhcoreClassRestAPIHandler::hasAccessToWrite($chat))) {
+            throw new Exception('You do not have permission to modify this chat. Make sure you have assigned department');
+        }
+
         $validStatuses = array(
             erLhcoreClassModelChat::STATUS_PENDING_CHAT,
             erLhcoreClassModelChat::STATUS_ACTIVE_CHAT,

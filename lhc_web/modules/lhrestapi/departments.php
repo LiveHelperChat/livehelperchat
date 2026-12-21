@@ -10,6 +10,15 @@ try
 
     $filterParams = erLhcoreClassSearchHandler::getParams(array('module' => 'chat', 'module_file' => 'departments_search', 'format_filter' => true, 'use_override' => true));
 
+    // Same scope as lhdepartment web UI list
+    $userDepartments = erLhcoreClassRestAPIHandler::getManageableDepartments();
+    if ($userDepartments !== true) {
+        $filterParams['filter']['filterin']['id'] = isset($filterParams['filter']['filterin']['id']) ? array_values(array_intersect((array)$filterParams['filter']['filterin']['id'], $userDepartments)) : $userDepartments;
+        if (empty($filterParams['filter']['filterin']['id'])) {
+            $filterParams['filter']['filterin']['id'] = [-1];
+        }
+    }
+
     $items = erLhcoreClassModelDepartament::getList(array_merge($filterParams['filter'],array('limit' => false)));
 
     erLhcoreClassRestAPIHandler::outputResponse(array

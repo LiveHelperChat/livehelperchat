@@ -4,12 +4,6 @@ $Module = array("name" => "Live helper Chat Public REST API service");
 
 $ViewList = array();
 
-$ViewList['onlineimage'] = array(
-    'params' => array(),
-    'uparams' => array('user_id','department'),
-    'multiple_arguments' => array('department')
-);
-
 $ViewList['isonlinechat'] = array(
     'params' => array('chat_id')
 );
