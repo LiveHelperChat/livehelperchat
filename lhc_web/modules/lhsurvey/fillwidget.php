@@ -68,6 +68,15 @@ try {
         $survey->translate();
 
         if ($survey instanceof erLhAbstractModelSurvey) {
+
+            // Concurrent submits created one survey item per request (ratings stuffing) and
+            // full chat save wrote back stale chat state. Chat row is locked and re-read.
+            $db = ezcDbInstance::get();
+            $db->beginTransaction();
+            $transactionStarted = true;
+
+            $chat->syncAndLock();
+
             $surveyItem = erLhAbstractModelSurveyItem::getInstance($chat, $survey);
 
             $collectedSurvey = false;
@@ -105,8 +114,11 @@ try {
                 }
                 // They are equal now in priority for the auto responder
                 $chat->last_op_msg_time = $chat->last_user_msg_time = time();
-                $chat->saveThis();
+                $chat->updateThis(['update' => ['status_sub', 'user_status', 'last_op_msg_time', 'last_user_msg_time']]);
             }
+
+            $db->commit();
+            $transactionStarted = false;
             
             $tpl->set('chat', $chat);
             $tpl->set('survey', $survey);
@@ -122,6 +134,9 @@ try {
     }
 
 } catch(Exception $e) {
+   if (isset($transactionStarted) && $transactionStarted === true) {
+       $db->rollback();
+   }
    $tpl->setFile('lhchat/errors/chatnotexists.tpl.php');
 }
 

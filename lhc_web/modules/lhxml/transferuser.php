@@ -53,7 +53,8 @@ if (erLhcoreClassChat::hasAccessToRead($Chat) && erLhcoreClassChat::hasAccessToW
         // User who transferred chat
         $Chat->last_msg_id = $msg->id;
         $Chat->transfer_uid = $currentUser->getUserID();
-        $Chat->saveThis();
+        // Only changed columns, full save wrote back stale status/owner over concurrent changes
+        $Chat->updateThis(['update' => ['last_msg_id', 'transfer_uid']]);
 
 		erLhcoreClassChatEventDispatcher::getInstance()->dispatch('chat.chat_transfered', ['chat' => & $Chat, 'transfer' => $Transfer, 'msg' => $msg]);
 	}

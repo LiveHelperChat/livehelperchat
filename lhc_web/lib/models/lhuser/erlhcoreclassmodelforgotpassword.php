@@ -61,6 +61,19 @@ class erLhcoreClassModelForgotPassword {
         return false;
 	}
 
+	/**
+	 * Uses up a valid hash. Only one request gets true, so a reset link opened by several
+	 * requests at once changes the password only once.
+	 */
+	public static function consumeHash($hash) {
+		$db = ezcDbInstance::get();
+		$stmt = $db->prepare('DELETE FROM lh_forgotpasswordhash WHERE hash = :hash AND created > :expires');
+		$stmt->bindValue(':hash', (string)$hash);
+		$stmt->bindValue(':expires', time() - 900, PDO::PARAM_INT);
+		$stmt->execute();
+		return $stmt->rowCount() === 1;
+	}
+
 	public static function deleteHash($user_id) {
 		$db = ezcDbInstance::get();
        	$stmt = $db->prepare('DELETE FROM lh_forgotpasswordhash WHERE user_id =:user_id');

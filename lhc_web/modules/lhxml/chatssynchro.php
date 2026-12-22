@@ -70,7 +70,8 @@ if ($currentUser->isLogged() && isset($_POST['chats']))
                 if ($Chat->has_unread_messages == 1 || $Chat->unread_messages_informed == 1 ) {
                 	$Chat->has_unread_messages = 0;
                 	$Chat->unread_messages_informed = 0;
-                	$Chat->saveThis();
+                	// Only changed columns, full save wrote back stale status/owner over concurrent changes
+                	$Chat->updateThis(['update' => ['has_unread_messages', 'unread_messages_informed']]);
                 }                
             }
 

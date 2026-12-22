@@ -32,7 +32,8 @@ if ( erLhcoreClassChat::hasAccessToRead($chat) )
 	  		// Set as mail send only if recipient is the same as chat user
 	  		if ($chat->email == $mailTemplate->recipient) {
 	  			$chat->mail_send = 1;
-	  			$chat->saveThis();
+	  			// Only changed column, full save wrote back stale status/owner over concurrent changes
+	  			$chat->updateThis(['update' => ['mail_send']]);
 	  		}
 
 	  		$tpl->set('message_saved',true);

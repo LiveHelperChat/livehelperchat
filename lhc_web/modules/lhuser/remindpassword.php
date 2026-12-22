@@ -32,7 +32,12 @@ if ($hash != '') {
                 }
             }
 
-            if (isset($passwordData['generate_manually']) && $passwordData['generate_manually'] == 1) {
+            if (isset($passwordData['generate_manually']) && $passwordData['generate_manually'] == 1 && !erLhcoreClassModelForgotPassword::consumeHash($hashData['hash'])) {
+
+                // Hash was used up by a parallel request
+                $tpl->set('hash', null);
+
+            } elseif (isset($passwordData['generate_manually']) && $passwordData['generate_manually'] == 1) {
 
                 $newPassword = erLhcoreClassUserValidator::generatePassword();
 
@@ -83,7 +88,12 @@ if ($hash != '') {
                         $Errors[] = erTranslationClassLhTranslation::getInstance()->getTranslation('user/validator', 'Please enter a password!');
                     }
 
-                    if (empty($Errors)) {
+                    if (empty($Errors) && !erLhcoreClassModelForgotPassword::consumeHash($hashData['hash'])) {
+
+                        // Hash was used up by a parallel request
+                        $tpl->set('hash', null);
+
+                    } elseif (empty($Errors)) {
                         $tpl->set('account_updated', true);
 
                         $UserData->setPassword($UserData->password_front);

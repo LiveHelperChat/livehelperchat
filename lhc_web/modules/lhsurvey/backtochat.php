@@ -31,6 +31,15 @@ try {
         $survey = erLhAbstractModelSurvey::fetch($Params['user_parameters']['survey']);
         
         if ($survey instanceof erLhAbstractModelSurvey) {
+
+            // Chat row is locked and re-read, a full save of the chat loaded above wrote back
+            // stale status/owner/department over a concurrent close, accept or transfer.
+            $db = ezcDbInstance::get();
+            $db->beginTransaction();
+            $transactionStarted = true;
+
+            $chat->syncAndLock();
+
             // Change to default status
             $chat->status_sub = erLhcoreClassModelChat::STATUS_SUB_DEFAULT;
                      
@@ -75,8 +84,11 @@ try {
             }
             
             $chat->has_unread_messages = 1;
- 
-            $chat->saveThis();
+
+            $chat->updateThis(['update' => ['status_sub', 'last_user_msg_time', 'last_op_msg_time', 'last_msg_id', 'has_unread_messages']]);
+
+            $db->commit();
+            $transactionStarted = false;
 
             echo erLhcoreClassChat::safe_json_encode(array('result' => true, 'closed' => $closed));
 
@@ -93,6 +105,9 @@ try {
     }
     
 } catch(Exception $e) {
+   if (isset($transactionStarted) && $transactionStarted === true) {
+       $db->rollback();
+   }
    echo erLhcoreClassChat::safe_json_encode(array('result' => false));
 }
 

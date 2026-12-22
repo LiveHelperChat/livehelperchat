@@ -18,10 +18,8 @@ if (erLhcoreClassModelChatAccept::validateEmailVerificationHash($Params['user_pa
 						
 			$userAccept = erLhcoreClassUserUtils::fetchAutologinUser($userID);
 
-			if ( $userAccept !== false && $accept->ctime > (time() - erLhcoreClassModelChatConfig::fetch('accept_chat_link_timeout')->current_value ) ) {
-				$accept->wused = 1;
-				$accept->saveThis();
-				
+			// claim() is atomic, `wused` check above alone let parallel requests log in several times
+			if ( $userAccept !== false && $accept->ctime > (time() - erLhcoreClassModelChatConfig::fetch('accept_chat_link_timeout')->current_value ) && $accept->claim() === true) {
 				erLhcoreClassUser::instance()->setLoggedUser($userAccept->id);
 				erLhcoreClassModule::redirect('chat/single','/'.$chat_id);
 				exit;

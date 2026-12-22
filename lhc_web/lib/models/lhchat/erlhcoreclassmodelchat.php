@@ -131,6 +131,42 @@ class erLhcoreClassModelChat {
        );
    }
 
+   /**
+    * Chat row is locked while chat and its rows are removed. Without the lock a message stored
+    * between `lh_msg` cleanup and `lh_chat` row removal was left without a chat, and was shown
+    * to the next visitor if the chat id was reused (MySQL < 8 resets AUTO_INCREMENT on restart).
+    * Message endpoints lock the chat row (`fetchAndLock`), so they wait and then find no chat.
+    */
+   public function removeThis()
+   {
+       $db = ezcDbInstance::get();
+       $db->beginTransaction();
+
+       try {
+           $stmt = $db->prepare('SELECT `id` FROM `lh_chat` WHERE `id` = :id FOR UPDATE');
+           $stmt->bindValue(':id', (int)$this->id, PDO::PARAM_INT);
+           $stmt->execute();
+
+           $this->beforeRemove();
+
+           self::getSession()->delete($this);
+
+           // Paths which store a message without locking the chat row (e.g. operator or bot messages
+           // for an already loaded chat) could still have saved one after `beforeRemove`
+           $stmt = $db->prepare('DELETE FROM `lh_msg` WHERE `chat_id` = :id');
+           $stmt->bindValue(':id', (int)$this->id, PDO::PARAM_INT);
+           $stmt->execute();
+
+           $db->commit();
+       } catch (Exception $e) {
+           $db->rollback();
+           throw $e;
+       }
+
+       $this->afterRemove();
+       $this->clearCache();
+   }
+
    public function beforeRemove()
    {
        $db = ezcDbInstance::get();

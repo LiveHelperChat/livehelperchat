@@ -30,6 +30,24 @@ class erLhcoreClassModelChatAccept {
        erLhcoreClassChat::getSession()->delete( $this );
    }
 
+   /**
+    * Marks the link as used. Only the request which changed `wused` gets true, so a link
+    * opened by several requests at once logs the operator in only once.
+    */
+   public function claim() {
+       $db = ezcDbInstance::get();
+       $stmt = $db->prepare('UPDATE `lh_chat_accept` SET `wused` = 1 WHERE `id` = :id AND `wused` = 0');
+       $stmt->bindValue(':id', (int)$this->id, PDO::PARAM_INT);
+       $stmt->execute();
+
+       if ($stmt->rowCount() === 1) {
+           $this->wused = 1;
+           return true;
+       }
+
+       return false;
+   }
+
    public static function fetchByHash($hash) {
    		$list = erLhcoreClassChat::getList(array('limit' => 1, 'filter' => array('hash' => $hash)),'erLhcoreClassModelChatAccept','lh_chat_accept');
    		if (!empty($list)) {

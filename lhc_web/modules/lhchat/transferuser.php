@@ -12,10 +12,12 @@ if (is_numeric($Params['user_parameters']['chat_id']) && is_numeric($Params['use
 
         $transferScope = isset($_POST['obj']) && $_POST['obj'] == 'mail' ? erLhcoreClassModelTransfer::SCOPE_MAIL : erLhcoreClassModelTransfer::SCOPE_CHAT;
 
+        // Locked, chat/mail is saved in full below. An unlocked copy wrote back stale status/owner
+        // over a concurrent accept, close or transfer.
         if ($transferScope == erLhcoreClassModelTransfer::SCOPE_CHAT) {
-            $Chat = erLhcoreClassModelChat::fetch($Params['user_parameters']['chat_id']);
+            $Chat = erLhcoreClassModelChat::fetchAndLock($Params['user_parameters']['chat_id']);
         } else {
-            $Chat = erLhcoreClassModelMailconvConversation::fetch($Params['user_parameters']['chat_id']);
+            $Chat = erLhcoreClassModelMailconvConversation::fetchAndLock($Params['user_parameters']['chat_id']);
         }
 
         $errors = array();

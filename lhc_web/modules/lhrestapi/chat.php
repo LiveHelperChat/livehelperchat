@@ -43,7 +43,13 @@ try
 
 
     } else if ($_SERVER['REQUEST_METHOD'] == 'PUT') {
-        $chat = erLhcoreClassModelChat::fetch((int)$Params['user_parameters']['id']);
+        // Locked, chat is saved in full below. An unlocked copy wrote back stale status/owner
+        // over a concurrent accept, close or transfer.
+        $db = ezcDbInstance::get();
+        $db->beginTransaction();
+        $transactionStarted = true;
+
+        $chat = erLhcoreClassModelChat::fetchAndLock((int)$Params['user_parameters']['id']);
         if (!($chat instanceof erLhcoreClassModelChat)) {
             throw new Exception('Chat could not be found!');
         }
@@ -116,6 +122,9 @@ try
 
         $chat->saveThis();
 
+        $db->commit();
+        $transactionStarted = false;
+
     } elseif ($_SERVER['REQUEST_METHOD'] == 'DELETE') {
         $chat = erLhcoreClassModelChat::fetch((int)$Params['user_parameters']['id']);
         if (!($chat instanceof erLhcoreClassModelChat)) {
@@ -174,6 +183,9 @@ try
     );
 
 } catch (Exception $e) {
+    if (isset($transactionStarted) && $transactionStarted === true) {
+        $db->rollback();
+    }
     http_response_code(400);
     echo erLhcoreClassRestAPIHandler::outputResponse(array(
         'error' => true,
