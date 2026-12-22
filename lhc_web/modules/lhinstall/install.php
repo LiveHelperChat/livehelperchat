@@ -1629,8 +1629,8 @@ try {
                   PRIMARY KEY (`id`),
                   KEY `vid` (`vid`),
 				  KEY `dep_id` (`dep_id`),
-				  KEY `first_visit` (`first_visit`),
-				  KEY `last_visit_dep_id` (`last_visit`,`dep_id`)
+				  KEY `first_visit_last_visit` (`first_visit`,`last_visit`),
+				  KEY `last_visit_dep_id_first_visit` (`last_visit`,`dep_id`,`first_visit`)
                 ) ENGINE=InnoDB CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;");
 
                     $db->query("CREATE TABLE IF NOT EXISTS `lh_abstract_proactive_chat_invitation` (

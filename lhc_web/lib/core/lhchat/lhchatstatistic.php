@@ -4294,6 +4294,35 @@ class erLhcoreClassChatStatistic {
         }
     }
 
+    /**
+     * Moves the generic time filter to the given visitor column and narrows it to the period [$periodStart, $periodEnd].
+     */
+    private static function setVisitorsPeriodFilter($filter, $column, $periodStart = null, $periodEnd = null)
+    {
+        $gte = $periodStart;
+        $lte = $periodEnd;
+
+        if (isset($filter['filtergte']['time'])) {
+            $gte = $gte === null ? $filter['filtergte']['time'] : max($gte, (int)$filter['filtergte']['time']);
+            unset($filter['filtergte']['time']);
+        }
+
+        if (isset($filter['filterlte']['time'])) {
+            $lte = $lte === null ? $filter['filterlte']['time'] : min($lte, (int)$filter['filterlte']['time']);
+            unset($filter['filterlte']['time']);
+        }
+
+        if ($gte !== null) {
+            $filter['filtergte'][$column] = $gte;
+        }
+
+        if ($lte !== null) {
+            $filter['filterlte'][$column] = $lte;
+        }
+
+        return $filter;
+    }
+
     public static function getVisitorsStatistic($filter, $params) {
 
         $statistic = array('visitors_new' => array(), 'visitors_returning' => array());
@@ -4344,6 +4373,30 @@ class erLhcoreClassChatStatistic {
             3 => array('db' => '\'%k\'', 'php' => 'YW', 'front' => 'Hour') // Hour
         );
 
+        // Hour of day can't be expressed as a single range, so fetch all 24 hours with one grouped query per column
+        $hourlyStats = array();
+        if ($params['groupby'] == 3 && is_array($params['charttypes'])) {
+            $hourlyColumns = array();
+
+            if (in_array('visitors_new', $params['charttypes'])) {
+                $hourlyColumns[] = 'first_visit';
+            }
+
+            if (in_array('visitors_all', $params['charttypes']) || in_array('visitors_returning', $params['charttypes'])) {
+                $hourlyColumns[] = 'last_visit';
+            }
+
+            foreach ($hourlyColumns as $column) {
+                $hourlyStats[$column] = array_fill(0, 24, 0);
+                $groupExpression = 'FROM_UNIXTIME(' . $column . ',\'%k\')';
+                $filterFormated = self::setVisitorsPeriodFilter($filter, $column);
+                $filterFormated['group'] = $groupExpression;
+                foreach (erLhcoreClassModelChatOnlineUser::getCount($filterFormated, '', false, $groupExpression . ' AS hour_of_day, count(id) AS total_records', false, true) as $hourItem) {
+                    $hourlyStats[$column][(int)$hourItem['hour_of_day']] = (int)$hourItem['total_records'];
+                }
+            }
+        }
+
         for ($i = 0; $i < $limitDays;$i++) {
 
             // week
@@ -4378,99 +4431,59 @@ class erLhcoreClassChatStatistic {
 
             if ((($params['groupby'] == 0 || $params['groupby'] == 2) && (!isset($filter['filtergte']['time']) || $filter['filtergte']['time'] <= $dateUnix || date('Ym',$filter['filtergte']['time']) == date('Ym',$dateUnix))) || $params['groupby'] == 1 || $params['groupby'] == 3)
             {
+                // Restrict each period by an index friendly range instead of FROM_UNIXTIME(column) = period,
+                // which forces MySQL to evaluate every row in the whole filter range for every period.
+                if ($params['groupby'] == 3) {
+                    $periodStart = $periodEnd = null;
+                    $dateEqual = $dateUnix;
+                } else {
+                    $periodStart = $dateUnix;
+                    if ($params['groupby'] == 0) {
+                        $periodEnd = mktime(0, 0, 0, date('n', $dateUnix) + 1, 1, date('Y', $dateUnix)) - 1;
+                    } elseif ($params['groupby'] == 2) {
+                        $periodEnd = mktime(0, 0, 0, date('n', $dateUnix), date('j', $dateUnix) + 7, date('Y', $dateUnix)) - 1;
+                    } else {
+                        $periodEnd = mktime(0, 0, 0, date('n', $dateUnix), date('j', $dateUnix) + 1, date('Y', $dateUnix)) - 1;
+                    }
+                }
+
                 // New visitors
                 if (is_array($params['charttypes']) && in_array('visitors_new', $params['charttypes'])) {
-                    $filterNew = $filter;
-                    if (isset($filterNew['filterlte']['time'])) {
-                        $filterNew['filterlte']['first_visit'] = $filterNew['filterlte']['time'];
-                        unset($filterNew['filterlte']['time']);
-                    }
-
-                    if (isset($filterNew['filtergte']['time'])) {
-                        $filterNew['filtergte']['first_visit'] = $filterNew['filtergte']['time'];
-                        unset($filterNew['filtergte']['time']);
-                    }
-
                     if ($params['groupby'] == 3) {
-                        $dateEqual = $dateUnix;
+                        $statistic['visitors_new'][$dateUnix] = $hourlyStats['first_visit'][$dateUnix];
                     } else {
-                        $dateEqual = date($groupAttributes[$params['groupby']]['php'],$dateUnix);
+                        $statistic['visitors_new'][$dateUnix] = erLhcoreClassModelChatOnlineUser::getCount(self::setVisitorsPeriodFilter($filter, 'first_visit', $periodStart, $periodEnd));
                     }
-
-                    $filterFormated = array_merge_recursive($filterNew,array('customfilter' =>  array('FROM_UNIXTIME(first_visit,' . $groupAttributes[$params['groupby']]['db'] .') = '. $dateEqual)));
-
-                    $statistic['visitors_new'][$dateUnix] = erLhcoreClassModelChatOnlineUser::getCount($filterFormated);
                 }
 
                 // Visitors all
                 if (is_array($params['charttypes']) && in_array('visitors_all', $params['charttypes'])) {
-                    $filterNew = $filter;
-
-                    if (isset($filterNew['filtergte']['time'])) {
-                        $filterNew['filtergte']['last_visit'] = $filterNew['filtergte']['time'];
-                        unset($filterNew['filtergte']['time']);
-                    }
-
-                    if (isset($filterNew['filterlte']['time'])) {
-                        $filterNew['filterlte']['last_visit'] = $filterNew['filterlte']['time'];
-                        unset($filterNew['filterlte']['time']);
-                    }
-
                     if ($params['groupby'] == 3) {
-                        $dateEqual = $dateUnix;
+                        $statistic['visitors_all'][$dateUnix] = $hourlyStats['last_visit'][$dateUnix];
                     } else {
-                        $dateEqual = date($groupAttributes[$params['groupby']]['php'],$dateUnix);
+                        $statistic['visitors_all'][$dateUnix] = erLhcoreClassModelChatOnlineUser::getCount(self::setVisitorsPeriodFilter($filter, 'last_visit', $periodStart, $periodEnd));
                     }
-
-                    $filterFormated = array_merge_recursive($filterNew,array('customfilter' =>  array('FROM_UNIXTIME(last_visit,' . $groupAttributes[$params['groupby']]['db'] .') = '. $dateEqual )));
-                    $statistic['visitors_all'][$dateUnix] = erLhcoreClassModelChatOnlineUser::getCount($filterFormated);
                 }
 
                 // Returning visitors
                 if (is_array($params['charttypes']) && in_array('visitors_returning', $params['charttypes'])) {
-                    $filterNew = $filter;
-                    if (isset($filterNew['filterlte']['time'])) {
-                        $filterNew['filterlte']['last_visit'] = $filterNew['filterlte']['time'];
-                        unset($filterNew['filterlte']['time']);
-                    }
-
-                    if (isset($filterNew['filtergte']['time'])) {
-                        $filterNew['filtergte']['last_visit'] = $filterNew['filtergte']['time'];
-                        unset($filterNew['filtergte']['time']);
-                    }
-
                     if ($params['groupby'] == 3) {
-                        $dateEqual = $dateUnix;
+                        $statistic['visitors_returning'][$dateUnix] = $hourlyStats['last_visit'][$dateUnix];
                     } else {
-                        $filterNew['filterlte']['first_visit'] = $startReturning;
-                        $dateEqual = date($groupAttributes[$params['groupby']]['php'],$dateUnix);
+                        $filterFormated = self::setVisitorsPeriodFilter($filter, 'last_visit', $periodStart, $periodEnd);
+                        $filterFormated['filterlte']['first_visit'] = $startReturning;
+                        $statistic['visitors_returning'][$dateUnix] = erLhcoreClassModelChatOnlineUser::getCount($filterFormated);
                     }
-
-                    $filterFormated = array_merge_recursive($filterNew,array('customfilter' =>  array('FROM_UNIXTIME(last_visit,' . $groupAttributes[$params['groupby']]['db'] .') = '. $dateEqual)));
-
-                    $statistic['visitors_returning'][$dateUnix] = erLhcoreClassModelChatOnlineUser::getCount($filterFormated);
                 }
 
                 // Visitors by country
                 if (is_array($params['charttypes']) && in_array('visitors_country', $params['charttypes'])) {
-                    $filterNew = $filter;
-                    if (isset($filterNew['filterlte']['time'])) {
-                        $filterNew['filterlte']['last_visit'] = $filterNew['filterlte']['time'];
-                        unset($filterNew['filterlte']['time']);
-                    }
-
-                    if (isset($filterNew['filtergte']['time'])) {
-                        $filterNew['filtergte']['last_visit'] = $filterNew['filtergte']['time'];
-                        unset($filterNew['filtergte']['time']);
-                    }
+                    $filterFormated = self::setVisitorsPeriodFilter($filter, 'last_visit', $periodStart, $periodEnd);
 
                     if ($params['groupby'] == 3) {
-                        $dateEqual = $dateUnix;
-                    } else {
-                        $dateEqual = date($groupAttributes[$params['groupby']]['php'],$dateUnix);
+                        $filterFormated['customfilter'][] = 'FROM_UNIXTIME(last_visit,' . $groupAttributes[$params['groupby']]['db'] .') = '. $dateEqual;
                     }
 
-                    $filterFormated = array_merge_recursive($filterNew,array('customfilter' =>  array('FROM_UNIXTIME(last_visit,' . $groupAttributes[$params['groupby']]['db'] .') = '. $dateEqual)));
                     $filterFormated['sort'] = 'total_records DESC';
                     $filterFormated['group'] = 'user_country_name';
                     $filterFormated['limit'] = 5;
@@ -4490,24 +4503,13 @@ class erLhcoreClassChatStatistic {
 
                 // Visitors by city
                 if (is_array($params['charttypes']) && in_array('visitors_city', $params['charttypes'])) {
-                    $filterNew = $filter;
-                    if (isset($filterNew['filterlte']['time'])) {
-                        $filterNew['filterlte']['last_visit'] = $filterNew['filterlte']['time'];
-                        unset($filterNew['filterlte']['time']);
-                    }
-
-                    if (isset($filterNew['filtergte']['time'])) {
-                        $filterNew['filtergte']['last_visit'] = $filterNew['filtergte']['time'];
-                        unset($filterNew['filtergte']['time']);
-                    }
+                    $filterFormated = self::setVisitorsPeriodFilter($filter, 'last_visit', $periodStart, $periodEnd);
+                    $filterFormated['customfilter'][] = 'city != \'\'';
 
                     if ($params['groupby'] == 3) {
-                        $dateEqual = $dateUnix;
-                    } else {
-                        $dateEqual = date($groupAttributes[$params['groupby']]['php'],$dateUnix);
+                        $filterFormated['customfilter'][] = 'FROM_UNIXTIME(last_visit,' . $groupAttributes[$params['groupby']]['db'] .') = '. $dateEqual;
                     }
 
-                    $filterFormated = array_merge_recursive($filterNew,array('customfilter' =>  array('city != \'\' AND FROM_UNIXTIME(last_visit,' . $groupAttributes[$params['groupby']]['db'] .') = '. $dateEqual)));
                     $filterFormated['sort'] = 'total_records DESC';
                     $filterFormated['group'] = 'city, user_country_name';
                     $filterFormated['limit'] = 5;

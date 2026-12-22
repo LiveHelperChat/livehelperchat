@@ -1837,8 +1837,8 @@ Table "lh_chat_online_user" {
   Indexes {
     vid [name: "vid"]
     dep_id [name: "dep_id"]
-    first_visit [name: "first_visit"]
-    (last_visit, dep_id) [name: "last_visit_dep_id"]
+    (first_visit, last_visit) [name: "first_visit_last_visit"]
+    (last_visit, dep_id, first_visit) [name: "last_visit_dep_id_first_visit"]
   }
 
   Note: 'Tracked website visitors (online users) and their session, geo, proactive invitation, and attribute state. One row represents one tracked visitor (keyed by vid). Join to lh_chat on chat_id, lh_departament on dep_id, and lh_users on operator_user_id.'

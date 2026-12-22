@@ -1995,8 +1995,8 @@ CREATE TABLE `lh_chat_online_user` (
   PRIMARY KEY (`id`),
   KEY `vid` (`vid`),
   KEY `dep_id` (`dep_id`),
-  KEY `first_visit` (`first_visit`),
-  KEY `last_visit_dep_id` (`last_visit`,`dep_id`)
+  KEY `first_visit_last_visit` (`first_visit`,`last_visit`),
+  KEY `last_visit_dep_id_first_visit` (`last_visit`,`dep_id`,`first_visit`)
 ) ENGINE=InnoDB CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 INSERT INTO `lh_chat_online_user` (`id`, `vid`, `ip`, `current_page`, `page_title`, `referrer`, `chat_id`, `invitation_seen_count`, `invitation_id`, `last_visit`, `first_visit`, `total_visits`, `pages_count`, `tt_pages_count`, `invitation_count`, `last_check_time`, `dep_id`, `user_agent`, `notes`, `user_country_code`, `user_country_name`, `visitor_tz`, `operator_message`, `operator_user_proactive`, `operator_user_id`, `conversion_id`, `message_seen`, `message_seen_ts`, `user_active`, `lat`, `lon`, `city`, `reopen_chat`, `time_on_site`, `tt_time_on_site`, `requires_email`, `requires_username`, `requires_phone`, `screenshot_id`, `identifier`, `operation`, `online_attr_system`, `operation_chat`, `online_attr`, `device_type`, `chat_time`, `last_visit_prev`) VALUES

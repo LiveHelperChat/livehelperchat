@@ -1,3 +1,28 @@
+5.09v
+
+
+🔐 Security and performance release: REST API honors exclude permissions and department scope, strict JSON payload comparisons in webhooks and bot buttons, full JSON chat export, faster visitors statistic with covering indexes for `lh_chat_online_user`
+
+- ⚡ Visitors statistic (`erLhcoreClassChatStatistic::getVisitorsStatistic`) counts each month, day and week by `first_visit` / `last_visit` range instead of `FROM_UNIXTIME(column) = period`, so every period reads only its own rows instead of the whole filter range. Hour of day grouping counts new, all and returning visitors with one grouped query instead of 24 queries
+- 🐛 Visitors statistic week grouping counts the full Monday - Sunday week, a week crossing the new year is not split anymore
+- 🗄️ Replace `first_visit` and `last_visit_dep_id` indexes in `lh_chat_online_user` with covering `first_visit_last_visit` (`first_visit`, `last_visit`) and `last_visit_dep_id_first_visit` (`last_visit`, `dep_id`, `first_visit`) via `update_371.sql`, both install scripts, `structure.json` and `db.dbml`
+- 🔐 REST API permission checks (`erLhcoreClassRestAPIHandler::hasAccessTo`) honor `ex_perm` (exclude permission) entries the same way as web UI (`erLhcoreClassUser::hasAccessTo`). Explicitly granted function overrides exclude permission
+- 🏢 REST API department scope mirrors web UI: `restapi/departments` lists only departments API user can manage (`lhdepartment`, `manageall` or assigned departments), `restapi/department` view, edit and delete require access to that department, default department can not be deleted and `can_delete` check is fixed (it was an assignment). `restapi/agentstatistic` is limited to operators API user can see (operator groups)
+- 🛡️ REST API chat access: `restapi/surveychat` requires read and write access to the chat and survey can be moved only to a department API user can write to, `restapi/file` download and delete require access to the file chat, `restapipublic/addmsguser` and `restapipublic/isonlinechat` require chat access if request is not verified by chat hash
+- 🛡️ Records have to belong to the checked chat: `chatcommand/command` runs only global or chat department commands, `translation/translatevisitormessage` checks that message belongs to the chat and `mailconv/loadmessagebody` that message belongs to the conversation
+- 🧮 Webhook conditions (`erLhcoreClassChatWebhookIncoming::conditionValueMatches`) and bot button and dropdown clicks (`erLhcoreClassGenericBotWorkflow::isSameClickValue`, `genericbot/buttonclicked`) compare JSON payload values strictly as strings. JSON `true` and numeric strings (`"1e3" == "1000"`) do not match anything anymore, `true` / `false` conditions match JSON boolean or `1` / `0`. `chat/usertyping` and `widgetrestapi/addmsguser` accept only text `msg`
+- 📦 Add full JSON chat export (`LiveHelperChat\Helpers\Export\ChatJSON`) in chats list export. JSON Lines file with one record per chat: chat, visitor online profile, messages, attached files content as base64, visitor footprint around the chat, internal operator chats and other linked records. Footprint timeframe and max embedded file size can be set. Requires new `lhchat`, `export_chats_json` permission, export is written to audit log (`chat_export_json`)
+- 🔍 Search online visitors by visitor ID (`vid`). Exact match, visitor is shown even if inactive
+- 🍪 Fix #2453: legacy 20 chars `lhc_vid` replaced by `erLhcoreClassModelChatOnlineUser::handleRequest` is stored and sent back in `chat/start` cookie, so returning visitor keeps one online visitor record instead of a new one per chat. New `lhc_vid` values are 32 chars random and invalid cookie values are ignored. Widget NodeJS chat logs in again if saved token was issued for other visitor
+- 📄 PDF validation (`ValidationHelper::isValidPDF`) matches exact PDF name tokens to avoid false positives from compressed streams and returns the reason why file was considered invalid, shown in `file/edit` and `file/editmail`
+- 🐛 `UploadHandler` checks empty or invalid file path before reading image size, fixes PHP 8 `ValueError`
+- 🗑️ Remove deprecated `restapi/onlineimage` and `restapipublic/onlineimage` endpoints and static image tab in embed code generator. Remove legacy Chrome extension `chat/chattabschrome` view and `lhchat`, `chattabschrome` permission
+- 📚 Composer: `deeplcom/deepl-php` replaced by `deepl/deepl-php` ^2.2 (`DeepL\DeepLClient`), `giggsey/libphonenumber-for-php` updated to ^9.0, `sonata-project/google-authenticator` removed
+- 🧪 Add unit tests for REST API exclude permissions and endpoint authorization, strict JSON payload comparison, JSON chat export, visitor ID cookie handling and `UploadHandler` empty paths
+- 🔄 Bump widget wrapper version to 289, `LHC_RELEASE` to 509 and `DB_VERSION` to 371
+
+execute doc/update_db/update_371.sql for update
+
 5.08v
 
 
