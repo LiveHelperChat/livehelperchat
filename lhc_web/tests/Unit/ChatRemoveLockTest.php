@@ -94,8 +94,15 @@ class ChatRemoveLockTest extends LegacyTestCase
             $other->rollBack();
 
             // A path which stores a message without locking the chat row
-            $stmt = $other->prepare('INSERT INTO `lh_msg` (`chat_id`, `user_id`, `msg`, `time`, `meta_msg`, `name_support`) VALUES (:id, 0, \'late message\', :time, \'\', \'\')');
-            $stmt->execute([':id' => $chatId, ':time' => time()]);
+            // Index gap locks held by the remover may block the insert (lock wait timeout), which is also fine
+            try {
+                $stmt = $other->prepare('INSERT INTO `lh_msg` (`chat_id`, `user_id`, `msg`, `time`, `meta_msg`, `name_support`) VALUES (:id, 0, \'late message\', :time, \'\', \'\')');
+                $stmt->execute([':id' => $chatId, ':time' => time()]);
+            } catch (\PDOException $e) {
+                if ((int)($e->errorInfo[1] ?? 0) !== 1205) {
+                    throw $e;
+                }
+            }
         });
 
         try {
