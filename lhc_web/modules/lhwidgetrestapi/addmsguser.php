@@ -113,7 +113,7 @@ if (isset($payload['msg']) && trim($payload['msg']) != '' && mb_strlen($payload[
    
             $msg = new erLhcoreClassModelmsg();
             $msg->msg = trim($msgText);
-            $msg->chat_id = $payload['id'];
+            $msg->chat_id = $chat->id;
             $msg->user_id = 0;
             $msg->time = time();
             $msg->del_st = $chat->status == erLhcoreClassModelChat::STATUS_BOT_CHAT ? erLhcoreClassModelmsg::STATUS_READ : erLhcoreClassModelmsg::STATUS_SENT;

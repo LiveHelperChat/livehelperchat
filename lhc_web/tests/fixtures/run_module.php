@@ -8,6 +8,9 @@
  *
  * `stale_chat` puts a chat copy with changed attributes into the `fetch` cache, the same as a
  * request which loaded the chat before a concurrent change.
+ *
+ * `form_post` is `$_POST` which is also visible to `ezcInputForm` (`filter_input` ignores `$_POST` in CLI).
+ * `body` is the raw request body, returned by `php://input`.
  */
 
 if (PHP_SAPI !== 'cli') {
@@ -50,6 +53,34 @@ if (isset($args['stale_chat']['id'])) {
 }
 
 $_POST = (array)($args['post'] ?? []);
+
+if (isset($args['form_post'])) {
+    $_POST = (array)$args['form_post'];
+
+    class ezcInputForm
+    {
+        public function __construct(...$args) {}
+        public function hasValidData($name) { return isset($_POST[$name]); }
+        public function __get($name) { return $_POST[$name]; }
+    }
+}
+
+if (isset($args['body'])) {
+    class RunModulePhpStream
+    {
+        public static $body = '';
+        public $context;
+        private $position = 0;
+        public function stream_open($path, $mode, $options, &$opened) { return $path === 'php://input'; }
+        public function stream_read($count) { $data = substr(self::$body, $this->position, $count); $this->position += strlen($data); return $data; }
+        public function stream_eof() { return $this->position >= strlen(self::$body); }
+        public function stream_stat() { return []; }
+    }
+    RunModulePhpStream::$body = (string)$args['body'];
+    stream_wrapper_unregister('php');
+    stream_wrapper_register('php', 'RunModulePhpStream');
+}
+
 $Params = (array)($args['params'] ?? []);
 $Result = [];
 
