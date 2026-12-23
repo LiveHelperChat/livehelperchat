@@ -197,23 +197,52 @@ export default function (dispatch, getState) {
        helperFunctions.eventEmitter.addListener(evt.id, evt.cb);
     });
 
+    // Harmless actions any origin may send
+    const publicActions = ['lhc_chat_closed_explicit', 'lhc_survey_completed', 'lhc_end_cookies'];
+
+    // Events embedding page may send to the popup. It can be any website, so never add here events which
+    // can change arbitrary state, load scripts, switch a chat or subscribe to its notifications.
+    // E.g. attr_set, attr_rem, dispatch_direct, dispatch_event, ext_modules, extensionExecute, reopenNotification, subcribedEvent
+    const popupEvents = ['jsVars', 'endedChat', 'onlineStatus', 'widgetStatus', 'shownWidget', 'closedWidget', 'focus_changed', 'proactive'];
+
+    function isMessageAllowed(e, action) {
+        const stripPort = (host) => host.replace(/:(\d+)$/, '');
+        const originDomain = stripPort(e.origin.replace(/^https?:\/\//, ''));
+
+        // window.origin is used because location.origin is "null" in about:blank iframe
+        const sameOrigin = typeof window.origin === 'string' && window.origin !== 'null' ? e.origin === window.origin : originDomain === document.domain;
+
+        if (sameOrigin) {
+            return true;
+        }
+
+        if (!window.initializeLHC) {
+            // Widget. Wrapper is always our direct parent
+            if (e.source === window.parent) {
+                return true;
+            }
+
+            // Iframes from chat installation. domain_lhc was provided by the trusted parent
+            if (window.lhcChat && window.lhcChat['domain_lhc'] && stripPort(window.lhcChat['domain_lhc']) === originDomain) {
+                return true;
+            }
+        } else if (action === 'lhc_event') {
+            // Popup or direct chat/start page. domain_lhc is only a referer here, so it can't be trusted
+            return popupEvents.indexOf(e.data.replace('lhc_event:', '').split('::')[0]) !== -1;
+        }
+
+        return publicActions.indexOf(action) !== -1;
+    }
+
     function handleParentMessage(e) {
 
         if (typeof e.data !== 'string') { return; }
 
         var action = e.data.split(':')[0];
 
-        if (typeof e.origin !== 'undefined') {
-            
-            var originDomain = e.origin.replace("http://", "").replace("https://", "").replace(/:(\d+)$/,'');
-
-            // We allow to send events only from chat installation or page where script is embeded.
-            if (originDomain !== document.domain && (typeof window.lhcChat !== 'undefined' && (typeof window.lhcChat['domain_lhc'] === 'undefined' || window.lhcChat['domain_lhc'] !== originDomain))) {
-                // Third party domains can send only these two events
-                if (action != 'lhc_chat_closed_explicit' && action != 'lhc_survey_completed' && action != 'lhc_end_cookies' && (action != 'lhc_event' || (action == 'lhc_event' && !window.initializeLHC))) {
-                    return;
-                }
-            }
+        // Internal initializeLHC call has no origin
+        if (typeof e.origin !== 'undefined' && !isMessageAllowed(e, action)) {
+            return;
         }
 
         if (action == 'lhc_chat_closed_explicit') {

@@ -69,7 +69,7 @@
             lhc.loaded = false;
             lhc.connected = false;
             lhc.ready = false;
-            lhc.version = 289;
+            lhc.version = 290;
 
             const isMobileItem = require('ismobilejs');
             var isMobile = isMobileItem.default(global.navigator.userAgent).phone;
@@ -191,7 +191,6 @@
                     fscreen: LHC_API.args.fscreen || false,
                     vars_encrypted: LHC_API.args.vars_encrypted || false,
                     isMobile: isMobile,
-                    isIE: (navigator.userAgent.toUpperCase().indexOf("TRIDENT/") != -1 || navigator.userAgent.toUpperCase().indexOf("MSIE") != -1 || typeof Object.assign !== 'function'),
                     fresh: LHC_API.args.fresh || false,
                     popupDimesnions: {pheight: (LHC_API.args.pheight || 520), pwidth: (LHC_API.args.pwidth || 500)},
                     leaveMessage: LHC_API.args.leaveamessage || null,
@@ -317,7 +316,6 @@
                         'l': location,
                         'dnt': (doNotTrackUrl ? 1 : null),
                         'dt': encodeURIComponent(document.title),
-                        'ie': attributesWidget.isIE,
                         'dep': attributesWidget.department.join(','),
                         'idnt': attributesWidget.identifier,
                         'tag': attributesWidget.tag,

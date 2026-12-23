@@ -165,6 +165,14 @@ uploaded as the `playwright-report` artifact.
   Fixture: theme 2 `E2E Provided Theme` (alias `e2e_theme`) in
   `lhc_web/tests/fixtures/schema.sql`.
 
+- `tests/widget-post-message.spec.ts` — which `postMessage` senders the visitor
+  app obeys. Widget: nothing is accepted from a foreign origin, also before the
+  wrapper has sent `lhc_init`, while the embedding page and the chat
+  installation are. Popup (`/chat/start`): the opener can be any website, so it
+  may send only a fixed list of events (`jsVars`, …), even when it is the
+  referer. Subscribe to notifications options are hidden in a popup and shown in
+  the widget. Runs in the `chromium-anonymous` project; the widget part uses the
+  `E2E_SECRET` bypass.
 - `tests/protected-widget-arguments.spec.ts` — start chat settings *Custom JS
   attributes* → protected arguments. Department 4 protects `priority`,
   `operator`, `subject_id`, `bot_id`, `trigger_id` and `trigger_args`: they are

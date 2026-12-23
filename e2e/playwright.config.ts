@@ -81,7 +81,7 @@ export default defineConfig({
         // Signed-in specs. Requires the admin session captured by `setup`.
         {
             name: 'chromium',
-            testIgnore: /need-help-widget\.spec\.ts|scroll-position\.spec\.ts|required-chat-variables-widget\.spec\.ts|widget-theme\.spec\.ts|protected-widget-arguments\.spec\.ts|do-not-track-url\.spec\.ts|invitations\.spec\.ts/,
+            testIgnore: /need-help-widget\.spec\.ts|scroll-position\.spec\.ts|required-chat-variables-widget\.spec\.ts|widget-theme\.spec\.ts|protected-widget-arguments\.spec\.ts|do-not-track-url\.spec\.ts|invitations\.spec\.ts|widget-post-message\.spec\.ts/,
             use: { ...devices['Desktop Chrome'], storageState: authFile },
             dependencies: ['setup'],
         },
@@ -89,7 +89,7 @@ export default defineConfig({
         // Public/anonymous specs — no login, no `setup` dependency.
         {
             name: 'chromium-anonymous',
-            testMatch: /need-help-widget\.spec\.ts|scroll-position\.spec\.ts|required-chat-variables-widget\.spec\.ts|widget-theme\.spec\.ts|protected-widget-arguments\.spec\.ts|do-not-track-url\.spec\.ts|invitations\.spec\.ts/,
+            testMatch: /need-help-widget\.spec\.ts|scroll-position\.spec\.ts|required-chat-variables-widget\.spec\.ts|widget-theme\.spec\.ts|protected-widget-arguments\.spec\.ts|do-not-track-url\.spec\.ts|invitations\.spec\.ts|widget-post-message\.spec\.ts/,
             use: { ...devices['Desktop Chrome'] },
         },
 

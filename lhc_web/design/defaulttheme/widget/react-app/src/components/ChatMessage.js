@@ -309,6 +309,11 @@ class ChatMessage extends PureComponent {
             trustedTypePolicy : helperFunctions.trustedHtml ? helperFunctions.trustedHtml : null,
             replace: domNode => {
 
+                // Popup can't subscribe to notifications
+                if (window.lhcChat['mode'] == 'popup' && domNode.attribs?.onclick?.includes('notificationsLHC.sendNotification')) {
+                    return <React.Fragment></React.Fragment>;
+                }
+
                 if (domNode.attribs) {
                     
                     var cloneAttr = Object.assign({}, domNode.attribs);

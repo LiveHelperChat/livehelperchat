@@ -79,6 +79,11 @@ class ChatStatus extends PureComponent {
          return parse(this.props.status, {
             trustedTypePolicy : helperFunctions.trustedHtml ? helperFunctions.trustedHtml : null,
             replace: domNode => {
+                // Popup can't subscribe to notifications
+                if (window.lhcChat['mode'] == 'popup' && domNode.attribs?.onclick?.includes('notificationsLHC.sendNotification')) {
+                    return <React.Fragment></React.Fragment>;
+                }
+
                 if (domNode.attribs && domNode.attribs.onclick) {
                     if (domNode.name && (domNode.name == 'i' || domNode.name == 'a')) {
 
