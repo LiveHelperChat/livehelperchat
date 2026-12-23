@@ -192,6 +192,10 @@ if (isset($_POST['data'])) {
                     $file = function_exists('mb_strcut') ? mb_strcut($file, 0, 255, 'UTF-8') : substr($file, 0, 255);
                 }
 
+                // Violated directive can contain source list in legacy browsers, we need only directive name
+                $directive = isset($report['effective-directive']) ? $report['effective-directive'] : $report['violated-directive'];
+                $directive = strtolower(explode(' ', $directive)[0]);
+
                 $userAgent = isset($_SERVER['HTTP_USER_AGENT']) ? $cspCleanString($_SERVER['HTTP_USER_AGENT'], 512) : null;
 
                 erLhcoreClassLog::write(
@@ -203,7 +207,7 @@ if (isset($_POST['data'])) {
                     ezcLog::SUCCESS_AUDIT,
                     array(
                         'source' => 'lhc',
-                        'category' => 'csp',
+                        'category' => $directive === 'img-src' ? 'csp_img' : 'csp_other',
                         'line' => isset($report['line-number']) ? $report['line-number'] : 0,
                         'file' => $file,
                         'object_id' => isset($report['column-number']) ? $report['column-number'] : 0,

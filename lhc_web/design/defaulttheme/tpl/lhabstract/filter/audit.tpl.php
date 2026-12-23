@@ -120,7 +120,9 @@
             <option value="mail_export">Mail export</option>
             <option value="mail_export_elastic">Mail export ElasticSearch</option>
             <option value="js">js</option>
-            <option value="csp">CSP violations</option>
+            <option value="csp_img">CSP violations - images</option>
+            <option value="csp_other">CSP violations - other (scripts, styles, frames, etc.)</option>
+            <option value="csp">CSP violations - old records, before split by type</option>
             <option value="depreciations">Depreciations</option>
             <option value="block">block</option>
             <option value="store">store</option>
