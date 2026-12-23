@@ -672,6 +672,7 @@ class erTranslationClassLhTranslation {
     public static function getInstance() { return new self(); }
     public function getTranslation($c, $s) { return $s; }
 }
+class erLhcoreClassChatValidator { public static function stripHtmlBBCode($text) { return $text; } }
 class erLhcoreClassChat {
     public static function safe_json_encode($d) { return json_encode($d); }
     public static function isOnline($depId, $exclude, $params) { return true; }

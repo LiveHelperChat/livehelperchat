@@ -18,6 +18,7 @@ class ChatConcurrentWriteGuardTest extends TestCase
             // GET and DELETE load the chat unlocked, DELETE locks in `removeThis`
             'REST PUT chat' => ['modules/lhrestapi/chat.php', false],
             'REST update chat attributes' => ['modules/lhrestapi/updatechatattributes.php', true],
+            'visitor close' => ['modules/lhrestapipublic/closechatasvisitor.php', true],
             // Survey endpoints are covered by SurveyChatLockTest
         ];
     }
@@ -29,6 +30,7 @@ class ChatConcurrentWriteGuardTest extends TestCase
             'XML chats synchro' => ['modules/lhxml/chatssynchro.php', '$Chat'],
             'send mail' => ['modules/lhchat/sendmail.php', '$chat'],
             'survey fill' => ['modules/lhsurvey/fillwidget.php', '$chat'],
+            'visitor close' => ['modules/lhrestapipublic/closechatasvisitor.php', '$chat'],
             'survey back to chat' => ['modules/lhsurvey/backtochat.php', '$chat'],
         ];
     }

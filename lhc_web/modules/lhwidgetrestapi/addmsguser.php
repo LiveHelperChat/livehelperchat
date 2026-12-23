@@ -84,10 +84,14 @@ if (isset($payload['msg']) && trim($payload['msg']) != '' && mb_strlen($payload[
             exit;
         }
 
-        // Do not allow to post images if file upload is disabled
-        if (str_contains($payload['msg'],'[img]')) {
-            $fileData = (array)erLhcoreClassModelChatConfig::fetch('file_configuration')->data;
-            if (!(isset($fileData['active_user_upload']) && $fileData['active_user_upload'] == true || (isset($chat->chat_variables_array['lhc_fu']) && $chat->chat_variables_array['lhc_fu'] == 1))) {
+        // Stripped before the image check, because removed [html] tags can leave an [img] tag, [i[html][/html]mg]
+        $msgText = erLhcoreClassChatValidator::stripHtmlBBCode($payload['msg']);
+
+        // Do not allow to post images if file upload is disabled. Any form of the tag, [img], [img=], [img=url]
+        // Config value is inlined during module compile, keep `->data['...']` format
+        if (stripos($msgText, '[img') !== false) {
+            $chatVariables = $chat->chat_variables_array;
+            if (!(erLhcoreClassModelChatConfig::fetch('file_configuration')->data['active_user_upload'] == true || (isset($chatVariables['lhc_fu']) && $chatVariables['lhc_fu'] == 1))) {
                 $db->rollback();
                 echo erLhcoreClassChat::safe_json_encode(array('error' => true, 'r' =>  erTranslationClassLhTranslation::getInstance()->getTranslation('chat/startchat','Upload disabled!')));
                 exit;
@@ -109,8 +113,6 @@ if (isset($payload['msg']) && trim($payload['msg']) != '' && mb_strlen($payload[
 
         if ($chat->hash === $payload['hash'] && (in_array($chat->status,$validStatuses)) && !in_array($chat->status_sub, array(erLhcoreClassModelChat::STATUS_SUB_SURVEY_COMPLETED, erLhcoreClassModelChat::STATUS_SUB_USER_CLOSED_CHAT, erLhcoreClassModelChat::STATUS_SUB_SURVEY_SHOW, erLhcoreClassModelChat::STATUS_SUB_CONTACT_FORM))) // Allow add messages only if chat is active
         {
-            $msgText = erLhcoreClassChatValidator::stripHtmlBBCode($payload['msg']);
-   
             $msg = new erLhcoreClassModelmsg();
             $msg->msg = trim($msgText);
             $msg->chat_id = $chat->id;

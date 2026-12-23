@@ -9,6 +9,7 @@
  * `stale_chat` puts a chat copy with changed attributes into the `fetch` cache, the same as a
  * request which loaded the chat before a concurrent change.
  *
+ * `get` and `post` are `$_GET` and `$_POST`.
  * `form_post` is `$_POST` which is also visible to `ezcInputForm` (`filter_input` ignores `$_POST` in CLI).
  * `body` is the raw request body, returned by `php://input`.
  */
@@ -52,6 +53,7 @@ if (isset($args['stale_chat']['id'])) {
     $GLOBALS['erLhcoreClassModelChat' . (int)$args['stale_chat']['id']] = $stale;
 }
 
+$_GET = (array)($args['get'] ?? []);
 $_POST = (array)($args['post'] ?? []);
 
 if (isset($args['form_post'])) {

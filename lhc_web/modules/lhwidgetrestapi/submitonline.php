@@ -145,6 +145,12 @@ if (!isset($Errors)) {
 
     $Errors = erLhcoreClassChatValidator::validateStartChat($inputData,$startDataFields,$chat, $additionalParams);
 
+    // Do not allow to post images if file upload is disabled. REST API calls are trusted.
+    // Config value is inlined during module compile, keep `->data['...']` format
+    if (!isset($restAPI) && isset($inputData->question) && stripos($inputData->question, '[img') !== false && !(erLhcoreClassModelChatConfig::fetch('file_configuration')->data['active_user_upload'] == true)) {
+        $Errors['question'] = erTranslationClassLhTranslation::getInstance()->getTranslation('chat/startchat','Upload disabled!');
+    }
+
     // Google reCAPTCHA / Cloudflare Turnstile validation (in addition to LHC fingerprint captcha)
     $recaptchaData = erLhcoreClassModelChatConfig::fetch('recaptcha_data')->data_value;
 

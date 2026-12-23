@@ -42,6 +42,18 @@ if ($form->hasValidData( 'msg' ) && trim($form->msg) != '' && trim(str_replace('
             throw new Exception('You do not have permission to modify this chat. Make sure you have assigned department');
         }
 
+        // Stripped before the image check, because removed [html] tags can leave an [img] tag, [i[html][/html]mg]
+        $msgText = erLhcoreClassChatValidator::stripHtmlBBCode($form->msg);
+
+        // Do not allow to post images if file upload is disabled. Authenticated REST API calls are trusted
+        // Config value is inlined during module compile, keep `->data['...']` format
+        if ($hashRequired === true && stripos($msgText, '[img') !== false) {
+            $chatVariables = $chat->chat_variables_array;
+            if (!(erLhcoreClassModelChatConfig::fetch('file_configuration')->data['active_user_upload'] == true || (isset($chatVariables['lhc_fu']) && $chatVariables['lhc_fu'] == 1))) {
+                throw new Exception(erTranslationClassLhTranslation::getInstance()->getTranslation('chat/startchat','Upload disabled!'));
+            }
+        }
+
         $validStatuses = array(
             erLhcoreClassModelChat::STATUS_PENDING_CHAT,
             erLhcoreClassModelChat::STATUS_ACTIVE_CHAT,
@@ -52,7 +64,6 @@ if ($form->hasValidData( 'msg' ) && trim($form->msg) != '' && trim(str_replace('
 
         if (in_array($chat->status,$validStatuses) && !in_array($chat->status_sub, array(erLhcoreClassModelChat::STATUS_SUB_SURVEY_SHOW,erLhcoreClassModelChat::STATUS_SUB_CONTACT_FORM))) // Allow add messages only if chat is active
         {
-            $msgText = erLhcoreClassChatValidator::stripHtmlBBCode($form->msg);
             $messagesToStore = explode('[[msgitm]]', trim($msgText));
 
             foreach ($messagesToStore as $messageText)

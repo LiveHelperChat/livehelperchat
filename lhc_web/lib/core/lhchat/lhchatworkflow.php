@@ -122,7 +122,7 @@ class erLhcoreClassChatWorkflow {
 
             $output .= "Starting unaswered chats workflow\n";
 
-            $delay = time()-(erLhcoreClassModelChatConfig::fetch('run_unaswered_chat_workflow')->current_valu*60);
+            $delay = time()-(erLhcoreClassModelChatConfig::fetch('run_unaswered_chat_workflow')->current_value*60);
 
             foreach (erLhcoreClassChat::getList(array('limit' => 500, 'filterlt' => array('time' => $delay), 'filter' => array('status' => erLhcoreClassModelChat::STATUS_PENDING_CHAT, 'na_cb_executed' => 0))) as $chat) {
                 erLhcoreClassChatWorkflow::unansweredChatWorkflow($chat);
@@ -212,6 +212,17 @@ class erLhcoreClassChatWorkflow {
         }
     }
 
+    /**
+     * Chats are selected in a batch, so visitor or operator can be back before the turn of a chat comes.
+     * Has to be called after the chat is locked, it is the first plain read of the transaction and sees the latest data.
+     */
+    private static function isChatMatchingFilter($chat, array $filter)
+    {
+        $filter['filter']['id'] = $chat->id;
+
+        return erLhcoreClassChat::getCount($filter) > 0;
+    }
+
     public static function automaticChatClosing() {
 
         $db = ezcDbInstance::get();
@@ -222,11 +233,12 @@ class erLhcoreClassChatWorkflow {
 
             // Close normal chats
             $delay = (int)(time()-($timeout*60));
-            foreach (erLhcoreClassChat::getList(array('limit' => 500,'filtergt' => array('last_user_msg_time' => 0), 'filterlt' => array('last_user_msg_time' => $delay), 'filter' => array('status' => erLhcoreClassModelChat::STATUS_ACTIVE_CHAT))) as $chat) {
+            $filter = array('filtergt' => array('last_user_msg_time' => 0), 'filterlt' => array('last_user_msg_time' => $delay), 'filter' => array('status' => erLhcoreClassModelChat::STATUS_ACTIVE_CHAT));
+            foreach (erLhcoreClassChat::getList(array_merge($filter, array('limit' => 500))) as $chat) {
                 try {
                     $db->beginTransaction();
                     $chat = erLhcoreClassModelChat::fetchAndLock($chat->id);
-                    if (is_object($chat) && $chat->status != erLhcoreClassModelChat::STATUS_CLOSED_CHAT) {
+                    if (is_object($chat) && self::isChatMatchingFilter($chat, $filter)) {
 
                         if ($chat->cls_us == 0) {
                             $chat->cls_us = $chat->user_status_front + 1;
@@ -285,11 +297,12 @@ class erLhcoreClassChatWorkflow {
             }
 
             // Close pending chats where the only message is user initial message
-            foreach (erLhcoreClassChat::getList(array('limit' => 500,'filterlt' => array('time' => $delay), 'filterin' => array('status' => array(erLhcoreClassModelChat::STATUS_PENDING_CHAT, erLhcoreClassModelChat::STATUS_ACTIVE_CHAT)),'filter' => array('last_user_msg_time' => 0))) as $chat) {
+            $filter = array('filterlt' => array('time' => $delay), 'filterin' => array('status' => array(erLhcoreClassModelChat::STATUS_PENDING_CHAT, erLhcoreClassModelChat::STATUS_ACTIVE_CHAT)),'filter' => array('last_user_msg_time' => 0));
+            foreach (erLhcoreClassChat::getList(array_merge($filter, array('limit' => 500))) as $chat) {
                 try {
                     $db->beginTransaction();
                     $chat = erLhcoreClassModelChat::fetchAndLock($chat->id);
-                    if (is_object($chat) && $chat->status != erLhcoreClassModelChat::STATUS_CLOSED_CHAT) {
+                    if (is_object($chat) && self::isChatMatchingFilter($chat, $filter)) {
 
                         if ($chat->cls_us == 0) {
                             $chat->cls_us = $chat->user_status_front + 1;
@@ -349,11 +362,12 @@ class erLhcoreClassChatWorkflow {
         if ($timeout > 0) {
 
             $delay = (int)(time()-($timeout*60));
-            foreach (erLhcoreClassChat::getList(array('limit' => 500,'filterlt' => array('time' => $delay), 'filterin' => array('status' => array(erLhcoreClassModelChat::STATUS_PENDING_CHAT)))) as $chat) {
+            $filter = array('filterlt' => array('time' => $delay), 'filterin' => array('status' => array(erLhcoreClassModelChat::STATUS_PENDING_CHAT)));
+            foreach (erLhcoreClassChat::getList(array_merge($filter, array('limit' => 500))) as $chat) {
                 try {
                     $db->beginTransaction();
                     $chat = erLhcoreClassModelChat::fetchAndLock($chat->id);
-                    if (is_object($chat) && $chat->status != erLhcoreClassModelChat::STATUS_CLOSED_CHAT) {
+                    if (is_object($chat) && self::isChatMatchingFilter($chat, $filter)) {
 
                         if ($chat->cls_us == 0) {
                             $chat->cls_us = $chat->user_status_front + 1;
@@ -407,11 +421,12 @@ class erLhcoreClassChatWorkflow {
         $timeout = (float)erLhcoreClassModelChatConfig::fetch('autoclose_timeout_active')->current_value;
         if ($timeout > 0) {
             $delay = (int)(time()-($timeout*60));
-            foreach (erLhcoreClassChat::getList(array('limit' => 500,'filterlt' => array('time' => $delay), 'filterin' => array('status' => array(erLhcoreClassModelChat::STATUS_ACTIVE_CHAT)))) as $chat) {
+            $filter = array('filterlt' => array('time' => $delay), 'filterin' => array('status' => array(erLhcoreClassModelChat::STATUS_ACTIVE_CHAT)));
+            foreach (erLhcoreClassChat::getList(array_merge($filter, array('limit' => 500))) as $chat) {
                 try {
                     $db->beginTransaction();
                     $chat = erLhcoreClassModelChat::fetchAndLock($chat->id);
-                    if (is_object($chat) && $chat->status != erLhcoreClassModelChat::STATUS_CLOSED_CHAT) {
+                    if (is_object($chat) && self::isChatMatchingFilter($chat, $filter)) {
 
                         if ($chat->cls_us == 0) {
                             $chat->cls_us = $chat->user_status_front + 1;
@@ -470,11 +485,12 @@ class erLhcoreClassChatWorkflow {
         $timeout = (float)erLhcoreClassModelChatConfig::fetch('autoclose_timeout_bot')->current_value;
         if ($timeout > 0) {
             $delay = (int)(time()-($timeout*60));
-            foreach (erLhcoreClassChat::getList(array('limit' => 500,'customfilter' => array('((last_user_msg_time = 0 AND time < ' . $delay . ') OR (last_user_msg_time > 0 AND last_user_msg_time < ' . $delay . '))'), 'filterin' => array('status' => array(erLhcoreClassModelChat::STATUS_BOT_CHAT)))) as $chat) {
+            $filter = array('customfilter' => array('((last_user_msg_time = 0 AND time < ' . $delay . ') OR (last_user_msg_time > 0 AND last_user_msg_time < ' . $delay . '))'), 'filterin' => array('status' => array(erLhcoreClassModelChat::STATUS_BOT_CHAT)));
+            foreach (erLhcoreClassChat::getList(array_merge($filter, array('limit' => 500))) as $chat) {
                 try {
                     $db->beginTransaction();
                     $chat = erLhcoreClassModelChat::fetchAndLock($chat->id);
-                    if (is_object($chat) && $chat->status != erLhcoreClassModelChat::STATUS_CLOSED_CHAT) {
+                    if (is_object($chat) && self::isChatMatchingFilter($chat, $filter)) {
 
                         if ($chat->cls_us == 0) {
                             $chat->cls_us = $chat->user_status_front + 1;
@@ -552,11 +568,12 @@ class erLhcoreClassChatWorkflow {
                 ) AND (GREATEST(`pnd_time`,`time`) + `wait_time`) < ' . $delay . ')';
             }
 
-            foreach (erLhcoreClassChat::getList(array('limit' => 500, 'customfilter' => array($customFilter), 'filterin' => array('status' => array(erLhcoreClassModelChat::STATUS_ACTIVE_CHAT)))) as $chat) {
+            $filter = array('customfilter' => array($customFilter), 'filterin' => array('status' => array(erLhcoreClassModelChat::STATUS_ACTIVE_CHAT)));
+            foreach (erLhcoreClassChat::getList(array_merge($filter, array('limit' => 500))) as $chat) {
                 try {
                     $db->beginTransaction();
                     $chat = erLhcoreClassModelChat::fetchAndLock($chat->id);
-                    if (is_object($chat) && $chat->status != erLhcoreClassModelChat::STATUS_CLOSED_CHAT) {
+                    if (is_object($chat) && self::isChatMatchingFilter($chat, $filter)) {
 
                         if ($chat->cls_us == 0) {
                             $chat->cls_us = $chat->user_status_front + 1;
@@ -650,12 +667,14 @@ class erLhcoreClassChatWorkflow {
                 );
             }
 
-            $chatsToClose = erLhcoreClassChat::getList(array('limit' => 500, 'customfilter' => array('(`status_sub` IN ('.
+            $filter = array('customfilter' => array('(`status_sub` IN ('.
                 erLhcoreClassModelChat::STATUS_SUB_SURVEY_SHOW . ',' .
                 erLhcoreClassModelChat::STATUS_SUB_USER_CLOSED_CHAT . ',' .
                 erLhcoreClassModelChat::STATUS_SUB_SURVEY_COMPLETED . ',' .
                 erLhcoreClassModelChat::STATUS_SUB_CONTACT_FORM . ') OR (`lsync` > 0 AND ((`lsync` < '. $delay .' AND `device_type` = 0) OR  (`lsync` < '. $delayMobile .' AND `device_type` IN (1,2)))))'),
-                'filterin' => array('status' => $closeTypes)));
+                'filterin' => array('status' => $closeTypes));
+
+            $chatsToClose = erLhcoreClassChat::getList(array_merge($filter, array('limit' => 500)));
 
             $avoidCloseCallback = count($chatsToClose) == 500;
 
@@ -663,7 +682,7 @@ class erLhcoreClassChatWorkflow {
                 try {
                     $db->beginTransaction();
                     $chat = erLhcoreClassModelChat::fetchAndLock($chat->id);
-                    if (is_object($chat) && $chat->status != erLhcoreClassModelChat::STATUS_CLOSED_CHAT) {
+                    if (is_object($chat) && self::isChatMatchingFilter($chat, $filter)) {
 
                         if ($chat->cls_us == 0) {
                             $chat->cls_us = $chat->user_status_front + 1;
