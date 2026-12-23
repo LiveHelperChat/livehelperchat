@@ -2,6 +2,8 @@
 
 namespace Tests\Unit;
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 /**
  * Login IP restrictions (Password requirements → Allow to login only from these IP).
  */
@@ -36,9 +38,7 @@ class LoginIpRestrictionTest extends LegacyTestCase
         parent::tearDown();
     }
 
-    /**
-     * @dataProvider restrictionProvider
-     */
+    #[DataProvider('restrictionProvider')]
     public function test_ip_restrictions($allowedIp, $expected)
     {
         // In memory only, the stored configuration is not changed
