@@ -63,6 +63,12 @@ if (!in_array($instance->SiteAccess,$possibleLoginSiteAccess)) {
     }
 }
 
+// Refuse upfront if login is not allowed from this IP
+if (!erLhcoreClassUserUtils::isLoginIpAllowed()) {
+    $Result = erLhcoreClassUserUtils::getLoginIpDeniedResult();
+    return;
+}
+
 $data = erLhcoreClassModelChatConfig::fetch('autologin_data')->data;
 
 if (isset($data['enabled']) && $data['enabled'] == 1 && erLhcoreClassUserUtils::isAutologinSecretValid($data['secret_hash'] ?? null)) {
@@ -101,18 +107,6 @@ if (isset($data['enabled']) && $data['enabled'] == 1 && erLhcoreClassUserUtils::
         }
 
         if ($userToLogin instanceof erLhcoreClassModelUser) {
-
-            // Autologin has to respect the same IP restrictions as a regular back office login
-            if (erLhcoreClassUserUtils::isLoginIpAllowed($userToLogin) == false) {
-
-                erLhcoreClassModelUserLogin::logUserAction(array(
-                    'type' => erLhcoreClassModelUserLogin::TYPE_LOGIN_ATTEMPT,
-                    'user_id' => $userToLogin->id,
-                    'msg' => erTranslationClassLhTranslation::getInstance()->getTranslation('users/autologin','Failed login. AUTOLOGIN. IP restrictions')
-                ));
-
-                die(erTranslationClassLhTranslation::getInstance()->getTranslation('user/login','You can not login because of IP restrictions'));
-            }
 
             if (($userToLogin = erLhcoreClassUserUtils::fetchAutologinUser($userToLogin)) === false) {
                 die(erTranslationClassLhTranslation::getInstance()->getTranslation('users/autologin','Autologin is not allowed for this user'));

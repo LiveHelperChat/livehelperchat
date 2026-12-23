@@ -31,7 +31,6 @@ class erLhcoreClassModelUser {
             'time_zone' => $this->time_zone,
             'invisible_mode' => $this->invisible_mode,
             'inactive_mode' => $this->inactive_mode,
-            'xmpp_username' => $this->xmpp_username,
             'rec_per_req' => $this->rec_per_req,
             'session_id' => $this->session_id,
             'departments_ids' => $this->departments_ids,
@@ -173,16 +172,11 @@ class erLhcoreClassModelUser {
        return self::getCount(array('filter' => array('username' => $username))) > 0;
    }
 
-   public static function fetchUserByEmail($email, $xmpp_username = false)
+   public static function fetchUserByEmail($email)
    {
        $db = ezcDbInstance::get();
-       $xmppAppend = $xmpp_username !== false ? ' OR xmpp_username = :xmpp_username' : '';       
-       $stmt = $db->prepare('SELECT id FROM lh_users WHERE email = :email'.$xmppAppend);
+       $stmt = $db->prepare('SELECT id FROM lh_users WHERE email = :email');
        $stmt->bindValue( ':email',$email);
-       
-       if ($xmpp_username !== false) {
-       		$stmt->bindValue( ':xmpp_username',$xmpp_username);       		
-       }
        
        $stmt->execute();
        $rows = $stmt->fetchAll();
@@ -248,7 +242,6 @@ class erLhcoreClassModelUser {
     public $job_title = '';
     public $departments_ids = '';
     public $skype = '';
-    public $xmpp_username = '';
     public $disabled = 0;
     public $hide_online = 0;
     public $all_departments = 0;

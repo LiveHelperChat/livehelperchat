@@ -1,5 +1,11 @@
 <?php
 
+// Refuse upfront if login is not allowed from this IP
+if (!erLhcoreClassUserUtils::isLoginIpAllowed()) {
+    $Result = erLhcoreClassUserUtils::getLoginIpDeniedResult();
+    return;
+}
+
 $tpl = erLhcoreClassTemplate::getInstance('lhuser/remindpassword.tpl.php');
 
 $hash = $Params['user_parameters']['hash'];

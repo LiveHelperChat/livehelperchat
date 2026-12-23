@@ -5115,12 +5115,6 @@
           "required": false,
           "description": "Operator goes offline because of inactivity. This field is not updatable."
       },
-      "xmpp_username": {
-          "type": "string",
-          "default": false,
-          "required": false,
-          "description": "XMPP username."
-      },
       "rec_per_req": {
           "type": "boolean",
           "default": false,
@@ -6342,16 +6336,6 @@
           "required": false,
           "example": null,
           "description": "E-mail"
-        },
-        "XMPPRecipients": {
-          "type": "string",
-          "nullable": true,
-          "example": null
-        },
-        "XMPPRecipientsGroup": {
-          "type": "string",
-          "nullable": true,
-          "example": null
         },
         "Identifier": {
           "type": "string",

@@ -11,6 +11,11 @@ try {
         throw new Exception('Invalid back office URL');
     }
 
+    // Refuse upfront if login is not allowed from this IP
+    if (erLhcoreClassUserUtils::isLoginIpAllowed() == false) {
+        throw new Exception(erLhcoreClassUserUtils::getLoginIpDeniedMessage());
+    }
+
     if (!isset($_GET['token']) || !is_string($_GET['token']) || trim($_GET['token']) === '') {
         throw new Exception('Token not found!');
     }

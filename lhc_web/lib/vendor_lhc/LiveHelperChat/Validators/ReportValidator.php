@@ -407,8 +407,8 @@ class ReportValidator {
             $mail->AddReplyTo($sendMail->reply_to, $sendMail->from_name);
         }
 
-        $secretHash = \erConfigClassLhConfig::getInstance()->getSetting( 'site', 'secrethash' );
-        $ts = time();
+        // Report always requires a regular login. Logged in operator is redirected to the report instantly
+        $reportURL = \erLhcoreClassSystem::getHost() . \erLhcoreClassDesign::baseurl('user/login') . '/(r)/' . rawurlencode(base64_encode($reportConsolidated['url']));
 
         foreach ($emailRecipient as $receiver) {
             $mail->Body = str_replace(array(
@@ -421,8 +421,8 @@ class ReportValidator {
                 $reportConsolidated['name'],
                 $reportConsolidated['desc'],
                 $reportConsolidated['date_range'],
-                \erLhcoreClassSystem::getHost() . \erLhcoreClassDesign::baseurl('user/login').'/(r)/'.rawurlencode(base64_encode( $reportConsolidated['url'] )),
-                \erLhcoreClassSystem::getHost() . \erLhcoreClassDesign::baseurl('statistic/statistic') .'/(report)/' . $reportConsolidated['report_id']  . '/(reportts)/' . $ts . '/(reporthash)/' . md5($reportConsolidated['url'] . $reportConsolidated['report_id'] . $ts . $secretHash) . '/(r)/' . rawurlencode(base64_encode( $reportConsolidated['url'] )),
+                $reportURL,
+                $reportURL, // {url_report_direct} is kept for existing templates
             ),
             $sendMail->content);
 

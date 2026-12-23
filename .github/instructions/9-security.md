@@ -292,8 +292,6 @@ $chats = erLhcoreClassModelChat::getList(array(
 // Or use helper
 <?php echo erLhcoreClassDesign::shrt($chat->nick, 100, '...', true); ?>
 
-// Rich text sanitization
-$cleanHtml = erLhcoreClassXMP::sanitizeHTML($userInput);
 ```
 
 ### CSRF Protection

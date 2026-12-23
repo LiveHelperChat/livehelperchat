@@ -18,14 +18,13 @@
       "php": "8.2.0"
     }
   },
-  "description": "Live Helper Chat - live support for your website. Featuring web and desktop clients. Compatible Windows, Linux, Mac. Desktop client powered by QT. Supports mobile phones based on XMPP service providers (GTalk, Xabber, Mono etc.)",
+  "description": "Live Helper Chat - live support for your website. Featuring web and desktop clients. Compatible Windows, Linux, Mac. Desktop client powered by QT.",
   "homepage": "https://livehelperchat.com",
   "keywords": [
     "php",
     "live support",
     "livehelperchat",
-    "qt",
-    "xmpp"
+    "qt"
   ],
   "license": [
     "GPL-3.0-or-later",

@@ -79,6 +79,19 @@ if (!in_array($instance->SiteAccess, $possibleLoginSiteAccess)) {
     exit;
 }
 
+// Refuse upfront if login is not allowed from this IP
+if ((!$currentUser->isLogged() || isset($_POST['Login'])) && !erLhcoreClassUserUtils::isLoginIpAllowed()) {
+    $Result = erLhcoreClassUserUtils::getLoginIpDeniedResult();
+
+    if ($isExternalRequest && isset($_POST['Login'])) {
+        http_response_code(200); // Caller expects a regular JSON response
+        echo erLhcoreClassChat::safe_json_encode(array('success' => false, 'result' => $Result['content']));
+        exit;
+    }
+
+    return;
+}
+
 $tpl = erLhcoreClassTemplate::getInstance( 'lhuser/login.tpl.php');
 $tpl->set('crossdomain',$crossDomainCookie);
 $passkeyLoginAvailable = erLhcoreClassUserPasskey::isEnabled();
@@ -137,30 +150,7 @@ if (isset($_POST['Login']))
             $valid = false;
         }
 
-        // Check IP restrictions for login
-        if ($valid == true) {
-            $passwordData = (array)erLhcoreClassModelChatConfig::fetch('password_data')->data;
-
-            // We have to check can particular user login by by-pasing ip restrictions
-            if (isset($passwordData['allow_login_from_ip']) && $passwordData['allow_login_from_ip'] != '' && isset($passwordData['bypass_ip_user_id']) && !empty($passwordData['bypass_ip_user_id'])) {
-                $userToLogin = erLhcoreClassModelUser::findOne(array(
-                    'filterlor' => array(
-                        'username' => array($_POST['Username']),
-                        'email' => array($_POST['Username'])
-                    )
-                ));
-                if ($userToLogin === false) {
-                    $valid = false;
-                    $validIP = false;
-                } elseif (!in_array((string)$userToLogin->id,explode(',',str_replace(' ','',$passwordData['bypass_ip_user_id']))) && !erLhcoreClassIPDetect::isIgnored(erLhcoreClassIPDetect::getIP(),explode(',',$passwordData['allow_login_from_ip']))) {
-                    $valid = false;
-                    $validIP = false;
-                }
-            } elseif (isset($passwordData['allow_login_from_ip']) && $passwordData['allow_login_from_ip'] != '' && !erLhcoreClassIPDetect::isIgnored(erLhcoreClassIPDetect::getIP(),explode(',',$passwordData['allow_login_from_ip']))) {
-                $valid = false;
-                $validIP = false;
-            }
-        }
+        $passwordData = (array)erLhcoreClassModelChatConfig::fetch('password_data')->data;
 
         $Error = '';
         $isThirdPartyLogin = false;
@@ -175,11 +165,7 @@ if (isset($_POST['Login']))
         if ($isThirdPartyLogin === false && (!empty($Error) || $valid == false || !$currentUser->authenticate($_POST['Username'], $_POST['Password'], isset($_POST['rememberMe']) && $_POST['rememberMe'] == 1 ? true : false)))
         {
             if ($valid == false) {
-                if (isset($validIP) && $validIP === false) {
-                    $Error = erTranslationClassLhTranslation::getInstance()->getTranslation('user/login','You can not login because of IP restrictions');
-                } else {
-                    $Error = erTranslationClassLhTranslation::getInstance()->getTranslation('user/login','Captcha validation failed');
-                }
+                $Error = erTranslationClassLhTranslation::getInstance()->getTranslation('user/login','Captcha validation failed');
             } else {
 
                 if (empty($Error) && ($userLoginCheck = erLhcoreClassModelUser::findOne(array('filterlor' => array(

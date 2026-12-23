@@ -9,7 +9,7 @@ $def->idProperty->columnName = 'id';
 $def->idProperty->propertyName = 'id';
 $def->idProperty->generator = new ezcPersistentGeneratorDefinition(  'ezcPersistentNativeGenerator' );
 
-foreach (['username','avatar','password','email','name','chat_nickname','skype','xmpp_username','surname','job_title','disabled','departments_ids','filepath','filename','time_zone','session_id','operation_admin'] as $posAttr) {
+foreach (['username','avatar','password','email','name','chat_nickname','skype','surname','job_title','disabled','departments_ids','filepath','filename','time_zone','session_id','operation_admin'] as $posAttr) {
     $def->properties[$posAttr] = new ezcPersistentObjectProperty();
     $def->properties[$posAttr]->columnName   = $posAttr;
     $def->properties[$posAttr]->propertyName = $posAttr;

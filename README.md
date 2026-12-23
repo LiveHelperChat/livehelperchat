@@ -198,7 +198,6 @@ A few main features:
 
  * [Bot](https://doc.livehelperchat.com/docs/how-to-use-bot) with the possibility to integrate any third-party AI
  * Tens of thousands chats per day support using [ElasticSearch](https://github.com/LiveHelperChat/elasticsearch), [NodeJS](https://github.com/LiveHelperChat/NodeJS-Helper), [PHP-Resque](https://github.com/LiveHelperChat/lhc-php-resque) System is highly optimised and battle tested for high load environment
- * XMPP support for notifications about new chats (iPhone, iPad, Android, Blackberry, GTalk, etc.)
  * Chrome extension
  * Repeatable sound notifications
  * Work hours

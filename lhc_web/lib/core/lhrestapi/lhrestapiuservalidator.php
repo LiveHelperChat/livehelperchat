@@ -90,9 +90,6 @@ class erLhcoreClassRestAPIUserValidator
             ),
             'skype' => new ezcInputFormDefinitionElement(
                 ezcInputFormDefinitionElement::OPTIONAL, 'unsafe_raw'
-            ),
-            'xmpp_username' => new ezcInputFormDefinitionElement(
-                ezcInputFormDefinitionElement::OPTIONAL, 'unsafe_raw'
             )
         );
 
@@ -214,10 +211,6 @@ class erLhcoreClassRestAPIUserValidator
 
         if ( $form->hasValidData( 'skype' )) {
             $userData->skype = $form->skype;
-        }
-
-        if ( $form->hasValidData( 'xmpp_username' )) {
-            $userData->xmpp_username = $form->xmpp_username;
         }
 
         if ( $form->hasValidData( 'hide_online' )) {

@@ -33,7 +33,7 @@ if ( isset($_POST['SaveGeoAdjustment'])) {
 	);
 	
 	if (!isset($_POST['csfr_token']) || !$currentUser->validateCSFRToken($_POST['csfr_token'])) {
-		erLhcoreClassModule::redirect('xmp/configuration');
+		erLhcoreClassModule::redirect('chat/geoadjustment');
 		exit;
 	}
 	

@@ -12,6 +12,12 @@ if (!erLhcoreClassUserUtils::validateLoginSiteAccess()) {
     return;
 }
 
+// Refuse upfront if login is not allowed from this IP
+if (!erLhcoreClassUserUtils::isLoginIpAllowed()) {
+    $Result = erLhcoreClassUserUtils::getLoginIpDeniedResult();
+    return;
+}
+
 $currentUser = erLhcoreClassUser::instance();
 $instance = erLhcoreClassSystem::instance();
 

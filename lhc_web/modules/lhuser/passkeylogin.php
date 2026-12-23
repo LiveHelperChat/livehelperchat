@@ -13,7 +13,7 @@ if ($action === 'complete') {
     }
 
     $user = erLhcoreClassModelUser::fetch($pending['user_id'], false);
-    if (!($user instanceof erLhcoreClassModelUser) || erLhcoreClassUserUtils::isApiKeyLoginOnly($user) || !erLhcoreClassUserUtils::isLoginIpAllowed($user) || ($currentUser->isLogged() && (int)$currentUser->getUserID() !== (int)$user->id)) {
+    if (!($user instanceof erLhcoreClassModelUser) || erLhcoreClassUserUtils::isApiKeyLoginOnly($user) || !erLhcoreClassUserUtils::isLoginIpAllowed() || ($currentUser->isLogged() && (int)$currentUser->getUserID() !== (int)$user->id)) {
         erLhcoreClassModule::redirect('user/login');
         exit;
     }
@@ -62,6 +62,12 @@ header('Content-type: application/json');
 // Passwordless login logs an operator in, so it's allowed only on a back office site access
 if (!erLhcoreClassUserUtils::validateLoginSiteAccess()) {
     echo json_encode(array('error' => true, 'message' => erTranslationClassLhTranslation::getInstance()->getTranslation('user/login', 'Invalid back office URL')));
+    exit;
+}
+
+// Refuse upfront if login is not allowed from this IP
+if (!erLhcoreClassUserUtils::isLoginIpAllowed()) {
+    echo json_encode(array('error' => true, 'message' => erLhcoreClassUserUtils::getLoginIpDeniedMessage()));
     exit;
 }
 

@@ -289,7 +289,7 @@ $FunctionList['setopstatus'] = array('explain' => 'Allow user to change other us
 $FunctionList['change_chat_nickname'] = array('explain' => 'Allow user to change their own chat nickname');
 $FunctionList['changephoto'] = array('explain' => 'Allow user to change their own photo/avatar');
 $FunctionList['change_job_title'] = array('explain' => 'Allow user to change their own job title');
-$FunctionList['change_core_attributes'] = array('explain' => 'Allow user to change their own username/password/e-mail/XMPP Usernautoame');
+$FunctionList['change_core_attributes'] = array('explain' => 'Allow user to change their own username/password/e-mail');
 $FunctionList['change_name_surname'] = array('explain' => 'Allow user to change their own name/surname');
 $FunctionList['change_password'] = array('explain' => 'Allow user to change their password');
 $FunctionList['pswdsecurity'] = array('explain' => 'Allow user to manage password requirements');

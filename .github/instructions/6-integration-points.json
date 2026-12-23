@@ -92,14 +92,6 @@
           "Chat transferred",
           "Unread messages"
         ]
-      },
-      "xmpp": {
-        "description": "XMPP/Jabber notifications",
-        "configuration": "Department settings",
-        "features": [
-          "Per-department recipients",
-          "Group chat notifications"
-        ]
       }
     },
     "file_storage": {

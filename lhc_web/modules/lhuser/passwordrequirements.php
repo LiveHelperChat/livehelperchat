@@ -40,9 +40,6 @@ if ( isset($_POST['StorePasswordSettings']) ) {
         'allow_login_from_ip' => new ezcInputFormDefinitionElement(
             ezcInputFormDefinitionElement::OPTIONAL, 'unsafe_raw'
         ),
-        'bypass_ip_user_id' => new ezcInputFormDefinitionElement(
-            ezcInputFormDefinitionElement::OPTIONAL, 'unsafe_raw'
-        ),
         'ip_throttle_attempts' => new ezcInputFormDefinitionElement(
             ezcInputFormDefinitionElement::OPTIONAL, 'int', array('min_range' => 0)
         ),
@@ -85,11 +82,8 @@ if ( isset($_POST['StorePasswordSettings']) ) {
         $data['allow_login_from_ip'] = '';
     }
 
-    if ( $form->hasValidData( 'bypass_ip_user_id' ) ) {
-        $data['bypass_ip_user_id'] = $form->bypass_ip_user_id;
-    } else {
-        $data['bypass_ip_user_id'] = '';
-    }
+    // Option was removed, drop previously stored value
+    unset($data['bypass_ip_user_id']);
 
     $data['ip_throttle_attempts'] = $form->hasValidData( 'ip_throttle_attempts' ) ? $form->ip_throttle_attempts : 0;
     $data['ip_throttle_window'] = $form->hasValidData( 'ip_throttle_window' ) ? $form->ip_throttle_window : erLhcoreClassModelUserLogin::THROTTLE_DEFAULT_WINDOW;

@@ -81,11 +81,6 @@
         <input placeholder="191.168.1.*" name="allow_login_from_ip" type="text" class="form-control form-control-sm" value="<?php echo isset($password_data['allow_login_from_ip']) ? htmlspecialchars($password_data['allow_login_from_ip']) : '';?>" />
     </div>
 
-    <div class="form-group">
-        <label><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation("users/autologin","To these users id's login IP restrictions does not apply");?></label>
-        <input placeholder="1,2" name="bypass_ip_user_id" type="text" class="form-control form-control-sm" value="<?php echo isset($password_data['bypass_ip_user_id']) ? htmlspecialchars($password_data['bypass_ip_user_id']) : '';?>" />
-    </div>
-
     <h5><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('users/autologin','Password format requirements');?></h5>
     <div class="form-group">
         <label><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('users/autologin','Minimal password length');?></label>

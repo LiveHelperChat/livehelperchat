@@ -6,6 +6,12 @@ if (!erLhcoreClassUserUtils::validateLoginSiteAccess()) {
 	exit;
 }
 
+// Refuse upfront if login is not allowed from this IP. Already logged operator is redirected to the chat below.
+if (!erLhcoreClassUser::instance()->isLogged() && !erLhcoreClassUserUtils::isLoginIpAllowed()) {
+	$Result = erLhcoreClassUserUtils::getLoginIpDeniedResult();
+	return;
+}
+
 $cfgSite = erConfigClassLhConfig::getInstance();
 $secretHash = $cfgSite->getSetting( 'site', 'secrethash' );
 
@@ -14,7 +20,7 @@ if (erLhcoreClassModelChatAccept::validateEmailVerificationHash($Params['user_pa
 	if ($accept !== false) {						
 		$chat_id = $accept->chat_id;			
 		if ($accept->wused == 0) {
-			$userID = erLhcoreClassModelUser::fetchUserByEmail($Params['user_parameters']['email'],(trim($Params['user_parameters']['email']) != '' ? trim($Params['user_parameters']['email']) : false));	
+			$userID = erLhcoreClassModelUser::fetchUserByEmail($Params['user_parameters']['email']);	
 						
 			$userAccept = erLhcoreClassUserUtils::fetchAutologinUser($userID);
 

@@ -98,13 +98,13 @@ if ($user === false) {
     $insert = $pdo->prepare(
         'INSERT INTO lh_users (
             username, password, email, time_zone, name, surname, filepath, filename,
-            job_title, departments_ids, chat_nickname, xmpp_username, session_id, avatar,
+            job_title, departments_ids, chat_nickname, session_id, avatar,
             operation_admin, skype, exclude_autoasign, disabled, hide_online, all_departments,
             invisible_mode, inactive_mode, rec_per_req, auto_accept, max_active_chats,
             pswd_updated, attr_int_1, attr_int_2, attr_int_3
         ) VALUES (
             :username, :password, :email, "", :name, "", "", "",
-            "", "", "", "", "", "",
+            "", "", "", "", "",
             "", "", 0, 0, 0, 1,
             0, 0, 0, 0, 0,
             :pswd_updated, 0, 0, 0

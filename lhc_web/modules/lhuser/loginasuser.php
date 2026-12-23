@@ -9,6 +9,12 @@ if (!erLhcoreClassUserUtils::validateLoginSiteAccess()) {
     return;
 }
 
+// Refuse upfront if login is not allowed from this IP
+if (!erLhcoreClassUserUtils::isLoginIpAllowed()) {
+    $Result = erLhcoreClassUserUtils::getLoginIpDeniedResult();
+    return;
+}
+
 $user = erLhcoreClassModelUser::fetch((int)$Params['user_parameters']['id']);
 
 $hash = $Params['user_parameters_unordered']['hash'];

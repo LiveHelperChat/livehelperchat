@@ -133,7 +133,7 @@
     		<?php endif; ?>
         </div>
 
-        <?php if (erLhcoreClassUser::instance()->hasAccessTo('lhuser','changeskypenick') || erLhcoreClassUser::instance()->hasAccessTo('lhuser','change_core_attributes')) : ?>
+        <?php if (erLhcoreClassUser::instance()->hasAccessTo('lhuser','changeskypenick')) : ?>
 		<div class="form-group">
 			<div class="row">
     	    	<?php if (erLhcoreClassUser::instance()->hasAccessTo('lhuser','changeskypenick')) : ?>
@@ -141,11 +141,6 @@
 					<label><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('user/account','Skype');?></label> <input ng-non-bindable class="form-control" type="text" name="Skype" value="<?php echo htmlspecialchars($user->skype);?>" />
 				</div>
     			<?php endif;?>
-                <?php if (erLhcoreClassUser::instance()->hasAccessTo('lhuser','change_core_attributes')) : ?>
-		         <div class="col-md-6">
-					<label><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('user/account','XMPP username');?></label> <input ng-non-bindable class="form-control" type="text" name="XMPPUsername" value="<?php echo htmlspecialchars($user->xmpp_username);?>" />
-				</div>
-                <?php endif;?>
 			</div>
 		</div>
         <?php endif;?>

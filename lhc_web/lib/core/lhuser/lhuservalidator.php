@@ -234,9 +234,6 @@ class erLhcoreClassUserValidator {
 			'Skype' => new ezcInputFormDefinitionElement(
 				ezcInputFormDefinitionElement::OPTIONAL, 'unsafe_raw'
 			),
-			'XMPPUsername' => new ezcInputFormDefinitionElement(
-				ezcInputFormDefinitionElement::OPTIONAL, 'unsafe_raw'
-			),
 			'team_lead_user_id' => new ezcInputFormDefinitionElement(
 				ezcInputFormDefinitionElement::OPTIONAL, 'int', array('min_range' => 0)
 			),
@@ -364,12 +361,6 @@ class erLhcoreClassUserValidator {
 			$userData->skype = mb_substr($form->Skype,0,50);
 		} else {
 			$userData->skype = '';
-		}
-		
-		if ( $form->hasValidData( 'XMPPUsername' ) && $form->XMPPUsername != '') {
-			$userData->xmpp_username = $form->XMPPUsername;
-		} else {
-			$userData->xmpp_username = '';
 		}
 		
 		if ( $form->hasValidData( 'HideMyStatus' ) && $form->HideMyStatus == true )	{
@@ -1106,9 +1097,6 @@ class erLhcoreClassUserValidator {
 			'Skype' => new ezcInputFormDefinitionElement(
 				ezcInputFormDefinitionElement::OPTIONAL, 'unsafe_raw'
 			),		 
-			'XMPPUsername' => new ezcInputFormDefinitionElement(
-				ezcInputFormDefinitionElement::OPTIONAL, 'unsafe_raw'
-			),
 			'ChatNickname' => new ezcInputFormDefinitionElement(
 				ezcInputFormDefinitionElement::OPTIONAL, 'unsafe_raw'
 			),
@@ -1243,12 +1231,6 @@ class erLhcoreClassUserValidator {
 			} else {
 				$userData->skype = '';
 			}
-		}
-		
-		if ( $form->hasValidData( 'XMPPUsername' ) && $form->XMPPUsername != '') {
-			$userData->xmpp_username = $form->XMPPUsername;
-		} else {
-			$userData->xmpp_username = '';
 		}
 		
 		// Users can enable passwordless login only when they have at least one passkey

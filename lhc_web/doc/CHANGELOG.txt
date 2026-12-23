@@ -19,6 +19,9 @@
 - 🗑️ Remove deprecated `restapi/onlineimage` and `restapipublic/onlineimage` endpoints and static image tab in embed code generator. Remove legacy Chrome extension `chat/chattabschrome` view and `lhchat`, `chattabschrome` permission
 - 📚 Composer: `deeplcom/deepl-php` replaced by `deepl/deepl-php` ^2.2 (`DeepL\DeepLClient`), `giggsey/libphonenumber-for-php` updated to ^9.0, `sonata-project/google-authenticator` removed
 - 🧪 Add unit tests for REST API exclude permissions and endpoint authorization, strict JSON payload comparison, JSON chat export, visitor ID cookie handling and `UploadHandler` empty paths
+- 🔐 Login related pages (login, autologin, login as, passkey, login by token, forgot/remind/update password) check allowed login IP upfront. Third party login (e.g. LDAP) respects it also. Option to bypass login IP restrictions by user ID is removed
+- 🔐 Recurring report email links do not log in report owner anymore, regular login with statistic permission is required. `{url_report_direct}` is the same link as `{url_report}`, previously sent direct links open the report after login
+- 🗑️ Remove XMPP support: `xmp/configuration`, XMPP notifications, operator XMPP username and department XMPP recipients (`update_371.sql`). Removed from REST API also. `erLhcoreClassXMP` is kept only with `getBaseHost()`, because extensions use it
 - 🔄 Bump widget wrapper version to 289, `LHC_RELEASE` to 509 and `DB_VERSION` to 371
 
 execute doc/update_db/update_371.sql for update

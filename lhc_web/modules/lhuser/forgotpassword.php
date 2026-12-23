@@ -29,6 +29,12 @@ if (!in_array($instance->SiteAccess, $possibleLoginSiteAccess)) {
     return;
 }
 
+// Refuse upfront if login is not allowed from this IP
+if (!erLhcoreClassUserUtils::isLoginIpAllowed()) {
+    $Result = erLhcoreClassUserUtils::getLoginIpDeniedResult();
+    return;
+}
+
 $currentUser = erLhcoreClassUser::instance();
 
 if (isset($_POST['Forgotpassword'])) {

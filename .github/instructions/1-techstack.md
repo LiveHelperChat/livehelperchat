@@ -51,7 +51,6 @@
 ### Other Technologies
 - **QR Code Generation** (endroid/qr-code)
 - **Markdown Processing** (michelf/php-markdown)
-- **XMPP** - Real-time messaging protocol support
 - **WebRTC** - Voice/video chat capabilities
 
 ---
@@ -112,8 +111,7 @@
 12. **Multi-language Support** - Extensive translation system
 13. **Theme Customization** - Widget and admin theming
 14. **Webhook Integrations** - Incoming/outgoing webhooks
-15. **XMPP Integration** - External messenger connectivity
-16. **Survey System** - Post-chat feedback collection
+15. **Survey System** - Post-chat feedback collection
 
 ### Architecturally Inconsistent Features Would Be
 - **Standalone mobile apps** (architecture is web-focused)

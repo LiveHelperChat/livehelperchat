@@ -21,8 +21,6 @@ class erLhcoreClassModelDepartament {
             'muser_id' => $this->muser_id,
             'name' => $this->name,
             'email' => $this->email,
-            'xmpp_recipients' => $this->xmpp_recipients,
-            'xmpp_group_recipients' => $this->xmpp_group_recipients,
             'priority' => $this->priority,
             'sort_priority' => $this->sort_priority,
             'department_transfer_id' => $this->department_transfer_id,
@@ -276,8 +274,6 @@ class erLhcoreClassModelDepartament {
     public $department_transfer_id = 0;
     public $transfer_timeout = 0;
     public $identifier = '';    
-    public $xmpp_recipients = '';    
-    public $xmpp_group_recipients = '';
     public $mod_start_hour = -1;
     public $mod_end_hour = -1;
     public $tud_start_hour = -1;

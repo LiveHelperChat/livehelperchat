@@ -236,6 +236,11 @@ class erLhcoreClassUser{
    {
 	   	if ($user_id != $this->userid) {
 
+            // IP restrictions apply to every login, even if credentials were verified
+            if (erLhcoreClassUserUtils::isLoginIpAllowed() === false) {
+                return false;
+            }
+
             // Login without credentials is not allowed for this user.
             // $credentialsVerified is set by logins where the identity was already proven (e.g. passkey)
             if ($credentialsVerified !== true && erLhcoreClassUserUtils::fetchAutologinUser($user_id) === false) {
@@ -654,9 +659,13 @@ class erLhcoreClassUser{
 	   		try {
 	   			$ruser = erLhcoreClassModelUserRemember::fetch($id);
 	   			if ($hash == self::getRememberHash($ruser->user_id, $ruser->id, $salt1, $salt2)){
+	   				// Refused because of IP restrictions, disabled account etc.
+	   				if ($this->setLoggedUser($ruser->user_id) === false) {
+	   				    return false;
+	   				}
+
 	   				$ruser->mtime = time();
 	   				$ruser->updateThis();
-	   				$this->setLoggedUser($ruser->user_id);
 	   				// Update remember hash
 	   				$salt1 = erLhcoreClassModelForgotPassword::randomPassword(30);
 	   				$hash = $salt1.':'.$ruser->id.':'.self::getRememberHash($ruser->user_id, $ruser->id, $salt1, $salt2);

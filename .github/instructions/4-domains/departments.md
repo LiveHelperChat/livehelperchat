@@ -43,7 +43,6 @@ class erLhcoreClassModelDepartament {
     // ... (for each day of week)
     
     // Notifications
-    public $xmpp_recipients;        // XMPP notification targets
     public $inform_delay;           // Notification delay
     public $inform_unread;          // Inform on unread
     public $inform_close;           // Inform on close

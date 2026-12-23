@@ -188,7 +188,6 @@ return array_merge(array (
 
 		'Mobile_Detect'								=> 'lib/core/lhexternal/Mobile_Detect.php',
 		'BrowserDetection'							=> 'lib/core/lhexternal/BrowserDetection.php',
-		'XMPPHP_XMPP'								=> 'lib/core/lhxmp/XMPPHP/XMPP.php',
 		'erLhcoreClassXMP'							=> 'lib/core/lhxmp/lhxmp.php',		
 		'erLhcoreClassModelChatAccept'				=> 'lib/models/lhchat/erlhcoreclassmodelchataccept.php',
 		

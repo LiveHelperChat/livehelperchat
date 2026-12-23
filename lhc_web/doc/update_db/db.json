@@ -5086,14 +5086,6 @@
                     "type": "varchar(100)",
                     "note": "Department notification and offline contact email address"
                 },
-                "xmpp_recipients": {
-                    "type": "text",
-                    "note": "Comma-separated XMPP/Jabber recipient addresses for notifications"
-                },
-                "xmpp_group_recipients": {
-                    "type": "text",
-                    "note": "Comma-separated XMPP group chat recipient addresses"
-                },
                 "priority": {
                     "type": "int(11)",
                     "note": "Department chat priority weight for routing/assignment"
@@ -5289,7 +5281,7 @@
                 },
                 "inform_options": {
                     "type": "varchar(250)",
-                    "note": "PHP serialized array of notification channels (e.g. xmp, xmp_users, mail, xmp_accepted, mail_accepted)"
+                    "note": "PHP serialized array of notification channels (e.g. mail, mail_accepted)"
                 },
                 "online_hours_active": {
                     "type": "tinyint(1)",
@@ -7174,10 +7166,6 @@
                 "chat_nickname": {
                     "type": "varchar(100)",
                     "note": "Public nickname shown to chat visitors (falls back to name + surname if empty)"
-                },
-                "xmpp_username": {
-                    "type": "varchar(200)",
-                    "note": "XMPP/Jabber username for XMPP notifications"
                 },
                 "session_id": {
                     "type": "varchar(40)",

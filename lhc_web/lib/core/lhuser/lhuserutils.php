@@ -83,23 +83,41 @@ class erLhcoreClassUserUtils
     }
 
     /**
-     * Checks whether the current IP is allowed to log this user in.
-     * Same rules as user/login and user/autologin apply.
+     * Checks whether login is allowed from the current IP.
+     * Login related endpoints call it upfront, before any credentials are processed.
      *
-     * @param erLhcoreClassModelUser $user
      * @return bool
      */
-    public static function isLoginIpAllowed($user)
+    public static function isLoginIpAllowed()
     {
         $passwordData = (array)erLhcoreClassModelChatConfig::fetch('password_data')->data;
 
-        if (!isset($passwordData['allow_login_from_ip']) || $passwordData['allow_login_from_ip'] == '') {
+        if (!isset($passwordData['allow_login_from_ip']) || trim((string)$passwordData['allow_login_from_ip']) === '') {
             return true;
         }
 
-        $bypassIpUserIds = (isset($passwordData['bypass_ip_user_id']) && $passwordData['bypass_ip_user_id'] != '') ? explode(',', str_replace(' ', '', $passwordData['bypass_ip_user_id'])) : array();
+        return erLhcoreClassIPDetect::isIgnored(erLhcoreClassIPDetect::getIP(), explode(',', $passwordData['allow_login_from_ip']));
+    }
 
-        return in_array((string)$user->id, $bypassIpUserIds) || erLhcoreClassIPDetect::isIgnored(erLhcoreClassIPDetect::getIP(), explode(',', $passwordData['allow_login_from_ip']));
+    public static function getLoginIpDeniedMessage()
+    {
+        return erTranslationClassLhTranslation::getInstance()->getTranslation('user/login','You can not login because of IP restrictions') . ' ' . erLhcoreClassIPDetect::getIP();
+    }
+
+    /**
+     * Module result for login related pages opened from a refused IP
+     *
+     * @return array
+     */
+    public static function getLoginIpDeniedResult()
+    {
+        http_response_code(403);
+
+        $tpl = erLhcoreClassTemplate::getInstance('lhkernel/validation_error.tpl.php');
+        $tpl->set('errors', array(self::getLoginIpDeniedMessage()));
+        $tpl->set('hideErrorButton', true);
+
+        return array('content' => $tpl->fetch(), 'pagelayout' => 'login');
     }
 
     /**
@@ -151,7 +169,7 @@ class erLhcoreClassUserUtils
             $user = is_numeric($user) ? erLhcoreClassModelUser::fetch((int)$user) : false;
         }
 
-        if (!($user instanceof erLhcoreClassModelUser) || self::isAutologinAllowed($user) == false || self::isLoginIpAllowed($user) == false) {
+        if (!($user instanceof erLhcoreClassModelUser) || self::isAutologinAllowed($user) == false || self::isLoginIpAllowed() == false) {
             return false;
         }
 
@@ -197,8 +215,8 @@ class erLhcoreClassUserUtils
             return false;
         }
 
-        // Blocked IP is refused before the password is checked
-        if (erLhcoreClassModelUserLogin::getThrottleSecondsLeft() > 0) {
+        // Not allowed or blocked IP is refused before the password is checked
+        if (self::isLoginIpAllowed() == false || erLhcoreClassModelUserLogin::getThrottleSecondsLeft() > 0) {
             return false;
         }
 
@@ -213,9 +231,7 @@ class erLhcoreClassUserUtils
 
             $refuseReason = '';
 
-            if (self::isLoginIpAllowed($user) == false) {
-                $refuseReason = 'IP restrictions';
-            } elseif (self::isPasswordLoginAllowed($user) == false) {
+            if (self::isPasswordLoginAllowed($user) == false) {
                 $refuseReason = 'Password login not allowed';
             } else {
                 $allowed = true;
@@ -231,13 +247,6 @@ class erLhcoreClassUserUtils
                     'user_id' => $user->id,
                     'msg' => erTranslationClassLhTranslation::getInstance()->getTranslation('user/login','Failed login.') . ' ' . $source . '. ' . $refuseReason
                 ));
-                return false;
-            }
-
-        } else {
-            // Global IP restrictions apply even if user does not exist
-            $passwordData = (array)erLhcoreClassModelChatConfig::fetch('password_data')->data;
-            if (isset($passwordData['allow_login_from_ip']) && $passwordData['allow_login_from_ip'] != '' && !erLhcoreClassIPDetect::isIgnored(erLhcoreClassIPDetect::getIP(), explode(',', $passwordData['allow_login_from_ip']))) {
                 return false;
             }
         }
