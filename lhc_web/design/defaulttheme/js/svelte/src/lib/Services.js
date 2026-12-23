@@ -163,12 +163,6 @@ export default {
     deleteChat : function(chat_id, tabs, hidetab) {
         return lhinst.deleteChat(chat_id, tabs, hidetab);
     },
-    redirectContact : function(chat_id,message,event) {
-        if (event) {
-            event.stopPropagation();
-        }
-        return lhinst.redirectContact(chat_id,message);
-    },
     openModal : function(url, event) {
         if (event) {
             event.stopPropagation();

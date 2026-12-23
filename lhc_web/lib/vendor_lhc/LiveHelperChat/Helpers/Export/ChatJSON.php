@@ -126,7 +126,8 @@ class ChatJSON
 
         $chatRow = $chatRows[0];
 
-        $messages = self::fetchRows('lh_msg', 'chat_id', array($chatId), 'id ASC');
+        // System messages (user_id = -1) are automatic notices (transfers, closing, accepting etc.) and only add noise
+        $messages = self::fetchRows('lh_msg', 'chat_id', array($chatId), 'id ASC', null, '`user_id` != -1');
 
         $onlineUser = null;
         if ((int)$chatRow['online_user_id'] > 0) {
@@ -220,7 +221,6 @@ class ChatJSON
             'message_sender_legend' => array(
                 'visitor' => 'user_id = 0',
                 'operator' => 'user_id > 0, see context.users',
-                'system' => 'user_id = -1',
                 'bot' => 'user_id = -2',
             ),
         );
@@ -480,7 +480,7 @@ class ChatJSON
      * Raw rows fetch. Raw rows are used instead of models so columns added by updates or
      * extensions are exported too.
      */
-    private static function fetchRows($table, $column, array $values, $sort = null, $columns = null)
+    private static function fetchRows($table, $column, array $values, $sort = null, $columns = null, $condition = null)
     {
         $values = array_values(array_unique(array_map('intval', $values)));
 
@@ -496,6 +496,9 @@ class ChatJSON
         try {
             $db = \ezcDbInstance::get();
             $sql = 'SELECT ' . $select . ' FROM `' . $table . '` WHERE `' . $column . '` IN (' . implode(',', $values) . ')';
+            if ($condition !== null) {
+                $sql .= ' AND ' . $condition;
+            }
             if ($sort !== null) {
                 $sql .= ' ORDER BY ' . $sort;
             }

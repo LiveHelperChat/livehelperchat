@@ -119,33 +119,29 @@ class erLhcoreClassTranslate
         $db = ezcDbInstance::get();
 
         // Few first visitor messages are enough to detect language
-        $stmt = $db->prepare('SELECT msg FROM lh_msg WHERE chat_id = :chat_id AND user_id = 0 ORDER BY id ASC LIMIT 5 OFFSET 0');
+        $stmt = $db->prepare('SELECT msg FROM lh_msg WHERE chat_id = :chat_id AND user_id = 0 ORDER BY id ASC LIMIT 20 OFFSET 0');
         $stmt->bindValue(':chat_id', $chat->id, PDO::PARAM_INT);
         $stmt->execute();
         $rows = $stmt->fetchAll(PDO::FETCH_COLUMN);
 
-        $hasEnoughWords = false;
-        foreach ($rows as &$row) {
-            $row = preg_replace('#\[translation\](.*?)\[/translation\]#is', '', $row);
-            if (!$hasEnoughWords) {
-                $words = preg_split('/\s+/u', trim((string)$row), -1, PREG_SPLIT_NO_EMPTY);
-                if (is_array($words) && count($words) >= 3) {
-                    $hasEnoughWords = true;
+        // Too short messages (e.g. "Yes") are not reliable for language detection.
+        // Use only messages having at least 3 words, first 5 of them are enough.
+        $messages = array();
+        foreach ($rows as $row) {
+            $row = trim(preg_replace('#\[translation\](.*?)\[/translation\]#is', '', (string)$row));
+            $words = preg_split('/\s+/u', $row, -1, PREG_SPLIT_NO_EMPTY);
+            if (is_array($words) && count($words) >= 3) {
+                $messages[] = $row;
+                if (count($messages) >= 5) {
+                    break;
                 }
             }
         }
-        unset($row);
 
-        $messageText = trim(implode("\n", $rows));
+        $messageText = trim(implode("\n", $messages));
 
-        // Visitor did not wrote anything yet
+        // Visitor did not wrote any message long enough yet
         if ($messageText === '') {
-            return null;
-        }
-
-        // Too short text is not reliable for language detection.
-        // Proceed only if at least one selected message has at least 3 words.
-        if (!$hasEnoughWords) {
             return null;
         }
 

@@ -37,7 +37,7 @@ $apiPause    = 500000;          // Microseconds between API calls (0.5 sec)
  * You can set any of those
  * https://github.com/LiveHelperChat/livehelperchat/blob/85b64a8cbb29592e09aa0ff3510d38c9d442a6fb/lhc_web/lib/models/lhchat/erlhcoreclassmodelchat.php#L209
  *
- * What fields to prefill E.g messages_statistic, subject, link, time_created_front, department_name, plain_user_name, product_name, n_official, n_off_full, wait_time_pending, wait_time_seconds, cls_time_front, tatus_sub_sub, can_edit_chat, unread_time, chat_actions
+ * What fields to prefill E.g messages_statistic, subject, link, time_created_front, department_name, plain_user_name, product_name, n_official, n_off_full, wait_time_pending, wait_time_seconds, cls_time_front, tatus_sub_sub, unread_time, chat_actions
  * */
 $prefillFields = 'messages_statistic,chat_variables_array';
 

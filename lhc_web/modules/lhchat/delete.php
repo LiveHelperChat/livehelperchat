@@ -9,7 +9,7 @@ if (!isset($_SERVER['HTTP_X_CSRFTOKEN']) || !$currentUser->validateCSFRToken($_S
     exit;
 }
 
-if (($chat->can_edit_chat && ($currentUser->hasAccessTo('lhchat', 'deleteglobalchat') || ($currentUser->hasAccessTo('lhchat', 'deletechat') && $chat->user_id == $currentUser->getUserID())))) {
+if ((erLhcoreClassChat::hasAccessToRead($chat) && erLhcoreClassChat::hasAccessToWrite($chat) && ($currentUser->hasAccessTo('lhchat', 'deleteglobalchat') || ($currentUser->hasAccessTo('lhchat', 'deletechat') && $chat->user_id == $currentUser->getUserID())))) {
     erLhcoreClassChatEventDispatcher::getInstance()->dispatch('chat.delete', array('chat' => & $chat, 'user' => $currentUser));
     $chat->removeThis();
 }

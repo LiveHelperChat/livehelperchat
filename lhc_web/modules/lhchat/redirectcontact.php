@@ -2,7 +2,7 @@
 
 $chat = erLhcoreClassChat::getSession ()->load ( 'erLhcoreClassModelChat', $Params ['user_parameters'] ['chat_id'] );
 
-if (erLhcoreClassChat::hasAccessToRead ( $chat )) {
+if (erLhcoreClassChat::hasAccessToRead($chat) && erLhcoreClassChat::hasAccessToWrite($chat)) {
 	$currentUser = erLhcoreClassUser::instance ();
 	
 	if (! isset ( $_SERVER ['HTTP_X_CSRFTOKEN'] ) || ! $currentUser->validateCSFRToken ( $_SERVER ['HTTP_X_CSRFTOKEN'] )) {
