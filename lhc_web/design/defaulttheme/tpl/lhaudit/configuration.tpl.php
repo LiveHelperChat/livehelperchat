@@ -365,7 +365,11 @@ if (!empty($availableLogs)) : ?>
         <?php $first = true; foreach ($availableLogs as $file => $label) : $tabId = 'log-'.md5($file); ?>
             <div class="tab-pane fade <?php if ($first) { echo 'show active'; $first = false; } ?>" id="<?php echo $tabId?>" role="tabpanel">
                 <h5><?php echo htmlspecialchars($label)?></h5>
-                <textarea rows="20" class="fs12 mb-4 form-control"><?php echo htmlspecialchars(file_get_contents('cache/' . $file))?></textarea>
+                <?php $logFileSize = (int)@filesize('cache/' . $file); if ($logFileSize > 10 * 1024 * 1024) : ?>
+                    <div class="alert alert-warning">File size is <?php echo round($logFileSize / 1024 / 1024, 2)?> MB. It is too big to be displayed.</div>
+                <?php else : ?>
+                    <textarea rows="20" class="fs12 mb-4 form-control"><?php echo htmlspecialchars((string)file_get_contents('cache/' . $file))?></textarea>
+                <?php endif; ?>
             </div>
         <?php endforeach; ?>
     </div>
