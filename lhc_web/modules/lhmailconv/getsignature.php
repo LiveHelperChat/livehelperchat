@@ -43,6 +43,16 @@ try {
         
     $conv = new erLhcoreClassModelMailconvConversation();
 
+    // Chat department has priority over mailbox department
+    $depId = isset($_POST['dep_id']) && is_numeric($_POST['dep_id']) ? (int)$_POST['dep_id'] : 0;
+    $conv->dep_id = $depId > 0 ? $depId : (int)$mailbox->dep_id;
+
+    // Use department alias nick if it is filled
+    $operatorAlias = ['{operator}' => $currentUser->getUserData()->name_support];
+    if ($conv->dep_id > 0) {
+        \LiveHelperChat\Models\Departments\UserDepAlias::getAlias(array('scope' => 'canned_replace', 'replace_array' => & $operatorAlias, 'chat' => $conv, 'user' => $currentUser->getUserData()));
+    }
+
     $signature = str_replace([
             '{operator}',
             '{department}',
@@ -50,7 +60,7 @@ try {
         ],[
         $currentUser->getUserData()->name_official,
         '',
-        $currentUser->getUserData()->name_support
+        $operatorAlias['{operator}']
         ],$signature);
 
     $signature = erLhcoreClassGenericBotWorkflow::translateMessage($signature, array('chat' => $conv));

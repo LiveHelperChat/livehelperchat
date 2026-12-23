@@ -53,6 +53,7 @@
             dataType: 'json',
             data: {
                 mailbox_email: mailboxEmail,
+                dep_id: $form.data('dep-id') || 0,
                 csrf_token: confLH.csrf_token
             }
         }).done(function (response) {

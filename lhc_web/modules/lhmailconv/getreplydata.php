@@ -14,6 +14,10 @@ try {
     {
         $signature = $conv->mailbox->signature;
 
+        // Use department alias nick if it is filled
+        $operatorAlias = ['{operator}' => $currentUser->getUserData()->name_support];
+        \LiveHelperChat\Models\Departments\UserDepAlias::getAlias(array('scope' => 'canned_replace', 'replace_array' => & $operatorAlias, 'chat' => $conv, 'user' => $currentUser->getUserData()));
+
         $signature = str_replace([
             '{operator}',
             '{department}',
@@ -21,7 +25,7 @@ try {
         ],[
             $currentUser->getUserData()->name_official,
             $conv->department_name,
-            $currentUser->getUserData()->name_support
+            $operatorAlias['{operator}']
             ],$signature);
 
         $signature = erLhcoreClassGenericBotWorkflow::translateMessage($signature, array('chat' => $conv));

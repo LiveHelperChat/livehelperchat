@@ -401,11 +401,20 @@
                         });
                     });
                 </script>
-                <p><small><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('module/mailconvmb','Supported replaceable variable.');?>
-                        {operator} - <?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('module/mailconvmb','Real operator Name and Surname')?>,
-                        {department},
-                        {operator_chat_name} - <?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('module/mailconvmb','Operator chat Nick name if filled, otherwise real  Name and Surname')?>
-                    </small></p>
+                <div class="text-muted fs13">
+                    <p class="mb-1"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('module/mailconvmb','Supported replaceable variable.')?> <?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('module/mailconvmb','Operator is the logged in user who is writing the e-mail.')?></p>
+                    <ul class="mb-2">
+                        <li><strong>{operator}</strong> - <?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('module/mailconvmb','Real operator Name and Surname')?>. <?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('module/mailconvmb','Taken from the operator account data. If both are empty, the Chat nickname is used.')?></li>
+                        <li><strong>{department}</strong> - <?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('module/mailconvmb','Name of the department the mail conversation is assigned to. It is empty if the signature is inserted while writing a new e-mail.')?></li>
+                        <li><strong>{operator_chat_name}</strong> - <?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('module/mailconvmb','Operator chat name. The first filled value is used:')?>
+                            <ol>
+                                <li><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('module/mailconvmb','Alias nick, from the operator Assigned departments, set for the department or department group. For a new e-mail the chat department is used, or the mailbox department if there is no chat.')?></li>
+                                <li><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('module/mailconvmb','Chat nickname, from the operator account data.')?></li>
+                                <li><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('module/mailconvmb','Name and Surname, from the operator account data.')?></li>
+                            </ol>
+                        </li>
+                    </ul>
+                </div>
             </div>
 
             <div class="btn-group" role="group" aria-label="...">

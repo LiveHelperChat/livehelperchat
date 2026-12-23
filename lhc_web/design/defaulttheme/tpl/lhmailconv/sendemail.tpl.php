@@ -87,6 +87,7 @@
 <?php if (!isset($updated)) : ?>
 
 <form class="d-flex flex-column flex-grow-1 overflow-scroll position-relative" action="<?php echo erLhcoreClassDesign::baseurl('mailconv/sendemail')?><?php if (isset($uparams['var1'])) :?>/(var1)/<?php echo htmlspecialchars($uparams['var1'])?><?php endif;?><?php if (isset($uparams['var1'])) :?>/(var2)/<?php echo htmlspecialchars($uparams['var2'])?><?php endif;?><?php if (isset($chat) && $chat->id > 0) : ?>/(chat_id)/<?php echo $chat->id;?><?php endif; ?><?php if (isset($Result['popup']) && $Result['popup'] === true) : ?>/(layout)/popup<?php endif;?><?php if (isset($is_escalate) && $is_escalate === true) : ?>/(escalate)/1<?php endif;?>" id="sendemail-form" ng-non-bindable method="post" autocomplete="new-password"
+      data-dep-id="<?php echo isset($chat) && is_object($chat) ? (int)$chat->dep_id : 0?>"
       data-msg-mailbox-required="<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('module/mailconvrt','Please select a mailbox first');?>"
       data-msg-signature-failed="<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('module/mailconvrt','Failed to fetch signature');?>"
       data-msg-signature-error="<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('module/mailconvrt','Error fetching signature');?>">
