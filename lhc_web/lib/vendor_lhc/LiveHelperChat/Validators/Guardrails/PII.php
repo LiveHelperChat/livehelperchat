@@ -101,7 +101,8 @@ class PII
 
     public static $DEFAULT_PII_PATTERNS = [
         self::CREDIT_CARD => '/\b\d{4}[-\s]?\d{4}[-\s]?\d{4}[-\s]?\d{4}\b/',
-        self::CRYPTO => '/\b[13][a-km-zA-HJ-NP-Z1-9]{25,34}\b/',
+        // Bitcoin (legacy P2PKH/P2SH) and Nano (XNO, nano_/xrb_ prefix + 60 base32 characters)
+        self::CRYPTO => '/\b(?:[13][a-km-zA-HJ-NP-Z1-9]{25,34}|(?:nano|xrb)_[13][13-9a-km-uw-z]{59})\b/',
         self::DATE_TIME => '/\b(0[1-9]|1[0-2])[\/\-](0[1-9]|[12]\d|3[01])[\/\-](19|20)\d{2}\b/',
         self::EMAIL_ADDRESS => '/\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b/',
         self::IBAN_CODE => '/\b[A-Z]{2}[0-9]{2}[A-Z0-9]{4}[0-9]{7}([A-Z0-9]?){0,16}\b/',
