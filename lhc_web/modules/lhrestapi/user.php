@@ -25,6 +25,11 @@ try
             throw new Exception('You do not have permission to edit a user. `lhuser`, `edituser` is required.');
         }
 
+        // Same rule as in `modules/lhuser/edit.php`. Own account always passes as operator can work with the groups they belong to.
+        if ($_SERVER['REQUEST_METHOD'] == 'PUT' && erLhcoreClassGroupRole::canEditUserGroups(erLhcoreClassRestAPIHandler::getUser(), $user) !== true) {
+            throw new Exception('You do not have permission to edit this user. `lhuser`, `editusergroupall` is required or to have access to all of the user groups.');
+        }
+
         if ($_SERVER['REQUEST_METHOD'] == 'GET' && !erLhcoreClassRestAPIHandler::hasAccessTo('lhuser', 'userlist') && $user->id != erLhcoreClassRestAPIHandler::getUserId()) {
             throw new Exception('You do not have permission to list a users. `lhuser`, `userlist` is required.');
         }
@@ -50,6 +55,20 @@ try
             throw new Exception('You do not have permission to delete a user. `lhuser`, `deleteuser` is required.');
         }
 
+        // Own and admin accounts are protected same as in `modules/lhuser/delete.php`
+        if ($user->id == erLhcoreClassRestAPIHandler::getUserId()) {
+            throw new Exception('You can not delete your own account!');
+        }
+
+        if ($user->id == 1) {
+            throw new Exception('admin account never can be deleted!');
+        }
+
+        // Same groups rule as in `modules/lhuser/edit.php`
+        if (erLhcoreClassGroupRole::canEditUserGroups(erLhcoreClassRestAPIHandler::getUser(), $user) !== true) {
+            throw new Exception('You do not have permission to delete this user. `lhuser`, `editusergroupall` is required or to have access to all of the user groups.');
+        }
+
         $user->removeThis();
 
         erLhcoreClassRestAPIHandler::outputResponse(array('error' => false, 'result' => true));
@@ -61,8 +80,10 @@ try
 
     $userDisabled = $user->disabled;
     $passwordHashBefore = $user->password;
+    $previousState = erLhcoreClassRestAPIUserValidator::getPreviousState($user);
 
     $Errors = erLhcoreClassRestAPIUserValidator::validateUser($user, $userParams);
+    $Errors = array_merge($Errors, erLhcoreClassRestAPIUserValidator::validateChangesPermissions($user, $previousState, $requestBody));
 
     if (count($Errors) == 0)
     {

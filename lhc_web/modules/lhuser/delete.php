@@ -18,6 +18,13 @@ if ($userId == 1) {
 }
 
 $departament = erLhcoreClassUser::getSession()->load( 'erLhcoreClassModelUser', $userId);
+
+// Same groups rule as in `modules/lhuser/edit.php`
+if (erLhcoreClassGroupRole::canEditUserGroups($currentUser->getUserData(), $departament) !== true) {
+    die('You do not have permission to delete this user. `lhuser`, `editusergroupall` is required or to have access to all of the user groups.');
+    exit;
+}
+
 erLhcoreClassUser::getSession()->delete($departament);
 
 // Passkeys

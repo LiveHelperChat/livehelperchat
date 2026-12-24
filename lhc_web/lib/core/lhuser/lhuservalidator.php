@@ -754,7 +754,10 @@ class erLhcoreClassUserValidator {
 		$Errors = self::validateUser($userData, $params);
 
 		if (isset($params['global_departament'])) {
-			$params['global_departament'] = self::validateDepartments($userData, ['edit_params' => $params['edit_params']]);
+			$params['global_departament'] = self::validateDepartments($userData, [
+				'edit_params' => $params['edit_params'],
+				'all_departments' => $params['edit_params']['all_departments'] // Requires `lhuser`, `edit_all_departments`
+			]);
 		}
 
 		if (isset($params['show_all_pending'])) {

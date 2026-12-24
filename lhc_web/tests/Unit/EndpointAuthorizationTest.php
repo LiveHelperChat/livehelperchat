@@ -839,6 +839,345 @@ Assert::assertSame(7, $res['user'] ?? null, 'restapi/agentstatistic resolves vis
 Assert::assertSame([2, 3], $res['nofilter'] ?? null, 'restapi/agentstatistic limits to visible operators');
 Assert::assertSame([3], $res['filtered'] ?? null, 'restapi/agentstatistic intersects requested operators with visible ones');
 
+// 2i-f. restapi/user PUT and DELETE refuse accounts outside operator groups (same as web UI `user/edit`)
+$res = runEndpointTest(<<<'PHP'
+$root = $argv[1];
+require_once $root . '/lib/core/lhrestapi/lhrestapivalidator.php';
+require_once $root . '/lib/core/lhpermission/lhgrouprole.php';
+
+class erLhcoreClassRole {
+    public static $access = [];
+    public static function accessArrayByUserID($id) { return self::$access; }
+    public static function canUseByModuleAndFunction($access, $module, $function) { return isset($access[$module][$function]); }
+}
+class erLhcoreClassModelGroupWork {
+    // Members of group 2 can work with group 3
+    public static function getList($p) { return in_array(2, $p['filterin']['group_id']) ? [(object)['group_id' => 2, 'group_work_id' => 3]] : []; }
+}
+class erLhcoreClassModelUser {
+    public $id; public $user_groups_id = []; public $disabled = 0; public $password = 'hash'; public $cache_version = 1;
+    // 1 - administrator, 5 - same group, 6 - work group, 7 - API user, 8 - own and administrators group
+    public static $groups = [1 => [1], 5 => [2], 6 => [3], 7 => [2], 8 => [1, 2]];
+    public static function fetch($id) { $u = new self(); $u->id = (int)$id; $u->user_groups_id = self::$groups[$id]; return $u; }
+    public static $removed = [];
+    public function removeThis() { self::$removed[] = $this->id; }
+}
+class erLhcoreClassRestAPIUserValidator {
+    // Request reached validation, no need to go further
+    public static function validateUser($user, $params = []) { return ['validated ' . $user->id]; }
+    public static function getPreviousState($user) { return []; }
+    public static function validateChangesPermissions($user, $previous, $payload = []) { return []; }
+}
+
+$apiKey = new stdClass(); $apiKey->user = erLhcoreClassModelUser::fetch(7);
+$prop = new ReflectionProperty('erLhcoreClassRestAPIHandler', 'apiKey');
+$prop->setAccessible(true);
+$prop->setValue(null, $apiKey);
+
+$code = preg_replace(['/^\s*<\?php/', '/\bexit\s*\(?\s*\)?\s*;/', '/erLhcoreClassRestAPIHandler::validateRequest\(\);/'], ['', 'return;', ''], str_replace("file_get_contents('php://input')", "'{\"password\":\"new\"}'", file_get_contents($root . '/modules/lhrestapi/user.php')));
+
+$run = function ($method, $access) use ($code) {
+    $_SERVER['REQUEST_METHOD'] = $method;
+    erLhcoreClassRole::$access = ['lhuser' => $access];
+    erLhcoreClassModelUser::$removed = [];
+    $results = [];
+    foreach ([1, 5, 6, 7, 8] as $id) {
+        $Params = ['user_parameters' => ['id' => $id]];
+        ob_start();
+        (function () use ($code, $Params) { eval($code); })();
+        $results[$id] = json_decode(ob_get_clean(), true)['result'] ?? null;
+    }
+    $results['removed'] = erLhcoreClassModelUser::$removed;
+    return $results;
+};
+
+$results = [
+    'limited' => $run('PUT', ['edituser' => true]),
+    'all' => $run('PUT', ['edituser' => true, 'editusergroupall' => true]),
+    'none' => $run('PUT', []),
+    'delete_limited' => $run('DELETE', ['deleteuser' => true]),
+    'delete_all' => $run('DELETE', ['deleteuser' => true, 'editusergroupall' => true]),
+    'delete_none' => $run('DELETE', ['edituser' => true, 'editusergroupall' => true]),
+];
+echo json_encode($results);
+PHP);
+Assert::assertStringContainsString('editusergroupall', $res['limited'][1] ?? '', 'restapi/user PUT refuses administrator account for limited operator');
+Assert::assertStringContainsString('editusergroupall', $res['limited'][8] ?? '', 'restapi/user PUT refuses account having at least one not accessible group');
+Assert::assertSame('validated 5', $res['limited'][5] ?? null, 'restapi/user PUT allows account from the same group');
+Assert::assertSame('validated 6', $res['limited'][6] ?? null, 'restapi/user PUT allows account from the work group');
+Assert::assertSame('validated 7', $res['limited'][7] ?? null, 'restapi/user PUT allows own account');
+Assert::assertSame('validated 1', $res['all'][1] ?? null, 'restapi/user PUT with editusergroupall allows any account');
+Assert::assertStringContainsString('`edituser` is required', $res['none'][5] ?? '', 'restapi/user PUT still requires edituser');
+Assert::assertSame('validated 7', $res['none'][7] ?? null, 'restapi/user PUT allows own account without edituser');
+Assert::assertSame([5, 6], $res['delete_limited']['removed'] ?? null, 'restapi/user DELETE removes only accounts inside operator groups');
+Assert::assertStringContainsString('editusergroupall', $res['delete_limited'][8] ?? '', 'restapi/user DELETE refuses account having at least one not accessible group');
+Assert::assertSame([5, 6, 8], $res['delete_all']['removed'] ?? null, 'restapi/user DELETE with editusergroupall removes any account except admin and own');
+Assert::assertSame('admin account never can be deleted!', $res['delete_all'][1] ?? null, 'restapi/user DELETE refuses admin account');
+Assert::assertSame('You can not delete your own account!', $res['delete_all'][7] ?? null, 'restapi/user DELETE refuses own account');
+Assert::assertSame([], $res['delete_none']['removed'] ?? null, 'restapi/user DELETE still requires deleteuser');
+
+// 2i-g. user/delete refuses accounts outside operator groups (same as `user/edit` and restapi/user DELETE)
+$res = runEndpointTest(<<<'PHP'
+$root = $argv[1];
+require_once $root . '/lib/core/lhpermission/lhgrouprole.php';
+
+class erLhcoreClassRole {
+    public static $access = [];
+    public static function accessArrayByUserID($id) { return self::$access; }
+    public static function canUseByModuleAndFunction($access, $module, $function) { return isset($access[$module][$function]); }
+}
+class erLhcoreClassModelGroupWork {
+    // Members of group 2 can work with group 3
+    public static function getList($p) { return in_array(2, $p['filterin']['group_id']) ? [(object)['group_id' => 2, 'group_work_id' => 3]] : []; }
+}
+class erLhcoreClassUser {
+    public static $deleted = [];
+    // 1 and 4 - administrators, 5 - same group, 6 - work group, 7 - current user, 8 - own and administrators group
+    public static $groups = [1 => [1], 4 => [1], 5 => [2], 6 => [3], 7 => [2], 8 => [1, 2]];
+    public static function getSession() { return new self(); }
+    public function load($class, $id) { return (object)['id' => $id, 'user_groups_id' => self::$groups[$id]]; }
+    public function delete($user) { self::$deleted[] = $user->id; }
+    public function validateCSFRToken($token) { return true; }
+    public function getUserID() { return 7; }
+    public function getUserData($cache = false) { return $this->load('', 7); }
+}
+
+// Only authorization part and account removal are executed
+$code = preg_replace(['/^\s*<\?php/', '/\bdie\((.*)\);/', '/\bexit\s*;/'], ['', 'return $1;', ''], explode('// Passkeys', file_get_contents($root . '/modules/lhuser/delete.php'))[0]);
+$run = function ($access) use ($code) {
+    erLhcoreClassRole::$access = ['lhuser' => $access];
+    erLhcoreClassUser::$deleted = [];
+    $results = [];
+    foreach ([1, 4, 5, 6, 7, 8] as $id) {
+        $results[$id] = (function () use ($code, $id) {
+            $currentUser = new erLhcoreClassUser();
+            $Params = ['user_parameters' => ['user_id' => $id], 'user_parameters_unordered' => ['csfr' => '']];
+            return eval($code);
+        })();
+    }
+    $results['deleted'] = erLhcoreClassUser::$deleted;
+    return $results;
+};
+echo json_encode(['limited' => $run(['deleteuser' => true]), 'all' => $run(['deleteuser' => true, 'editusergroupall' => true])]);
+PHP);
+Assert::assertSame([5, 6], $res['limited']['deleted'] ?? null, 'user/delete removes only accounts inside operator groups');
+Assert::assertStringContainsString('editusergroupall', $res['limited'][4] ?? '', 'user/delete refuses administrator account for limited operator');
+Assert::assertStringContainsString('editusergroupall', $res['limited'][8] ?? '', 'user/delete refuses account having at least one not accessible group');
+Assert::assertSame([4, 5, 6, 8], $res['all']['deleted'] ?? null, 'user/delete with editusergroupall removes any account except admin and own');
+
+// 2i-h. restapi/user applies web UI permissions to departments, departments groups, own user groups and own account attributes
+$res = runEndpointTest(<<<'PHP'
+$root = $argv[1];
+foreach (['Base/src/struct.php', 'UserInput/src/structs/definition_element.php', 'UserInput/src/input_form.php'] as $file) {
+    require_once $root . '/ezcomponents/' . $file;
+}
+require_once $root . '/lib/core/lhcore/lhform.php';
+require_once $root . '/lib/core/lhrestapi/lhrestapivalidator.php';
+require_once $root . '/lib/core/lhrestapi/lhrestapiuservalidator.php';
+
+class erLhcoreClassRole {
+    public static $access = [];
+    public static function accessArrayByUserID($id) { return self::$access; }
+}
+class erLhcoreClassGroupRole {
+    public static function canEditUserGroups($a, $b) { return true; }
+    public static function getGroupsAccessedByUser($u) { return ['groups' => [2, 3], 'read' => []]; }
+}
+class erLhcoreClassModelGroup { public static function getList($p) { return []; } }
+class erLhcoreClassUserValidator { public static function validatePassword($u, $e) {} }
+class erLhcoreClassModelUser {
+    public $id = null; public $user_groups_id = []; public $disabled = 0; public $all_departments = 0; public $password = 'hash';
+    public $name = 'Old'; public $password_front = ''; public $hide_online = 0; public $cache_version = 1; public $time_zone = '';
+    public $username = 'old'; public $email = 'old@example.com'; public $surname = 'Old'; public $chat_nickname = 'old'; public $job_title = 'old'; public $skype = 'old';
+    public $invisible_mode = 0; public $rec_per_req = 0; public $auto_accept = 0; public $max_active_chats = 0; public $exclude_autoasign = 0;
+    public static $saved = null;
+    public static function userExists($n) { return false; }
+    // User 9 has all departments
+    public static function fetch($id) { $u = new self(); $u->id = (int)$id; $u->user_groups_id = [2]; $u->all_departments = $id == 9 ? 1 : 0; return $u; }
+    public function setPassword($p) { $this->password = 'hash of ' . $p; }
+    public function saveThis() { self::$saved = true; if ($this->id === null) { $this->id = 100; } }
+    public function refreshThis() {}
+    public function setUserGroups() {}
+}
+class erLhcoreClassModelUserSession { public static function revokeForUser($id) {} }
+class erLhcoreClassUserDep {
+    // 7 - API user, 5 - another user, 9 - user with all departments
+    public static $write = [7 => [-1, 1], 5 => [-1, 1, 4], 9 => [0, 1]];
+    public static $read = [7 => [2], 5 => [], 9 => []];
+    public static function getUserDepartamentsIndividual($id, $ro = false, $disabled = false) { return $ro ? self::$read[$id] : self::$write[$id]; }
+    public static function addUserDepartaments(...$a) {}
+    public static function setHideOnlineStatus($u) {}
+    public static function changeDisableStatus($a, $b) {}
+}
+class erLhcoreClassModelDepartamentGroupUser {
+    public static function getUserGroupsIds($id, $ro = false, $disabled = false) { return $ro ? [] : [10]; }
+    public static function addUserDepartmentGroups(...$a) {}
+}
+class erTranslationClassLhTranslation {
+    public static function getInstance() { return new self(); }
+    public function getTranslation($c, $t) { return $t; }
+}
+class erLhcoreClassChatEventDispatcher {
+    public static function getInstance() { return new self(); }
+    // Keep uploaded photo outside the project
+    public function dispatch($event, $params = []) { if ($event == 'theme.temppath') { $params['dir'] = sys_get_temp_dir() . '/lhc_ep_photo_' . getmypid() . '_'; } }
+}
+class erLhcoreClassFileUpload { public static function mkdirRecursive($dir) {} }
+class erLhcoreClassImageConverter { public static function isPhotoLocal($path) { return false; } }
+class ezcDbInstance { public static function get() { return new self(); } public function beginTransaction() {} public function commit() {} }
+
+$apiKey = new stdClass(); $apiKey->user = erLhcoreClassModelUser::fetch(7);
+$prop = new ReflectionProperty('erLhcoreClassRestAPIHandler', 'apiKey');
+$prop->setAccessible(true);
+$prop->setValue(null, $apiKey);
+
+$code = preg_replace(['/^\s*<\?php/', '/\bexit\s*\(?\s*\)?\s*;/', '/erLhcoreClassRestAPIHandler::validateRequest\(\);/'], ['', 'return;', ''], str_replace("file_get_contents('php://input')", '$body', file_get_contents($root . '/modules/lhrestapi/user.php')));
+
+// Returns true if the user was saved, otherwise an error
+$run = function ($id, $functions, $payload) use ($code) {
+    $_SERVER['REQUEST_METHOD'] = $id === null ? 'POST' : 'PUT';
+    erLhcoreClassRole::$access = ['lhuser' => array_fill_keys($functions, true)];
+    erLhcoreClassModelUser::$saved = null;
+    if ($id === null) {
+        $payload += ['username' => 'new', 'password' => 'p', 'email' => 'a@example.com', 'name' => 'n', 'user_groups' => [2]];
+    }
+    $body = json_encode($payload);
+    $Params = ['user_parameters' => ['id' => $id]];
+    ob_start();
+    (function () use ($code, $Params, $body) { eval($code); })();
+    $response = json_decode(ob_get_clean(), true);
+    return erLhcoreClassModelUser::$saved === true ? true : ($response['result'] ?? 'no response');
+};
+
+$all = ['all_departments' => true, 'departments' => [], 'departments_read' => []];
+$allSelf = ['all_departments' => true, 'departments' => [1], 'departments_read' => [2]];
+
+// Every own account attribute requires its own permission, all the others are not enough
+$attributes = [
+    'username' => ['new', 'change_core_attributes'], 'email' => ['new@example.com', 'change_core_attributes'], 'password' => ['new', 'change_password'],
+    'name' => ['New', 'change_name_surname'], 'surname' => ['New', 'change_name_surname'], 'chat_nickname' => ['new', 'change_chat_nickname'],
+    'job_title' => ['new', 'change_job_title'], 'invisible_mode' => [true, 'changevisibility'], 'rec_per_req' => [true, 'receivepermissionrequest'],
+    'skype' => ['new', 'changeskypenick'], 'auto_accept' => [true, 'allowtochoosependingmode'], 'max_active_chats' => [5, 'allowtochoosependingmode'],
+    'exclude_autoasign' => [true, 'allowtochoosependingmode'], 'image' => ['iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'changephoto'],
+];
+$permissions = array_unique(array_column($attributes, 1));
+$own = ['denied' => [], 'allowed' => [], 'editor' => []];
+foreach ($attributes as $attribute => [$value, $permission]) {
+    $own['denied'][$attribute] = $run(7, array_diff($permissions, [$permission]), [$attribute => $value]);
+    $own['allowed'][$attribute] = $run(7, [$permission], [$attribute => $value]);
+    $own['editor'][$attribute] = $run(7, ['edituser'], [$attribute => $value]);
+}
+
+// Not supported photos: text, GIF, invalid base64, not a string
+$photos = [];
+foreach (['text' => base64_encode('not an image'), 'gif' => 'R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', 'base64' => '!!!', 'array' => ['a']] as $type => $image) {
+    $photos['update ' . $type] = $run(5, ['edituser'], ['name' => 'New', 'image' => $image]);
+    $photos['create ' . $type] = $run(null, ['createuser'], ['image' => $image]);
+}
+
+echo json_encode([
+    'photos' => $photos,
+    'own' => $own,
+    'denied' => [
+        'self all' => $run(7, [], $all),
+        'self all, only departments permission' => $run(7, ['editdepartaments'], $allSelf),
+        'self all, only all departments permission' => $run(7, ['self_all_departments'], $allSelf),
+        'self department 0' => $run(7, ['editdepartaments'], ['departments' => [1, 0], 'departments_read' => [2]]),
+        'self invalid department' => $run(7, ['editdepartaments'], ['departments' => [1, 'abc'], 'departments_read' => [2]]),
+        'self department' => $run(7, [], ['departments' => [1, 3], 'departments_read' => [2]]),
+        'self read to write' => $run(7, [], ['departments' => [1, 2]]),
+        'self group' => $run(7, [], ['department_groups' => [10, 11]]),
+        'self user group' => $run(7, [], ['user_groups' => [2, 3]]),
+        'other all' => $run(5, ['edituser', 'editdepartaments', 'self_all_departments'], ['all_departments' => true, 'departments' => [1, 4], 'departments_read' => []]),
+        'other department' => $run(5, ['edituser', 'editdepartaments'], ['departments' => [1, 3, 4]]),
+        'other not own department' => $run(5, ['edituser', 'assign_to_own_department_individual'], ['departments' => [1, 3, 4]]),
+        'other remove not own department' => $run(5, ['edituser', 'assign_to_own_department_individual'], ['departments' => [1]]),
+        'other group' => $run(5, ['edituser', 'assign_to_own_department_group'], ['department_groups' => [10, 11]]),
+        'other revoke all' => $run(9, ['edituser'], ['all_departments' => false, 'departments' => [1], 'departments_read' => []]),
+        'new all' => $run(null, ['createuser'], $all),
+        'new department' => $run(null, ['createuser'], ['departments' => [1]]),
+    ],
+    'allowed' => [
+        'self time zone' => $run(7, [], ['time_zone' => 'Europe/Vilnius']),
+        'self same values' => $run(7, [], ['username' => 'old', 'email' => 'old@example.com', 'name' => 'Old', 'invisible_mode' => false, 'max_active_chats' => 0, 'all_departments' => false, 'departments' => [1], 'departments_read' => [2], 'department_groups' => [10], 'user_groups' => [2]]),
+        'self all' => $run(7, ['editdepartaments', 'self_all_departments'], $all),
+        'self department' => $run(7, ['editdepartaments'], ['departments' => [3], 'department_groups' => [11]]),
+        'self as editor' => $run(7, ['edituser', 'edit_all_departments', 'assign_all_department_individual'], $all),
+        'self user group as editor' => $run(7, ['edituser'], ['user_groups' => [2, 3]]),
+        'other all' => $run(5, ['edituser', 'edit_all_departments'], ['all_departments' => true, 'departments' => [1, 4], 'departments_read' => []]),
+        'other department' => $run(5, ['edituser', 'assign_all_department_individual'], ['departments' => [3]]),
+        'other own department' => $run(5, ['edituser', 'assign_to_own_department_individual'], ['departments' => [1, 2, 4]]),
+        'other group' => $run(5, ['edituser', 'assign_all_department_group'], ['department_groups' => [11]]),
+        'other keeps all' => $run(9, ['edituser'], ['departments' => [1]]),
+        'new without departments' => $run(null, ['createuser'], []),
+        'new own department' => $run(null, ['createuser', 'assign_to_own_department_individual'], ['departments' => [1]]),
+    ],
+]);
+PHP);
+Assert::assertCount(17, $res['denied'] ?? [], 'restapi/user permissions scenarios were executed');
+Assert::assertCount(8, $res['photos'] ?? [], 'restapi/user photo scenarios were executed');
+foreach ($res['photos'] as $scenario => $result) {
+    Assert::assertSame('Photo has to be a base64 encoded JPEG or PNG image!', $result, 'restapi/user returns an error and does not save the user, not supported photo: ' . $scenario);
+}
+Assert::assertCount(14, $res['own']['denied'] ?? [], 'restapi/user own account scenarios were executed');
+foreach ($res['own']['denied'] as $attribute => $result) {
+    Assert::assertStringContainsString('You do not have permission to change `' . $attribute . '`', (string)$result, 'restapi/user refuses own account change: ' . $attribute);
+    Assert::assertTrue($res['own']['allowed'][$attribute], 'restapi/user allows own account change with permission: ' . $attribute);
+    Assert::assertTrue($res['own']['editor'][$attribute], 'restapi/user allows own account change with edituser: ' . $attribute);
+}
+foreach ($res['denied'] as $scenario => $result) {
+    Assert::assertStringContainsString('You do not have permission to change', (string)$result, 'restapi/user refuses: ' . $scenario);
+}
+foreach ($res['allowed'] as $scenario => $result) {
+    Assert::assertTrue($result, 'restapi/user allows: ' . $scenario . ' - ' . json_encode($result));
+}
+
+// 2i-i. user/new requires `edit_all_departments` to create a user with all departments
+$res = runEndpointTest(<<<'PHP'
+$root = $argv[1];
+foreach (['Base/src/struct.php', 'UserInput/src/structs/definition_element.php', 'UserInput/src/input_form.php'] as $file) {
+    require_once $root . '/ezcomponents/' . $file;
+}
+require_once $root . '/lib/core/lhuser/lhuservalidator.php';
+
+class erLhcoreClassUser {
+    public static $access = [];
+    public static function instance() { return new self(); }
+    public function getUserID() { return 7; }
+    public function hasAccessTo($m, $f) { return in_array($f, self::$access); }
+}
+class erLhcoreClassUserDep { public static function getUserDepartamentsIndividual($id, $ro = false) { return $ro ? [] : [1]; } }
+class erLhcoreClassModelDepartamentGroupUser { public static function getUserGroupsIds($id, $ro = false) { return []; } }
+class erTranslationClassLhTranslation {
+    public static function getInstance() { return new self(); }
+    public function getTranslation($c, $t) { return $t; }
+}
+class erLhcoreClassChatEventDispatcher { public static function getInstance() { return new self(); } public function dispatch(...$a) {} }
+#[\AllowDynamicProperties]
+class NewUser { public $id = null; public $all_departments = 0; public $password_temp_1 = ''; public $time_zone = ''; }
+
+$run = function ($access, $post) {
+    erLhcoreClassUser::$access = $access;
+    $_POST = $post;
+    $user = new NewUser();
+    // Same departments params as in `modules/lhuser/new.php`
+    $params = [
+        'edit_params' => erLhcoreClassUserValidator::getDepartmentValidationParams($user),
+        'show_all_pending' => 1, 'global_departament' => [], 'groups_can_read' => [], 'groups_can_edit' => true
+    ];
+    erLhcoreClassUserValidator::validateUserNew($user, $params);
+    return [$user->all_departments, in_array(0, $params['global_departament'])];
+};
+echo json_encode([
+    'limited' => $run(['createuser'], ['all_departments' => 'on']),
+    'allowed' => $run(['createuser', 'edit_all_departments'], ['all_departments' => 'on']),
+    'not_requested' => $run(['createuser', 'edit_all_departments'], []),
+]);
+PHP);
+Assert::assertSame([0, false], $res['limited'] ?? null, 'user/new ignores all departments option without edit_all_departments');
+Assert::assertSame([1, true], $res['allowed'] ?? null, 'user/new accepts all departments option with edit_all_departments');
+Assert::assertSame([0, false], $res['not_requested'] ?? null, 'user/new does not assign all departments if it was not requested');
+
 // 2j. chatcommand/command only renders global or chat-department commands (same scope as execution)
 $res = runEndpointTest(<<<'PHP'
 $root = $argv[1];

@@ -335,7 +335,179 @@ class erLhcoreClassRestAPIUserValidator
             $userData->departments_ids_array = $globalDepartament;
         }
 
+        // Photo is stored only after the user is saved, so it has to be verified in advance
+        if (!empty($params['payload_data']['image']) && self::getPhotoExtension($params['payload_data']['image']) === null) {
+            $Errors[] = erTranslationClassLhTranslation::getInstance()->getTranslation('user/validator','Photo has to be a base64 encoded JPEG or PNG image!');
+        }
+
         return $Errors;
+    }
+
+    /**
+     * `lhuser` permissions required to change own account attributes.
+     * Same as in `modules/lhuser/account.php` and `erLhcoreClassUserValidator::validateAccount`
+     */
+    private static $ownAccountPermissions = array(
+        'username' => 'change_core_attributes',
+        'email' => 'change_core_attributes',
+        'password' => 'change_password',
+        'name' => 'change_name_surname',
+        'surname' => 'change_name_surname',
+        'chat_nickname' => 'change_chat_nickname',
+        'job_title' => 'change_job_title',
+        'invisible_mode' => 'changevisibility',
+        'rec_per_req' => 'receivepermissionrequest',
+        'skype' => 'changeskypenick',
+        'auto_accept' => 'allowtochoosependingmode',
+        'max_active_chats' => 'allowtochoosependingmode',
+        'exclude_autoasign' => 'allowtochoosependingmode',
+    );
+
+    /**
+     * Present attributes and assignments of the user. Has to be called before `validateUser` as it modifies the user.
+     */
+    public static function getPreviousState(erLhcoreClassModelUser $user)
+    {
+        if ($user->id == null) {
+            return array('attributes' => array(), 'all_departments' => false, 'departments' => array(), 'departments_read' => array(), 'department_groups' => array(), 'user_groups' => array());
+        }
+
+        $attributes = array();
+        foreach (self::$ownAccountPermissions as $attribute => $permission) {
+            $attributes[$attribute] = $user->{$attribute};
+        }
+
+        $disabled = $user->disabled == 1;
+
+        return array(
+            'attributes' => $attributes,
+            'all_departments' => $user->all_departments == 1,
+            'departments' => erLhcoreClassUserDep::getUserDepartamentsIndividual($user->id, false, $disabled),
+            'departments_read' => erLhcoreClassUserDep::getUserDepartamentsIndividual($user->id, true, $disabled),
+            'department_groups' => erLhcoreClassModelDepartamentGroupUser::getUserGroupsIds($user->id, false, $disabled),
+            'user_groups' => $user->user_groups_id
+        );
+    }
+
+    /**
+     * Checks that API user is allowed to do the changes `validateUser` has set to the user.
+     * Same permissions as in `modules/lhuser/account.php`, `modules/lhuser/edit.php` and `modules/lhuser/newdepartment.php`
+     *
+     * Final values are compared with the previous ones, so it does not matter how the change was requested
+     * and sending back the present values is not refused.
+     */
+    public static function validateChangesPermissions(erLhcoreClassModelUser $user, $previous, $payload = array())
+    {
+        $Errors = array();
+
+        $can = function ($function) {
+            return erLhcoreClassRestAPIHandler::hasAccessTo('lhuser', $function);
+        };
+
+        // Invalid values become 0, department 0 means all departments
+        $ids = function ($items) {
+            return array_unique(array_map(function ($item) { return is_scalar($item) ? (int)$item : 0; }, (array)$items));
+        };
+
+        $changed = function ($before, $after) {
+            return array_merge(array_diff($before, $after), array_diff($after, $before));
+        };
+
+        $apiUserId = erLhcoreClassRestAPIHandler::getUserId();
+        $isSelf = $user->id != null && $user->id == $apiUserId;
+
+        // New user or an operator who can edit other users
+        $isEditor = $user->id == null || $can('edituser');
+
+        // Own account attributes
+        if (!$isEditor) {
+            foreach (self::$ownAccountPermissions as $attribute => $permission) {
+                if ((string)$user->{$attribute} !== (string)$previous['attributes'][$attribute] && !$can($permission)) {
+                    $Errors[] = 'You do not have permission to change `' . $attribute . '`. `lhuser`, `' . $permission . '` is required.';
+                }
+            }
+
+            // Photo is processed only after the user is saved
+            if (!empty($payload['image']) && !$can('changephoto')) {
+                $Errors[] = 'You do not have permission to change `image`. `lhuser`, `changephoto` is required.';
+            }
+        }
+
+        $departments = isset($user->departments_ids_array) ? $ids($user->departments_ids_array) : null;
+
+        // All departments
+        $allDepartments = $user->all_departments == 1 || ($departments !== null && in_array(0, $departments, true));
+
+        if ($allDepartments !== $previous['all_departments'] &&
+            !($isSelf && $can('editdepartaments') && $can('self_all_departments')) &&
+            !($isEditor && $can('edit_all_departments'))
+        ) {
+            $Errors[] = 'You do not have permission to change all departments option. ' . ($isSelf ? '`lhuser`, `editdepartaments` and `lhuser`, `self_all_departments` are required.' : '`lhuser`, `edit_all_departments` is required.');
+        }
+
+        // Individual departments
+        if ($departments !== null) {
+            $read = $ids($user->departments_ids_read_array);
+
+            $changedDepartments = array_diff(array_merge(
+                $changed($ids($previous['departments']), array_diff($departments, $read)),
+                $changed($ids($previous['departments_read']), $read)
+            ), array(0, -1));
+
+            if (!empty($changedDepartments) &&
+                !($isSelf && $can('editdepartaments')) &&
+                !($isEditor && $can('assign_all_department_individual')) &&
+                !($isEditor && $can('assign_to_own_department_individual') && empty(array_diff($changedDepartments, $ids(array_merge(
+                    erLhcoreClassUserDep::getUserDepartamentsIndividual($apiUserId),
+                    erLhcoreClassUserDep::getUserDepartamentsIndividual($apiUserId, true)
+                )))))
+            ) {
+                $Errors[] = 'You do not have permission to change these departments. ' . ($isSelf ? '`lhuser`, `editdepartaments` is required.' : '`lhuser`, `assign_all_department_individual` is required or `lhuser`, `assign_to_own_department_individual` and to be assigned to them.');
+            }
+        }
+
+        // Departments groups
+        if (isset($user->department_groups)) {
+            $changedGroups = $changed($ids($previous['department_groups']), $ids($user->department_groups));
+
+            if (!empty($changedGroups) &&
+                !($isSelf && $can('editdepartaments')) &&
+                !($isEditor && $can('assign_all_department_group')) &&
+                !($isEditor && $can('assign_to_own_department_group') && empty(array_diff($changedGroups, $ids(array_merge(
+                    erLhcoreClassModelDepartamentGroupUser::getUserGroupsIds($apiUserId),
+                    erLhcoreClassModelDepartamentGroupUser::getUserGroupsIds($apiUserId, true)
+                )))))
+            ) {
+                $Errors[] = 'You do not have permission to change these departments groups. ' . ($isSelf ? '`lhuser`, `editdepartaments` is required.' : '`lhuser`, `assign_all_department_group` is required or `lhuser`, `assign_to_own_department_group` and to be assigned to them.');
+            }
+        }
+
+        // User groups can not be changed from own account, only as a user editor
+        if (!$isEditor && !empty($changed($ids($previous['user_groups']), $ids($user->user_groups_id)))) {
+            $Errors[] = 'You do not have permission to change user groups. `lhuser`, `edituser` is required.';
+        }
+
+        return $Errors;
+    }
+
+    /**
+     * Returns file extension of base64 encoded photo or null if it is not a supported image
+     */
+    private static function getPhotoExtension($image)
+    {
+        if (!is_string($image)) {
+            return null;
+        }
+
+        $imagesize = @getimagesizefromstring(base64_decode($image));
+
+        $extensionMimetype = array(
+            'image/jpeg' => 'jpg',
+            'image/jpg' => 'jpg',
+            'image/png' => 'png'
+        );
+
+        return isset($imagesize['mime'], $extensionMimetype[$imagesize['mime']]) ? $extensionMimetype[$imagesize['mime']] : null;
     }
 
     public static function validateOperatorPhotoPayload(& $userData, $params = array()) {
@@ -343,29 +515,16 @@ class erLhcoreClassRestAPIUserValidator
 
         if (isset($params["payload"]['image']) && !empty($params["payload"]['image'])) {
 
+            $extension = self::getPhotoExtension($params["payload"]['image']);
+
+            if ($extension === null) {
+                return array(erTranslationClassLhTranslation::getInstance()->getTranslation('user/validator','Photo has to be a base64 encoded JPEG or PNG image!'));
+            }
+
             $imgDataItem = base64_decode($params["payload"]['image']);
 
-            $imagesize = getimagesizefromstring($imgDataItem);
-
-            if ($imagesize !== false && isset($imagesize['mime'])){
-                $mimetype = $imagesize['mime'];
-            } elseif(class_exists('finfo')) {
-                $finfo    = new finfo(FILEINFO_MIME);
-                $mimetype = $finfo->buffer($imgDataItem);
-            }
-
-            $extensionMimetype = array(
-                'image/jpeg' => 'jpg',
-                'image/jpg' => 'jpg',
-                'image/png' => 'png'
-            );
-
-            if (!key_exists($mimetype,$extensionMimetype)){
-                return;
-            }
-
             $dir = 'var/tmpfiles/';
-            $fileName = 'data' . '.' . $extensionMimetype[$mimetype];
+            $fileName = 'data' . '.' . $extension;
 
             erLhcoreClassChatEventDispatcher::getInstance()->dispatch('theme.temppath',array('dir' => & $dir));
 
@@ -397,7 +556,7 @@ class erLhcoreClassRestAPIUserValidator
                     $userData->filename	= $fileName;
                     $userData->filepath	= $dir;
 
-                    $response = erLhcoreClassChatEventDispatcher::getInstance()->dispatch('user.edit.photo_resize_150', array('mime_type' => $extensionMimetype[$mimetype], 'user' => $userData));
+                    $response = erLhcoreClassChatEventDispatcher::getInstance()->dispatch('user.edit.photo_resize_150', array('mime_type' => $extension, 'user' => $userData));
 
                     if ($response === false) {
                         erLhcoreClassImageConverter::getInstance()->converter->transform( 'photow_150', $userData->file_path_server, $userData->file_path_server);
