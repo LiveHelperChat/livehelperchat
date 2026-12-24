@@ -83,9 +83,7 @@ if (isset($data['enabled']) && $data['enabled'] == 1 && erLhcoreClassUserUtils::
 
     $dataRequest = array_filter($dataRequest);
     
-    $validateHash = hash_hmac('sha256', implode(',', $dataRequest), $data['secret_hash']);
-    
-    if (is_string($Params['user_parameters']['hash']) && hash_equals($validateHash, $Params['user_parameters']['hash'])) {
+    if (erLhcoreClassUserUtils::isAutologinHashValid($dataRequest, $data['secret_hash'], $Params['user_parameters']['hash'])) {
         
         if (!isset($dataRequest['t']) || $dataRequest['t'] <= 0 || $dataRequest['t'] < time()) {
             die(erTranslationClassLhTranslation::getInstance()->getTranslation('users/autologin','Autologin hash has expired'));

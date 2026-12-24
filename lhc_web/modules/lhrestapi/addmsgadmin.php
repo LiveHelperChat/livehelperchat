@@ -58,11 +58,9 @@ try {
                 throw new Exception('Chat could not be found!');
             }
 
-            // Has access to read, chat
-            //FIXME create permission to add message...
-            if ( erLhcoreClassRestAPIHandler::hasAccessToWrite($Chat) && erLhcoreClassRestAPIHandler::hasAccessToRead($Chat) )
+            if (erLhcoreClassRestAPIHandler::hasAccessToWriteMessage($Chat))
             {
-                $userData = erLhcoreClassRestAPIHandler::getUser();
+                $apiUser = $userData = erLhcoreClassRestAPIHandler::getUser();
                 $lastMessageId = $Chat->last_msg_id;
                 $messagesProcessed = array();
                 $whisper = false;
@@ -82,6 +80,14 @@ try {
                     throw new Exception('You do not have permission. `lhchat`, `whispermode` is required.');
                 }
 
+                if ($form->hasValidData('user_id') && $form->user_id != $apiUser->id && !erLhcoreClassRestAPIHandler::hasAccessTo('lhchat', 'impersonate')) {
+                    throw new Exception('You do not have permission to write as another operator. `lhchat`, `impersonate` is required.');
+                }
+
+                if ($form->hasValidData('subjects_ids') && trim($form->subjects_ids) != '' && !erLhcoreClassRestAPIHandler::hasAccessTo('lhchat', 'setsubject')) {
+                    throw new Exception('You do not have permission to set a chat subject. `lhchat`, `setsubject` is required.');
+                }
+
                 if ($form->hasValidData('user_id')) {
                     $messageUserId = $form->user_id;
                     $userData = erLhcoreClassModelUser::fetch($messageUserId);
@@ -98,13 +104,14 @@ try {
                 $msg = new erLhcoreClassModelmsg();
 
                 if (!$whisper && strpos($msgText, '!') === 0) {
-                    $statusCommand = erLhcoreClassChatCommand::processCommand(array('user' => $userData, 'msg' => $msgText, 'chat' => & $Chat));
+                    // Commands are always executed with permissions of API user
+                    $statusCommand = erLhcoreClassChatCommand::processCommand(array('user' => $apiUser, 'msg' => $msgText, 'chat' => & $Chat));
                     if ($statusCommand['processed'] === true) {
                         $messageUserId = -1; // Message was processed set as internal message
 
                         $rawMessage = !isset($statusCommand['raw_message']) ? $msgText : $statusCommand['raw_message'];
 
-                        $msgText = trim('[b]'.$userData->name_support.'[/b]: '.$rawMessage .' '. ($statusCommand['process_status'] != '' ? '|| '.$statusCommand['process_status'] : ''));
+                        $msgText = trim('[b]'.$apiUser->name_support.'[/b]: '.$rawMessage .' '. ($statusCommand['process_status'] != '' ? '|| '.$statusCommand['process_status'] : ''));
 
                         $botMessages = erLhcoreClassModelmsg::getList(array(
                             'filterin' => array('user_id' => array(($Chat->user_id > 0 ? $Chat->user_id : -2), -2)),
@@ -455,10 +462,15 @@ try {
 
                 if ($form->hasValidData('status') && in_array($form->status, $validStatus)) {
 
+                    if (!erLhcoreClassRestAPIHandler::canChangeChatStatus($Chat, $form->status)) {
+                        throw new Exception(erLhcoreClassRestAPIHandler::getChatStatusPermissionError($form->status));
+                    }
+
                     $previousAttributes = $Chat->getState();
 
                     erLhcoreClassChatHelper::changeStatus(array(
-                        'user' => $userData,
+                        // Chat is closed with permissions of API user
+                        'user' => ($form->status == erLhcoreClassModelChat::STATUS_CLOSED_CHAT ? $apiUser : $userData),
                         'chat' => $Chat,
                         'status' => $form->status,
                         'allow_close_remote' => erLhcoreClassRestAPIHandler::hasAccessTo('lhchat', 'allowcloseremote')

@@ -186,7 +186,7 @@
 
                     <p><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('department/edit','These hours will be using');?> <b><?php erLhcoreClassModule::$defaultTimeZoneSystem != '' ? print erLhcoreClassModule::$defaultTimeZoneSystem : print date_default_timezone_get()?></b> <?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('department/edit','time zone');?> <b>[<?php echo (new DateTime('now', new DateTimeZone(erLhcoreClassModule::$defaultTimeZoneSystem != '' ? erLhcoreClassModule::$defaultTimeZoneSystem : date_default_timezone_get())))->format('Y-m-d H:i:s') ?>]</b> <?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('department/edit','to render widget online status');?>. <a href="<?php echo erLhcoreClassDesign::baseurl('system/timezone')?>"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('department/edit','Change default time zone.');?></a></p>
 
-					<?php foreach (erLhcoreClassDepartament::getWeekDays() as $dayShort => $dayLong) : ?>
+					<?php foreach (\LiveHelperChat\Validators\DepartmentValidator::getWeekDays() as $dayShort => $dayLong) : ?>
 						<?php
 							$startHourName = $dayShort.'_start_hour';
 							$startHourFrontName = $dayShort.'_start_hour_front';

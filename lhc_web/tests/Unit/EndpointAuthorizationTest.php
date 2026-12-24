@@ -586,8 +586,7 @@ class erLhcoreClassRestAPIHandler {
     public static function validateRequest() {}
     public static function hasAccessTo($m, $f) { return true; }
     // API user can read departments 1 and 3, but modify only department 1
-    public static function hasAccessToRead($chat) { return in_array($chat->dep_id, [1, 3]); }
-    public static function hasAccessToWrite($chat) { return in_array($chat->dep_id, [1]); }
+    public static function hasAccessToFile($file, $write = false) { return $file->chat_id == 0 || in_array($file->chat_id, $write ? [1] : [1, 3]); }
     public static function outputResponse($d) { self::$output = $d; return ''; }
 }
 class erLhcoreClassModelChat {
@@ -732,9 +731,10 @@ class erLhcoreClassModelDepartament {
     public static function getCount($f = []) { return 0; }
     public function removeThis() { self::$removed[] = $this->id; }
 }
-class erLhcoreClassDepartament {
+class DepartmentValidatorStub {
     public static function validateDepartment($dep, $params) { return ['validated ' . $dep->id]; }
 }
+class_alias('DepartmentValidatorStub', 'LiveHelperChat\Validators\DepartmentValidator');
 class erLhcoreClassSearchHandler {
     public static function getParams($p) { return ['filter' => []]; }
 }

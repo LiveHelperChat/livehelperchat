@@ -33,6 +33,10 @@ try {
 
         $changeStatus = (int) $_POST['status'];
 
+        if (!erLhcoreClassRestAPIHandler::canChangeChatStatus($chat, $changeStatus)) {
+            throw new Exception(erLhcoreClassRestAPIHandler::getChatStatusPermissionError($changeStatus));
+        }
+
         $previousAttributes = $chat->getState();
 
         erLhcoreClassChatHelper::changeStatus(array(

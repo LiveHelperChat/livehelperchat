@@ -15,7 +15,7 @@ if (isset($_POST['Save_departament']))
     }
 
     $members = [];
-    $Errors = erLhcoreClassDepartament::validateDepartmentBrand($brand, $members);
+    $Errors = \LiveHelperChat\Validators\DepartmentValidator::validateDepartmentBrand($brand, $members);
 
     if (count($Errors) == 0)
     {

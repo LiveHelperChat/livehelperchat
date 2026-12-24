@@ -223,7 +223,7 @@ class erLhcoreClassChatEvent
             ),
         );
 
-        foreach (erLhcoreClassDepartament::getWeekDays() as $dayShort => $dayLong) {
+        foreach (\LiveHelperChat\Validators\DepartmentValidator::getWeekDays() as $dayShort => $dayLong) {
             $definition[$dayShort] = new ezcInputFormDefinitionElement(
                 ezcInputFormDefinitionElement::OPTIONAL, 'boolean'
             );
@@ -284,7 +284,7 @@ class erLhcoreClassChatEvent
 
         if ($params['obj']->repetitiveness == erLhAbstractModelProactiveChatInvitation::REP_DAILY) {
             $activeDays = [];
-            foreach (erLhcoreClassDepartament::getWeekDays() as $dayShort => $dayLong) {
+            foreach (\LiveHelperChat\Validators\DepartmentValidator::getWeekDays() as $dayShort => $dayLong) {
                 if ($form->hasValidData( $dayShort ) && $form->{$dayShort} == true) {
 
                     if ($form->hasValidData( $dayShort . 'StartTime' ) && $form->{$dayShort . 'StartTime'} != '') {

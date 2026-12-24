@@ -44,7 +44,7 @@ $modalBodyClass = 'p-1';
                                 'display_name'   => 'name',
                                 'show_optional'  => true,
                                 'no_selector'    => true,
-                                'list_function_params' => array('limit' => false, 'sort' => '`name` ASC'),
+                                'list_function_params' => array_merge(array('limit' => false, 'sort' => '`name` ASC'), $limitDepartments),
                                 'list_function'  => 'erLhcoreClassModelDepartament::getList',
                             )); ?>
                         </div>
@@ -60,7 +60,7 @@ $modalBodyClass = 'p-1';
                                 'display_name'   => 'name',
                                 'show_optional'  => true,
                                 'no_selector'    => true,
-                                'list_function_params' => array('limit' => false, 'sort' => '`name` ASC'),
+                                'list_function_params' => array_merge(array('limit' => false, 'sort' => '`name` ASC'), $limitDepartments),
                                 'list_function'  => 'erLhcoreClassModelDepartament::getList',
                             )); ?>
                         </div>

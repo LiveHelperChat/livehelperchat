@@ -170,6 +170,38 @@ class erLhcoreClassModelCannedMsg
         }
     }
 
+    /**
+     * Can logged operator manage this message based on departments they are assigned to
+     *
+     * @return bool
+     */
+    public function checkPermission()
+    {
+        $currentUser = erLhcoreClassUser::instance();
+
+        if ($currentUser->hasAccessTo('lhchat','explorecannedmsg_all')) {
+            return true;
+        }
+
+        $userDepartments = erLhcoreClassUserDep::parseUserDepartmetnsForFilter($currentUser->getUserID(), $currentUser->cache_version);
+
+        if ($userDepartments === true) {
+            return true;
+        }
+
+        if ($this->department_id == 0 && !$currentUser->hasAccessTo('lhcannedmsg','see_global')) {
+            return false;
+        }
+
+        // Older and imported messages can have a single department assigned directly
+        $messageDepartments = $this->department_ids_front;
+        if ($this->department_id > 0) {
+            $messageDepartments[] = $this->department_id;
+        }
+
+        return empty(array_diff($messageDepartments, $userDepartments));
+    }
+
     public function afterSave()
     {
         if ($this->unique_id == 0) {

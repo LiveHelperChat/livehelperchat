@@ -16,8 +16,8 @@ setTimeout(function(){
 
     <?php include(erLhcoreClassDesign::designtpl('lhkernel/csfr_token.tpl.php'));?>
 
-    <?php foreach (erLhcoreClassDepartament::getDepartaments() as $departament) : ?>
-	    <label><input type="checkbox" name="CopyDepartments[]" value="<?php echo $departament['id']?>" />&nbsp; <?php echo htmlspecialchars($departament['name'])?></label><br>
+    <?php foreach ($departments as $departament) : ?>
+	    <label><input type="checkbox" name="CopyDepartments[]" value="<?php echo $departament->id?>" />&nbsp; <?php echo htmlspecialchars($departament->name)?></label><br>
 	<?php endforeach; ?>
 
     <div class="btn-group" role="group" aria-label="...">

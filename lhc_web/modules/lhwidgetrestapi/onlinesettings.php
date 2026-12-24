@@ -748,7 +748,12 @@ if (is_numeric($departament_id) && $departament_id > 0) {
     $departmentsOptions = array('departments' => array(), 'settings' => array());
 
     if (count($departments) > 1) {
-        $departments = erLhcoreClassDepartament::sortByStatus($departments);
+        // Online departments first
+        $departments = array_merge(
+            array_filter($departments, function ($department) { return $department->is_online === true; }),
+            array_filter($departments, function ($department) { return $department->is_online !== true; })
+        );
+
         foreach ($departments as $departament) {
             $isOnline = erLhcoreClassChat::isOnline($departament->id, false, array('disable_cache' => ((int)erLhcoreClassModelChatConfig::fetch('enable_status_cache')->current_value === 0), 'ignore_user_status' => (int)erLhcoreClassModelChatConfig::fetch('ignore_user_status')->current_value, 'online_timeout' => (int)erLhcoreClassModelChatConfig::fetch('sync_sound_settings')->data['online_timeout']));
             if (($departament->visible_if_online == 1 && $isOnline === true) || $departament->visible_if_online == 0) {

@@ -10,7 +10,7 @@ if (isset($_POST['DeleteSelected']) && !empty($_POST['canned_id']) && $currentUs
     $db = ezcDbInstance::get();
     foreach ($_POST['canned_id'] as $canned_id) {
         $cannedMessage = erLhcoreClassModelCannedMsg::fetch($canned_id);
-        if ($cannedMessage instanceof erLhcoreClassModelCannedMsg) {
+        if ($cannedMessage instanceof erLhcoreClassModelCannedMsg && $cannedMessage->checkPermission() === true) {
             $cannedMessage->removeThis();
         }
     }
@@ -23,7 +23,7 @@ if (isset($_POST['DeleteSelected']) && !empty($_POST['canned_id']) && $currentUs
 
 $tpl = erLhcoreClassTemplate::getInstance( 'lhchat/cannedmsg.tpl.php');
 
-if (isset($_POST['CopyAsEmailTemplates']) && !empty($_POST['canned_id'])) {
+if (isset($_POST['CopyAsEmailTemplates']) && !empty($_POST['canned_id']) && $currentUser->hasAccessTo('lhchat','administratecannedmsg') && $currentUser->hasAccessTo('lhmailconv','rtemplates_manage')) {
 
     if (!isset($_POST['csfr_token']) || !$currentUser->validateCSFRToken($_POST['csfr_token'])) {
         erLhcoreClassModule::redirect('chat/cannedmsg');
@@ -37,6 +37,11 @@ if (isset($_POST['CopyAsEmailTemplates']) && !empty($_POST['canned_id'])) {
     foreach ($_POST['canned_id'] as $canned_id) {
         $cannedMessage = erLhcoreClassModelCannedMsg::fetch($canned_id);
         if ($cannedMessage instanceof erLhcoreClassModelCannedMsg) {
+
+            if ($cannedMessage->checkPermission() === false) {
+                $messagesSkipped++;
+                continue;
+            }
 
             if (erLhcoreClassModelMailconvResponseTemplate::getCount(['filter' => ['unique_id' => 'cnd-' . $cannedMessage->id]]) == 0) {
                 try {
@@ -120,7 +125,7 @@ if ($tab == 'cannedmsg') {
 
             $Msg = erLhcoreClassChat::getSession()->load( 'erLhcoreClassModelCannedMsg', (int)$Params['user_parameters_unordered']['id']);
 
-            if ($userDepartments === true || empty(array_diff($Msg->department_ids_front, $userDepartments))) {
+            if ($Msg->checkPermission() === true) {
                 erLhcoreClassChatEventDispatcher::getInstance()->dispatch('chat.cannedmsg_before_remove',array('msg' => & $Msg));
                 $Msg->removeThis();
 
@@ -192,10 +197,20 @@ if ($tab == 'cannedmsg') {
         erLhcoreClassChatExport::exportCannedMessages(erLhcoreClassModelCannedMsg::getList(array_merge_recursive($filterParams['filter'],array('offset' => 0, 'limit' => false),$departmentParams)));
     }
 
+    // Only messages operator can manage. Same rules as in erLhcoreClassModelCannedMsg::checkPermission()
+    $filterManage = array_merge_recursive($filterParams['filter'], $departmentParams);
+    if ($userDepartments !== true) {
+        $userDepartmentsSQL = implode(',', array_map('intval', $userDepartments));
+        $filterManage['customfilter'][] = '`lh_canned_msg`.`id` NOT IN (SELECT `canned_id` FROM `lh_canned_msg_dep` WHERE `dep_id` NOT IN (' . $userDepartmentsSQL . '))';
+        $filterManage['customfilter'][] = '`lh_canned_msg`.`department_id` IN (-1,' . ($currentUser->hasAccessTo('lhcannedmsg', 'see_global') ? '0,' : '') . $userDepartmentsSQL . ')';
+    }
+
     if ($currentUser->hasAccessTo('lhchat','administratecannedmsg') && isset($_GET['quick_action'])) {
         $tpl = erLhcoreClassTemplate::getInstance('lhchat/cannedmsg/quick_actions.tpl.php');
         $tpl->set('action_url', erLhcoreClassDesign::baseurl('chat/cannedmsg') . erLhcoreClassSearchHandler::getURLAppendFromInput($filterParams['input_form']));
-        $tpl->set('update_records',erLhcoreClassModelCannedMsg::getCount(array_merge_recursive($filterParams['filter'],array('offset' => 0, 'limit' => false),$departmentParams), 'count',false,false,true,false,false, $countAlias));
+        $tpl->set('update_records',erLhcoreClassModelCannedMsg::getCount(array_merge($filterManage, array('offset' => 0, 'limit' => false)), 'count',false,false,true,false,false, $countAlias));
+
+        $tpl->set('limitDepartments', $userDepartments !== true ? array('filterin' => array('id' => $userDepartments)) : array());
 
         if (ezcInputForm::hasPostData()) {
             $csrfToken = $_SERVER['HTTP_X_CSRFTOKEN'] ?? ($_POST['csfr_token'] ?? '');
@@ -203,10 +218,20 @@ if ($tab == 'cannedmsg') {
                 http_response_code(403);
                 die('Invalid CSRF Token');
             }
+
+            // Only departments operator is assigned to can be assigned or removed
+            foreach (array('dep_id', 'dep_id_remove') as $depAttribute) {
+                if ($userDepartments !== true && !empty($_POST[$depAttribute]) && !in_array($_POST[$depAttribute], $userDepartments)) {
+                    $tpl->set('errors', array(erTranslationClassLhTranslation::getInstance()->getTranslation('chat/cannedmsg','You cannot modify canned messages for the departments you are not assigned to!')));
+                    echo $tpl->fetch();
+                    exit;
+                }
+            }
+
             if ((isset($_POST['disable_canned']) && $_POST['disable_canned'] == 'on') ||
                 (isset($_POST['enable_canned']) && $_POST['enable_canned'] == 'on')
             ) {
-                foreach (erLhcoreClassModelCannedMsg::getList(array_merge_recursive($filterParams['filter'],array('offset' => 0, 'limit' => false),$departmentParams)) as $cannedMessage) {
+                foreach (erLhcoreClassModelCannedMsg::getList(array_merge($filterManage, array('offset' => 0, 'limit' => false))) as $cannedMessage) {
                     $cannedMessage->disabled = (isset($_POST['disable_canned']) && $_POST['disable_canned'] == 'on' ? 1 : 0);
                     $cannedMessage->updateThis(['update' => ['disabled']]);
                 }
@@ -215,7 +240,7 @@ if ($tab == 'cannedmsg') {
             if (isset($_POST['dep_id_remove']) && is_numeric($_POST['dep_id_remove']) && (int)$_POST['dep_id_remove'] > 0) {
                 $values = [];
                 $db = ezcDbInstance::get();
-                foreach (erLhcoreClassModelCannedMsg::getList(array_merge_recursive($filterParams['filter'],array('offset' => 0, 'limit' => false),$departmentParams)) as $cannedMessage) {
+                foreach (erLhcoreClassModelCannedMsg::getList(array_merge($filterManage, array('offset' => 0, 'limit' => false))) as $cannedMessage) {
                     $db = ezcDbInstance::get();
                     $stmt = $db->prepare('DELETE FROM `lh_canned_msg_dep` WHERE `canned_id` = :canned_id AND `dep_id` = :dep_id');
                     $stmt->bindValue(':canned_id', $cannedMessage->id,PDO::PARAM_INT);
@@ -227,7 +252,7 @@ if ($tab == 'cannedmsg') {
             if (isset($_POST['dep_id']) && is_numeric($_POST['dep_id']) && (int)$_POST['dep_id'] > 0) {
                 $values = [];
                 $db = ezcDbInstance::get();
-                foreach (erLhcoreClassModelCannedMsg::getList(array_merge_recursive($filterParams['filter'],array('offset' => 0, 'limit' => false),$departmentParams)) as $cannedMessage) {
+                foreach (erLhcoreClassModelCannedMsg::getList(array_merge($filterManage, array('offset' => 0, 'limit' => false))) as $cannedMessage) {
                     $stmt = $db->prepare('SELECT COUNT(`id`) FROM `lh_canned_msg_dep` WHERE `canned_id` = :canned_id AND `dep_id` = :dep_id');
                     $stmt->bindValue(':canned_id', $cannedMessage->id,PDO::PARAM_INT);
                     $stmt->bindValue(':dep_id', (int)$_POST['dep_id'],PDO::PARAM_INT);
@@ -265,19 +290,19 @@ if ($tab == 'cannedmsg') {
                 exit;
             }
             session_write_close();
-            $filterParams['filter']['limit'] = 20;
-            $filterParams['filter']['offset'] = 0;
+            $filterManage['limit'] = 20;
+            $filterManage['offset'] = 0;
 
-            foreach (erLhcoreClassModelCannedMsg::getList($filterParams['filter']) as $item){
+            foreach (erLhcoreClassModelCannedMsg::getList($filterManage) as $item){
                 $item->removeThis();
             }
 
             erLhcoreClassRestAPIHandler::setHeaders();
-            echo json_encode(['left_to_delete' => erLhcoreClassModelCannedMsg::getCount($filterParams['filter'], 'count',false,false,true,false,false, $countAlias)]);
+            echo json_encode(['left_to_delete' => erLhcoreClassModelCannedMsg::getCount($filterManage, 'count',false,false,true,false,false, $countAlias)]);
             exit;
         }
 
-        $tpl->set('update_records',erLhcoreClassModelCannedMsg::getCount($filterParams['filter'], 'count',false,false,true,false,false, $countAlias));
+        $tpl->set('update_records',erLhcoreClassModelCannedMsg::getCount($filterManage, 'count',false,false,true,false,false, $countAlias));
 
         echo $tpl->fetch();
         exit;

@@ -284,7 +284,7 @@
                             </div>
 
                             <div class="pt-2 date-range-<?php echo erLhcoreClassModelCannedMsg::REP_DAILY?>" ng-show="combination.cannedRepeatPeriod == '<?php echo erLhcoreClassModelCannedMsg::REP_DAILY?>'">
-                                <?php foreach (erLhcoreClassDepartament::getWeekDays() as $dayShort => $dayLong) : ?>
+                                <?php foreach (\LiveHelperChat\Validators\DepartmentValidator::getWeekDays() as $dayShort => $dayLong) : ?>
                                     <?php
                                     $startHourName = $dayShort.'_start_hour';
                                     $startHourFrontName = $dayShort.'_start_hour_front';
@@ -385,7 +385,7 @@
             </div>
 
             <div class="pt-2 date-range-<?php echo erLhcoreClassModelCannedMsg::REP_DAILY?>" ng-show="cannedRepeatPeriod == '<?php echo erLhcoreClassModelCannedMsg::REP_DAILY?>'">
-                <?php foreach (erLhcoreClassDepartament::getWeekDays() as $dayShort => $dayLong) : ?>
+                <?php foreach (\LiveHelperChat\Validators\DepartmentValidator::getWeekDays() as $dayShort => $dayLong) : ?>
                     <?php
                     $startHourName = $dayShort.'_start_hour';
                     $startHourFrontName = $dayShort.'_start_hour_front';

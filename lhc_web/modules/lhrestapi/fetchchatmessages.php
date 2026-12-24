@@ -96,6 +96,15 @@ try {
             $messages = erLhcoreClassChatArcive::getPendingMessages($chat->id, $lastMessageId, isset($_GET['ignore_system_messages']) && ($_GET['ignore_system_messages'] == 'true' || $_GET['ignore_system_messages'] == '1'));
         }
 
+        // Same as in the back office, sensitive information is masked in visitor messages
+        if (erLhcoreClassRestAPIHandler::hideSensitiveInformation()) {
+            foreach ($messages as $key => $msg) {
+                if ($msg['user_id'] == 0) {
+                    $messages[$key]['msg'] = \LiveHelperChat\Models\LHCAbstract\ChatMessagesGhosting::maskMessage((string)$msg['msg'], array('dep_id' => $chat->dep_id));
+                }
+            }
+        }
+
         // Ignore meta message based message types if requested
         $ignoreTyping = isset($_GET['ignore_typing']) && ($_GET['ignore_typing'] == 'true' || $_GET['ignore_typing'] == '1');
         $ignoreDebug = isset($_GET['ignore_debug']) && ($_GET['ignore_debug'] == 'true' || $_GET['ignore_debug'] == '1');

@@ -99,16 +99,16 @@ if (isset($_POST['Update_departament']) || isset($_POST['Save_departament'])  )
 
     $previousState = $Departament->getState();
 
-	$Errors = erLhcoreClassDepartament::validateDepartment($Departament);
+	$Errors = \LiveHelperChat\Validators\DepartmentValidator::validateDepartment($Departament);
 	
     if (count($Errors) == 0)
     {    	
         erLhcoreClassAbstract::setAuditTrail($Departament, $currentUser->getUserID());
         erLhcoreClassDepartament::getSession()->update($Departament);
 
-        $DepartamentCustomWorkHours = erLhcoreClassDepartament::validateDepartmentCustomWorkHours($Departament, $DepartamentCustomWorkHours);
+        $DepartamentCustomWorkHours = \LiveHelperChat\Validators\DepartmentValidator::validateDepartmentCustomWorkHours($Departament, $DepartamentCustomWorkHours);
         
-        erLhcoreClassDepartament::validateDepartmentProducts($Departament);
+        \LiveHelperChat\Validators\DepartmentValidator::validateDepartmentProducts($Departament);
         
         erLhcoreClassChatEventDispatcher::getInstance()->dispatch('department.modified',array('department' => $Departament));
 
@@ -139,7 +139,7 @@ if (isset($_POST['Update_departament']) || isset($_POST['Save_departament'])  )
 $tpl->set('departament',$Departament);
 $tpl->set('currentUser',$currentUser);
 $tpl->set('limitDepartments',$userDepartments !== true ? array('filterin' => array('id' => $userDepartments)) : array());
-$tpl->set('departamentCustomWorkHours', json_encode(erLhcoreClassDepartament::getDepartamentCustomWorkHoursData($DepartamentCustomWorkHours), JSON_HEX_APOS));
+$tpl->set('departamentCustomWorkHours', json_encode(\LiveHelperChat\Validators\DepartmentValidator::getDepartamentCustomWorkHoursData($DepartamentCustomWorkHours), JSON_HEX_APOS));
 
 $Result['content'] = $tpl->fetch();
 $Result['additional_footer_js'] = '<script src="'.erLhcoreClassDesign::designJS('js/lhc.customdepartmentperiodgenerator.js').'"></script>';

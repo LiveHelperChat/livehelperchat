@@ -11,11 +11,11 @@ try {
 
         $chatId = (isset($_POST['chat_id']) && is_numeric($_POST['chat_id'])) ? (int)$_POST['chat_id'] : 0;
 
-        // A file can be uploaded only to a chat the caller is able to read
+        // A file can be uploaded only to a chat the caller is able to read and modify
         if ($chatId > 0) {
             $chatToUpload = erLhcoreClassModelChat::fetch($chatId);
 
-            if (!($chatToUpload instanceof erLhcoreClassModelChat) || !erLhcoreClassRestAPIHandler::hasAccessToRead($chatToUpload)) {
+            if (!($chatToUpload instanceof erLhcoreClassModelChat) || !erLhcoreClassRestAPIHandler::hasAccessToRead($chatToUpload) || !erLhcoreClassRestAPIHandler::hasAccessToWrite($chatToUpload)) {
                 throw new Exception('You do not have permission to upload a file to this chat.');
             }
         }
@@ -67,13 +67,8 @@ try {
             throw new Exception('File could not be found!');
         }
 
-        // A file can be edited only from a chat the caller is able to read
-        if ($file->chat_id > 0) {
-            $fileChat = erLhcoreClassModelChat::fetch($file->chat_id);
-
-            if (!($fileChat instanceof erLhcoreClassModelChat) || !erLhcoreClassRestAPIHandler::hasAccessToRead($fileChat)) {
-                throw new Exception('You do not have permission to edit this file.');
-            }
+        if (!erLhcoreClassRestAPIHandler::hasAccessToFile($file, true)) {
+            throw new Exception('You do not have permission to edit this file.');
         }
 
         $requestBody = json_decode(file_get_contents('php://input'),true);
@@ -97,10 +92,14 @@ try {
                 if ((int)$attrValue > 0) {
                     $targetChat = erLhcoreClassModelChat::fetch((int)$attrValue);
 
-                    if (!($targetChat instanceof erLhcoreClassModelChat) || !erLhcoreClassRestAPIHandler::hasAccessToRead($targetChat)) {
+                    if (!($targetChat instanceof erLhcoreClassModelChat) || !erLhcoreClassRestAPIHandler::hasAccessToRead($targetChat) || !erLhcoreClassRestAPIHandler::hasAccessToWrite($targetChat)) {
                         throw new Exception('You do not have permission to move the file to this chat.');
                     }
                 }
+            }
+
+            if ($attr === 'online_user_id' && (int)$attrValue > 0 && (int)$attrValue != (int)$file->online_user_id && erLhcoreClassRestAPIHandler::hasAccessToOnlineVisitorFiles((int)$attrValue, true) !== true) {
+                throw new Exception('You do not have permission to assign the file to this online visitor.');
             }
 
             $file->{$attr} = $attrValue;
@@ -123,13 +122,8 @@ try {
             throw new Exception('You do not have permission. `lhrestapi`, `file_download` is required.');
         }
 
-        // A file can be downloaded only from a chat the caller is able to read
-        if ($file->chat_id > 0) {
-            $fileChat = erLhcoreClassModelChat::fetch($file->chat_id);
-
-            if (!($fileChat instanceof erLhcoreClassModelChat) || !erLhcoreClassRestAPIHandler::hasAccessToRead($fileChat)) {
-                throw new Exception('You do not have permission to download this file.');
-            }
+        if (!erLhcoreClassRestAPIHandler::hasAccessToFile($file)) {
+            throw new Exception('You do not have permission to download this file.');
         }
 
         if ((isset($_GET['meta']) && $_GET['meta'] == 'true')) {
@@ -176,13 +170,8 @@ try {
             throw new Exception('You do not have permission to delete a user. `lhfile`, `file_delete` is required.');
         }
 
-        // A file can be deleted only from a chat the caller is able to read and modify
-        if ($file->chat_id > 0) {
-            $fileChat = erLhcoreClassModelChat::fetch($file->chat_id);
-
-            if (!($fileChat instanceof erLhcoreClassModelChat) || !erLhcoreClassRestAPIHandler::hasAccessToRead($fileChat) || !erLhcoreClassRestAPIHandler::hasAccessToWrite($fileChat)) {
-                throw new Exception('You do not have permission to delete this file.');
-            }
+        if (!erLhcoreClassRestAPIHandler::hasAccessToFile($file, true)) {
+            throw new Exception('You do not have permission to delete this file.');
         }
 
         $file->removeThis();

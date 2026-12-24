@@ -793,7 +793,7 @@ class erLhAbstractModelAutoResponder {
             $userDepartments = erLhcoreClassUserDep::parseUserDepartmetnsForFilter( erLhcoreClassUser::instance()->getUserID(),  erLhcoreClassUser::instance()->cache_version);
             if ($userDepartments !== true) {
                 if ((!erLhcoreClassUser::instance()->hasAccessTo('lhautoresponder','see_global') && $this->dep_id == 0) ||
-                    (!empty(array_diff($Msg->department_ids_front, $userDepartments)) && $this->dep_id == -1)
+                    !empty(array_diff($this->department_ids_front, $userDepartments))
                 ) {
                     return false;
                 }

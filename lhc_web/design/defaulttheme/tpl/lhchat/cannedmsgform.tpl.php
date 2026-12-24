@@ -146,7 +146,7 @@
         </div>
 
         <div class="pt-2 show-by-period show-by-period-<?php echo erLhcoreClassModelCannedMsg::REP_DAILY?> hide date-range-<?php echo erLhcoreClassModelCannedMsg::REP_DAILY?>">
-            <?php foreach (erLhcoreClassDepartament::getWeekDays() as $dayShort => $dayLong) : ?>
+            <?php foreach (\LiveHelperChat\Validators\DepartmentValidator::getWeekDays() as $dayShort => $dayLong) : ?>
                 <?php
                 $startHourName = $dayShort.'_start_hour';
                 $startHourFrontName = $dayShort.'_start_hour_front';

@@ -1190,7 +1190,7 @@
           "online_user"
         ],
         "summary": "Search for campaign conversions",
-        "description": "Required permissions - `lhchat`, `administratecampaigs`",
+        "description": "Required permissions - `lhchat`, `administratecampaigs`. Only conversions of assigned departments are returned, unless `lhchat`, `sees_all_online_visitors` is granted.",
         "produces": [
           "application/json"
         ],
@@ -1719,7 +1719,7 @@
           "chat"
         ],
         "summary": "Add message to chat as an admin",
-        "description": "Required permissions - `lhchat`, `use` and assigned department.",
+        "description": "Required permissions - `lhchat`, `use` and assigned department. `writeremotechat` is required to write to a chat of another operator.",
         "produces": [
           "application/json"
         ],
@@ -1734,7 +1734,7 @@
           {
             "name": "user_id",
             "in": "formData",
-            "description": "Override Rest API user ID with a provided one.",
+            "description": "Override Rest API user ID with a provided one. `lhchat`, `impersonate` is required for another operator.",
             "required": false,
             "type": "integer"
           },
@@ -1866,7 +1866,7 @@
           "chat"
         ],
         "summary": "Set chat status",
-        "description": "Changes chat status to provided one. Related logic is also executed in the background.\nRequired permissions - `lhchat`, `use` and assigned department.",
+        "description": "Changes chat status to provided one. Related logic is also executed in the background.\nRequired permissions - `lhchat`, `use` and assigned department. `canchangechatstatus` is required except to accept or close a chat. `allowcloseremote` is required to close a chat you do not own.",
         "produces": [
           "application/json"
         ],
@@ -6320,7 +6320,7 @@
           "type": "boolean",
           "nullable": true,
           "example": true,
-          "description": "If you pass true we will use payload data directly as department attributes. Usefull if you want just to modify department data without any validation."
+          "description": "If you pass true we will use payload data directly as department attributes. Useful if you want to modify only some of the attributes. The same permissions are required as in the back office, attributes calculated by the system are ignored."
         },
         "Name": {
           "type": "string",

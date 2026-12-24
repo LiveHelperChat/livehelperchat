@@ -66,7 +66,7 @@ try
         $dataRequest['t'] = $ts;
         $dataRequestAppend[] = '/(t)/'.rawurlencode($ts);
 
-        $hashValidation = hash_hmac('sha256', implode(',', $dataRequest), $params['secret_hash']);
+        $hashValidation = erLhcoreClassUserUtils::getAutologinHash($dataRequest, $params['secret_hash']);
 
         $configInstance = erConfigClassLhConfig::getInstance();
 

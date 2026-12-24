@@ -81,17 +81,17 @@ class RequiredChatVariablesTest extends LegacyTestCase
     {
         $this->assertSame(
             [self::VAR_PLAIN, self::VAR_SECURE, self::VAR_OPTIONAL],
-            \erLhcoreClassDepartament::filterRequiredChatVariables([self::VAR_OPTIONAL, self::VAR_SECURE, self::VAR_PLAIN, self::VAR_PLAIN, 999999, 0, -5, 'abc'], self::DEP_ID),
+            \LiveHelperChat\Validators\DepartmentValidator::filterRequiredChatVariables([self::VAR_OPTIONAL, self::VAR_SECURE, self::VAR_PLAIN, self::VAR_PLAIN, 999999, 0, -5, 'abc'], self::DEP_ID),
             'unknown, invalid and duplicate ids are dropped, result is sorted'
         );
 
-        $this->assertSame([], \erLhcoreClassDepartament::filterRequiredChatVariables([self::VAR_PLAIN, self::VAR_SECURE], 1), 'variables of another department are not accepted');
-        $this->assertSame([], \erLhcoreClassDepartament::filterRequiredChatVariables([], self::DEP_ID));
+        $this->assertSame([], \LiveHelperChat\Validators\DepartmentValidator::filterRequiredChatVariables([self::VAR_PLAIN, self::VAR_SECURE], 1), 'variables of another department are not accepted');
+        $this->assertSame([], \LiveHelperChat\Validators\DepartmentValidator::filterRequiredChatVariables([], self::DEP_ID));
 
         // Variable applicable to all departments is accepted for any department
         $globalVariable = $this->createVariable(['var_identifier' => 'phpunit_global', 'dep_id' => 0]);
-        $this->assertSame([(int)$globalVariable->id], \erLhcoreClassDepartament::filterRequiredChatVariables([$globalVariable->id, self::VAR_PLAIN], 1));
-        $this->assertSame([self::VAR_PLAIN, (int)$globalVariable->id], \erLhcoreClassDepartament::filterRequiredChatVariables([$globalVariable->id, self::VAR_PLAIN], self::DEP_ID));
+        $this->assertSame([(int)$globalVariable->id], \LiveHelperChat\Validators\DepartmentValidator::filterRequiredChatVariables([$globalVariable->id, self::VAR_PLAIN], 1));
+        $this->assertSame([self::VAR_PLAIN, (int)$globalVariable->id], \LiveHelperChat\Validators\DepartmentValidator::filterRequiredChatVariables([$globalVariable->id, self::VAR_PLAIN], self::DEP_ID));
     }
 
     public function test_is_chat_variable_data_valid(): void

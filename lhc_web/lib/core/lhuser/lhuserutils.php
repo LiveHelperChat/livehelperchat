@@ -196,6 +196,62 @@ class erLhcoreClassUserUtils
     }
 
     /**
+     * Signature of an autologin link. Every field is signed together with its name, so a value of one
+     * field can not be presented as another one. Separate key is used, so it never matches a signature
+     * of the comma separated format.
+     *
+     * @param array $data r - redirect path, u - user ID, l - username, n - nonce, t - expire time
+     * @param string $secret
+     * @return string
+     */
+    public static function getAutologinHash($data, $secret)
+    {
+        $fields = array();
+
+        foreach (array('r', 'u', 'l', 'n', 't') as $field) {
+            // Same values are ignored by user/autologin
+            if (!empty($data[$field])) {
+                $fields[$field] = (string)$data[$field];
+            }
+        }
+
+        return hash_hmac('sha256', http_build_query($fields, '', '&', PHP_QUERY_RFC3986), hash_hmac('sha256', 'autologin_v2', $secret));
+    }
+
+    /**
+     * Validates autologin link signature. Comma separated format is still accepted, because third party
+     * applications generate links on their own.
+     *
+     * @param array $data fields of the link without the empty ones
+     * @param string $secret
+     * @param mixed $hash
+     * @return bool
+     */
+    public static function isAutologinHashValid($data, $secret, $hash)
+    {
+        if (!is_string($hash) || $hash === '') {
+            return false;
+        }
+
+        if (hash_equals(self::getAutologinHash($data, $secret), $hash)) {
+            return true;
+        }
+
+        // Values which would shift fields in the comma separated format
+        foreach (array('u', 'l', 'n', 't') as $field) {
+            if (isset($data[$field]) && strpos((string)$data[$field], ',') !== false) {
+                return false;
+            }
+        }
+
+        if ((isset($data['u']) && !ctype_digit((string)$data['u'])) || (isset($data['t']) && !ctype_digit((string)$data['t']))) {
+            return false;
+        }
+
+        return hash_equals(hash_hmac('sha256', implode(',', $data), $secret), $hash);
+    }
+
+    /**
      * Username/password authentication for non interactive endpoints (XML API, REST API login).
      * Applies the same rules as user/login: IP restrictions, password login restrictions,
      * failed attempt logging and account disabling after too many failed attempts.

@@ -204,6 +204,11 @@ class erLhcoreClassRestAPIHandler
 
                     throw new Exception(erTranslationClassLhTranslation::getInstance()->getTranslation('lhrestapi/validation', 'Authorization failed!'));
                 } else {
+                    // Same accounts can not use a password in the back office login
+                    if (!erLhcoreClassUserUtils::isPasswordLoginAllowed($user)) {
+                        throw new Exception(erTranslationClassLhTranslation::getInstance()->getTranslation('lhrestapi/validation', 'Authorization failed!'));
+                    }
+
                     if (!$user->hasAccessTo('lhrestapi','use_direct_logins')){
                         throw new Exception(htmlspecialchars_decode(erTranslationClassLhTranslation::getInstance()->getTranslation('lhrestapi/validation', 'You do not have permission to use REST API directly. "lhrestapi", "use_direct_logins" is missing!')));
                     } else {
@@ -213,6 +218,13 @@ class erLhcoreClassRestAPIHandler
             }
 
             if ($authorised === false && $apiKey->user->username != $apiData[0]) {
+                throw new Exception(erTranslationClassLhTranslation::getInstance()->getTranslation('lhrestapi/validation', 'Authorization failed!'));
+            }
+
+            $requestUser = $user instanceof erLhcoreClassModelUser ? $user : $apiKey->user;
+
+            // Disabled account can not be used, no matter how it was authorised
+            if (!($requestUser instanceof erLhcoreClassModelUser) || $requestUser->disabled == 1) {
                 throw new Exception(erTranslationClassLhTranslation::getInstance()->getTranslation('lhrestapi/validation', 'Authorization failed!'));
             }
 
@@ -407,6 +419,13 @@ class erLhcoreClassRestAPIHandler
 
         $filter['sort'] = 'id ' . ((isset($_GET['sort']) && $_GET['sort'] == 'desc') ? 'DESC' : 'ASC');
 
+        // Same as in chat/onlineusers, visitors of not assigned departments are visible only with a permission
+        $userDepartments = self::hasAccessTo('lhchat', 'sees_all_online_visitors') ? true : erLhcoreClassUserDep::parseUserDepartmetnsForFilter(self::getUserId(), self::getUser()->cache_version);
+
+        if ($userDepartments !== true) {
+            $filter['filterin']['department_id'] = $userDepartments;
+        }
+
         // Get chats list
         $campaignsConversions = erLhAbstractModelProactiveChatCampaignConversion::getList($filter);
 
@@ -441,6 +460,15 @@ class erLhcoreClassRestAPIHandler
                     'erLhcoreClassModelChatOnlineUser::getList'
                 ),
             ));
+
+            // Visitor could be moved to another department after conversion was recorded
+            if ($userDepartments !== true) {
+                foreach ($campaignsConversions as $campaignsConversion) {
+                    if (isset($campaignsConversion->vid) && is_object($campaignsConversion->vid) && !in_array($campaignsConversion->vid->dep_id, $userDepartments)) {
+                        unset($campaignsConversion->vid);
+                    }
+                }
+            }
         }
 
         if (isset($_GET['include_department']) && $_GET['include_department'] == 'true') {
@@ -461,7 +489,12 @@ class erLhcoreClassRestAPIHandler
         );
     }
 
-    public static function getChatListFilter()
+    /**
+     * @param array $params `check_list_permissions` - apply `list_all_chats`, `list_my_chats` and
+     * `list_pending_chats` permissions same way as back office chats list does
+     * `table_name` - table the filter is used for, extensions use it for their own tables
+     */
+    public static function getChatListFilter($params = array())
     {
         $validAttributes = array(
             'int' => array(
@@ -653,17 +686,16 @@ class erLhcoreClassRestAPIHandler
             $filter['group'] = implode(', ', $groupFields);
         }
 
-        $limitation = self::getLimitation();
-
-        // Does not have any assigned department
-        if ($limitation === false) {
-            return array(
-                'list' => array(),
-                'list_count' => 0
-            );
+        if (isset($params['check_list_permissions']) && $params['check_list_permissions'] === true) {
+            $limitation = erLhcoreClassChat::getDepartmentLimitation('lh_chat', array('rest_api' => true, 'user' => self::getUser(), 'check_list_permissions' => true));
+        } else {
+            $limitation = self::getLimitation(isset($params['table_name']) ? $params['table_name'] : 'lh_chat');
         }
 
-        if ($limitation !== true) {
+        if ($limitation === false) {
+            // Does not have any assigned department or permission to list chats
+            $filter['customfilter'][] = '1 = -1';
+        } elseif ($limitation !== true) {
             $filter['customfilter'][] = $limitation;
         }
 
@@ -674,7 +706,7 @@ class erLhcoreClassRestAPIHandler
 
     public static function validateChatListCount()
     {
-        $filter = self::getChatListFilter();
+        $filter = self::getChatListFilter(array('check_list_permissions' => true));
 
         if (isset($filter['limit'])) {
             unset($filter['limit']);
@@ -695,7 +727,7 @@ class erLhcoreClassRestAPIHandler
     public static function validateChatList()
     {
 
-        $filter = self::getChatListFilter();
+        $filter = self::getChatListFilter(array('check_list_permissions' => true));
         
         // Get chats list
         $chats = erLhcoreClassModelChat::getList($filter);
@@ -706,8 +738,11 @@ class erLhcoreClassRestAPIHandler
         // Allow extensions append custom field
         erLhcoreClassChatEventDispatcher::getInstance()->dispatch('chat.restapi_chats',array('list' => & $chats));
 
-        if (isset($_GET['include_messages']) && $_GET['include_messages'] == 'true' && !empty($chats)) {
-            $messages = erLhcoreClassModelmsg::getList(array('limit' => 100000,'sort' => 'id ASC','filterin' => array('chat_id' => array_keys($chats))));
+        // Listed chat is not always the one operator can open
+        $chatsToRead = isset($_GET['include_messages']) && $_GET['include_messages'] == 'true' ? array_filter($chats, function ($chat) { return self::hasAccessToRead($chat); }) : array();
+
+        if (!empty($chatsToRead)) {
+            $messages = erLhcoreClassModelmsg::getList(array('limit' => 100000,'sort' => 'id ASC','filterin' => array('chat_id' => array_keys($chatsToRead))));
             foreach ($messages as $message) {
                 if (!is_array($chats[$message->chat_id]->messages)) {
                     $chats[$message->chat_id]->messages = array();
@@ -857,13 +892,18 @@ class erLhcoreClassRestAPIHandler
     }
 
     /**
-     * 
+     * Same rules as in erLhcoreClassChat::hasAccessToRead
+     *
      * @param erLhcoreClassModelChat $chat
      * 
      * @return boolean
      */
     public static function hasAccessToRead(erLhcoreClassModelChat $chat)
-    {            
+    {
+        if ($chat->status == erLhcoreClassModelChat::STATUS_CLOSED_CHAT && !self::hasAccessTo('lhchat','allowopenclosedchats')) {
+            return false;
+        }
+
         if ( self::$apiKey->user->all_departments == 0 ) {
       
             if ($chat->user_id == self::$apiKey->user->id) return true;
@@ -885,7 +925,12 @@ class erLhcoreClassRestAPIHandler
     
             return false;
         }
-    
+
+        // All departments are assigned, but chat belongs to another operator
+        if ($chat->user_id != 0 && $chat->user_id != self::$apiKey->user->id && !self::hasAccessTo('lhchat','allowopenremotechat')) {
+            return false;
+        }
+
         return true;
     }
 
@@ -893,6 +938,94 @@ class erLhcoreClassRestAPIHandler
     {
         $dep = erLhcoreClassUserDep::getUserReadDepartments(self::$apiKey->user->id, self::$apiKey->user->cache_version);
         return !in_array($chat->dep_id, $dep);
+    }
+
+    /**
+     * Can API user write a message to this chat. Same rules as in chat/addmsgadmin
+     */
+    public static function hasAccessToWriteMessage(erLhcoreClassModelChat $chat)
+    {
+        return self::hasAccessToRead($chat) && self::hasAccessToWrite($chat) && (
+            $chat->status == erLhcoreClassModelChat::STATUS_OPERATORS_CHAT ||
+            $chat->user_id == 0 ||
+            $chat->user_id == self::getUserId() ||
+            self::hasAccessTo('lhchat', 'writeremotechat')
+        );
+    }
+
+    /**
+     * Can API user change chat status. Access to the chat itself has to be checked separately.
+     *
+     * Back office requires `canchangechatstatus` to set any status, but a chat can be closed (chat/closechatadmin)
+     * and accepted (chat/adminchat, chat/addmsgadmin) without it.
+     */
+    public static function canChangeChatStatus(erLhcoreClassModelChat $chat, $status)
+    {
+        if ($status == erLhcoreClassModelChat::STATUS_CLOSED_CHAT) {
+            return $chat->status == erLhcoreClassModelChat::STATUS_CLOSED_CHAT || $chat->user_id == self::getUserId() || self::hasAccessTo('lhchat', 'allowcloseremote');
+        }
+
+        if (self::hasAccessTo('lhchat', 'canchangechatstatus')) {
+            return true;
+        }
+
+        if ($status == erLhcoreClassModelChat::STATUS_ACTIVE_CHAT) {
+            if ($chat->status == erLhcoreClassModelChat::STATUS_PENDING_CHAT) {
+                return $chat->user_id == self::getUserId() || self::hasAccessTo('lhchat', 'open_all') || ($chat->user_id == 0 && self::hasAccessTo('lhchat', 'open_unassigned_chat'));
+            }
+
+            return in_array($chat->status, array(erLhcoreClassModelChat::STATUS_ACTIVE_CHAT, erLhcoreClassModelChat::STATUS_BOT_CHAT));
+        }
+
+        return false;
+    }
+
+    public static function getChatStatusPermissionError($status)
+    {
+        if ($status == erLhcoreClassModelChat::STATUS_CLOSED_CHAT) {
+            return 'You do not have permission to close this chat. `lhchat`, `allowcloseremote` is required or you have to be an owner of the chat.';
+        }
+
+        return 'You do not have permission to change the chat status. `lhchat`, `canchangechatstatus` is required.';
+    }
+
+    /**
+     * Can API user access a file. Same rules as in \LiveHelperChat\Helpers\Chat\File::hasAccessToFile
+     */
+    public static function hasAccessToFile(erLhcoreClassModelChatFile $file, $write = false)
+    {
+        if ($file->chat_id > 0) {
+            $chat = erLhcoreClassModelChat::fetch((int)$file->chat_id);
+            return $chat instanceof erLhcoreClassModelChat && self::hasAccessToRead($chat) && ($write === false || self::hasAccessToWrite($chat));
+        }
+
+        if ($file->online_user_id > 0) {
+            return self::hasAccessToOnlineVisitorFiles((int)$file->online_user_id, $write) ?? (self::getUser()->all_departments == 1 || $file->user_id == self::getUserId());
+        }
+
+        return $write === false || self::getUser()->all_departments == 1 || $file->user_id == self::getUserId() || self::hasAccessTo('lhfile', 'file_list');
+    }
+
+    /**
+     * @return bool|null null - online visitor does not exist anymore
+     */
+    public static function hasAccessToOnlineVisitorFiles($onlineUserId, $write = false)
+    {
+        $onlineUser = erLhcoreClassModelChatOnlineUser::fetch($onlineUserId);
+
+        if (!($onlineUser instanceof erLhcoreClassModelChatOnlineUser)) {
+            return null;
+        }
+
+        // Permissions of API user, there is no logged in operator
+        $currentUser = new class {
+            public $cache_version;
+            public function __construct() { $this->cache_version = erLhcoreClassRestAPIHandler::getUser()->cache_version; }
+            public function getUserID() { return erLhcoreClassRestAPIHandler::getUserId(); }
+            public function hasAccessTo($module, $function) { return erLhcoreClassRestAPIHandler::hasAccessTo($module, $function); }
+        };
+
+        return \LiveHelperChat\Helpers\Chat\OnlineUser::hasAccessToOnlineVisitor($onlineUser, array('current_user' => $currentUser, 'write' => $write));
     }
 
     /**
@@ -1125,6 +1258,8 @@ class erLhcoreClassRestAPIHandler
      */
     public static function outputResponse($data, $format = null, $options = 0)
     {
+        $data = self::sanitizeOutput($data);
+
         if ((isset($_GET['format']) && $_GET['format'] == 'xml') || $format === 'xml') {
            echo self::formatXML(json_decode(json_encode($data),true));
         } else {
@@ -1141,6 +1276,113 @@ class erLhcoreClassRestAPIHandler
                 echo $json;
             }
         }
+    }
+
+    /**
+     * Prepares data for the response, objects are cloned before they are changed.
+     *
+     * - removes credentials of related objects, any chat attribute can be requested with `attr` and `prefill_fields`
+     * - hides visitor data API user would not see in the back office
+     *
+     * @param mixed $data
+     * @param array $parents objects which are being processed, protects from recursion
+     * @param erLhcoreClassModelChat|null $chat chat the data belongs to
+     */
+    public static function sanitizeOutput($data, $parents = array(), $chat = null)
+    {
+        if (is_array($data)) {
+            foreach ($data as $key => $value) {
+                if (is_array($value) || is_object($value)) {
+                    $data[$key] = self::sanitizeOutput($value, $parents, $chat);
+                }
+            }
+            return $data;
+        }
+
+        if (!is_object($data) || $data instanceof JsonSerializable || $data instanceof UnitEnum || in_array($data, $parents, true)) {
+            return $data;
+        }
+
+        $parents[] = $data;
+
+        if ($data instanceof erLhcoreClassModelChat) {
+            $chat = $data;
+        }
+
+        $changes = array();
+        $remove = array();
+
+        foreach (get_object_vars($data) as $key => $value) {
+            if (is_array($value) || is_object($value)) {
+                $valueNew = self::sanitizeOutput($value, $parents, $chat);
+                if ($valueNew !== $value) {
+                    $changes[$key] = $valueNew;
+                }
+            }
+        }
+
+        if ($data instanceof erLhcoreClassModelUser) {
+            $remove = array('password', 'session_id');
+        } elseif ($data instanceof erLhcoreClassModelMailconvMailbox) {
+            foreach (array('password', 'password_smtp') as $attr) {
+                if (!empty($data->{$attr})) {
+                    $changes[$attr] = 'REMOVED';
+                }
+            }
+        } elseif ($data instanceof erLhcoreClassModelChatIncomingWebhook) {
+            $remove = array('identifier', 'configuration', 'conditions_array', 'attributes', 'incoming_url', 'incoming_dynamic_array');
+        } elseif (self::$apiKey !== null && $data instanceof erLhcoreClassModelChat) {
+            foreach (array('email', 'phone') as $attr) {
+                if (!empty($data->{$attr})) {
+                    $changes[$attr] = self::maskChatAttribute($attr, $data->{$attr});
+                }
+            }
+        } elseif (self::$apiKey !== null && $data instanceof erLhcoreClassModelmsg && $data->user_id == 0 && self::hideSensitiveInformation()) {
+            $changes['msg'] = \LiveHelperChat\Models\LHCAbstract\ChatMessagesGhosting::maskMessage((string)$data->msg, array('dep_id' => $chat !== null ? $chat->dep_id : 0));
+        }
+
+        $remove = array_filter($remove, function ($attr) use ($data) {
+            return isset($data->{$attr});
+        });
+
+        if (empty($changes) && empty($remove)) {
+            return $data;
+        }
+
+        $data = clone $data;
+
+        foreach ($changes as $key => $value) {
+            $data->{$key} = $value;
+        }
+
+        foreach ($remove as $attr) {
+            unset($data->{$attr});
+        }
+
+        return $data;
+    }
+
+    /**
+     * Visitor e-mail or phone the way API user would see it in the back office
+     */
+    public static function maskChatAttribute($attr, $value)
+    {
+        if ($attr == 'email') {
+            if (!self::hasAccessTo('lhchat', 'chat_see_email')) {
+                return '';
+            }
+            return self::hasAccessTo('lhchat', 'chat_see_unhidden_email') ? $value : \LiveHelperChat\Helpers\Anonymizer::maskEmail($value);
+        }
+
+        return self::hasAccessTo('lhchat', 'use_unhidden_phone') ? $value : \LiveHelperChat\Helpers\Anonymizer::maskPhone($value);
+    }
+
+    /**
+     * Visitor messages has to be masked for API user
+     */
+    public static function hideSensitiveInformation()
+    {
+        return (int)erLhcoreClassModelChatConfig::fetch('guardrails_enabled')->current_value == 1 && !self::hasAccessTo('lhchat', 'see_sensitive_information');
     }
 
     public static function importMessages($chat, $messages) {

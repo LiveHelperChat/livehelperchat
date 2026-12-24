@@ -77,7 +77,7 @@
                 </div>
 
                 <div class="pt-2 show-by-period show-by-period-<?php echo erLhcoreClassModelCannedMsg::REP_DAILY?> hide date-range-<?php echo erLhcoreClassModelCannedMsg::REP_DAILY?>">
-                    <?php foreach (erLhcoreClassDepartament::getWeekDays() as $dayShort => $dayLong) : ?>
+                    <?php foreach (\LiveHelperChat\Validators\DepartmentValidator::getWeekDays() as $dayShort => $dayLong) : ?>
                         <div class="row">
                             <div class="col-12">
                                 <label><input type="checkbox" class="show-by-date" name="AbstractInput_pnd_<?php echo $dayShort ?>" value="1" <?php if (isset($object->bot_configuration_array['pnd_' . $dayShort]) && $object->bot_configuration_array['pnd_' . $dayShort] == 1) : ?>checked="checked"<?php endif;?> /> <?php echo $dayLong; ?></label>

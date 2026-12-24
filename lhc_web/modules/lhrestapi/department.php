@@ -97,14 +97,9 @@ try
     }
 
     if ($rawAttributes == true){
-        $Errors = [];
-        foreach ($requestBody as $attr => $value) {
-            if (!in_array($attr, ['id', 'created_at', 'updated_at', 'muser_id'], true)) {
-                $dep->{$attr} = $value;
-            }
-        }
+        $Errors = \LiveHelperChat\Validators\DepartmentValidator::validateDepartmentRawAttributes($dep, $requestBody);
     } else {
-        $Errors = erLhcoreClassDepartament::validateDepartment($dep, array('payload_data' => $requestBody));
+        $Errors = \LiveHelperChat\Validators\DepartmentValidator::validateDepartment($dep, array('payload_data' => $requestBody));
     }
 
     if (count($Errors) == 0)
@@ -114,9 +109,9 @@ try
 
         $DepartamentCustomWorkHours = erLhcoreClassModelDepartamentCustomWorkHours::getList(array('filter' => array('dep_id' => $dep->id),'sort' => 'date_from ASC'));
 
-        $DepartamentCustomWorkHours = erLhcoreClassDepartament::validateDepartmentCustomWorkHours($dep, $DepartamentCustomWorkHours);
+        $DepartamentCustomWorkHours = \LiveHelperChat\Validators\DepartmentValidator::validateDepartmentCustomWorkHours($dep, $DepartamentCustomWorkHours);
 
-        erLhcoreClassDepartament::validateDepartmentProducts($dep);
+        \LiveHelperChat\Validators\DepartmentValidator::validateDepartmentProducts($dep);
 
         erLhcoreClassChatEventDispatcher::getInstance()->dispatch('department.modified',array('department' => $dep, 'payload_data' => $requestBody));
 

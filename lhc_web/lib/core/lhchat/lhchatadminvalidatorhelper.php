@@ -93,7 +93,7 @@ class erLhcoreClassAdminChatValidatorHelper {
             ),
         );
 
-        foreach (erLhcoreClassDepartament::getWeekDays() as $dayShort => $dayLong) {
+        foreach (\LiveHelperChat\Validators\DepartmentValidator::getWeekDays() as $dayShort => $dayLong) {
             $definition[$dayShort] = new ezcInputFormDefinitionElement(
                 ezcInputFormDefinitionElement::OPTIONAL, 'boolean'
             );
@@ -144,7 +144,7 @@ class erLhcoreClassAdminChatValidatorHelper {
 
         if ($replace->repetitiveness == erLhcoreClassModelCannedMsg::REP_DAILY) {
             $activeDays = [];
-            foreach (erLhcoreClassDepartament::getWeekDays() as $dayShort => $dayLong) {
+            foreach (\LiveHelperChat\Validators\DepartmentValidator::getWeekDays() as $dayShort => $dayLong) {
                 if ($form->hasValidData( $dayShort ) && $form->{$dayShort} == true) {
 
                     if ($form->hasValidData( $dayShort . 'StartTime' ) && $form->{$dayShort . 'StartTime'} != '') {
@@ -280,7 +280,7 @@ class erLhcoreClassAdminChatValidatorHelper {
             'fallback_message_lang' => new ezcInputFormDefinitionElement(ezcInputFormDefinitionElement::OPTIONAL, 'unsafe_raw',null,FILTER_REQUIRE_ARRAY),
         );
 
-        foreach (erLhcoreClassDepartament::getWeekDays() as $dayShort => $dayLong) {
+        foreach (\LiveHelperChat\Validators\DepartmentValidator::getWeekDays() as $dayShort => $dayLong) {
             $definition[$dayShort] = new ezcInputFormDefinitionElement(
                 ezcInputFormDefinitionElement::OPTIONAL, 'boolean'
             );
@@ -334,7 +334,7 @@ class erLhcoreClassAdminChatValidatorHelper {
 
         if ($cannedMessage->repetitiveness == erLhcoreClassModelCannedMsg::REP_DAILY) {
             $activeDays = [];
-            foreach (erLhcoreClassDepartament::getWeekDays() as $dayShort => $dayLong) {
+            foreach (\LiveHelperChat\Validators\DepartmentValidator::getWeekDays() as $dayShort => $dayLong) {
                 if ($form->hasValidData( $dayShort ) && $form->{$dayShort} == true) {
 
                     if ($form->hasValidData( $dayShort . 'StartTime' ) && $form->{$dayShort . 'StartTime'} != '') {

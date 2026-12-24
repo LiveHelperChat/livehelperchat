@@ -20,7 +20,7 @@ if ( isset($_POST['Cancel_departament']) ) {
 
 if (isset($_POST['Save_departament']) || isset($_POST['Update_departament']))
 {
-    $Errors = erLhcoreClassDepartament::validateDepartment($Departament);
+    $Errors = \LiveHelperChat\Validators\DepartmentValidator::validateDepartment($Departament);
 
     if (!isset($_POST['csfr_token']) || !$currentUser->validateCSFRToken($_POST['csfr_token'])) {
         $Errors[] = 'Invalid CSRF token!';
@@ -31,9 +31,9 @@ if (isset($_POST['Save_departament']) || isset($_POST['Update_departament']))
         erLhcoreClassAbstract::setAuditTrail($Departament, $currentUser->getUserID());
         erLhcoreClassDepartament::getSession()->save($Departament);
 
-        erLhcoreClassDepartament::validateDepartmentCustomWorkHours($Departament);
+        \LiveHelperChat\Validators\DepartmentValidator::validateDepartmentCustomWorkHours($Departament);
         
-        erLhcoreClassDepartament::validateDepartmentProducts($Departament);
+        \LiveHelperChat\Validators\DepartmentValidator::validateDepartmentProducts($Departament);
         
         erLhcoreClassChatEventDispatcher::getInstance()->dispatch('department.modified',array('department' => $Departament));
 

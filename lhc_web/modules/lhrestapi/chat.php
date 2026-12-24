@@ -12,6 +12,23 @@ try
 
     if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
+        // Refused before chat is created. Same permissions are required as to change an existing chat
+        if (isset($requestBody['main_attr']) && is_array($requestBody['main_attr'])) {
+            $mainAttr = $requestBody['main_attr'];
+
+            if (isset($mainAttr['dep_id']) && !erLhcoreClassRestAPIHandler::hasAccessToWriteDepartment($mainAttr['dep_id'])) {
+                throw new Exception('You do not have permission to create a chat in the selected department.');
+            }
+
+            if (!empty($mainAttr['user_id']) && (int)$mainAttr['user_id'] != erLhcoreClassRestAPIHandler::getUserId() && !erLhcoreClassRestAPIHandler::hasAccessTo('lhchat', 'modifychatcore') && !erLhcoreClassRestAPIHandler::hasAccessTo('lhchat', 'changeowner')) {
+                throw new Exception('You do not have permission to assign the chat to another operator. `lhchat`, `modifychatcore` or `changeowner` is required.');
+            }
+
+            if (isset($mainAttr['status']) && !in_array((int)$mainAttr['status'], array(erLhcoreClassModelChat::STATUS_PENDING_CHAT, erLhcoreClassModelChat::STATUS_ACTIVE_CHAT, erLhcoreClassModelChat::STATUS_CLOSED_CHAT)) && !erLhcoreClassRestAPIHandler::hasAccessTo('lhchat', 'canchangechatstatus')) {
+                throw new Exception(erLhcoreClassRestAPIHandler::getChatStatusPermissionError((int)$mainAttr['status']));
+            }
+        }
+
         $restAPI = array('ignore_captcha' => true, 'ignore_geo' => true, 'collect_all' => true);
 
         include "modules/lhwidgetrestapi/submitonline.php";
@@ -66,6 +83,21 @@ try
             'status_sub', 'status_sub_arg', 'status_sub_sub'
         );
 
+        // Permissions required to change an attribute, same as in chat/modifychat
+        $attributesPermissions = array(
+            'nick' => array('modifychat'),
+            'email' => array('modifychat', 'chat_see_email', 'chat_see_unhidden_email'),
+            'phone' => array('modifychat', 'use_unhidden_phone'),
+            'city' => array('modifychat'),
+            'country_code' => array('modifychat'),
+            'country_name' => array('modifychat'),
+            'lat' => array('modifychat'),
+            'lon' => array('modifychat'),
+            'additional_data' => array('modifychat'),
+            'chat_variables' => array('modifychat'),
+            'unanswered_chat' => array('modifychatcore')
+        );
+
         $restApiUser = erLhcoreClassRestAPIHandler::getUser();
 
         foreach ($requestBody as $attr => $value) {
@@ -74,6 +106,13 @@ try
             }
 
             if ($attr == 'status') {
+                if (!erLhcoreClassRestAPIHandler::canChangeChatStatus($chat, (int)$value)) {
+                    if ((int)$value == $chat->status) {
+                        continue; // Full chat object was posted back
+                    }
+                    throw new Exception(erLhcoreClassRestAPIHandler::getChatStatusPermissionError((int)$value));
+                }
+
                 erLhcoreClassChatHelper::changeStatus(array(
                     'user' => $restApiUser,
                     'chat' => $chat,
@@ -107,8 +146,11 @@ try
             if ($attr == 'user_id') {
                 $newUserId = (int)$value;
 
-                if ($newUserId != (int)$chat->user_id && $newUserId != 0 && $newUserId != erLhcoreClassRestAPIHandler::getUserId() && !erLhcoreClassRestAPIHandler::hasAccessTo('lhchat', 'modifychatcore')) {
-                    throw new Exception('You do not have permission to assign the chat to another operator. `lhchat`, `modifychatcore` is required.');
+                // Only unassigned chat can be taken without a permission to change an owner
+                $takesUnassigned = (int)$chat->user_id == 0 && $newUserId == erLhcoreClassRestAPIHandler::getUserId();
+
+                if ($newUserId != (int)$chat->user_id && !$takesUnassigned && !erLhcoreClassRestAPIHandler::hasAccessTo('lhchat', 'modifychatcore') && !erLhcoreClassRestAPIHandler::hasAccessTo('lhchat', 'changeowner')) {
+                    throw new Exception('You do not have permission to change the chat owner. `lhchat`, `modifychatcore` or `changeowner` is required.');
                 }
 
                 $chat->user_id = $newUserId;
@@ -116,6 +158,20 @@ try
             }
 
             if (in_array($attr, $editableAttributes, true)) {
+
+                // Value was not changed or it is the masked one we have returned
+                $sameValue = is_scalar($value) || $value === null ? (string)$value === (string)$chat->{$attr} : $value == $chat->{$attr};
+
+                if ($sameValue || (in_array($attr, array('email', 'phone')) && $chat->{$attr} != '' && $value === erLhcoreClassRestAPIHandler::maskChatAttribute($attr, $chat->{$attr}))) {
+                    continue;
+                }
+
+                foreach (isset($attributesPermissions[$attr]) ? $attributesPermissions[$attr] : array() as $permission) {
+                    if (!erLhcoreClassRestAPIHandler::hasAccessTo('lhchat', $permission)) {
+                        throw new Exception('You do not have permission to change `' . $attr . '`. `lhchat`, `' . $permission . '` is required.');
+                    }
+                }
+
                 $chat->{$attr} = $value;
             }
         }

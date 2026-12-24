@@ -5,6 +5,23 @@ $canned = erLhcoreClassModelCannedMsg::fetch($Params['user_parameters']['canned_
 
 if ($canned instanceof erLhcoreClassModelCannedMsg)
 {
+    // Everyone who can open message can see its subjects, but only operators who can edit message can change them
+    if ($canned->checkPermission() === false || ((ezcInputForm::hasPostData() || !isset($_GET['getsubjects'])) && !$currentUser->hasAccessTo('lhchat','administratecannedmsg'))) {
+        $error = erTranslationClassLhTranslation::getInstance()->getTranslation('kernel/nopermission','You do not have permission to access this object.');
+
+        if (ezcInputForm::hasPostData()) {
+            header('Content-type: application/json');
+            echo json_encode(array('error' => true, 'message' => $error));
+            exit;
+        }
+
+        $tpl = erLhcoreClassTemplate::getInstance('lhkernel/validation_error.tpl.php');
+        $tpl->set('errors', array($error));
+        $tpl->set('hideErrorButton', true);
+        echo isset($_GET['getsubjects']) ? $tpl->fetch() : '<div class="modal-dialog"><div class="modal-content"><div class="modal-body">' . $tpl->fetch() . '</div></div></div>';
+        exit;
+    }
+
     if (ezcInputForm::hasPostData()) {
 
         if (!isset($_SERVER['HTTP_X_CSRFTOKEN']) || !$currentUser->validateCSFRToken($_SERVER['HTTP_X_CSRFTOKEN'])) {

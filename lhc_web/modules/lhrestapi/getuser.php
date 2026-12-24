@@ -35,6 +35,13 @@ try
     // check if password is given, if so, validate password
     if($password != '')
     {
+        // Same protection as in the login, otherwise passwords could be guessed here
+        $throttleSecondsLeft = erLhcoreClassModelUserLogin::getThrottleSecondsLeft();
+        if ($throttleSecondsLeft > 0) {
+            header('Retry-After: ' . $throttleSecondsLeft);
+            throw new Exception(erLhcoreClassModelUserLogin::getThrottleMessage($throttleSecondsLeft));
+        }
+
         // check password encryption type
         if (strlen($user->password) == 40)
         {
@@ -51,6 +58,10 @@ try
             $verified = (password_verify($password, $user->password))? 1 : 0;
         }
         
+        if ($verified == 0) {
+            erLhcoreClassModelUserLogin::logFailedLogin($user, erTranslationClassLhTranslation::getInstance()->getTranslation('user/login','Failed login. API'));
+        }
+
         // set new property to user object
         $user->pass_verified = $verified;
     } // end of if($password != '')

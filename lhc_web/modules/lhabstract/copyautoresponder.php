@@ -2,6 +2,46 @@
 
 $autoresponder = erLhAbstractModelAutoResponder::fetch($Params['user_parameters']['id']);
 
+// Same permissions as in abstract/edit
+$permissionError = false;
+
+if (!($autoresponder instanceof erLhAbstractModelAutoResponder)) {
+    $permissionError = 'permission';
+} else {
+    $object_trans = $autoresponder->getModuleTranslations();
+
+    foreach (array('permission', 'permission_edit') as $permissionType) {
+        if (isset($object_trans[$permissionType]) && !$currentUser->hasAccessTo($object_trans[$permissionType]['module'], $object_trans[$permissionType]['function'])) {
+            $permissionError = 'permission';
+        }
+    }
+
+    if ($permissionError === false && $autoresponder->checkPermission() === false) {
+        $permissionError = 'departments';
+    }
+}
+
+if ($permissionError !== false) {
+    $tpl = erLhcoreClassTemplate::getInstance('lhkernel/validation_error.tpl.php');
+    $tpl->set('errors', array(
+        $permissionError === 'departments' ?
+            erTranslationClassLhTranslation::getInstance()->getTranslation('kernel/nopermission','Please check that you have all departments assigned which are assigned in the object you are trying to edit.') :
+            erTranslationClassLhTranslation::getInstance()->getTranslation('kernel/nopermission','You do not have permission to access this object.')
+    ));
+    $tpl->set('hideErrorButton', true);
+    $Result['content'] = $tpl->fetch();
+    $Result['pagelayout'] = 'popup';
+    return $Result;
+}
+
+// Departments operator can copy auto responder to
+$userDepartments = true;
+if (!$currentUser->hasAccessTo('lhautoresponder','exploreautoresponder_all')) {
+    $userDepartments = erLhcoreClassUserDep::parseUserDepartmetnsForFilter($currentUser->getUserID(), $currentUser->cache_version);
+}
+
+$departments = erLhcoreClassModelDepartament::getList(array_merge(array('limit' => false), $userDepartments !== true ? array('filterin' => array('id' => $userDepartments)) : array()));
+
 $tpl = erLhcoreClassTemplate::getInstance('lhabstract/copyautoresponder.tpl.php');
 
 if (isset($_POST['CopyAction'])) {
@@ -23,6 +63,8 @@ if (isset($_POST['CopyAction'])) {
     if ( !$form->hasValidData( 'CopyDepartments' ) || empty($form->CopyDepartments))
     {
         $Errors[] =  erTranslationClassLhTranslation::getInstance()->getTranslation('chat/copyautoresponder','Please choose atleast one department!');
+    } elseif (!empty(array_diff($form->CopyDepartments, array_keys($departments)))) {
+        $Errors[] = erTranslationClassLhTranslation::getInstance()->getTranslation('chat/cannedmsg','You cannot modify canned messages for the departments you are not assigned to!');
     } else {
         $copyTo = $form->CopyDepartments;
     }
@@ -48,6 +90,7 @@ if (isset($_POST['CopyAction'])) {
 }
 
 $tpl->set('autoresponder',$autoresponder);
+$tpl->set('departments',$departments);
 
 $Result['content'] = $tpl->fetch();
 $Result['pagelayout'] = 'popup';
