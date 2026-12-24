@@ -316,7 +316,7 @@ class erLhcoreClassMailconvParser {
                     rsort($mailsIds);
 
                     if (isset($workflowOptions['import_limit_last']) && (int)$workflowOptions['import_limit_last'] > 0) {
-                        $mailsIds = array_splice($mailsIds,0,(int)$workflowOptions['import_limit_last']);
+                        $mailsIds = array_splice($mailsIds,0,min(500, (int)$workflowOptions['import_limit_last']));
                     } else {
                         $mailsIds = array_splice($mailsIds,0,100);
                     }
