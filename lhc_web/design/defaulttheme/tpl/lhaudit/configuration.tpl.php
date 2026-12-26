@@ -222,7 +222,7 @@ try {
 
 ?>
 
-<table class="table table-sm table-hover table-xs">
+<table class="table table-sm table-hover table-xs" ng-non-bindable>
     <tr>
         <th>Id</th>
         <th>User</th>
@@ -298,7 +298,7 @@ try {
     </li>
 </ul>
 
-<pre style="max-width: 1000px; overflow: auto">
+<pre style="max-width: 1000px; overflow: auto" ng-non-bindable>
 <?php print_r(htmlspecialchars(json_encode($_SERVER, JSON_PRETTY_PRINT)))?>
 </pre>
 <?php endif; ?>

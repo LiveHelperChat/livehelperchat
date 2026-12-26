@@ -114,7 +114,7 @@
 </script>
 
 <?php if (isset($is_blocked))  : ?>
-<pre><?php echo htmlspecialchars(json_encode($is_blocked,JSON_PRETTY_PRINT));?></pre>
+<pre ng-non-bindable><?php echo htmlspecialchars(json_encode($is_blocked,JSON_PRETTY_PRINT));?></pre>
 <?php endif; ?>
 
 

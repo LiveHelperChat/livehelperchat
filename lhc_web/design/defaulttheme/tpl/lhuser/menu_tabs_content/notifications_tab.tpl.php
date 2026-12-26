@@ -108,7 +108,7 @@
     <h3><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('notifications/accounts','Persistent notifications');?></h3>
 
     <?php if (isset($_GET['notification']) && $_GET['notification'] == 'fail' && isset($_GET['notification_reason'])) : ?>
-    <div class="alert alert-danger"><?php echo htmlspecialchars($_GET['notification_reason'])?></div>
+    <div class="alert alert-danger" ng-non-bindable><?php echo htmlspecialchars(is_string($_GET['notification_reason']) ? $_GET['notification_reason'] : '')?></div>
     <?php endif; ?>
 
     <?php if (isset($_GET['notification']) && $_GET['notification'] == 'success') : ?>

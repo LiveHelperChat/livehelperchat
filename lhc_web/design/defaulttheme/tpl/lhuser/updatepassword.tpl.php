@@ -10,7 +10,7 @@
         <a class="btn btn-primary" href="<?php echo erLhcoreClassDesign::baseurl('/')?>"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('user/login','Go to back office');?></a>
     </p>
 <?php else : ?>
-    <form method="post" autocomplete="off" action="<?php echo erLhcoreClassDesign::baseurl('user/updatepassword')?>/<?php echo $userId?>/<?php echo $ts?>/<?php echo $hash?>">
+    <form method="post" autocomplete="off" ng-non-bindable action="<?php echo erLhcoreClassDesign::baseurl('user/updatepassword')?>/<?php echo $userId?>/<?php echo $ts?>/<?php echo htmlspecialchars((string)$hash)?>">
 
         <div class="form-group">
             <label><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('user/login','Old password');?></label>

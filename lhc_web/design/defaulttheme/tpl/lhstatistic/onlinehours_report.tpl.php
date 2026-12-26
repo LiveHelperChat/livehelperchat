@@ -16,7 +16,7 @@ $appendPrintExportURL = '';
             $groupedData[$session->user_id][] = $session;
         }
         ?>
-      <table class="table table-sm">
+      <table class="table table-sm" ng-non-bindable>
          <tr><th nowrap="">User</th></tr>
             <?php foreach ($groupedData as $userId => $durations)  : ?>
             <tr>

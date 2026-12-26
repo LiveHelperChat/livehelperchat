@@ -70,7 +70,7 @@
         <?php if ($teamLead instanceof erLhcoreClassModelUser) : ?>
         <div class="alert alert-info" role="alert">
             <strong><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('user/account','Your team lead');?>:</strong>
-            <?php echo htmlspecialchars($teamLead->name_official)?>
+            <span ng-non-bindable><?php echo htmlspecialchars($teamLead->name_official)?></span>
         </div>
         <?php endif; ?>
 
