@@ -631,7 +631,7 @@ class ServerFactory
             . 'is allowed to do (including which departments he can access in read/write mode), '
             . '`explain_chat_access` to answer questions like "why user with id X cannot see/open/reply to chat Y", '
             . '`explain_mail_access` to answer questions like "why user with id X cannot see/open/reply to email Y", and '
-            . '`check_user_object_access` to diagnose object editing (department, user, chat, mail, ...). '
+            . '`check_user_object_access` to diagnose viewing, editing or downloading an object (department, user, chat, mail, chat file, mail file, ...). '
             . 'For chats nobody picked up use `explain_chat_auto_assign` ("would chat X be auto assigned?", '
             . '"why was example@example.com not auto assigned to chat X") and `get_department_auto_assign_settings` to inspect '
             . 'the auto assignment configuration of a department and its operators. '

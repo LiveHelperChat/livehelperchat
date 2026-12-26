@@ -36,6 +36,7 @@ class erLhcoreClassModelChat
     public static function fetch($id) { return self::$store[(int)$id] ?? false; }
 }
 
+#[\AllowDynamicProperties]
 class erLhcoreClassModelChatFile
 {
     public $id = 0;

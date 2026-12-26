@@ -129,7 +129,8 @@ $tpl->set('input',$filterParams['input_form']);
 $tpl->set('items',$items);
 $tpl->set('archive',$archive);
 $tpl->set('pages',$pages);
-$tpl->set('can_delete',erLhcoreClassUser::instance()->hasAccessTo('lhmailarchive','configuration'));
+// `mailconv/deleteconversation` requires `delete_conversation`
+$tpl->set('can_delete',erLhcoreClassUser::instance()->hasAccessTo('lhmailarchive','configuration') && erLhcoreClassUser::instance()->hasAccessTo('lhmailconv','delete_conversation'));
 
 $Result['content'] = $tpl->fetch();
 

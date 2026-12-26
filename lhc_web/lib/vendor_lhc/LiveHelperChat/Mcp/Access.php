@@ -162,12 +162,13 @@ class Access
 
         $requirement = $module . '/' . $function;
 
-        if (isset($accessArray['ex_perm'][$module][$function])) {
-            return self::checkEntry($requirement, false, 'Explicitly denied by an `ex_perm` role entry.', $explain, $options + array('granted' => false));
-        }
-
+        // A directly granted function overrides an exclude entry, wildcard grants do not.
         if (isset($accessArray[$module][$function])) {
             return self::checkEntry($requirement, true, 'Granted directly.' . self::limitationDetails($accessArray[$module][$function]), $explain, $options + array('granted' => true));
+        }
+
+        if (isset($accessArray['ex_perm'][$module][$function])) {
+            return self::checkEntry($requirement, false, 'Explicitly denied by an `ex_perm` role entry.', $explain, $options + array('granted' => false));
         }
 
         if (isset($accessArray['*']['*'])) {
@@ -379,10 +380,16 @@ class Access
      * visibility (`getDepartmentLimitation`) for an arbitrary user ID.
      *
      * Returns array('allowed' => bool, 'can_see' => bool, 'can_open' => bool, 'can_reply' => bool,
-     *               'list_visibility' => array, 'reasons' => array, 'blocked_by' => array, 'checks' => array).
+     *               'list_visibility' => array, 'reasons' => array, 'blocked_by' => array, 'checks' => array,
+     *               'read_access' => bool, 'write_access' => bool, 'read_reasons' => array).
      * The `checks` are informational - the verdict is `allowed`.
+     *
+     * `read_access`/`write_access` are the plain `hasAccessToRead()`/`hasAccessToWrite()` results, without
+     * the module permission - other modules (e.g. `lhfile`) check only those.
+     *
+     * Archived chats are opened from the `lhchatarchive` module and cannot be replied in.
      */
-    public static function chatAccess($userId, $chat, $action, $accessArray, $user)
+    public static function chatAccess($userId, $chat, $action, $accessArray, $user, $isArchive = false)
     {
         $isClosed = $chat->status == \erLhcoreClassModelChat::STATUS_CLOSED_CHAT;
         $isOperatorChat = $chat->status == \erLhcoreClassModelChat::STATUS_OPERATORS_CHAT;
@@ -393,7 +400,10 @@ class Access
         $readOnlyDepartments = array_map('intval', \erLhcoreClassUserDep::getUserReadDepartments($userId, $user->cache_version));
         $inDepartment = $allDepartments || in_array((int)$chat->dep_id, $userDepartments, true);
 
-        $useChat = self::checkPermission($accessArray, 'lhchat', 'use', 'General permission to use chat module', array('affects' => false));
+        $useModule = $isArchive ? 'lhchatarchive' : 'lhchat';
+        $useFunction = $isArchive ? 'archive' : 'use';
+        $useChat = self::checkPermission($accessArray, $useModule, $useFunction, $isArchive ? 'Allow user to use archive functionality' : 'General permission to use chat module', array('affects' => false));
+        $writeRemote = self::checkPermission($accessArray, 'lhchat', 'writeremotechat', 'Allow operator to write to another operator chat', array('affects' => false));
         $allowRemote = self::checkPermission($accessArray, 'lhchat', 'allowopenremotechat', 'Allow operator to open other operators chats from same department', array('affects' => false));
         $allowClosed = self::checkPermission($accessArray, 'lhchat', 'allowopenclosedchats', 'Allow operator to open closed chats', array('affects' => false));
         $listVisibility = self::listVisibility($userId, $chat, 'chats', $accessArray, $user);
@@ -436,15 +446,20 @@ class Access
             }
         }
 
+        $readAccess = $canOpen;
+        $readReasons = $reasons;
+
         if (!$useChat['allowed']) {
             $canOpen = false;
-            $blockedBy[] = 'missing_lhchat_use';
-            $reasons[] = 'Operator does not have `lhchat`/`use` permission.';
+            $blockedBy[] = 'missing_' . $useModule . '_' . $useFunction;
+            $reasons[] = 'Operator does not have `' . $useModule . '`/`' . $useFunction . '` permission.';
         }
 
         // `erLhcoreClassChat::hasAccessToWrite()` - own chats or departments which are not read only.
         $hasWriteRight = $isOwner || !in_array((int)$chat->dep_id, $readOnlyDepartments, true);
-        $canReply = $canOpen && $hasWriteRight;
+        // `modules/lhchat/addmsgadmin.php` - writing to a chat of another operator requires `writeremotechat`.
+        $writeRemoteBlocked = !$isOperatorChat && $chat->user_id != 0 && !$isOwner && !$writeRemote['allowed'];
+        $canReply = $canOpen && $hasWriteRight && !$writeRemoteBlocked && !$isArchive;
         $canSee = $listVisibility['visible'] && $useChat['allowed'];
 
         if ($action == 'see') {
@@ -452,8 +467,8 @@ class Access
             $reasons = $listVisibility['reasons'];
             $blockedBy = $listVisibility['blocked_by'];
             if (!$useChat['allowed']) {
-                $blockedBy[] = 'missing_lhchat_use';
-                $reasons[] = 'Operator does not have `lhchat`/`use` permission.';
+                $blockedBy[] = 'missing_' . $useModule . '_' . $useFunction;
+                $reasons[] = 'Operator does not have `' . $useModule . '`/`' . $useFunction . '` permission.';
             }
         } elseif ($action == 'edit') {
             $allowed = $canReply;
@@ -464,6 +479,14 @@ class Access
             } else {
                 $blockedBy[] = 'read_only_department';
                 $reasons[] = 'Operator has read only access to department #' . $chat->dep_id . ' and cannot reply.';
+            }
+            if ($writeRemoteBlocked) {
+                $blockedBy[] = 'other_operator_chat_write';
+                $reasons[] = 'Chat is assigned to another operator #' . $chat->user_id . ' and the operator has no `lhchat`/`writeremotechat` permission.';
+            }
+            if ($isArchive) {
+                $blockedBy[] = 'archived_chat';
+                $reasons[] = 'Chat is archived, archived chats cannot be replied in.';
             }
         } else {
             $allowed = $canOpen;
@@ -517,6 +540,7 @@ class Access
                 ),
                 $allowClosed,
                 $allowRemote,
+                $writeRemote,
             ),
             $listVisibility['checks']
         );
@@ -530,6 +554,9 @@ class Access
             'reasons' => $reasons,
             'blocked_by' => $blockedBy,
             'checks' => $checks,
+            'read_access' => $readAccess,
+            'write_access' => $hasWriteRight,
+            'read_reasons' => $readReasons,
         );
     }
 
@@ -596,6 +623,9 @@ class Access
             }
         }
 
+        $readAccess = $canRead;
+        $readReasons = $reasons;
+
         // 2. Module permission (`lhmailconv/use_admin`)
         if (!$useAdmin['allowed']) {
             $canRead = false;
@@ -628,7 +658,7 @@ class Access
 
         $canSee = $listVisibility['visible'] && $useAdmin['allowed'];
         $canOpen = $canRead && !$pendingGateBlocked;
-        $canReply = $canOpen && $hasWriteRight;
+        $canReply = $canOpen && $hasWriteRight && !$isArchive; // `apisendreply` works only with not archived messages
 
         if ($action == 'see') {
             $allowed = $canSee;
@@ -646,6 +676,14 @@ class Access
             } elseif (!$canOpen) {
                 $reasons[] = 'Operator has write access to this department, but opening the email is blocked.';
             }
+            if ($isArchive) {
+                $blockedBy[] = 'archived_mail';
+                $reasons[] = 'Email conversation is archived, archived conversations cannot be replied to.';
+            }
+        } elseif ($action == 'download') {
+            // `modules/lhmailconv/apimaildownload.php` - only read access, `lhmailconv`/`can_download` is checked by the controller.
+            $allowed = $readAccess;
+            $reasons = $readReasons;
         } else {
             $allowed = $canOpen;
         }
@@ -711,6 +749,9 @@ class Access
             'reasons' => $reasons,
             'blocked_by' => $blockedBy,
             'checks' => $checks,
+            'read_access' => $readAccess,
+            'write_access' => $hasWriteRight,
+            'read_reasons' => $readReasons,
         );
     }
 }

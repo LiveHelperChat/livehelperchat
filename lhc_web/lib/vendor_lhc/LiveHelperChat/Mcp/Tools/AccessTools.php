@@ -88,13 +88,13 @@ class AccessTools
     }
 
     /**
-     * Explains why a Live Helper Chat user can or cannot view/edit/delete a concrete back office object. Combines the permissions required by the URL (e.g. `lhdepartment/manageall`) with object level rules such as department assignment, user group scope, chat ownership or read only departments. Returns every individual check with its own verdict. A disabled account (`lh_users`.`disabled` = 1) cannot log in, so it fails every check no matter what its roles say. Only identifiers and generic labels are returned.
+     * Explains why a Live Helper Chat user can or cannot view/download/edit/delete a concrete back office object. Combines the permissions required by the URL (e.g. `lhdepartment/manageall`) with object level rules such as department assignment, user group scope, chat ownership, read only departments or file download policies. Returns every individual check with its own verdict. A disabled account (`lh_users`.`disabled` = 1) cannot log in, so it fails every check no matter what its roles say. Only identifiers and generic labels are returned.
      */
     #[McpTool(name: 'check_user_object_access', annotations: new ToolAnnotations(readOnlyHint: true))]
     public function checkUserObjectAccess(
         #[Schema(description: 'Live Helper Chat user ID')]
         int $user_id,
-        #[Schema(description: 'What the operator is trying to do: view, edit or delete. Defaults to `edit`.')]
+        #[Schema(description: 'What the operator is trying to do: view, edit, delete or download. `download` applies only to chat_file, mail_file and mail (raw message). Defaults to `edit`.')]
         ?string $action = null,
         #[Schema(description: 'Back office URL which is being opened, e.g. /site_admin/department/edit/3')]
         ?string $url = null,
@@ -102,7 +102,7 @@ class AccessTools
         ?string $permission_module = null,
         #[Schema(description: 'Extra permission to check, e.g. `manageall`')]
         ?string $permission_function = null,
-        #[Schema(description: 'Object level rule to apply. Registered types: department, user, chat, mail, canned_msg_replace')]
+        #[Schema(description: 'Object level rule to apply. Registered types: department, user, chat, mail, chat_file (file of a chat), mail_file (mail attachment), canned_msg_replace')]
         ?string $object_type = null,
         #[Schema(description: 'Object ID, e.g. the department ID')]
         ?int $object_id = null

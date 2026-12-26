@@ -81,7 +81,7 @@ try {
 
     if (
         (isset($fileData['mail_file_policy']) && $fileData['mail_file_policy'] === 1) || 
-        (isset($fileData['mail_img_download_policy']) && $fileData['img_download_policy'] === 1)
+        (isset($fileData['mail_img_download_policy']) && $fileData['mail_img_download_policy'] === 1)
         ) {
         if ($file->is_archive === false) {
             $mail = erLhcoreClassModelMailconvMessage::fetch($file->message_id);

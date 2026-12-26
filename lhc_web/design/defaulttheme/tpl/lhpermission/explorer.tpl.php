@@ -5,6 +5,7 @@
     <li role="presentation" class="nav-item"><a href="#permissions-explorer" class="nav-link active" aria-controls="permissions-explorer" role="tab" data-bs-toggle="tab"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('user/account','Explorer');?></a></li>
     <li role="presentation" class="nav-item"><a href="#permissions-url-explorer" class="nav-link" aria-controls="permissions-url-explorer" role="tab" data-bs-toggle="tab"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('user/account','URL Explorer');?></a></li>
     <li role="presentation" class="nav-item"><a href="#permissions-user-explorer" class="nav-link" aria-controls="permissions-user-explorer" role="tab" data-bs-toggle="tab"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('user/account','User permissions');?></a></li>
+    <li role="presentation" class="nav-item"><a href="#permissions-object-explorer" class="nav-link" aria-controls="permissions-object-explorer" role="tab" data-bs-toggle="tab"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('permission/explorer','Object access');?></a></li>
 </ul>
 
 <div class="tab-content">
@@ -74,6 +75,29 @@
         <div id="permission-user-explore-result" class="pt-3"></div>
 
     </div>
+    <div role="tabpanel" class="tab-pane" id="permissions-object-explorer">
+
+        <p class="text-muted"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('permission/explorer','Check can an operator read, download or edit a specific object.');?></p>
+
+        <form id="object-access-form" class="input-group">
+            <input type="number" min="1" required class="form-control" name="user_id" aria-label="<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('permission/explorer','User ID');?>" placeholder="<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('permission/explorer','User ID');?>" />
+            <select class="form-select" name="object_type" aria-label="<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('permission/explorer','Object type');?>">
+                <option value="chat_file"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('permission/explorer','Chat file');?></option>
+                <option value="mail_file"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('permission/explorer','Mail file');?></option>
+                <option value="chat"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('permission/explorer','Chat');?></option>
+                <option value="mail"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('permission/explorer','Mail');?></option>
+                <option value="department"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('permission/explorer','Department');?></option>
+                <option value="user"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('permission/explorer','User');?></option>
+            </select>
+            <input type="number" min="1" required class="form-control" name="object_id" aria-label="<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('permission/explorer','Object ID');?>" placeholder="<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('permission/explorer','Object ID');?>" />
+            <div class="input-group-text">
+                <button type="submit" class="btn btn-sm m-0 p-0"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('permission/explorer','Check access');?></button>
+            </div>
+        </form>
+
+        <div id="permission-object-explore-result" class="pt-3"></div>
+
+    </div>
 
 
 </div>
@@ -91,6 +115,12 @@
                 'function': $('#function-explorer').val()
             }, function(data){
                 $('#permission-user-explore-result').html(data);
+            })
+        });
+        $('#object-access-form').on('submit', function(e){
+            e.preventDefault();
+            $.post('<?php echo erLhcoreClassDesign::baseurl('permission/explorer')?>/(action)/4', $(this).serialize(), function(data){
+                $('#permission-object-explore-result').html(data);
             })
         });
     });

@@ -321,7 +321,7 @@ $ViewList['deletemailbox'] = array(
 $ViewList['deleteconversation'] = array(
     'params' => array('id'),
     'uparams' => array('csfr'),
-    'functions' => array( 'use_admin' )
+    'functions' => array( 'delete_conversation' )
 );
 
 $ViewList['deleteresponsetemplate'] = array(

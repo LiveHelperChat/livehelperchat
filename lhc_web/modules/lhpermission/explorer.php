@@ -139,6 +139,37 @@ if ($Params['user_parameters_unordered']['action'] == 3) {
     exit;
 }
 
+if ($Params['user_parameters_unordered']['action'] == 4) {
+
+    $tpl = erLhcoreClassTemplate::getInstance('lhpermission/object_access.tpl.php');
+
+    $userId = isset($_POST['user_id']) && is_scalar($_POST['user_id']) ? (int)$_POST['user_id'] : 0;
+    $objectId = isset($_POST['object_id']) && is_scalar($_POST['object_id']) ? (int)$_POST['object_id'] : 0;
+    $objectType = isset($_POST['object_type']) && is_string($_POST['object_type']) ? $_POST['object_type'] : '';
+
+    $user = $userId > 0 ? erLhcoreClassModelUser::fetch($userId) : false;
+
+    if (!($user instanceof erLhcoreClassModelUser)) {
+        $tpl->set('error', erTranslationClassLhTranslation::getInstance()->getTranslation('permission/explorer', 'User was not found!'));
+    } elseif ($objectId <= 0 || !array_key_exists($objectType, \LiveHelperChat\Mcp\Rules::explorerTypes())) {
+        $tpl->set('error', erTranslationClassLhTranslation::getInstance()->getTranslation('permission/explorer', 'Please choose object type and enter object ID!'));
+    } else {
+        $access = \LiveHelperChat\Mcp\Rules::explore($user, $objectType, $objectId);
+
+        if ($access['found'] === false) {
+            $tpl->set('error', $access['message']);
+        } else {
+            $tpl->set('user', $user);
+            $tpl->set('object_type', $objectType);
+            $tpl->set('object_id', $objectId);
+            $tpl->set('actions', $access['actions']);
+        }
+    }
+
+    echo $tpl->fetch();
+    exit;
+}
+
 $Result['content'] = $tpl->fetch();
 
 ?>
