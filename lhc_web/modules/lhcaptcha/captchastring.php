@@ -16,7 +16,7 @@ if (trim($validDomains) !== '' && !erLhcoreClassChatValidator::isAllowedWidgetOr
 
 $hash =  hash('sha256',erLhcoreClassIPDetect::getFingerprint() . $Params['user_parameters']['timets'] . erConfigClassLhConfig::getInstance()->getSetting( 'site', 'secrethash' ));
 
-if ( (time()-$Params['user_parameters']['timets']) > 600 || (time()-($Params['user_parameters']['timets'] - 600)) < 0) {
+if ( !is_numeric($Params['user_parameters']['timets']) || (time()-$Params['user_parameters']['timets']) > 600 || (time()-($Params['user_parameters']['timets'] - 600)) < 0) {
 	echo json_encode(array('result' => 'false'));
 	exit;
 }

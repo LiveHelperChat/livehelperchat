@@ -2,7 +2,7 @@
 
 erLhcoreClassRestAPIHandler::setHeaders();
 
-if (isset($_POST['data'])) {
+if (isset($_POST['data']) && is_string($_POST['data'])) {
     $auditOptions = erLhcoreClassModelChatConfig::fetch('audit_configuration');
     $data = (array)$auditOptions->data;
 

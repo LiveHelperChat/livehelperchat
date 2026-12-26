@@ -114,7 +114,7 @@ if (isset($_GET['name']) && is_array($_GET['name']) && !empty($_GET['name'])) {
         );
     }
     $tpl->set('custom_fields',$attributes);
-} elseif (isset($_POST['custom_fields'])) {
+} elseif (isset($_POST['custom_fields']) && is_string($_POST['custom_fields'])) {
     $tpl->set('custom_fields',json_decode($_POST['custom_fields']));
 }
 

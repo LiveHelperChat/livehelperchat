@@ -9,9 +9,9 @@ try {
     if ($vid instanceof erLhcoreClassModelChatOnlineUser && (isset($_POST['data']) || isset($_GET['data']))) {
 
         $data = isset($_POST ['data']) ? $_POST ['data'] : $_GET['data'];
-        $jsonData = json_decode($data, true);
+        $jsonData = is_string($data) ? json_decode($data, true) : null;
 
-        if ($jsonData !== null) {
+        if (is_array($jsonData)) {
             erLhcoreClassChatEvent::logEvents($jsonData, $vid);
         }
     }

@@ -19,7 +19,7 @@ if (
     exit;
 }
 
-if (isset($_GET['dep'])) {
+if (isset($_GET['dep']) && is_string($_GET['dep'])) {
     $parametersDepartment = erLhcoreClassChat::extractDepartment(explode(',',$_GET['dep']));
     $department = $parametersDepartment['system'];
 } else {
@@ -37,7 +37,7 @@ if (isset($_GET['idnt'])) {
     $_GET['idnt'] = erLhcoreClassChatValidator::sanitizeWidgetString('identifier', $_GET['idnt'], $widgetStartData);
 }
 
-if (isset($_GET['ua'])) {
+if (isset($_GET['ua']) && is_string($_GET['ua'])) {
     $uarguments = explode(',',$_GET['ua']);
 } else {
     $uarguments = false;
@@ -102,7 +102,7 @@ $dynamicEveryTime = $userInstance->invitation instanceof erLhAbstractModelProact
 
 if ($dynamic == true && $userInstance->message_seen == 0 && ($userInstance->operator_message == '' || $dynamicEveryTime == true) && !isset($_GET['wopen'])) {
     if (isset($_GET['init']) && $_GET['init'] == 1) {
-        $dynamicProcessed = isset($_GET['dyn']) ? explode(',', $_GET['dyn']) : array();
+        $dynamicProcessed = isset($_GET['dyn']) && is_string($_GET['dyn']) ? explode(',', $_GET['dyn']) : array();
         $dynamic_invitation = erLhcoreClassModelChatOnlineUser::getDynamicInvitation(array('online_user' => $userInstance, 'tag' => isset($_GET['tag']) ? $_GET['tag'] : false));
         foreach ($dynamic_invitation as $dynamicInvitation) {
             if (in_array($dynamicInvitation->id, $dynamicProcessed)) {

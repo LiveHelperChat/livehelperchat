@@ -2,6 +2,11 @@
 
 $requestPayload = json_decode(file_get_contents('php://input'),true);
 
+// Fields are always a list of values, anything else is ignored
+if (is_array($requestPayload) && isset($requestPayload['fields']) && !is_array($requestPayload['fields'])) {
+    $requestPayload['fields'] = array();
+}
+
 // Embed option do_not_track_url
 if (is_array($requestPayload) && (!empty($requestPayload['dnt']) || !empty($requestPayload['fields']['dnt']))) {
     erLhcoreClassChatValidator::setDoNotTrackUrl(true);

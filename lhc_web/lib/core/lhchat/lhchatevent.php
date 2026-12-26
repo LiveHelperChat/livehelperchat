@@ -15,6 +15,11 @@ class erLhcoreClassChatEvent
      */
     public static function logEvents($events, erLhcoreClassModelChatOnlineUser $vid)
     {
+        // Events come from the visitor
+        $events = array_filter($events, function ($event) {
+            return is_array($event) && isset($event['id']) && (is_string($event['id']) || is_int($event['id'])) && (!isset($event['val']) || is_scalar($event['val']));
+        });
+
         $ids = array();
         
         foreach ($events as $event) {

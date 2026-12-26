@@ -10,10 +10,15 @@ if (trim($validDomains) !== '' && !erLhcoreClassChatValidator::isAllowedWidgetOr
 
 erTranslationClassLhTranslation::$htmlEscape = false;
 
-if (isset($_POST['document'])) {
+if (isset($_POST['document']) && is_string($_POST['document'])) {
     $requestPayload = json_decode($_POST['document'],true);
 } else {
     $requestPayload = json_decode(file_get_contents('php://input'),true);
+}
+
+// Fields are always a list of values, anything else is ignored
+if (is_array($requestPayload) && isset($requestPayload['fields']) && !is_array($requestPayload['fields'])) {
+    $requestPayload['fields'] = array();
 }
 
 // Embed option do_not_track_url
