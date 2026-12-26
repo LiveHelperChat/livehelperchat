@@ -223,6 +223,87 @@ class ChatJSONExportTest extends LegacyTestCase
         $this->assertStringNotContainsString('accept-secret', $line);
     }
 
+    public function test_start_chat_settings_secrets_are_redacted()
+    {
+        $settings = ChatJSON::prepareStartChatSettings([
+            'name_visible_in_popup' => true,
+            'custom_fields_encryption' => 'secret-encryption-key',
+            'custom_fields_require_auth_enc' => true,
+            'extension_api_key' => 'secret-extension-key',
+            'custom_fields' => json_encode([
+                ['fieldname' => 'Order', 'fieldidentifier' => 'order_id', 'defaultvalue' => '42'],
+                ['fieldname' => 'Hidden', 'fieldidentifier' => 'access_token', 'defaultvalue' => 'secret-default'],
+            ]),
+            'pre_conditions' => json_encode(['online' => [
+                ['field' => '{args.token}', 'comparator' => 'eq', 'value' => 'secret-condition', 'logic' => 'and'],
+                ['field' => 'vip', 'comparator' => 'eq', 'value' => '1', 'logic' => 'and'],
+            ]]),
+            'custom_fields_url' => '{secret-broken-json',
+        ]);
+
+        $this->assertStringNotContainsString('secret-', ChatJSON::encode($settings));
+        $this->assertSame(ChatJSON::REDACTED, $settings['custom_fields_encryption']);
+        $this->assertTrue($settings['name_visible_in_popup']);
+        $this->assertTrue($settings['custom_fields_require_auth_enc']);
+        $this->assertSame('42', $settings['custom_fields'][0]['defaultvalue']);
+        $this->assertSame('1', $settings['pre_conditions']['online'][1]['value']);
+
+        $this->assertSame('', ChatJSON::prepareStartChatSettings(['custom_fields_encryption' => ''])['custom_fields_encryption']);
+    }
+
+    public function test_configuration_record()
+    {
+        $variables = [];
+        foreach ([0, 900001, 900002] as $depId) {
+            $variable = new \erLhAbstractModelChatVariable();
+            $variable->dep_id = $depId;
+            $variable->var_name = 'Export variable';
+            $variable->var_identifier = 'export_var_' . $depId;
+            $variable->js_variable = 'lhc_var.export';
+            $variable->saveThis();
+            $variables[] = $variable;
+        }
+
+        $startSettings = new \erLhcoreClassModelChatStartSettings();
+        $startSettings->name = 'Export settings';
+        $startSettings->department_id = 900001;
+        $startSettings->dep_ids = json_encode(['900003']);
+        $startSettings->data = serialize(['name_hidden' => true, 'custom_fields_encryption' => 'department-encryption-secret']);
+        $startSettings->saveThis();
+
+        try {
+            $all = ChatJSON::buildConfiguration();
+            $limited = ChatJSON::buildConfiguration(['900001']);
+            $viaDepIds = ChatJSON::buildConfiguration([900003]);
+            $foreign = ChatJSON::buildConfiguration([900002]);
+        } finally {
+            $startSettings->removeThis();
+            foreach ($variables as $variable) {
+                $variable->removeThis();
+            }
+        }
+
+        $this->assertSame('configuration', $all['record_type']);
+        $this->assertIsArray($all['start_chat_settings']['default']);
+        $this->assertStringNotContainsString('department-encryption-secret', ChatJSON::encode($all));
+
+        $identifiers = array_column($all['chat_variables'], 'var_identifier');
+        $this->assertContains('export_var_0', $identifiers);
+        $this->assertContains('export_var_900002', $identifiers);
+
+        $exported = array_column($all['start_chat_settings']['departments'], null, 'id')[(int)$startSettings->id];
+        $this->assertTrue($exported['settings']['name_hidden']);
+
+        $identifiers = array_column($limited['chat_variables'], 'var_identifier');
+        $this->assertContains('export_var_0', $identifiers);
+        $this->assertContains('export_var_900001', $identifiers);
+        $this->assertNotContains('export_var_900002', $identifiers);
+
+        $this->assertContains('Export settings', array_column($limited['start_chat_settings']['departments'], 'name'));
+        $this->assertContains('Export settings', array_column($viaDepIds['start_chat_settings']['departments'], 'name'));
+        $this->assertNotContains('Export settings', array_column($foreign['start_chat_settings']['departments'], 'name'));
+    }
+
     public function test_missing_chat_returns_null()
     {
         $this->assertNull(ChatJSON::fromChatId(0));

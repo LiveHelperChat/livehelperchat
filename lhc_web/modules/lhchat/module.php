@@ -718,7 +718,7 @@ $FunctionList['changedepartment'] = array('explain' => 'Allow operator to change
 $FunctionList['subject_chats'] = array('explain' => 'Allow operator see subject filtered chats');
 $FunctionList['subject_chats_options'] = array('explain' => 'Allow operator to choose what subjects should be applied as filter');
 $FunctionList['export_chats'] = array('explain' => 'Allow operator to export filtered chats');
-$FunctionList['export_chats_json'] = array('explain' => 'Allow operator to export filtered chats as JSON with all related data (messages, visitor profile, footprint, attached files content)');
+$FunctionList['export_chats_json'] = array('explain' => 'Allow operator to export filtered chats as JSON with all related data (messages, visitor profile, footprint, attached files content), including chat variables and start chat form settings');
 $FunctionList['htmlbbcodeenabled'] = array('explain' => 'Allow operator to use [html] bbcode.');
 $FunctionList['metamsgenabled'] = array('explain' => 'Allow operator to use meta_msg in message add interface.');
 $FunctionList['seeip'] = array('explain' => 'Allow operator to see full IP');

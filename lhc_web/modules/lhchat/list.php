@@ -226,9 +226,13 @@ if (isset($Params['user_parameters_unordered']['export']) && $Params['user_param
             $ignoreFields = (new erLhcoreClassModelChat)->getState();
             unset($ignoreFields['id']);
 
+            // Operators limited to departments get settings only of their departments
+            $exportUserData = $currentUser->getUserData(true);
+
             \LiveHelperChat\Helpers\Export\ChatJSON::exportChats(
                 erLhcoreClassModelChat::getList(array_merge($filterParams['filter'], array('limit' => 100000, 'offset' => 0, 'ignore_fields' => array_keys($ignoreFields)))),
                 array(
+                    'department_ids' => $exportUserData->all_departments == 0 ? erLhcoreClassUserDep::getUserDepartaments($currentUser->getUserID(), $exportUserData->cache_version) : null,
                     'footprint_before' => (isset($_POST['json_footprint_before']) && is_numeric($_POST['json_footprint_before']) && (int)$_POST['json_footprint_before'] >= 0) ? (int)$_POST['json_footprint_before'] * 60 : \LiveHelperChat\Helpers\Export\ChatJSON::DEFAULT_FOOTPRINT_BEFORE,
                     'footprint_after' => (isset($_POST['json_footprint_after']) && is_numeric($_POST['json_footprint_after']) && (int)$_POST['json_footprint_after'] >= 0) ? (int)$_POST['json_footprint_after'] * 60 : \LiveHelperChat\Helpers\Export\ChatJSON::DEFAULT_FOOTPRINT_AFTER,
                     'max_file_size' => (isset($_POST['json_max_file_size']) && is_numeric($_POST['json_max_file_size']) && (int)$_POST['json_max_file_size'] >= 0) ? (int)$_POST['json_max_file_size'] * 1024 * 1024 : \LiveHelperChat\Helpers\Export\ChatJSON::DEFAULT_MAX_FILE_SIZE,

@@ -113,6 +113,7 @@ $canExportChatsJSON = erLhcoreClassUser::instance()->hasAccessTo('lhchat','expor
             <?php if ($canExportChatsJSON) : ?>
             <div class="tab-pane fade<?php if (!$canExportChats) : ?> show active<?php endif;?>" id="export-json" role="tabpanel" aria-labelledby="export-json-tab">
                 <p class="text-muted fs13 mb-2"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/lists/search_panel','Exports a JSON Lines file with one record per chat. Each record contains the chat, visitor online profile, all messages, attached files with base64 content, visitor page footprint around the chat, internal operator chats and all other records linked to the chat.')?></p>
+                <p class="text-muted fs13 mb-2"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/lists/search_panel','The first line of the file contains additional chat variables and start chat form settings (default and per department). Encryption keys and other secrets are not included.')?></p>
                 <div class="row">
                     <div class="col-4">
                         <div class="form-group">

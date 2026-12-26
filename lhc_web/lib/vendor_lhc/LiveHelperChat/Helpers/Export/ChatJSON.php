@@ -3,9 +3,13 @@
 namespace LiveHelperChat\Helpers\Export;
 
 /**
- * Full chat export as JSON Lines (one chat per line).
+ * Full chat export as JSON Lines.
  *
- * Each record is self-contained and holds everything stored about a chat: the chat row,
+ * The first line (record_type = configuration) holds system wide settings needed to interpret
+ * the chats: additional chat variables and start chat form settings (default and per department).
+ * Every following line (record_type = chat) is one chat.
+ *
+ * Each chat record is self-contained and holds everything stored about a chat: the chat row,
  * the visitor's online profile, all messages, attached files (base64 content), the visitor's
  * page footprint around the chat, and every other table row linked to the chat.
  *
@@ -16,7 +20,7 @@ namespace LiveHelperChat\Helpers\Export;
  */
 class ChatJSON
 {
-    const EXPORT_VERSION = 1;
+    const EXPORT_VERSION = 2;
 
     const DEFAULT_FOOTPRINT_BEFORE = 240; // 4 minutes before chat start
 
@@ -77,6 +81,23 @@ class ChatJSON
         'collected_data',
     );
 
+    /**
+     * Start chat form settings stored as JSON strings.
+     */
+    const START_SETTINGS_JSON = array(
+        'custom_fields',
+        'custom_fields_url',
+        'pre_conditions',
+    );
+
+    const REDACTED = '[redacted]';
+
+    /**
+     * Names of settings, custom fields and condition fields whose values are never exported.
+     * Matches `custom_fields_encryption` and secrets extensions or admins might have added.
+     */
+    const SENSITIVE_NAME_PATTERN = '/encryption|secret|passw|token|credential|(api|private|access|auth|encrypt|signing)[_\-\s]?key/i';
+
     public static function exportChats($chats, $params = array())
     {
         @set_time_limit(0);
@@ -86,6 +107,9 @@ class ChatJSON
         header('X-Content-Type-Options: nosniff');
 
         $fp = fopen('php://output', 'w');
+
+        fwrite($fp, self::encode(self::buildConfiguration(isset($params['department_ids']) ? $params['department_ids'] : null)) . PHP_EOL);
+        fflush($fp);
 
         foreach ($chats as $chat) {
             $chatId = is_object($chat) ? (int)$chat->id : (int)$chat;
@@ -107,6 +131,115 @@ class ChatJSON
     public static function encode($record)
     {
         return json_encode($record, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE | JSON_PARTIAL_OUTPUT_ON_ERROR);
+    }
+
+    /**
+     * Builds system configuration record.
+     *
+     * @param array|null $departmentIds Limit department specific settings to these departments, null - no limit.
+     */
+    public static function buildConfiguration($departmentIds = null)
+    {
+        if ($departmentIds !== null) {
+            $departmentIds = array_map('intval', $departmentIds);
+        }
+
+        // Not translated, see VariableHelper::getDataTypes()
+        $variableTypes = array(
+            0 => 'string',
+            1 => 'integer',
+            2 => 'decimal',
+            3 => 'encrypted',
+            5 => 'cookie',
+            6 => 'jwt_content_field',
+        );
+
+        $variables = array();
+        foreach (\erLhAbstractModelChatVariable::getList(array('limit' => false, 'sort' => 'id ASC')) as $variable) {
+            // dep_id = 0 applies to all departments
+            if ($departmentIds !== null && (int)$variable->dep_id > 0 && !in_array((int)$variable->dep_id, $departmentIds, true)) {
+                continue;
+            }
+            $item = $variable->getState();
+            $item['type_name'] = isset($variableTypes[(int)$variable->type]) ? $variableTypes[(int)$variable->type] : null;
+            $variables[] = $item;
+        }
+
+        $departmentSettings = array();
+        foreach (\erLhcoreClassModelChatStartSettings::getList(array('limit' => false, 'sort' => 'id ASC')) as $settings) {
+            $settingsDepartments = array_map('intval', array_merge(array($settings->department_id), $settings->dep_ids_array));
+            $settingsDepartments = array_values(array_unique(array_filter($settingsDepartments)));
+
+            if ($departmentIds !== null) {
+                $settingsDepartments = array_values(array_intersect($settingsDepartments, $departmentIds));
+                if (empty($settingsDepartments)) {
+                    continue;
+                }
+            }
+
+            $data = @unserialize((string)$settings->data, array('allowed_classes' => false));
+
+            $departmentSettings[] = array(
+                'id' => (int)$settings->id,
+                'name' => $settings->name,
+                'created_at' => self::isoTime($settings->created_at),
+                'updated_at' => self::isoTime($settings->updated_at),
+                'departments' => self::fetchRows('lh_departament', 'id', $settingsDepartments, 'id ASC', array('id', 'name')),
+                'settings' => self::prepareStartChatSettings(is_array($data) ? $data : array()),
+            );
+        }
+
+        return array(
+            'record_type' => 'configuration',
+            'export_version' => self::EXPORT_VERSION,
+            'exported_at' => self::isoTime(time()),
+            'chat_variables' => $variables,
+            'start_chat_settings' => array(
+                'default' => self::prepareStartChatSettings((array)\erLhcoreClassModelChatConfig::fetch('start_chat_data')->data),
+                'departments' => $departmentSettings,
+            ),
+        );
+    }
+
+    /**
+     * Decodes JSON settings and removes sensitive values. Non-empty secrets are replaced with
+     * a marker, so it is still visible that e.g. an encryption key is configured.
+     */
+    public static function prepareStartChatSettings(array $data)
+    {
+        foreach (self::START_SETTINGS_JSON as $key) {
+            if (isset($data[$key]) && is_string($data[$key]) && $data[$key] !== '') {
+                $decoded = json_decode($data[$key], true);
+                // Content that can't be parsed can't be checked for secrets either
+                $data[$key] = is_array($decoded) ? $decoded : self::REDACTED;
+            }
+        }
+
+        return self::redactSettings($data);
+    }
+
+    private static function redactSettings(array $data)
+    {
+        // Custom fields and conditions keep the name and the value under separate keys
+        $sensitiveItem = false;
+        foreach (array('fieldidentifier', 'fieldname', 'field') as $nameKey) {
+            if (isset($data[$nameKey]) && is_string($data[$nameKey]) && preg_match(self::SENSITIVE_NAME_PATTERN, $data[$nameKey])) {
+                $sensitiveItem = true;
+            }
+        }
+
+        foreach ($data as $key => $value) {
+            $sensitive = preg_match(self::SENSITIVE_NAME_PATTERN, (string)$key) || ($sensitiveItem && in_array($key, array('defaultvalue', 'value', 'options'), true));
+
+            // Flags are not secrets
+            if ($sensitive && !is_bool($value) && $value !== null && $value !== '' && $value !== array()) {
+                $data[$key] = self::REDACTED;
+            } elseif (is_array($value)) {
+                $data[$key] = self::redactSettings($value);
+            }
+        }
+
+        return $data;
     }
 
     /**
@@ -148,6 +281,7 @@ class ChatJSON
         $userIds = self::collectUserIds($chatRow, $messages, $related);
 
         $record = array(
+            'record_type' => 'chat',
             'export_version' => self::EXPORT_VERSION,
             'exported_at' => self::isoTime(time()),
             'chat_id' => (int)$chatId,
