@@ -20,6 +20,7 @@ return array (
                     'templatecompile' => false,
                     'modulecompile' => false,
                     'force_virtual_host' => false,
+                    'strict_url' => false, // Works only if force_virtual_host is true. Returns 404 for alternative forms of the same URL e.g. /index.php/site_admin/user/login, only /site_admin/user/login works
                     'proxy_mode' => false,
                     'trusted_proxies' => [],
                     'proxy_header' => 'HTTP_X_FORWARDED_FOR',

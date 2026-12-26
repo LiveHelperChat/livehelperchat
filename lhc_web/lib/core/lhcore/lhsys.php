@@ -322,6 +322,66 @@ class erLhcoreClassSystem{
 	    }	    
     }
     
+    /**
+     * Used if `strict_url` is enabled. Every page has to be reachable by one URL form only
+     *
+     *   [/www_dir][/siteaccess]/module/view[/params]
+     *
+     * Otherwise path based web server/firewall rules can be bypassed, because `init()` drops everything up to
+     * `index.php`, e.g. /webhooks/incoming/index.php/site_admin/user/login opens /site_admin/user/login
+     *
+     * @param string $requestUri raw, not decoded REQUEST_URI
+     * @param string $wwwDir directory application is installed in, empty if it's a document root
+     * @param array $availableSiteAccess
+     */
+    public static function isStrictURL($requestUri, $wwwDir, array $availableSiteAccess)
+    {
+        $path = explode('?', (string)$requestUri, 2)[0];
+
+        // Absolute form (GET http://host/...), protocol relative and fragments are never sent by a browser
+        if ($path === '' || $path[0] !== '/' || strpos($path, '#') !== false) {
+            return false;
+        }
+
+        // Anywhere in the path, parameters included, as `init()` searches in the decoded path
+        if (stripos(urldecode($path), 'index.php') !== false) {
+            return false;
+        }
+
+        $wwwDir = trim($wwwDir, '/');
+
+        if ($wwwDir !== '') {
+            if (strpos($path . '/', '/' . $wwwDir . '/') !== 0) {
+                return false;
+            }
+            $path = (string)substr($path, strlen($wwwDir) + 1);
+        }
+
+        $path = rtrim($path, '/');
+
+        // Front page
+        if ($path === '') {
+            return true;
+        }
+
+        $segments = explode('/', substr($path, 1));
+        $hasSiteAccess = in_array($segments[0], $availableSiteAccess, true);
+
+        // Any two letters are accepted as a siteaccess by erLhcoreClassURL, /xx/user/login is the same as /user/login
+        if (!$hasSiteAccess && strlen($segments[0]) == 2) {
+            return false;
+        }
+
+        // Siteaccess, module and view can not be empty (//) or encoded (/%73ite_admin). Parameters can be anything.
+        foreach (array_slice($segments, 0, $hasSiteAccess ? 3 : 2) as $segment) {
+            if (!preg_match('/^[a-zA-Z0-9\-_]+$/D', $segment)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     static function init()
     {
         $index = 'index.php';
@@ -350,6 +410,15 @@ class erLhcoreClassSystem{
 
         // see if we can use phpSelf to determin wwwdir
         $tempwwwDir = self::getValidwwwDir( $phpSelf, $scriptFileName, $index );
+
+        // Checked against the raw request, before anything is stripped or decoded from it
+        if ($lhcForceVirtualHost !== false && $cfg->getSetting( 'site', 'strict_url', false) === true && PHP_SAPI !== 'cli') {
+            $availableSiteAccess = $cfg->getSetting( 'site', 'available_site_access', false);
+            if (!self::isStrictURL($requestUri, (string)$tempwwwDir, is_array($availableSiteAccess) ? $availableSiteAccess : array())) {
+                erLhcoreClassModule::notFound();
+            }
+        }
+
         if ( $tempwwwDir !== null && $tempwwwDir !== false )
         {
             // Force virual host or Auto detect IIS vh mode & Apache .htaccess mode

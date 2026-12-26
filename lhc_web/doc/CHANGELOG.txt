@@ -22,6 +22,7 @@
 - 🔐 Login related pages (login, autologin, login as, passkey, login by token, forgot/remind/update password) check allowed login IP upfront. Third party login (e.g. LDAP) respects it also. Option to bypass login IP restrictions by user ID is removed
 - 🔐 Recurring report email links do not log in report owner anymore, regular login with statistic permission is required. `{url_report_direct}` is the same link as `{url_report}`, previously sent direct links open the report after login
 - 🗑️ Remove XMPP support: `xmp/configuration`, XMPP notifications, operator XMPP username and department XMPP recipients (`update_371.sql`). Removed from REST API also. `erLhcoreClassXMP` is kept only with `getBaseHost()`, because extensions use it
+- 🔐 Add `strict_url` option (`settings.ini.php`, `site` section, disabled by default). If `force_virtual_host` and `strict_url` are `true`, alternative forms of the same URL (`/index.php/site_admin/...`, `/any/path/index.php/site_admin/...`, `//site_admin/...`, `/%73ite_admin/...`) return 404. Before enabling, make sure embed codes, webhooks and REST API clients do not use `/index.php/` in URLs
 - 🔄 Bump widget wrapper version to 289, `LHC_RELEASE` to 509 and `DB_VERSION` to 371
 
 execute doc/update_db/update_371.sql for update

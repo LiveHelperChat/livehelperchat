@@ -84,8 +84,12 @@ RUN php -r 'foreach (["sqlsrv", "pdo_sqlsrv", "imagick", "redis", "imap", "ldap"
 
 # .htaccess in ./lhc_web uses mod_rewrite (cache folder) and mod_headers,
 # so AllowOverride has to be enabled for the docroot.
+# AllowEncodedSlashes: %2F is used in URL parameters, e.g. /user/login/(r)/..%2F.., Apache returns 404 for it by default.
+# It is not inherited by virtual hosts, so it has to be inside <VirtualHost>.
 RUN a2enmod headers rewrite \
  && sed -ri 's/^(\s*)AllowOverride\s+None/\1AllowOverride All/' /etc/apache2/apache2.conf \
+ && sed -ri 's/^(\s*)DocumentRoot\s.*/&\n\1AllowEncodedSlashes NoDecode/' /etc/apache2/sites-available/000-default.conf \
+ && grep -q 'AllowEncodedSlashes NoDecode' /etc/apache2/sites-available/000-default.conf \
  && apache2ctl -t
 
 # Docroot is a bind mount at runtime (see docker-compose.json)
