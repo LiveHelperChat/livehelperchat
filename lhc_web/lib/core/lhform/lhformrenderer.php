@@ -48,11 +48,11 @@ class erLhcoreClassFormRenderer {
     	}
 
     	if (isset($_GET['identifier']) && !empty($_GET['identifier'])) {
-    		$contentForm .= "<input type=\"hidden\" name=\"identifier\" value=\"".htmlspecialchars(rawurldecode($_GET['identifier']))."\" />";
+    		$contentForm .= self::renderHiddenInput('identifier', is_string($_GET['identifier']) ? rawurldecode($_GET['identifier']) : '');
     	} elseif (isset($_POST['identifier']) && !empty($_POST['identifier'])) {
-    		$contentForm .= "<input type=\"hidden\" name=\"identifier\" value=\"".htmlspecialchars($_POST['identifier'])."\" />";
+    		$contentForm .= self::renderHiddenInput('identifier', $_POST['identifier']);
     	} elseif (isset($_SERVER['HTTP_REFERER']) && !empty($_SERVER['HTTP_REFERER'])) {
-    		$contentForm .= "<input type=\"hidden\" name=\"identifier\" value=\"".htmlspecialchars($_SERVER['HTTP_REFERER'])."\" />";
+    		$contentForm .= self::renderHiddenInput('identifier', $_SERVER['HTTP_REFERER']);
     	}
 
         erLhcoreClassChatEventDispatcher::getInstance()->dispatch('form.on_form_render',array('form' => & $form, 'errors_internal' => self::$errorsInternal, 'errors' => & self::$errors));
@@ -259,18 +259,12 @@ class erLhcoreClassFormRenderer {
     	 
     	$placeholder = isset($params['placeholder']) ? ' placeholder="'.htmlspecialchars($params['placeholder']).'" ' : '';
     	 
-    	$valueFromDefault = $valueFrom;
-    	if ($valueFromDefault == '') {
-    		$valueFromDefault = $params['min'];
-    	}
+    	// These are printed as AngularJS expression and JavaScript code, HTML escaping does not protect there
+    	$valueFromDefault = self::getRangeValue($valueFrom, isset($params['StartValue']) ? $params['StartValue'] : null, isset($params['min']) ? $params['min'] : '');
+    	$valueTillDefault = self::getRangeValue($valueTill, isset($params['EndValue']) ? $params['EndValue'] : null, isset($params['max']) ? $params['max'] : '');
     	 
-    	$valueTillDefault = $valueTill;
-    	if ($valueTillDefault == '') {
-    		$valueTillDefault = $params['max'];
-    	}
-    	 
-    	$return .= "<div ng-init=\"ng{$params['name']}From=".htmlspecialchars($valueFromDefault,ENT_QUOTES).";ng{$params['name']}Till=".htmlspecialchars($valueTillDefault,ENT_QUOTES)."\"><input type=\"text\" id=\"id_{$params['name']}From\" ng-model=\"ng{$params['name']}From\" name=\"{$params['name']}From\" {$additionalAttributes} {$placeholder} value=\"".htmlspecialchars($valueFrom)."\" />";
-    	$return .= "<input class=\"form-control form-control-sm\" type=\"text\" id=\"id_{$params['name']}Till\" ng-model=\"ng{$params['name']}Till\" name=\"{$params['name']}Till\" {$additionalAttributes} {$placeholder} value=\"".htmlspecialchars($valueTill)."\" /></div>";
+    	$return .= "<div ng-init=\"ng{$params['name']}From=".htmlspecialchars($valueFromDefault,ENT_QUOTES).";ng{$params['name']}Till=".htmlspecialchars($valueTillDefault,ENT_QUOTES)."\"><input type=\"text\" id=\"id_{$params['name']}From\" ng-model=\"ng{$params['name']}From\" name=\"{$params['name']}From\" {$additionalAttributes} {$placeholder} " . self::renderValueAttribute($valueFrom, array('ng-model' => true, 'value' => isset($params['StartValue']) ? $params['StartValue'] : null)) . " />";
+    	$return .= "<input class=\"form-control form-control-sm\" type=\"text\" id=\"id_{$params['name']}Till\" ng-model=\"ng{$params['name']}Till\" name=\"{$params['name']}Till\" {$additionalAttributes} {$placeholder} " . self::renderValueAttribute($valueTill, array('ng-model' => true, 'value' => isset($params['EndValue']) ? $params['EndValue'] : null)) . " /></div>";
     	 
     	if ($params['usejquislider'] && $params['usejquislider'] == 'true') {
     
@@ -337,7 +331,7 @@ class erLhcoreClassFormRenderer {
     	    	
     	$placeholder = isset($params['placeholder']) ? ' placeholder="'.htmlspecialchars($params['placeholder']).'" ' : '';
         $readonly = (isset($params['as_admin']) && $params['as_admin'] == true) ? ' readonly ' : '';
-    	return "<input class=\"form-control form-control-sm" . ($isInvalid == true ? ' is-invalid' : '') . "\" type=\"text\" name=\"{$params['name']}\" {$additionalAttributes} {$placeholder} {$readonly} value=\"".htmlspecialchars($value)."\" />" . $errorInline;
+    	return "<input class=\"form-control form-control-sm" . ($isInvalid == true ? ' is-invalid' : '') . "\" type=\"text\" name=\"{$params['name']}\" {$additionalAttributes} {$placeholder} {$readonly} " . self::renderValueAttribute($value, $params) . " />" . $errorInline;
     }
 
     public static function extractValue($params)
@@ -400,7 +394,7 @@ class erLhcoreClassFormRenderer {
             $returnAppend = "</div>";
         }
 
-    	return $return . "<input class=\"form-control form-control-sm\" type=\"". ((isset($params['as_admin']) && $params['as_admin'] == true) ? "text" : "hidden") ."\" id=\"id_{$params['name']}\" name=\"{$params['name']}\" {$additionalAttributes} " . ((isset($params['as_admin']) && $params['as_admin'] == true) ? ' readonly ' : '') . "value=\"".htmlspecialchars($value)."\" />" . $returnAppend;
+    	return $return . "<input class=\"form-control form-control-sm\" type=\"". ((isset($params['as_admin']) && $params['as_admin'] == true) ? "text" : "hidden") ."\" id=\"id_{$params['name']}\" name=\"{$params['name']}\" {$additionalAttributes} " . ((isset($params['as_admin']) && $params['as_admin'] == true) ? ' readonly ' : '') . self::renderValueAttribute($value, $params) . " />" . $returnAppend;
     }
         
     public static function renderInputTypeEmail($params) {    	
@@ -445,7 +439,7 @@ class erLhcoreClassFormRenderer {
     	    	
     	$placeholder = isset($params['placeholder']) ? ' placeholder="'.htmlspecialchars($params['placeholder']).'" ' : '';    
         $readonly = (isset($params['as_admin']) && $params['as_admin'] == true) ? ' readonly ' : '';
-    	return "<input class=\"form-control form-control-sm" . ($isInvalid == true ? ' is-invalid' : '') . "\" type=\"text\" name=\"{$params['name']}\" {$additionalAttributes} {$placeholder} {$readonly} value=\"".htmlspecialchars($value)."\" />" . $errorInline;
+    	return "<input class=\"form-control form-control-sm" . ($isInvalid == true ? ' is-invalid' : '') . "\" type=\"text\" name=\"{$params['name']}\" {$additionalAttributes} {$placeholder} {$readonly} " . self::renderValueAttribute($value, $params) . " />" . $errorInline;
     }
 
     public static function renderInputTypeNumber($params) {    	
@@ -486,7 +480,7 @@ class erLhcoreClassFormRenderer {
 
     	$placeholder = isset($params['placeholder']) ? ' placeholder="'.htmlspecialchars($params['placeholder']).'" ' : '';    
         $readonly = (isset($params['as_admin']) && $params['as_admin'] == true) ? ' readonly ' : '';
-    	return "<input class=\"form-control form-control-sm" . ($isInvalid == true ? ' is-invalid' : '') . "\" type=\"number\" name=\"{$params['name']}\" {$additionalAttributes} {$placeholder} {$readonly} value=\"".htmlspecialchars($value)."\" />" . $errorInline;
+    	return "<input class=\"form-control form-control-sm" . ($isInvalid == true ? ' is-invalid' : '') . "\" type=\"number\" name=\"{$params['name']}\" {$additionalAttributes} {$placeholder} {$readonly} " . self::renderValueAttribute($value, $params) . " />" . $errorInline;
     }
 
     public static function renderInputTypeDate($params) {    	
@@ -522,7 +516,7 @@ class erLhcoreClassFormRenderer {
 	    			self::$collectedInfo[$params['name']] = array('definition' => $params, 'value' => $value);
     			} else {
                     $isInvalid = true;
-                    $valueFrontEnd = $value = htmlspecialchars(trim($form->{$params['name']}));
+                    $valueFrontEnd = $value = trim($form->{$params['name']});
                     $errorString = (isset($params['name_literal']) ? $params['name_literal'] : $params['name']).' '.erTranslationClassLhTranslation::getInstance()->getTranslation('form/fill','invalid date format');
                     if (isset($params['error_style']) && $params['error_style'] == 'field') {
                         $errorInline = "<div class=\"invalid-feedback\">{$errorString}</div>";
@@ -547,7 +541,7 @@ class erLhcoreClassFormRenderer {
     	    	
     	$placeholder = isset($params['placeholder']) ? ' placeholder="'.htmlspecialchars($params['placeholder']).'" ' : '';    
         $readonly = (isset($params['as_admin']) && $params['as_admin'] == true) ? ' readonly ' : '';
-    	return "<input class=\"form-control form-control-sm" . ($isInvalid == true ? ' is-invalid' : '') . "\" type=\"date\" name=\"{$params['name']}\" id=\"id_{$params['name']}\" {$additionalAttributes} {$placeholder} {$readonly} value=\"".htmlspecialchars($valueFrontEnd)."\" />" . $errorInline;
+    	return "<input class=\"form-control form-control-sm" . ($isInvalid == true ? ' is-invalid' : '') . "\" type=\"date\" name=\"{$params['name']}\" id=\"id_{$params['name']}\" {$additionalAttributes} {$placeholder} {$readonly} " . self::renderValueAttribute($valueFrontEnd, $params) . " />" . $errorInline;
     }
 
     public static function renderInputTypeTranslate($params)
@@ -828,9 +822,80 @@ class erLhcoreClassFormRenderer {
     	}
 
         $readonly = (isset($params['as_admin']) && $params['as_admin'] == true) ? ' readonly ' : '';
-    	return "<textarea class=\"{$cssClass}" . ($isInvalid == true ? ' is-invalid' : '') . "\" name=\"{$params['name']}\" {$placeholder}{$rows}{$additionalAttributes} {$readonly}>" . htmlspecialchars($value) . "</textarea>" . $errorInline;
+    	return "<textarea class=\"{$cssClass}" . ($isInvalid == true ? ' is-invalid' : '') . "\" name=\"{$params['name']}\" {$placeholder}{$rows}{$additionalAttributes} {$readonly} " . self::getNonBindableAttribute($value, $params) . ">" . self::escapeValue($value, $params) . "</textarea>" . $errorInline;
     }
     
+    /**
+     * Escapes a value which can come from the request or from collected data.
+     *
+     * Besides HTML it also neutralizes our own syntax. Rendered form is parsed for [[input||...]] and {args.*}, so
+     * brackets are printed as HTML entities. Browser decodes them, visitor sees and submits an unchanged value.
+     *
+     * AngularJS works with decoded values, so it has to be used together with getNonBindableAttribute()
+     *
+     * @param mixed $value
+     * @param array $params field definition
+     */
+    public static function escapeValue($value, $params = array())
+    {
+        $value = is_scalar($value) ? (string)$value : '';
+
+        // Default value set by the form author can use {args.*} and AngularJS expressions
+        if (self::isDefaultValue($value, $params)) {
+            return htmlspecialchars($value);
+        }
+
+        // Field has its own AngularJS directives and has to be compiled, so expression itself is broken
+        if (self::hasAngularAttributes($params)) {
+            $value = preg_replace('/\{(?=\{)/', '{ ', $value);
+        }
+
+        return str_replace(array('{', '['), array('&#123;', '&#91;'), htmlspecialchars($value));
+    }
+
+    /**
+     * Attribute which stops AngularJS from evaluating {{expression}} in a not trusted value
+     */
+    public static function getNonBindableAttribute($value, $params = array())
+    {
+        return is_scalar($value) && strpos((string)$value, '{{') !== false && !self::isDefaultValue((string)$value, $params) && !self::hasAngularAttributes($params) ? 'ng-non-bindable' : '';
+    }
+
+    public static function renderValueAttribute($value, $params = array())
+    {
+        return trim(self::getNonBindableAttribute($value, $params) . ' value="' . self::escapeValue($value, $params) . '"');
+    }
+
+    public static function renderHiddenInput($name, $value)
+    {
+        return '<input type="hidden" ng-non-bindable name="' . self::escapeValue($name) . '" value="' . self::escapeValue($value) . '" />';
+    }
+
+    private static function isDefaultValue($value, $params)
+    {
+        return isset($params['value']) && is_scalar($params['value']) && (string)$params['value'] === $value;
+    }
+
+    private static function hasAngularAttributes($params)
+    {
+        foreach ($params as $type => $value) {
+            if (strpos($type, 'ng-') !== false) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static function getRangeValue($value, $defaultValue, $limit)
+    {
+        if ($value == '') {
+            return $limit;
+        }
+
+        return is_numeric($value) || ($defaultValue !== null && (string)$defaultValue === (string)$value) ? $value : $limit;
+    }
+
     public static function renderAdditionalAtrributes($params) {
     	$additionalAttributes = array();
     	foreach ($params as $type => $value) {
@@ -865,7 +930,7 @@ class erLhcoreClassFormRenderer {
     	} else {
     		if (isset(self::$collectedInfo[$params['name']]['value'])){
     			$valueContent = self::$collectedInfo[$params['name']]['value'];
-    			$downloadLink = "<a href=\"".erLhcoreClassSystem::getHost().erLhcoreClassDesign::baseurl('form/download').'/'.self::$collectedObject->id.'/'.self::$collectedObject->hash.'/'.$params['name']."\">Download (".htmlspecialchars($valueContent['name']).")</a>";
+    			$downloadLink = "<a href=\"".erLhcoreClassSystem::getHost().erLhcoreClassDesign::baseurl('form/download').'/'.self::$collectedObject->id.'/'.self::$collectedObject->hash.'/'.$params['name']."\" ng-non-bindable>Download (".self::escapeValue($valueContent['name']).")</a>";
     		}
     	}
     	

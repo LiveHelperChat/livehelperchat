@@ -28,12 +28,12 @@ if (!empty($errors)) : ?>
 <form method="post" class="form-submit-<?php echo $form->id?>" enctype="multipart/form-data" action="<?php if (isset($action_url)) : ?><?php echo $action_url?><?php else : ?><?php echo erLhcoreClassDesign::baseurl('form/fill')?><?php endif;?>/<?php echo htmlspecialchars($form->getUrlArgument())?>">
 	<?php echo $content?>
 
-    <?php if (isset($jsVars)) : foreach ($jsVars as $index => $item) : ?>
-        <input type="hidden" name="jsvar[<?php echo $index?>]" value="<?php echo htmlspecialchars($item)?>" />
+    <?php if (isset($jsVars) && is_array($jsVars)) : foreach ($jsVars as $index => $item) : if (!is_scalar($item)) { continue; } ?>
+        <?php echo erLhcoreClassFormRenderer::renderHiddenInput('jsvar[' . $index . ']', $item)?>
     <?php endforeach;endif;?>
 
     <?php if (isset($custom_fields)) : ?>
-    <input type="hidden" name="custom_fields" value="<?php echo htmlspecialchars(json_encode($custom_fields))?>">
+    <?php echo erLhcoreClassFormRenderer::renderHiddenInput('custom_fields', json_encode($custom_fields))?>
     <?php endif; ?>
 
     <?php if (isset($collected_id)) : ?>
@@ -41,15 +41,15 @@ if (!empty($errors)) : ?>
     <?php endif; ?>
 
     <?php if (isset($chat_id)) : ?>
-    <input type="hidden" name="chat_id" value="<?php echo htmlspecialchars($chat_id)?>">
+    <?php echo erLhcoreClassFormRenderer::renderHiddenInput('chat_id', $chat_id)?>
     <?php endif; ?>
 
     <?php if (isset($hash)) : ?>
-    <input type="hidden" name="hash" value="<?php echo htmlspecialchars($hash)?>">
+    <?php echo erLhcoreClassFormRenderer::renderHiddenInput('hash', $hash)?>
     <?php endif; ?>
 
     <?php if (isset($msg_id)) : ?>
-    <input type="hidden" name="msg_id" value="<?php echo htmlspecialchars($msg_id)?>">
+    <?php echo erLhcoreClassFormRenderer::renderHiddenInput('msg_id', $msg_id)?>
     <?php endif; ?>
 
     <?php if (strpos($content,'name="SubmitForm"') === false) : ?>
