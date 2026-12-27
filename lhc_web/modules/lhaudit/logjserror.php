@@ -203,7 +203,7 @@ if (isset($_POST['data']) && is_string($_POST['data'])) {
                         'ip' => erLhcoreClassIPDetect::getIP(),
                         'user_agent' => $userAgent === null ? '' : $userAgent,
                         'csp-report' => $report,
-                    ), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP),
+                    ), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG),
                     ezcLog::SUCCESS_AUDIT,
                     array(
                         'source' => 'lhc',
