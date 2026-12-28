@@ -74,6 +74,10 @@ class erLhcoreClassLog implements ezcBaseConfigurationInitializer {
 		// Use log
         static $logFileWriterAdded = false;
 
+        // API keys, tokens and passwords should never reach log storage.
+        // Has to be done before truncating, so a partially cut key is not missed
+        $msg = \LiveHelperChat\Helpers\LogSanitizer::sanitize($msg);
+
         // Oversized messages are truncated to a safe size
         if (is_string($msg) && in_array($level, [ezcLog::FAILED_AUDIT, ezcLog::SUCCESS_AUDIT], true) && strlen($msg) > self::MAX_AUDIT_LOG_LENGTH) {
             $msg = self::truncateLogMessage($msg, self::MAX_AUDIT_LOG_LENGTH);
