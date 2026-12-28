@@ -151,6 +151,14 @@ if ($Params['user_parameters_unordered']['action'] == 4) {
 
     if (!($user instanceof erLhcoreClassModelUser)) {
         $tpl->set('error', erTranslationClassLhTranslation::getInstance()->getTranslation('permission/explorer', 'User was not found!'));
+    } elseif (array_key_exists($objectType, \LiveHelperChat\Mcp\Rules::explorerListTypes())) {
+        $access = \LiveHelperChat\Mcp\Rules::exploreList($user, $objectType);
+
+        $tpl = erLhcoreClassTemplate::getInstance('lhpermission/list_access.tpl.php');
+        $tpl->set('user', $user);
+        $tpl->set('object_type', $objectType);
+        $tpl->set('access', $access);
+        $tpl->set('departments', empty($access['department_ids']) ? [] : erLhcoreClassModelDepartament::getList(['limit' => false, 'sort' => 'name ASC', 'filterin' => ['id' => $access['department_ids']]]));
     } elseif ($objectId <= 0 || !array_key_exists($objectType, \LiveHelperChat\Mcp\Rules::explorerTypes())) {
         $tpl->set('error', erTranslationClassLhTranslation::getInstance()->getTranslation('permission/explorer', 'Please choose object type and enter object ID!'));
     } else {

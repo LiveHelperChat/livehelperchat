@@ -332,6 +332,81 @@ class PermissionObjectAccessTest extends TestCase
         $this->assertSame([false, false], $mails(), 'read only department');
     }
 
+    public static function listTypes(): array
+    {
+        return [
+            'chats' => ['chat_list', 'lhchat', 'use', 'chats', 'lh_chat', [0, 1, 2, 5, 4]],
+            'mails' => ['mail_list', 'lhmailconv', 'use_admin', 'mails', 'lhc_mailconv_conversation', [0, 1, 2]],
+        ];
+    }
+
+    /** Compares with the SQL condition `chat/list` and `mailconv/conversations` add for the logged operator. */
+    #[\PHPUnit\Framework\Attributes\DataProvider('listTypes')]
+    public function test_list_scope_matches_list_filter($type, $module, $use, $scope, $table, $statuses): void
+    {
+        $own = '(`user_id` = 2)';
+        $ownPending = '(`user_id` = 2 OR (`user_id` = 0 AND `status` = 0))';
+
+        for ($mask = 0; $mask < 8; $mask++) {
+            $permissions = [$module => [$use => true]];
+            foreach (['list_all_', 'list_my_', 'list_pending_'] as $index => $function) {
+                if ($mask & (1 << $index)) {
+                    $permissions[$module][$function . $scope] = true;
+                }
+            }
+
+            foreach ([[[3, 1], 0], [[], 0], [[0], 1]] as [$departments, $all]) {
+                $user = $this->operator($permissions, $departments, [], $all);
+                $filter = \erLhcoreClassChat::getDepartmentLimitation($table, ['check_list_permissions' => true, 'check_list_scope' => $scope]);
+
+                $result = Rules::exploreList($user, $type);
+                $message = json_encode([$permissions, $departments, $all, $filter]);
+
+                $this->assertSame($statuses, array_keys($result['statuses']), $message);
+                $this->assertSame($filter !== false, $result['visible'], $message);
+                $this->assertSame($filter === false, !empty($result['reasons']), $message);
+                $this->assertSame($all == 1, $result['all_departments'], $message);
+                $this->assertSame($all == 1 ? [] : $departments, $result['department_ids'], $message);
+
+                foreach ($result['statuses'] as $status => $owners) {
+                    $seesAll = $filter !== false && !str_contains((string)$filter, 'user_id');
+                    $this->assertSame([
+                        'own' => $filter !== false,
+                        'unassigned' => $seesAll || ($status === 0 && str_contains((string)$filter, $ownPending)),
+                        'other' => $seesAll,
+                    ], $owners, $message . ' status ' . $status);
+                }
+
+                if ($filter !== false && !isset($permissions[$module]['list_all_' . $scope])) {
+                    $this->assertStringContainsString(isset($permissions[$module]['list_pending_' . $scope]) ? $ownPending : $own, $filter);
+                }
+            }
+        }
+    }
+
+    public function test_list_scope_departments_and_gates(): void
+    {
+        $permissions = ['lhchat' => ['use' => true, 'list_all_chats' => true]];
+
+        $result = Rules::exploreList($this->operator($permissions, ['-1', '4', '4', '5'], ['5']), 'chat_list');
+        $this->assertSame([4, 5], $result['department_ids']);
+        $this->assertSame([5], $result['read_only_department_ids']);
+        $this->assertTrue($result['visible']);
+
+        $result = Rules::exploreList($this->operator($permissions, [-1]), 'chat_list');
+        $this->assertFalse($result['visible'], 'service record is not a department');
+
+        $result = Rules::exploreList($this->operator(['lhchat' => ['list_all_chats' => true]]), 'chat_list');
+        $this->assertFalse($result['visible'], 'module permission is required');
+        $this->assertStringContainsString('lhchat/use', implode(' ', $result['reasons']));
+
+        $result = Rules::exploreList($this->operator($permissions, [1], [], 0, 1), 'chat_list');
+        $this->assertFalse($result['visible'], 'disabled account');
+        $this->assertStringContainsString('disabled', implode(' ', $result['reasons']));
+
+        $this->assertFalse(Rules::exploreList($this->operator($permissions), 'mail_list')['visible'], 'chat permissions do not affect mails');
+    }
+
     public function test_disabled_operator_and_missing_object(): void
     {
         $this->chat(10, 1, 0);

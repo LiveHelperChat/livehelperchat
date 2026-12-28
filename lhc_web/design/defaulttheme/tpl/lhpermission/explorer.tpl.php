@@ -77,7 +77,7 @@
     </div>
     <div role="tabpanel" class="tab-pane" id="permissions-object-explorer">
 
-        <p class="text-muted"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('permission/explorer','Check can an operator read, download or edit a specific object.');?></p>
+        <p class="text-muted"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('permission/explorer','Check can an operator read, download or edit a specific object.');?> <?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('permission/explorer','Choose a chat or mail list to see what an operator would see in it.');?></p>
 
         <form id="object-access-form" class="input-group">
             <input type="number" min="1" required class="form-control" name="user_id" aria-label="<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('permission/explorer','User ID');?>" placeholder="<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('permission/explorer','User ID');?>" />
@@ -88,6 +88,8 @@
                 <option value="mail"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('permission/explorer','Mail');?></option>
                 <option value="department"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('permission/explorer','Department');?></option>
                 <option value="user"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('permission/explorer','User');?></option>
+                <option value="chat_list"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('permission/explorer','Chat list');?></option>
+                <option value="mail_list"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('permission/explorer','Mail list');?></option>
             </select>
             <input type="number" min="1" required class="form-control" name="object_id" aria-label="<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('permission/explorer','Object ID');?>" placeholder="<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('permission/explorer','Object ID');?>" />
             <div class="input-group-text">
@@ -117,6 +119,11 @@
                 $('#permission-user-explore-result').html(data);
             })
         });
+        $('#object-access-form select[name="object_type"]').on('change', function(){
+            // Lists are checked as a whole, there is no object to choose
+            var isList = ['chat_list', 'mail_list'].indexOf($(this).val()) !== -1;
+            $('#object-access-form input[name="object_id"]').prop('disabled', isList).toggleClass('d-none', isList);
+        }).trigger('change');
         $('#object-access-form').on('submit', function(e){
             e.preventDefault();
             $.post('<?php echo erLhcoreClassDesign::baseurl('permission/explorer')?>/(action)/4', $(this).serialize(), function(data){

@@ -304,6 +304,23 @@ class Rules
         );
     }
 
+    /** List types of the `permission/explorer` "Object access" tab => scope of `Access::listScope()`. */
+    public static function explorerListTypes()
+    {
+        return array(
+            'chat_list' => 'chats',
+            'mail_list' => 'mails',
+        );
+    }
+
+    /** What the given operator would see in the list, see `Access::listScope()`. */
+    public static function exploreList($user, $listType)
+    {
+        $userId = (int)$user->id;
+
+        return Access::listScope($userId, self::explorerListTypes()[$listType], \erLhcoreClassRole::accessArrayByUserID($userId), $user);
+    }
+
     /**
      * Evaluates every action the object type supports for the given operator.
      *

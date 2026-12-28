@@ -376,6 +376,103 @@ class Access
     }
 
     /**
+     * What an operator sees in the back office chats (`$scope = 'chats'`) or mails (`$scope = 'mails'`)
+     * list without any filter applied. Same rules as `listVisibility()`, just answered for every
+     * status and owner combination instead of a single object.
+     *
+     * Extensions can narrow the list further with `chat.list_filter`/`mailconv.list_filter` events,
+     * those are not evaluated.
+     *
+     * @return array{visible:bool,all_departments:bool,department_ids:array<int,int>,read_only_department_ids:array<int,int>,statuses:array<int,array{own:bool,unassigned:bool,other:bool}>,reasons:array<int,string>,checks:array<int,array<string,mixed>>}
+     */
+    public static function listScope($userId, $scope, $accessArray, $user)
+    {
+        $scope = $scope === 'mails' ? 'mails' : 'chats';
+
+        if ($scope === 'mails') {
+            $usePermission = self::checkPermission($accessArray, 'lhmailconv', 'use_admin', 'General permission required to access the mail list');
+            $statuses = array(
+                \erLhcoreClassModelMailconvConversation::STATUS_PENDING,
+                \erLhcoreClassModelMailconvConversation::STATUS_ACTIVE,
+                \erLhcoreClassModelMailconvConversation::STATUS_CLOSED,
+            );
+        } else {
+            $usePermission = self::checkPermission($accessArray, 'lhchat', 'use', 'General permission required to access the chat list');
+            $statuses = array(
+                \erLhcoreClassModelChat::STATUS_PENDING_CHAT,
+                \erLhcoreClassModelChat::STATUS_ACTIVE_CHAT,
+                \erLhcoreClassModelChat::STATUS_CLOSED_CHAT,
+                \erLhcoreClassModelChat::STATUS_BOT_CHAT,
+                \erLhcoreClassModelChat::STATUS_OPERATORS_CHAT,
+            );
+        }
+
+        $allDepartments = $user->all_departments != 0;
+        $departments = $readOnlyDepartments = array();
+
+        if (!$allDepartments) {
+            // `-1` and `0` are service records, not real departments
+            $isDepartment = function ($depId) { return $depId > 0; };
+            $departments = array_values(array_unique(array_filter(array_map('intval', \erLhcoreClassUserDep::getUserDepartaments($userId, $user->cache_version)), $isDepartment)));
+            $readOnlyDepartments = array_values(array_intersect($departments, array_map('intval', \erLhcoreClassUserDep::getUserReadDepartments($userId, $user->cache_version))));
+        }
+
+        $hasDepartments = $allDepartments || !empty($departments);
+        $owners = array('own' => (int)$userId, 'unassigned' => 0, 'other' => (int)$userId + 1);
+        $anyVisible = false;
+        $matrix = array();
+        $checks = array();
+
+        foreach ($statuses as $status) {
+            foreach ($owners as $owner => $ownerId) {
+                $visibility = self::listVisibility($userId, (object)array(
+                    'dep_id' => $allDepartments || !$hasDepartments ? 0 : $departments[0],
+                    'user_id' => $ownerId,
+                    'status' => $status,
+                ), $scope, $accessArray, $user);
+
+                $checks = $visibility['checks'];
+                $matrix[$status][$owner] = $hasDepartments && $usePermission['allowed'] && $visibility['visible'];
+                $anyVisible = $anyVisible || $matrix[$status][$owner];
+            }
+        }
+
+        list($listAll, $listMy, $listPending) = $checks;
+        $accountCheck = self::accountCheck($user);
+        $reasons = array();
+
+        if (!$accountCheck['allowed']) {
+            $reasons[] = $accountCheck['details'];
+        }
+
+        if (!$usePermission['allowed']) {
+            $reasons[] = 'Operator does not have `' . $usePermission['requirement'] . '` permission, the list cannot be opened.';
+        }
+
+        if (!$listAll['allowed'] && !$listMy['allowed']) {
+            $reasons[] = 'Operator has neither `' . $listAll['requirement'] . '` nor `' . $listMy['requirement'] . '` permission.';
+
+            if ($listPending['allowed']) {
+                $reasons[] = '`' . $listPending['requirement'] . '` has no effect without `' . $listMy['requirement'] . '`.';
+            }
+        }
+
+        if (!$hasDepartments) {
+            $reasons[] = 'Operator is not assigned to any department.';
+        }
+
+        return array(
+            'visible' => $anyVisible,
+            'all_departments' => $allDepartments,
+            'department_ids' => $departments,
+            'read_only_department_ids' => $readOnlyDepartments,
+            'statuses' => $matrix,
+            'reasons' => $reasons,
+            'checks' => array($accountCheck, $usePermission, $listAll, $listMy, $listPending),
+        );
+    }
+
+    /**
      * Faithful port of `erLhcoreClassChat::hasAccessToRead()` / `hasAccessToWrite()` plus list
      * visibility (`getDepartmentLimitation`) for an arbitrary user ID.
      *
