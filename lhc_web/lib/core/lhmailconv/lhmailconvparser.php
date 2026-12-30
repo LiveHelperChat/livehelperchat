@@ -140,7 +140,11 @@ class erLhcoreClassMailconvParser {
             $mailbox = erLhcoreClassModelMailconvMailbox::fetchAndLock($mailbox->id);
 
             if (!($mailbox instanceof erLhcoreClassModelMailconvMailbox)) {
-                $db->rollback();
+                try {
+                    $db->rollback();
+                } catch (Exception $e) {
+                    // Transaction was already ended by MySQL. E.g. deadlock or lost connection.
+                }
                 return;
             }
 

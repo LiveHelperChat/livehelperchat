@@ -48,6 +48,46 @@ class MailPendingImportTest extends LegacyTestCase
         return $mailbox;
     }
 
+    /**
+     * MySQL can end transaction itself (deadlock, lost connection). In that case mailbox can't be locked and
+     * rollback throws an exception also. Sync has to be skipped, next one will try again.
+     */
+    public function testSyncIsSkippedIfMailboxLockAndRollbackFails(): void
+    {
+        $db = \ezcDbInstance::get();
+
+        $mailbox = new class extends \erLhcoreClassModelMailconvMailbox {
+            public $rolledBack = false;
+
+            public function __get($var)
+            {
+                if ($var === 'id') {
+                    // Id is read just before locking. Transaction is ended without PDO wrapper knowing it.
+                    if (\ezcDbInstance::get()->inTransaction()) {
+                        \ezcDbInstance::get()->query('ROLLBACK');
+                        $this->rolledBack = true;
+                    }
+                    return 999999999;
+                }
+                return parent::__get($var);
+            }
+        };
+        unset($mailbox->id);
+        $mailbox->active = 1;
+        $mailbox->mailbox_sync = json_encode([['path' => self::SEND_FOLDER, 'sync' => true, 'send_folder' => true]]);
+
+        try {
+            \erLhcoreClassMailconvParser::syncMailbox($mailbox);
+        } finally {
+            // Failed rollback leaves nesting level untouched
+            $level = new \ReflectionProperty(\ezcDbHandler::class, 'transactionNestingLevel');
+            $level->setValue($db, 0);
+        }
+
+        $this->assertTrue($mailbox->rolledBack);
+        $this->assertFalse($db->inTransaction());
+    }
+
     private function createConversation(int $pendingImport, int $udate = 1000): \erLhcoreClassModelMailconvConversation
     {
         $conversation = new \erLhcoreClassModelMailconvConversation();
