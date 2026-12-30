@@ -5,6 +5,11 @@ class erLhcoreClassMailconvParser {
     const IMAGE_EXTENSIONS = ['png','bmp','gif','jfif','jpg','jpeg','webp','heic'];
     const IMAGE_MIME_TYPES = ['image/png','image/bmp','image/gif','image/jpeg','image/webp','image/heic'];
 
+    // Where owner of a new conversation was taken from
+    const OWNER_MESSAGE = 'message';
+    const OWNER_FOLLOW_UP = 'follow_up';
+    const OWNER_MAILBOX = 'mailbox';
+
     public static function getRawConnection($mailbox)
     {
 
@@ -783,21 +788,11 @@ class erLhcoreClassMailconvParser {
                         $conversations->priority = $priorityConversation;
                         $conversations->total_messages = 1;
                         $conversations->pnd_time = time();
-                        $conversations->user_id = $message->user_id;
                         $conversations->follow_up_id = $followUpConversationId;
                         $conversations->follow_up_chat_id = $chat_id;
 
-                        if ($conversations->user_id == 0 && $followUpUserId > 0) {
-                            $conversations->user_id = $followUpUserId;
+                        if (self::setConversationOwner($conversations, $message, $mailbox, $followUpUserId) === self::OWNER_FOLLOW_UP) {
                             $logImport[] = erTranslationClassLhTranslation::getInstance()->getTranslation('module/mailconv', 'Conversation user id was set by previous conversation user.') . ' [' . $followUpUserId . ']';
-                        }
-
-                        if ($conversations->user_id == 0 && $mailbox->user_id > 0) {
-                            $conversations->user_id = $mailbox->user_id;
-                        }
-
-                        if ($message->user_id == 0) {
-                            $message->user_id = $conversations->user_id;
                         }
 
                         // It was just a send e-mail. We can mark conversations as finished. Until someone replies back to us.
@@ -831,10 +826,6 @@ class erLhcoreClassMailconvParser {
                                 $message->accept_time = time();
                                 $message->cls_time = time();
                             }
-                        }
-
-                        if ($conversations->user_id > 0 && erLhcoreClassModelUser::getCount(['filter' => ['id' => $conversations->user_id, 'disabled' => 1]]) == 1) {
-                            $conversations->user_id = 0;
                         }
 
                         $conversations->saveThis();
@@ -1135,6 +1126,9 @@ class erLhcoreClassMailconvParser {
 
                 if ($internalInit === true) {
                     self::setOutgoingConversation($conversations, $message, $mailbox);
+                } else {
+                    // Customer reply or forward, but the message it refers to was not found
+                    self::setConversationOwner($conversations, $message, $mailbox);
                 }
 
                 $conversations->saveThis();
@@ -1222,15 +1216,44 @@ class erLhcoreClassMailconvParser {
         $conversation->start_type = erLhcoreClassModelMailconvConversation::START_OUT;
         $conversation->status = erLhcoreClassModelMailconvConversation::STATUS_CLOSED;
         $conversation->cls_time = time();
-        $conversation->user_id = $message->user_id > 0 ? $message->user_id : (int)$mailbox->user_id;
+
+        self::setConversationOwner($conversation, $message, $mailbox);
+    }
+
+    /**
+     * Sets owner of a new conversation. The first not disabled user is used from
+     *  1. operator who has sent the message
+     *  2. owner of the previous conversation
+     *  3. default user of the mailbox
+     *
+     * Message keeps its own operator if it has one, even if that operator is disabled.
+     *
+     * @return string|null One of the OWNER_* constants, null if conversation was left without an owner
+     */
+    public static function setConversationOwner($conversation, $message, $mailbox, $followUpUserId = 0)
+    {
+        $conversation->user_id = 0;
+        $ownerSource = null;
+
+        $candidates = [
+            self::OWNER_MESSAGE => (int)$message->user_id,
+            self::OWNER_FOLLOW_UP => (int)$followUpUserId,
+            self::OWNER_MAILBOX => (int)$mailbox->user_id,
+        ];
+
+        foreach ($candidates as $source => $userId) {
+            if ($userId > 0 && erLhcoreClassModelUser::getCount(['filter' => ['id' => $userId, 'disabled' => 1]]) == 0) {
+                $conversation->user_id = $userId;
+                $ownerSource = $source;
+                break;
+            }
+        }
 
         if ($message->user_id == 0) {
             $message->user_id = $conversation->user_id;
         }
 
-        if ($conversation->user_id > 0 && erLhcoreClassModelUser::getCount(['filter' => ['id' => $conversation->user_id, 'disabled' => 1]]) == 1) {
-            $conversation->user_id = 0;
-        }
+        return $ownerSource;
     }
 
     /**
