@@ -73,6 +73,9 @@ try
 
         erLhcoreClassRestAPIHandler::outputResponse(array('error' => false, 'result' => true));
         exit;
+    } else {
+        // HEAD, PATCH etc. Without this, code below would continue with an undefined user
+        throw new Exception('Request method is not supported! Supported methods are GET, POST, PUT, DELETE.');
     }
 
     $groups_can_edit = erLhcoreClassRestAPIHandler::hasAccessTo('lhuser', 'editusergroupall') == true ? true : erLhcoreClassGroupRole::getGroupsAccessedByUser(erLhcoreClassRestAPIHandler::getUser() );

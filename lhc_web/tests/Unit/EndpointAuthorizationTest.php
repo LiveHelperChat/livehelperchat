@@ -898,6 +898,8 @@ $results = [
     'delete_limited' => $run('DELETE', ['deleteuser' => true]),
     'delete_all' => $run('DELETE', ['deleteuser' => true, 'editusergroupall' => true]),
     'delete_none' => $run('DELETE', ['edituser' => true, 'editusergroupall' => true]),
+    'head' => $run('HEAD', ['edituser' => true, 'editusergroupall' => true]),
+    'patch' => $run('PATCH', ['edituser' => true, 'editusergroupall' => true]),
 ];
 echo json_encode($results);
 PHP);
@@ -915,6 +917,8 @@ Assert::assertSame([5, 6, 8], $res['delete_all']['removed'] ?? null, 'restapi/us
 Assert::assertSame('admin account never can be deleted!', $res['delete_all'][1] ?? null, 'restapi/user DELETE refuses admin account');
 Assert::assertSame('You can not delete your own account!', $res['delete_all'][7] ?? null, 'restapi/user DELETE refuses own account');
 Assert::assertSame([], $res['delete_none']['removed'] ?? null, 'restapi/user DELETE still requires deleteuser');
+Assert::assertStringContainsString('method is not supported', $res['head'][5] ?? '', 'restapi/user refuses HEAD request');
+Assert::assertStringContainsString('method is not supported', $res['patch'][5] ?? '', 'restapi/user refuses PATCH request');
 
 // 2i-g. user/delete refuses accounts outside operator groups (same as `user/edit` and restapi/user DELETE)
 $res = runEndpointTest(<<<'PHP'
