@@ -712,7 +712,7 @@ class erLhcoreClassMailconvParser {
                             }
 
                             if (isset($head->in_reply_to) and !empty(\trim($head->in_reply_to))) {
-                                $inReplyTo = mb_substr($mailboxHandlerHelper->cleanReferences($head->in_reply_to),0,250);
+                                $inReplyTo = mb_substr(self::cleanMessageId($head->in_reply_to),0,250);
                                 $previousMessage = erLhcoreClassModelMailconvMessage::findOne(array('filterin' => ['mailbox_id' => $mailbox->relevant_mailbox_id], 'filter' => ['message_id' => $inReplyTo]));
                                 if ($previousMessage instanceof erLhcoreClassModelMailconvMessage) {
                                     if ($previousMessage->conversation instanceof erLhcoreClassModelMailconvConversation) {
@@ -723,7 +723,7 @@ class erLhcoreClassMailconvParser {
                             }
 
                             if (isset($head->message_id) && !empty(\trim($head->message_id)) && $followUpConversationId == 0) {
-                                $inReplyTo = mb_substr($mailboxHandlerHelper->cleanReferences($head->message_id),0,250);
+                                $inReplyTo = mb_substr(self::cleanMessageId($head->message_id),0,250);
                                 $previousMessage = erLhcoreClassModelMailconvMessage::findOne(array('filterin' => ['mailbox_id' => $mailbox->relevant_mailbox_id],'filter' => ['message_id' => $inReplyTo]));
                                 if ($previousMessage instanceof erLhcoreClassModelMailconvMessage) {
                                     if ($previousMessage->conversation instanceof erLhcoreClassModelMailconvConversation) {
