@@ -31,7 +31,8 @@ class erLhcoreClassMailconvWorkflow {
         $conv->status = erLhcoreClassModelMailconvConversation::STATUS_CLOSED;
         $messages = erLhcoreClassModelMailconvMessage::getList(['limit' => false, 'sort' => 'udate ASC', 'filter' => ['conversation_id' => $conv->id]]);
         $conv->conv_duration = self::getConversationDuration($messages);
-        $conv->saveThis();
+        // Reply could be imported since conversation was loaded, do not overwrite the flag with an outdated value
+        $conv->saveThis(['ignore' => ['pending_import']]);
 
         $db = ezcDbInstance::get();
         $q = $db->createDeleteQuery();

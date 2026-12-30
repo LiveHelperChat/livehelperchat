@@ -17,7 +17,7 @@ class ChatModal extends PureComponent {
     }
 
     componentDidMount() {
-        axios.get(window.lhcChat['base_url'] + this.props.dataUrl)
+        axios.get(window.lhcChat['base_url'] + this.props.dataUrl.replace(/^\/+/, ''))
         .then((response) => {
             flushSync(() => {
                 this.setState({'body' : response.data});

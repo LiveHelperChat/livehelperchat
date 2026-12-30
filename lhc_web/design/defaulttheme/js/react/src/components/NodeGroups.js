@@ -21,11 +21,11 @@ class NodeGroups extends Component {
     }
 
     importGroup() {
-        lhc.revealModal({'iframe':true,'height':500,'url':WWW_DIR_JAVASCRIPT + '/genericbot/botimportgroup/' + this.props.botId});
+        lhc.revealModal({'iframe':true,'height':500,'url':WWW_DIR_JAVASCRIPT + 'genericbot/botimportgroup/' + this.props.botId});
     }
 
     flowchart() {
-        lhc.revealModal({'url':WWW_DIR_JAVASCRIPT + '/genericbot/bot/' + this.props.botId + '/(type)/chart'});
+        lhc.revealModal({'url':WWW_DIR_JAVASCRIPT + 'genericbot/bot/' + this.props.botId + '/(type)/chart'});
     }
 
     changeTitle(obj) {

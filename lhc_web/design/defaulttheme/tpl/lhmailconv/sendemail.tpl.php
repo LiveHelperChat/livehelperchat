@@ -71,6 +71,9 @@
                     if (data.found == true) {
                         $('#ticket-progress').html(data.conversation);
                         clearInterval(interval);
+                    } else if (data.stop == true) {
+                        $('#ticket-progress').html(data.progress);
+                        clearInterval(interval);
                     } else {
                         if (data.scheduled == 1) {
                             scheduled = 1;

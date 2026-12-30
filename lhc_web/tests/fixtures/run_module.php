@@ -11,6 +11,7 @@
  *
  * `get` and `post` are `$_GET` and `$_POST`.
  * `form_post` is `$_POST` which is also visible to `ezcInputForm` (`filter_input` ignores `$_POST` in CLI).
+ * `user_id` is a logged in operator.
  * `body` is the raw request body, returned by `php://input`.
  */
 
@@ -81,6 +82,10 @@ if (isset($args['body'])) {
     RunModulePhpStream::$body = (string)$args['body'];
     stream_wrapper_unregister('php');
     stream_wrapper_register('php', 'RunModulePhpStream');
+}
+
+if (!empty($args['user_id'])) {
+    erLhcoreClassUser::instance()->setLoggedUser((int)$args['user_id'], false, true);
 }
 
 $Params = (array)($args['params'] ?? []);

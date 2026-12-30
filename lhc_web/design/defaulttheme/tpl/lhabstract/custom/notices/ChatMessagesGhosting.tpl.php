@@ -7,7 +7,7 @@
         <?php endif; ?>
     </p>
     <?php if (erLhcoreClassUser::instance()->hasAccessTo('lhsystem','singlesetting')) : ?> 
-        <button type="button" class="btn btn-secondary btn-xs" onclick="lhc.revealModal({'url':WWW_DIR_JAVASCRIPT + '/system/singlesetting/guardrails_enabled'});">
+        <button type="button" class="btn btn-secondary btn-xs" onclick="lhc.revealModal({'url':WWW_DIR_JAVASCRIPT + 'system/singlesetting/guardrails_enabled'});">
             <?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('abstract/chatmessagesghosting', 'Change setting');?>
         </button>
     <?php endif; ?>

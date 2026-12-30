@@ -1389,6 +1389,11 @@
                 "body": {
                     "type": "longblob",
                     "note": "Raw RFC822 MIME email message bytes to append to the IMAP Sent folder"
+                },
+                "utime": {
+                    "type": "int(11)",
+                    "default": "0",
+                    "note": "Unix timestamp of the last attempt to create a copy, 0 = not tried yet"
                 }
             }
         },

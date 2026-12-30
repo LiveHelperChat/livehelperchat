@@ -53,7 +53,7 @@ if (!in_array($instance->SiteAccess, $possibleLoginSiteAccess)) {
             $redirectPath = base64_decode(rawurldecode((string)$Params['user_parameters_unordered']['r']));
 
             if (erLhcoreClassUserUtils::isValidRedirectPath($redirectPath)) {
-                header('Location: ' .erLhcoreClassDesign::baseurldirect('site_admin').'/'.$redirectPath);
+                header('Location: ' .erLhcoreClassDesign::baseurldirect('site_admin').'/'.ltrim($redirectPath,'/'));
                 exit;
             }
 

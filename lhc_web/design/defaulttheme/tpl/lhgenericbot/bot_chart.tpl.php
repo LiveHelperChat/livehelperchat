@@ -436,7 +436,7 @@ $modalBodyClass = 'p-1'
     if (reloadBtn && !reloadBtn.hasAttribute('data-listener-added')) {
         reloadBtn.setAttribute('data-listener-added', 'true');
         reloadBtn.addEventListener('click', function() {
-            lhc.revealModal({'url':WWW_DIR_JAVASCRIPT + '/genericbot/bot/' +<?php echo $bot->id; ?> + '/(type)/chart'});
+            lhc.revealModal({'url':WWW_DIR_JAVASCRIPT + 'genericbot/bot/' +<?php echo $bot->id; ?> + '/(type)/chart'});
         });
     }
     

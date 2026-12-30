@@ -20,9 +20,17 @@ class MergeHelper
 
             $db->beginTransaction();
             $sourceIds = [];
+            $updateFields = ['total_messages'];
 
             foreach ($source as $sourceMail) {
                 $sourceIds[] = $sourceMail->id;
+
+                // Reply waiting to be imported will be imported to the target conversation
+                if ($sourceMail->pending_import == 1) {
+                    $target->pending_import = 1;
+                    $updateFields[] = 'pending_import';
+                }
+
                 foreach (\erLhcoreClassModelMailconvMessage::getList(['filter' => ['conversation_id' => $sourceMail->id]]) as $mailMessage) {
                     // Update conversation
                     $mailMessage->conversation_id_old = $mailMessage->conversation_id;
@@ -43,7 +51,7 @@ class MergeHelper
             $db->commit();
 
             $target->total_messages = \erLhcoreClassModelMailconvMessage::getCount(['filter' => ['conversation_id' => $target->id]]);
-            $target->updateThis(['update' => ['total_messages']]);
+            $target->updateThis(['update' => array_unique($updateFields)]);
 
             // Merge action message
             if (isset($paramsExecution['user_id'])) {
@@ -128,6 +136,22 @@ class MergeHelper
             $conversation->total_messages = count($messages);
             $conversation->pending_sync = 0;
             $conversation->pending_import = 0;
+
+            // Reply waiting to be imported follows the message operator has replied to last
+            $moveToNew = false;
+            if ($conversationOld->pending_import == 1) {
+                $repliedMessage = \erLhcoreClassModelMailconvMessage::findOne([
+                    'sort' => '`lr_time` DESC, `id` DESC',
+                    'filterin' => ['conversation_id' => [$conversationOld->id, $newConversationId]],
+                    'filter' => ['response_type' => \erLhcoreClassModelMailconvMessage::RESPONSE_NORMAL]
+                ]);
+
+                if ($repliedMessage instanceof \erLhcoreClassModelMailconvMessage && $repliedMessage->conversation_id == $newConversationId) {
+                    $moveToNew = true;
+                    $conversation->pending_import = 1;
+                }
+            }
+
             $conversation->last_message_id = $messageLast->id;
             $conversation->message_id = $messageFirst->id;
             $conversation->conv_duration = \erLhcoreClassChat::getCount(['filter' => ['conversation_id' => $newConversationId]],'lhc_mailconv_msg','SUM(conv_duration)');
@@ -188,7 +212,12 @@ class MergeHelper
 
             // Update total messages of old conversation
             $conversationOld->total_messages = \erLhcoreClassModelMailconvMessage::getCount(['filter' => ['conversation_id' => $conversationOld->id]]);
-            $conversationOld->updateThis(['update' => ['total_messages']]);
+            $updateFields = ['total_messages'];
+            if ($moveToNew === true) {
+                $conversationOld->pending_import = 0;
+                $updateFields[] = 'pending_import';
+            }
+            $conversationOld->updateThis(['update' => $updateFields]);
 
             if (isset($paramsExecution['user_id'])) {
                 \erLhcoreClassMailconvWorkflow::logInteraction($paramsExecution['name_support'] . ' [' . $paramsExecution['user_id'] .'] ' . \erTranslationClassLhTranslation::getInstance()->getTranslation('module/mailconv','has un-merged') . ' ' . $conversationOld->id . ' ' . \erTranslationClassLhTranslation::getInstance()->getTranslation('module/mailconv','into') . ' ' . $newConversationId, $paramsExecution['name_support'], $newConversationId);

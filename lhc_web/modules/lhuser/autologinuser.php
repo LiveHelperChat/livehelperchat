@@ -57,7 +57,7 @@ if (is_array($autologinConfiguration)) {
         $userToLogin->updateThis(['update' => ['force_logout','llogin']]);
 
         erLhcoreClassUser::instance()->setLoggedUser($userToLogin->id);
-        header('Location: ' .erLhcoreClassDesign::baseurldirect($autologinConfiguration['site_access']). '/' . $autologinConfiguration['url'] );
+        header('Location: ' .erLhcoreClassDesign::baseurldirect($autologinConfiguration['site_access']). '/' . ltrim((string)$autologinConfiguration['url'], '/') );
         exit;
     } else {
         $tpl = erLhcoreClassTemplate::getInstance( 'lhkernel/validation_error_autologin_user.tpl.php');

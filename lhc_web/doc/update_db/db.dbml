@@ -527,6 +527,7 @@ Table "lhc_mailconv_sent_copy" {
   "mailbox_id" bigint(20) [not null, note: 'FK -> lhc_mailconv_mailbox.id (destination mailbox whose Sent folder receives the copy)']
   "status" tinyint(1) [not null, default: 0, note: 'Queue processing status: 0 = pending, 1 = in progress']
   "body" longblob [not null, note: 'Raw RFC822 MIME email message bytes to append to the IMAP Sent folder']
+  "utime" int(11) [not null, default: 0, note: 'Unix timestamp of the last attempt to create a copy, 0 = not tried yet']
 
   Indexes {
     status [name: "status"]

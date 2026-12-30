@@ -23,6 +23,7 @@ class SentCopy {
             'mailbox_id' => $this->mailbox_id,
             'status' => $this->status,
             'body' => $this->body,
+            'utime' => $this->utime,
         );
 
         return $stateArray;
@@ -40,4 +41,5 @@ class SentCopy {
     public $mailbox_id = null;
     public $status = self::STATUS_PENDING;
     public $body = '';
+    public $utime = 0; // Last time worker tried to create a copy
 }

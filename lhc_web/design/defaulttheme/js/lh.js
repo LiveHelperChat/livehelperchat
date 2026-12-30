@@ -11,7 +11,7 @@ var lhcError = {
             e.stack = stack ? JSON.stringify(stack) : "";
             e.stack = e.stack.replace(/(\r\n|\n|\r)/gm, "");
             var xhr = new XMLHttpRequest();
-            xhr.open( "POST", WWW_DIR_JAVASCRIPT + '/audit/logjserror', true);
+            xhr.open( "POST", WWW_DIR_JAVASCRIPT + 'audit/logjserror', true);
             xhr.setRequestHeader("Content-type", "application/x-www-form-urlencoded");
             xhr.send( "data=" + encodeURIComponent( JSON.stringify(e) ) );
     }

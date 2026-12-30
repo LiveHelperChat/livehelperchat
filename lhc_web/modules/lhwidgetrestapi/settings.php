@@ -581,7 +581,7 @@ $ts = time();
 $outputResponse['wv'] = 290;
  
 // React APP versions
-$outputResponse['v'] = 435;
+$outputResponse['v'] = 436;
 
 $cfg = erConfigClassLhConfig::getInstance();
 

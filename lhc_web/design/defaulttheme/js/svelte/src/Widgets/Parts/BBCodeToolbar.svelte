@@ -86,7 +86,7 @@
 
     <div class="btn-group btn-group-sm me-2" role="group">
         <button type="button" class="btn btn-outline-secondary" data-selector={selector} onclick={(e) => {window.lhcSelector = selector; lhc.revealModal({'hidecallback' : function(){jQuery('.embed-into').removeClass('embed-into');},'showcallback' : function(){ jQuery(window.lhcSelector).addClass('embed-into');},'title' : $t("bbcode.insert_image_or_file"),'iframe':true,'height':500,'url':WWW_DIR_JAVASCRIPT +'file/attatchfileimg'})}} title={$t("bbcode.insert_image_or_file")}><i class="material-icons me-0">attach_file</i></button>
-        <button type="button" class="btn btn-outline-secondary" data-selector={selector} onclick={(e) => {window.lhcSelector = selector; lhc.revealModal({'url':WWW_DIR_JAVASCRIPT+'/chat/bbcodeinsert/0/(mode)/editor'})}}>
+        <button type="button" class="btn btn-outline-secondary" data-selector={selector} onclick={(e) => {window.lhcSelector = selector; lhc.revealModal({'url':WWW_DIR_JAVASCRIPT+'chat/bbcodeinsert/0/(mode)/editor'})}}>
             <i class="material-icons me-0">&#xE24E;</i>
         </button>
         <button type="button" class="btn btn-outline-secondary" data-selector={selector} onclick={(e) => {return lhc.revealModal({'loadmethod':'post', 'datapost':{'msg':jQuery(selector).val()}, 'url':WWW_DIR_JAVASCRIPT +'chat/previewmessage'})}} title={$t("bbcode.preview")}><i class="material-icons me-0">visibility</i></button>

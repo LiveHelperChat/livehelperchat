@@ -353,11 +353,16 @@ class erLhcoreClassMailconvParser {
                         continue;
                     }
 
+                    // Recent mails imported before id was cleaned are still in the search range, do not import them again
+                    $messageIdRaw = mb_substr(trim($vars['message_id']),0,250);
+
                     // Some messages id are longer than 250
-                    $vars['message_id'] = mb_substr($vars['message_id'],0,250);
+                    $vars['message_id'] = mb_substr(self::cleanMessageId($vars['message_id']),0,250);
+
+                    $messageIds = array_values(array_unique([$vars['message_id'], $messageIdRaw]));
 
                     if (isset($vars['in_reply_to'])) {
-                        $vars['in_reply_to'] = mb_substr($vars['in_reply_to'],0,250);
+                        $vars['in_reply_to'] = mb_substr(self::cleanMessageId($vars['in_reply_to']),0,250);
                     }
 
                     if ($mailbox->import_since > 0 && $mailbox->import_since > (int)$vars['udate']) {
@@ -365,7 +370,7 @@ class erLhcoreClassMailconvParser {
                         continue;
                     }
 
-                    $existingMail = erLhcoreClassModelMailconvMessage::findOne(array('filterin' => ['mailbox_id' => $mailbox->relevant_mailbox_id], 'filter' => ['message_id' => $vars['message_id']]));
+                    $existingMail = erLhcoreClassModelMailconvMessage::findOne(array('filterin' => ['mailbox_id' => $mailbox->relevant_mailbox_id, 'message_id' => $messageIds]));
 
                     // check that we don't have already this e-mail
                     if ($existingMail instanceof erLhcoreClassModelMailconvMessage) {
@@ -379,12 +384,12 @@ class erLhcoreClassMailconvParser {
                     if ($mailbox->auth_method == erLhcoreClassModelMailconvMailbox::AUTH_OAUTH2) {
                         $head = $mailInfo->head;
                         if ($head->subject != '') {
-                            $existingMail = erLhcoreClassModelMailconvMessage::findOne(array('filter' => ['subject' => (string)erLhcoreClassMailconvEncoding::toUTF8($head->subject), 'message_id' => $vars['message_id']]));
+                            $existingMail = erLhcoreClassModelMailconvMessage::findOne(array('filter' => ['subject' => (string)erLhcoreClassMailconvEncoding::toUTF8($head->subject)], 'filterin' => ['message_id' => $messageIds]));
                         }
                     } else {
                         $head = $mailboxHandler->getMailHeader($mailInfo->uid);
                         if (isset($head->Subject)) {
-                            $existingMail = erLhcoreClassModelMailconvMessage::findOne(array('filter' => ['subject' => (string)erLhcoreClassMailconvEncoding::toUTF8($mailboxHandler->decodeMimeStr($head->Subject)), 'message_id' => $vars['message_id']]));
+                            $existingMail = erLhcoreClassModelMailconvMessage::findOne(array('filter' => ['subject' => (string)erLhcoreClassMailconvEncoding::toUTF8($mailboxHandler->decodeMimeStr($head->Subject))], 'filterin' => ['message_id' => $messageIds]));
                         }
                     }
 
@@ -983,13 +988,14 @@ class erLhcoreClassMailconvParser {
 
                         if ($conversation instanceof erLhcoreClassModelMailconvConversation && $conversation->udate < $message->udate) {
                             $conversation->pending_sync = 0;
-                            // New mail was imported, so conversation is not waiting for import anymore
-                            $conversation->pending_import = 0;
                             $conversation->last_message_id = $message->id;
                             $conversation->conv_duration = erLhcoreClassChat::getCount(['filter' => ['conversation_id' => $conversation->id]],'lhc_mailconv_msg','SUM(conv_duration)');
-                            $conversation->updateThis(['update' => ['last_message_id', 'conv_duration', 'pending_sync', 'pending_import']]);
+                            $conversation->updateThis(['update' => ['last_message_id', 'conv_duration', 'pending_sync']]);
                             self::setLastConversationByMessage($conversation, $message);
                         }
+
+                        // Does not depend on message date, because customer mail can have a date in the future
+                        self::resetPendingImport($conversation, $message, $mailbox);
 
                         // Update attachment status
                         if ($conversation instanceof erLhcoreClassModelMailconvConversation &&
@@ -1123,19 +1129,29 @@ class erLhcoreClassMailconvParser {
                 $conversations->lang = $message->lang;
                 $conversations->undelivered = $message->undelivered;
                 $conversations->has_attachment = $message->has_attachment;
+
+                // It's our own reply, but the message it was sent to does not exist anymore
+                $internalInit = $message->from_address == $mailbox->mail;
+
+                if ($internalInit === true) {
+                    self::setOutgoingConversation($conversations, $message, $mailbox);
+                }
+
                 $conversations->saveThis();
 
                 // Assign conversation
                 $message->priority = $priorityConversation;
                 $message->conversation_id = $conversations->id;
                 $message->dep_id = $conversations->dep_id;
-                $message->updateThis(['update' => ['conversation_id','dep_id']]);
+                $message->conv_user_id = $conversations->user_id;
+                $message->updateThis(['update' => ['conversation_id','dep_id','user_id','conv_user_id']]);
 
                 if (isset($matchingRuleSelected->options_array['close_conversation']) && $matchingRuleSelected->options_array['close_conversation'] == true) {
                     erLhcoreClassMailconvWorkflow::closeConversation(['conv' => & $conversations, 'close_source' => 'import']);
                 }
 
-                erLhcoreClassChatEventDispatcher::getInstance()->dispatch('mail.conversation_started',array(
+                // Bots and webhooks should not react to our own reply as to a new customer mail
+                erLhcoreClassChatEventDispatcher::getInstance()->dispatch($internalInit === true ? 'mail.conversation_started_passive' : 'mail.conversation_started',array(
                     'mail' => & $message,
                     'conversation' => & $conversations
                 ));
@@ -1189,6 +1205,45 @@ class erLhcoreClassMailconvParser {
         $mailbox->last_sync_log = json_encode($mailbox->last_sync_log_array);
         $mailbox->sync_status = erLhcoreClassModelMailconvMailbox::SYNC_PENDING;
         $mailbox->updateThis(['update' => ['failed','uuid_status','sync_status','last_sync_log','last_sync_time','last_process_time']]);
+    }
+
+    /**
+     * Conversation was started by our own mail. Customer is the recipient and
+     * conversation is closed until someone replies back to us.
+     */
+    public static function setOutgoingConversation($conversation, $message, $mailbox)
+    {
+        foreach ($message->to_data_array as $toData) {
+            $conversation->from_address = mb_substr((string)$toData['email'],0,250);
+            $conversation->from_name = mb_substr((string)$toData['name'],0,250);
+            break;
+        }
+
+        $conversation->start_type = erLhcoreClassModelMailconvConversation::START_OUT;
+        $conversation->status = erLhcoreClassModelMailconvConversation::STATUS_CLOSED;
+        $conversation->cls_time = time();
+        $conversation->user_id = $message->user_id > 0 ? $message->user_id : (int)$mailbox->user_id;
+
+        if ($message->user_id == 0) {
+            $message->user_id = $conversation->user_id;
+        }
+
+        if ($conversation->user_id > 0 && erLhcoreClassModelUser::getCount(['filter' => ['id' => $conversation->user_id, 'disabled' => 1]]) == 1) {
+            $conversation->user_id = 0;
+        }
+    }
+
+    /**
+     * Header with a long message id can be folded by mail servers, so id is returned with spaces.
+     * E.g " <....outlook.com>" or "<....outlook. com>"
+     */
+    public static function cleanMessageId($messageId)
+    {
+        $cleaned = preg_replace_callback('/<[^<>]*>/', function ($matches) {
+            return preg_replace('/\s+/', '', $matches[0]);
+        }, (string)$messageId);
+
+        return $cleaned === null ? $messageId : trim($cleaned);
     }
 
     // Set conversations for the messages
@@ -1571,6 +1626,7 @@ class erLhcoreClassMailconvParser {
                     $message->dep_id = $messageReply->dep_id;
                     $message->saveThis(array('update' => array('conversation_id','dep_id')));
                     self::setLastConversationByMessage($message->conversation, $message);
+                    self::resetPendingImport($message->conversation, $message, erLhcoreClassModelMailconvMailbox::fetch($message->mailbox_id));
                     return $message->conversation_id;
                 } else {
                     $conversationId = self::setConversation($messageReply);
@@ -1581,12 +1637,48 @@ class erLhcoreClassMailconvParser {
                             $message->dep_id = $conversation->dep_id;
                             $message->saveThis(array('update' => array('conversation_id','dep_id')));
                             self::setLastConversationByMessage($message->conversation, $message);
+                            self::resetPendingImport($message->conversation, $message, erLhcoreClassModelMailconvMailbox::fetch($message->mailbox_id));
                             return $message->conversation_id;
                         }
                     }
                 }
             }
         }
+    }
+
+    /**
+     * Operator reply was imported back from the send folder, so conversation is not waiting for it anymore.
+     *
+     * Customer mails and automatic replies do not reset the flag, because operator reply can still be missing.
+     */
+    public static function resetPendingImport($conversation, $message, $mailbox) {
+        if ($conversation instanceof erLhcoreClassModelMailconvConversation && self::isOperatorReply($message, $mailbox)) {
+            // Conversation object can be outdated, so always update the record
+            $conversation->pending_import = 0;
+            $conversation->updateThis(['update' => ['pending_import']]);
+        }
+    }
+
+    public static function isOperatorReply($message, $mailbox) {
+
+        if ($message->auto_submitted != erLhcoreClassModelMailconvMessage::AUTO_SUBMITTED_NONE) {
+            return false;
+        }
+
+        if ($message->response_type == erLhcoreClassModelMailconvMessage::RESPONSE_INTERNAL) {
+            return true;
+        }
+
+        // SMTP sender can be different from the mailbox address, so check the folder also
+        if ($mailbox instanceof erLhcoreClassModelMailconvMailbox && $message->mb_folder != '') {
+            foreach ($mailbox->mailbox_sync_array as $mailboxFolder) {
+                if (isset($mailboxFolder['send_folder']) && $mailboxFolder['send_folder'] == true && $mailboxFolder['path'] == $message->mb_folder) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     public static function setLastConversationByMessage($conversation, $message) {
@@ -1616,7 +1708,8 @@ class erLhcoreClassMailconvParser {
                 $conversation->status = erLhcoreClassModelMailconvConversation::STATUS_PENDING;
             }
 
-            $conversation->saveThis();
+            // Operator could send a reply while we were importing, do not overwrite the flag with an outdated value
+            $conversation->saveThis(['ignore' => ['pending_import']]);
         }
     }
 

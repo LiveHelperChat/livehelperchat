@@ -143,7 +143,7 @@ $appendPrintExportURL = '';
                             <script>
                                 (function (){
                                     function updateDateRange(){
-                                        $.post(WWW_DIR_JAVASCRIPT + '/statistic/reportrange',{
+                                        $.post(WWW_DIR_JAVASCRIPT + 'statistic/reportrange',{
                                             'date_type': $('#report-date_type').val(),
                                             'days': $('#report-days').val(),
                                             'days_end': $('#report-days_end').val(),

@@ -196,7 +196,7 @@ module.exports = (function() {
         const req = new XMLHttpRequest();
         const formData = new FormData();
         formData.append("files", this.recording, "record.mp3");
-        req.open("POST", WWW_DIR_JAVASCRIPT + '/file/uploadfile/' + this.chat_id + '/' + this.hash);
+        req.open("POST", WWW_DIR_JAVASCRIPT + 'file/uploadfile/' + this.chat_id + '/' + this.hash);
         req.upload.addEventListener("load", event => {
             this.leaveVoiceUI();
             lhinst.syncusercall();

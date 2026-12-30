@@ -255,7 +255,7 @@ try {
         }
         
         this.exportView = function(view) {
-            lhc.revealModal({'title' : 'Export', 'height':350, backdrop:true, 'url':WWW_DIR_JAVASCRIPT + '/views/exportview/' + view.id})
+            lhc.revealModal({'title' : 'Export', 'height':350, backdrop:true, 'url':WWW_DIR_JAVASCRIPT + 'views/exportview/' + view.id})
         }
 
         this.protectCSFR = function () {

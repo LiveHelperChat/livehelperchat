@@ -660,10 +660,11 @@ class erLhcoreClassMailconvValidator {
 
     public static function prepareMailContent($content, $mailReply) {
 
+        // Chat files have /(vhash)/<hash>/(vts)/<time> appended to the URL, so parentheses have to be matched also
         // Parse links
         $matches = [];
 
-        $string = '/href="' . str_replace('/','\/',erLhcoreClassDesign::baseurl('file/downloadfile')) . '([a-zA-Z0-9-\.-\/\_]+)"/';
+        $string = '/href="' . str_replace('/','\/',erLhcoreClassDesign::baseurl('file/downloadfile')) . '([a-zA-Z0-9-\.-\/\_\(\)]+)"/';
         preg_match_all($string,$content,$matches);
         foreach ($matches[1] as $index => $file) {
             $paramsFile = explode('/',trim($file,'/'));
@@ -673,7 +674,7 @@ class erLhcoreClassMailconvValidator {
             }
         }
 
-        $string = '/href="' . str_replace('/','\/',erLhcoreClassDesign::baseurldirect('file/downloadfile')) . '([a-zA-Z0-9-\.-\/\_]+)"/';
+        $string = '/href="' . str_replace('/','\/',erLhcoreClassDesign::baseurldirect('file/downloadfile')) . '([a-zA-Z0-9-\.-\/\_\(\)]+)"/';
         preg_match_all($string,$content,$matches);
         foreach ($matches[1] as $index => $file) {
             $paramsFile = explode('/',trim($file,'/'));
@@ -684,7 +685,7 @@ class erLhcoreClassMailconvValidator {
         }
 
         // Parse images
-        $string = '/src="' . str_replace('/','\/',erLhcoreClassDesign::baseurl('file/downloadfile')) . '([a-zA-Z0-9-\.-\/\_]+)"/';
+        $string = '/src="' . str_replace('/','\/',erLhcoreClassDesign::baseurl('file/downloadfile')) . '([a-zA-Z0-9-\.-\/\_\(\)]+)"/';
         preg_match_all($string,$content,$matches);
         $replacedImages = [];
         foreach ($matches[1] as $index => $file) {
@@ -800,7 +801,7 @@ class erLhcoreClassMailconvValidator {
             if (!empty($replyRecipients)) {
                 $params['recipients']['reply'] = $replyRecipients;
             } else {
-                $response['errors']['reply'] = erTranslationClassLhTranslation::getInstance()->getTranslation('module/mailconv','To: Invalid e-mail recipient!');
+                $response['errors']['reply'] = erTranslationClassLhTranslation::getInstance()->getTranslation('module/mailconv','To: Original message has no recipient to reply to and you do not have permission to change recipients!');
             }
         }
 
@@ -872,7 +873,21 @@ class erLhcoreClassMailconvValidator {
                 // Create a copy if required
                 if ($mailbox->create_a_copy == true) {
                     self::setWebPHPIMAPTimeouts();
-                    $response['copy'] = self::makeSendCopy($mailReply, $mailbox, ['background' => true]);
+
+                    // Operator reply becomes visible only after it's imported from the sent folder copy.
+                    // Flag is set before the copy is made, because import can be faster than this request.
+                    // It's reset once operator reply is imported for this conversation.
+                    $pendingImport = $mail->conversation->pending_import;
+                    self::setPendingImport($mail->conversation, self::isSendFolderSynced($mailbox) ? 1 : 0);
+
+                    try {
+                        $response['copy'] = self::makeSendCopy($mailReply, $mailbox, ['background' => true]);
+                    } finally {
+                        // There is nothing to import, so leave only what was pending before
+                        if (!isset($response['copy']['success']) || $response['copy']['success'] !== true) {
+                            self::setPendingImport($mail->conversation, self::isSendFolderSynced($mailbox) ? $pendingImport : 0);
+                        }
+                    }
                 }
 
                 // Now we can set appropriate attributes for the message itself.
@@ -890,11 +905,7 @@ class erLhcoreClassMailconvValidator {
 
                 // Reset opened indicator on new mail send from operator
                 $mail->conversation->opened_at = 0;
-                // Operator reply becomes visible only after it's imported from the sent folder copy,
-                // so conversation is pending import till next successful import.
-                // It's reset each time new mail is imported for this conversation.
-                $mail->conversation->pending_import = (isset($response['copy']['success']) && $response['copy']['success'] == true) ? 1 : 0;
-                $mail->conversation->updateThis(['update' => ['opened_at','pending_import']]);
+                $mail->conversation->updateThis(['update' => ['opened_at']]);
 
             } catch (Exception $e) {
                 $response['send'] = false;
@@ -903,6 +914,27 @@ class erLhcoreClassMailconvValidator {
         } else {
             $response['send'] = false;
         }
+    }
+
+    private static function setPendingImport($conversation, $pendingImport)
+    {
+        $conversation->pending_import = $pendingImport;
+        $conversation->updateThis(['update' => ['pending_import']]);
+    }
+
+    /**
+     * Copy of the reply is imported back only if send folder is synced
+     */
+    public static function isSendFolderSynced($mailbox)
+    {
+        foreach ($mailbox->mailbox_sync_array as $syncArray) {
+            // Same folder as makeSendCopy() uses
+            if (isset($syncArray['send_folder']) && $syncArray['send_folder'] === true) {
+                return isset($syncArray['sync']) && $syncArray['sync'] === true;
+            }
+        }
+
+        return false;
     }
 
     public static function setWebPHPIMAPTimeouts()

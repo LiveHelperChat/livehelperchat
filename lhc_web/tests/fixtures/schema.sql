@@ -477,6 +477,7 @@ CREATE TABLE `lhc_mailconv_sent_copy` (
   `mailbox_id` bigint(20) unsigned NOT NULL,
   `status` tinyint(1) unsigned NOT NULL DEFAULT 0,
   `body` longblob NOT NULL,
+  `utime` int(11) unsigned NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`),
   KEY `status` (`status`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
