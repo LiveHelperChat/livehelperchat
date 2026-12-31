@@ -130,6 +130,7 @@
             <option value="cronjob_fatal">cronjob_fatal</option>
             <option value="slow_view">slow_view</option>
             <option value="slow_request">slow_request</option>
+            <option value="strict_url">strict_url - requests not matching strict_url setting</option>
             <option value="web_exception">Internal web error has accoured</option>
             <option value="bot">bot - bot related logged actions</option>
             <option value="bot_webhook">bot_webhook - webhooks related logged actions</option>

@@ -20,7 +20,9 @@ return array (
                     'templatecompile' => false,
                     'modulecompile' => false,
                     'force_virtual_host' => false,
-                    'strict_url' => false, // Works only if force_virtual_host is true. Returns 404 for alternative forms of the same URL e.g. /index.php/site_admin/user/login, only /site_admin/user/login works
+                    // Works only if force_virtual_host is true. Alternative forms of the same URL e.g. /index.php/site_admin/user/login, only /site_admin/user/login is valid
+                    // false - disabled, true - returns 404, 'log' - allows a request and logs it, 'strict_log' - returns 404 and logs it. Logged in audit log (lh_audits), category strict_url
+                    'strict_url' => false,
                     'proxy_mode' => false,
                     'trusted_proxies' => [],
                     'proxy_header' => 'HTTP_X_FORWARDED_FOR',

@@ -412,10 +412,17 @@ class erLhcoreClassSystem{
         $tempwwwDir = self::getValidwwwDir( $phpSelf, $scriptFileName, $index );
 
         // Checked against the raw request, before anything is stripped or decoded from it
-        if ($lhcForceVirtualHost !== false && $cfg->getSetting( 'site', 'strict_url', false) === true && PHP_SAPI !== 'cli') {
+        // true - block, 'log' - log only, 'strict_log' - block and log. Anything else - disabled
+        $strictUrl = $cfg->getSetting( 'site', 'strict_url', false);
+        if ($lhcForceVirtualHost !== false && in_array($strictUrl, array(true, 'log', 'strict_log'), true) && PHP_SAPI !== 'cli') {
             $availableSiteAccess = $cfg->getSetting( 'site', 'available_site_access', false);
             if (!self::isStrictURL($requestUri, (string)$tempwwwDir, is_array($availableSiteAccess) ? $availableSiteAccess : array())) {
-                erLhcoreClassModule::notFound();
+                if ($strictUrl !== true) {
+                    erLhcoreClassModule::logException(new Exception('Not strict URL, request ' . ($strictUrl === 'log' ? 'allowed' : 'blocked')), 'strict_url');
+                }
+                if ($strictUrl !== 'log') {
+                    erLhcoreClassModule::notFound();
+                }
             }
         }
 
