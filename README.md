@@ -38,7 +38,7 @@ Now you can just enter in your browser `lhc_web/index.php`
 
 ### By downloading from release section
 
-Navigate to https://github.com/LiveHelperChat/livehelperchat/releases and download most recent relese.
+Navigate to https://github.com/LiveHelperChat/livehelperchat/releases and download most recent release.
 
 You do not need to install composer dependencies in that scenario.
 
