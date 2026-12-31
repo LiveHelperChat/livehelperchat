@@ -253,7 +253,7 @@ A few main features:
  * Module override system
  * Support for custom extensions
  * Changeable footer and header content
- * Option to send messges to anonymous site visitors,
+ * Option to send messages to anonymous site visitors,
  * Canned messages
  * Informing then operator or user is typing.
  * Option to see what user is typing before they send a message
@@ -273,8 +273,8 @@ A few main features:
  * Option for customers mute sounds 
  * Option for operators mute messages sounds and new pending chat's sound.
  * Option to monitor online operators.
- * Option to have different pro active messages for different domains. This can be archieved using different identifiers.
- * Dekstop client supports HTTPS
+ * Use different identifiers to configure separate proactive messages for each domain.
+ * Desktop client supports HTTPS
  * Protection against spammers using advanced captcha technique without requiring users to enter any captcha code.
  * Option for operator set online or offline mode.
  * Automatic chat closing
