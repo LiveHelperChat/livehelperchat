@@ -1,8 +1,8 @@
 <div class="row">
     <div class="col-8">
         <div class="form-group" ng-non-bindable>
-            <label><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/cannedmsg','Identifier, use it like {identifier} in canned responses, or bot. Use {{replaceable.<identifier>}} in Rest API');?>. </label>
-            <input maxlength="50" type="text" placeholder="E.g brand_name. Do not enter brackets" ng-non-bindable class="form-control form-control-sm" name="identifier" value="<?php echo htmlspecialchars($item->identifier);?>" />
+            <label for="canned-replace-identifier"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/cannedmsg','Identifier, use it like {identifier} in canned responses, or bot. Use {{replaceable.<identifier>}} in Rest API');?>. </label>
+            <input id="canned-replace-identifier" maxlength="50" type="text" placeholder="E.g brand_name. Do not enter brackets" ng-non-bindable class="form-control form-control-sm" name="identifier" value="<?php echo htmlspecialchars($item->identifier);?>" />
         </div>
     </div>
     <div class="col-4">
@@ -103,25 +103,25 @@
     <div class="tab-content">
         <div role="tabpanel" class="tab-pane" ng-class="{'active': crc.currentTabHash == '' || crc.currentTabHash == 'default'}" id="default">
             <div class="form-group" ng-non-bindable>
-                <label><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/cannedmsg','Default value');?></label>
-                <textarea rows="15" ng-trim="false" class="form-control form-control-sm" name="default"><?php echo htmlspecialchars($item->default);?></textarea>
+                <label for="canned-replace-default"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/cannedmsg','Default value');?></label>
+                <textarea id="canned-replace-default" rows="15" ng-trim="false" class="form-control form-control-sm" name="default"><?php echo htmlspecialchars($item->default);?></textarea>
             </div>
         </div>
         <div ng-repeat="combination in crc.combinations track by $index" role="tabpanel" class="tab-pane" ng-class="{'active': crc.currentTabHash == 'cmb-' + $index}" id="cmb-{{$index}}">
 
             <div class="form-group">
-                <label><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/cannedmsg','Tab custom name');?></label>
-                <input type="text" ng-trim="false" placeholder="Custom tab title" ng-model="combination.name" class="form-control form-control-sm" />
+                <label for="canned-replace-name-{{$index}}"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/cannedmsg','Tab custom name');?></label>
+                <input id="canned-replace-name-{{$index}}" type="text" ng-trim="false" placeholder="Custom tab title" ng-model="combination.name" class="form-control form-control-sm" />
             </div>
 
             <div class="form-group">
-                <label><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/cannedmsg','Value');?></label>
-                <textarea rows="15" ng-trim="false" placeholder="<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/cannedmsg','Put a custom value here');?>" ng-model="combination.value" class="form-control form-control-sm"></textarea>
+                <label for="canned-replace-value-{{$index}}"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/cannedmsg','Value');?></label>
+                <textarea id="canned-replace-value-{{$index}}" rows="15" ng-trim="false" placeholder="<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/cannedmsg','Put a custom value here');?>" ng-model="combination.value" class="form-control form-control-sm"></textarea>
             </div>
 
             <div class="form-group">
-                <label><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/cannedmsg','Priority');?></label>
-                <input class="form-control form-control-sm" type="number" ng-model="combination.priority">
+                <label for="canned-replace-priority-{{$index}}"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/cannedmsg','Priority');?></label>
+                <input id="canned-replace-priority-{{$index}}" class="form-control form-control-sm" type="number" ng-model="combination.priority">
                 <small><p><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/cannedmsg','Rules with highest priority will be checked first');?></p></small>
             </div>
 
