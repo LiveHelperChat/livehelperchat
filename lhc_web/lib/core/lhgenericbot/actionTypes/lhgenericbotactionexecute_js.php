@@ -20,7 +20,7 @@ class erLhcoreClassGenericBotActionExecute_js {
                 if (isset($params['replace_array'])) {
                     $action['content']['payload'] = @str_replace(array_keys($params['replace_array']),array_values($params['replace_array']),$action['content']['payload']);
                 }
-                $action['content']['payload'] = erLhcoreClassGenericBotWorkflow::translateMessage($action['content']['payload'], array('chat' => $chat, 'args' => $params));
+                $action['content']['payload'] = erLhcoreClassGenericBotWorkflow::translateMessage($action['content']['payload'], array('as_js' => true, 'chat' => $chat, 'args' => $params));
             }
 
             if (isset($action['content']['ext_args'])) {
@@ -33,7 +33,7 @@ class erLhcoreClassGenericBotActionExecute_js {
                         }
                     }
                 }
-                $action['content']['ext_args'] = erLhcoreClassGenericBotWorkflow::translateMessage($action['content']['ext_args'], array('chat' => $chat, 'args' => $params));
+                $action['content']['ext_args'] = erLhcoreClassGenericBotWorkflow::translateMessage($action['content']['ext_args'], array('as_js' => true, 'chat' => $chat, 'args' => $params));
             }
 
             if (isset($action['content']['ext_execute'])) {
@@ -46,7 +46,7 @@ class erLhcoreClassGenericBotActionExecute_js {
                         }
                     }
                 }
-                $action['content']['ext_execute'] = erLhcoreClassGenericBotWorkflow::translateMessage($action['content']['ext_execute'], array('chat' => $chat, 'args' => $params));
+                $action['content']['ext_execute'] = erLhcoreClassGenericBotWorkflow::translateMessage($action['content']['ext_execute'], array('as_js' => true, 'chat' => $chat, 'args' => $params));
             }
 
             $metaMessage['content']['execute_js'] = $action['content'];

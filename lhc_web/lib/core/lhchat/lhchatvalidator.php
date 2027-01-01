@@ -2706,8 +2706,8 @@ class erLhcoreClassChatValidator {
             if (isset($params['question'])) {
                 $params['question'] = trim(self::stripHtmlBBCode($params['question']));
             }
-            $additionalMessage = erLhcoreClassGenericBotWorkflow::translateMessage($additionalMessage, array('chat' => $params['chat'], 'args' => $params));
-            $additionalMessage = self::stripHtmlBBCode($additionalMessage);
+            $additionalMessage = erLhcoreClassGenericBotWorkflow::translateMessage($additionalMessage, array('keep_visitor_mask' => true, 'chat' => $params['chat'], 'args' => $params));
+            $additionalMessage = self::stripHtmlBBCode(erLhcoreClassGenericBotWorkflow::restoreVisitorValues($additionalMessage, false));
             $prependMessage = '';
 
             // Save as offline request

@@ -49,9 +49,9 @@ class erLhcoreClassGenericBotActionCollectable {
                 if ($validationResult !== false && isset($validationResult['content']['valid']) && $validationResult['content']['valid'] === false) {
 
                     if (isset($stepData['content']['message_precheck']) && $stepData['content']['message_precheck'] != '') {
-                        $stepData['content']['message'] = erLhcoreClassGenericBotWorkflow::translateMessage($stepData['content']['message_precheck'], array('chat' => $chat));
+                        $stepData['content']['message'] = erLhcoreClassGenericBotWorkflow::translateMessage($stepData['content']['message_precheck'], array('keep_visitor_mask' => true, 'chat' => $chat));
                     } else if (isset($validationResult['content']['message']) && !empty($validationResult['content']['message'])){
-                        $stepData['content']['message'] = erLhcoreClassGenericBotWorkflow::translateMessage($validationResult['content']['message'], array('chat' => $chat));
+                        $stepData['content']['message'] = erLhcoreClassGenericBotWorkflow::translateMessage($validationResult['content']['message'], array('keep_visitor_mask' => true, 'chat' => $chat));
                     } else {
                         $stepData['content']['message'] = 'Sorry but we could not handle your request!';
                     }
@@ -82,6 +82,7 @@ class erLhcoreClassGenericBotActionCollectable {
                             'provider_name' => $stepData['content']['provider_name'],
                             'provider_arguments' => $handler['render_args'],
                             'provider_default' => $stepData['content']['provider_default'],
+                            'verify_hash' => md5(json_encode([$handler['render_args'], $handler['render']]) . erConfigClassLhConfig::getInstance()->getSetting( 'site', 'secrethash' ))
                         );
                     }
                 }

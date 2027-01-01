@@ -2487,7 +2487,13 @@ class erLhcoreClassGenericBotWorkflow {
             if ($workflow instanceof erLhcoreClassModelGenericBotChatWorkflow) {                
                 self::processWorkflow($workflow, $chat, array('payload' => $payload));                
             } else {
-                $messageClick = self::getValueName($messageContext->meta_msg_array, $payload);
+                $messageClick = null;
+                $dropdown = isset($messageContext->meta_msg_array['content']['dropdown']) ? $messageContext->meta_msg_array['content']['dropdown'] : null;
+
+                // Function name comes from the message, call it only if we have signed it
+                if (isset($dropdown['verify_hash'], $dropdown['provider_dropdown']) && md5(json_encode([$dropdown['provider_arguments'] ?? null, $dropdown['provider_dropdown']]) . erConfigClassLhConfig::getInstance()->getSetting( 'site', 'secrethash' )) === $dropdown['verify_hash']) {
+                    $messageClick = self::getValueName($messageContext->meta_msg_array, $payload);
+                }
 
                 if (!empty($messageClick)) {
                     if ((isset($params['processed']) && $params['processed'] == true) || !isset($params['processed'])){
@@ -2507,6 +2513,9 @@ class erLhcoreClassGenericBotWorkflow {
         }
     }
 
+    /**
+     * Calls a function named in the metadata. Caller has to verify signature of the metadata coming from a message.
+     */
     public static function getValueName($metaData, $payload)
     {
         if (isset($metaData['content']['dropdown'])) {
@@ -2553,12 +2562,254 @@ class erLhcoreClassGenericBotWorkflow {
         }
     }
 
+    /**
+     * {rnumber_10}, {rnumber_5_10} and {random_5}. The same placeholder has the same value in the whole text.
+     */
+    private static function replaceRandomValues($message)
+    {
+        if (strpos($message, '{rnumber_') !== false) {
+            $matchesCycle = array();
+            preg_match_all('/{rnumber_([0-9]+)(?:_([0-9]+))?}/is', $message, $matchesCycle);
+            if (isset($matchesCycle[0]) && is_array($matchesCycle[0])) {
+                foreach ($matchesCycle[0] as $foreachCounter => $foreachCycle) {
+                    $min = isset($matchesCycle[2][$foreachCounter]) && !empty($matchesCycle[2][$foreachCounter]) ? (int)$matchesCycle[1][$foreachCounter] : 1;
+                    $max = isset($matchesCycle[2][$foreachCounter]) && !empty($matchesCycle[2][$foreachCounter]) ? (int)$matchesCycle[2][$foreachCounter] : (int)$matchesCycle[1][$foreachCounter];
+                    $randomNumber = mt_rand($min, $max);
+                    $message = str_replace($foreachCycle, $randomNumber, $message);
+                }
+            }
+        }
+
+        if (strpos($message,'{random_') !== false) {
+            $matchesCycle = array();
+            preg_match_all('/{random_([0-9]+)}/is', $message, $matchesCycle);
+            if (isset($matchesCycle[0]) && is_array($matchesCycle[0])) {
+                foreach ($matchesCycle[0] as $foreachCounter => $foreachCycle) {
+                    $lengthRandom = $matchesCycle[1][$foreachCounter];
+                    $message = str_replace($foreachCycle, erLhcoreClassChat::generateHash($lengthRandom), $message);
+                }
+            }
+        }
+
+        return $message;
+    }
+
+    /**
+     * Hides braces of an inserted value, so it can't be parsed as a placeholder. Used only by translateMetaMessage()
+     */
+    private static function maskInsertedValue($value, $params)
+    {
+        return isset($params['brace_mask']) && is_string($value) ? str_replace('{', $params['brace_mask'], $value) : $value;
+    }
+
+    /**
+     * Replaces placeholders in the meta_msg JSON.
+     *
+     * Never pass meta_msg JSON to translateMessage() directly. Visitor controls inserted values (nick, e-mail,
+     * additional data, variables) and could add own blocks to the message. Here placeholders are replaced in each
+     * string separately and JSON is encoded after that, so inserted value always stays a text of that string.
+     *
+     * @param string $metaMessage JSON
+     * @param array $params the same as for translateMessage()
+     * @return string JSON
+     */
+    public static function translateMetaMessage($metaMessage, $params = array())
+    {
+        // Random values are replaced first, because button name and payload can have the same placeholder
+        $content = array(json_decode(self::replaceRandomValues($metaMessage), true));
+
+        // Random, so visitor can't send it. Only letters and numbers, so it does not change in __escape
+        $params['brace_mask'] = 'brace' . bin2hex(random_bytes(16));
+
+        // The only text of the metadata which is shown as HTML
+        $html = empty($content[0]['content']['html']['debug']) ? ($content[0]['content']['html']['content'] ?? null) : null;
+
+        if (is_string($html)) {
+            $html = str_replace($params['brace_mask'], '{', self::translateMessage($html, array('as_html' => true) + $params));
+            $content[0]['content']['html']['content'] = '';
+        }
+
+        array_walk_recursive($content, function (& $value) use ($params) {
+            if (is_string($value)) {
+                $value = str_replace($params['brace_mask'], '{', self::translateMessage($value, $params));
+            }
+        });
+
+        if (is_string($html)) {
+            $content[0]['content']['html']['content'] = $html;
+        }
+
+        return json_encode($content[0], JSON_INVALID_UTF8_SUBSTITUTE);
+    }
+
+    /**
+     * Stands for "{" and "[" of a visitor value while the message is translated. Random, so visitor can't send it.
+     * Only letters and numbers, so it does not change in JSON or HTML.
+     */
+    private static $visitorMask = null;
+
+    /**
+     * Attributes of a chat which are set by an operator, bot or API. They can have HTML.
+     */
+    private static $trustedAttributes = array(
+        'chat_variables', 'chat_variables_array', 'chat_dynamic_array', 'mail_variables', 'mail_variables_array', 'online_attr_system', 'online_attr_system_array',
+        'department', 'department_name', 'department_role', 'product', 'product_name', 'theme', 'mailbox', 'mailbox_front', 'iwh', 'incoming_chat',
+        'user', 'user_name', 'plain_user_name', 'n_official', 'n_off_full', 'operator_typing_user', 'operator_user', 'operator_user_string', 'operator_user_send', 'operator_message', 'operator_message_front',
+        'auto_responder', 'bot', 'bot_short_name', 'invitation', 'remarks', 'notes', 'notes_intro', 'subject_ids', 'subject_ids_list', 'aicons', 'aalert', 'screenshot'
+    );
+
+    /**
+     * Is {args.*} path a value which comes from the visitor
+     */
+    private static function isVisitorPath($path, $params)
+    {
+        $parts = explode('.', explode('^', $path)[0]);
+
+        if ($parts[0] === 'item') {
+            return !empty($params['visitor_item']);
+        }
+
+        if ($parts[0] === 'msg') {
+            return isset($params['args']['msg']->user_id) && $params['args']['msg']->user_id == 0;
+        }
+
+        if (in_array($parts[0], array('msg_text', 'chat_file'))) {
+            return true;
+        }
+
+        if (!in_array($parts[0], array('chat', 'online_user', 'ou', 'mail', 'conversation'))) {
+            return false;
+        }
+
+        foreach (array_slice($parts, 1) as $part) {
+            // online_attr_system___json_text
+            if (in_array(explode('___', $part)[0], self::$trustedAttributes)) {
+                return false;
+            }
+
+            // Deeper are keys of the visitor data, e.g. chat.referrer_params.user
+            if (!in_array($part, array('online_user', 'previous_chat', 'chat'))) {
+                return true;
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * Visitor data inside a bot message always has to stay a text
+     *
+     * Text of the message supports [html] and placeholders. Removing them from the value is not enough, because
+     * [ht{lhc.email}ml] becomes [html] when empty e-mail is inserted. So "{" and "[" are hidden until everything is
+     * replaced, see restoreVisitorValues()
+     */
+    private static function visitorValue($value, $params)
+    {
+        if (is_array($value)) {
+            foreach ($value as $key => $item) {
+                $value[$key] = self::visitorValue($item, $params);
+            }
+            return $value;
+        }
+
+        if ($value instanceof \Stringable && empty($params['as_json'])) {
+            $value = (string)$value;
+        }
+
+        if (!is_string($value) || $value === '') {
+            return $value;
+        }
+
+        // Columns of a reaction are separated by "|" and reactions by a new line
+        if (!empty($params['as_reaction'])) {
+            $value = str_replace(array("\r", "\n", '|'), ' ', $value);
+        }
+
+        if (!empty($params['as_html'])) {
+            // BBCode is also parsed in HTML, back slash and back tick matters only if author has put the value in a script
+            return str_replace(array('{', '}', '[', ']', '`', '\\'), array('&#123;', '&#125;', '&#91;', '&#93;', '&#96;', '&#92;'), htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'));
+        }
+
+        if (!empty($params['as_js'])) {
+            $flags = JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_INVALID_UTF8_SUBSTITUTE;
+
+            // JSON made by us can be used as an object, without quotes. Other values can't, ["+alert(1)+"] is also a JSON.
+            $decoded = !empty($params['json_attribute']) ? json_decode($value) : null;
+            if (is_array($decoded) || is_object($decoded)) {
+                return str_replace(array('`', '$'), array('\u0060', '\u0024'), json_encode($decoded, $flags));
+            }
+
+            return str_replace(array('{', '`'), array('\u007b', '\u0060'), substr(json_encode($value, $flags | JSON_HEX_QUOT), 1, -1));
+        }
+
+        if (self::$visitorMask === null) {
+            self::$visitorMask = 'visitor' . bin2hex(random_bytes(16));
+        }
+
+        return str_replace(array('{', '['), array(self::$visitorMask . 'brace', self::$visitorMask . 'bracket'), $value);
+    }
+
+    /**
+     * Shows "{" and "[" of visitor values again. Has to be called after the last translateMessage() of the same text,
+     * if it was called with keep_visitor_mask.
+     *
+     * @param bool $breakTags false only if caller removes [html] tags from the message after that
+     */
+    public static function restoreVisitorValues($message, $breakTags = true)
+    {
+        if (self::$visitorMask === null || !is_string($message)) {
+            return $message;
+        }
+
+        // Tag is not written by the author of the bot
+        if ($breakTags === true) {
+            $message = preg_replace('/' . self::$visitorMask . 'bracket(?=\/?html)/i', '[ ', $message);
+        }
+
+        return str_replace(array(self::$visitorMask . 'brace', self::$visitorMask . 'bracket'), array('{', '['), $message);
+    }
+
+    /**
+     * [html] blocks are shown as HTML, so visitor data has to be escaped there
+     */
+    private static function translateHtmlBlocks($message, $params)
+    {
+        if (!is_string($message) || !empty($params['as_html']) || stripos($message, '[html]') === false) {
+            return $message;
+        }
+
+        $params['as_html'] = true;
+        $params['keep_visitor_mask'] = true;
+
+        // Block expression is the same as in erLhcoreClassBBCode::make_clickable(). Blocks inside a cycle are translated with its items.
+        return preg_replace_callback('/\{foreach=.*?\{\/foreach\}|(\[html\](?:[^[]++|\[(?!\/?html\])|(?1))*\[\/html\])/ims', function ($matches) use ($params) {
+            return isset($matches[1]) ? self::translateMessage($matches[0], $params) : $matches[0];
+        }, $message) ?? $message;
+    }
+
+    /**
+     * Replaces placeholders. Visitor values always stay a text, caller has to tell where the text is used if it's not a
+     * text of the message.
+     *
+     * @param array $params
+     *  as_html - text is HTML
+     *  as_js - text is JavaScript or JSON and placeholders are inside its strings
+     *  as_reaction - text is a list of reactions
+     *  keep_visitor_mask - text will be translated again, caller calls restoreVisitorValues() after that
+     */
     public static function translateMessage($message, $params = array())
     {
 
         if (is_numeric($message) || is_bool($message)) {
             return $message;
         }
+
+        if (!is_array($params)) {
+            $params = array();
+        }
+
+        $keepVisitorMask = !empty($params['keep_visitor_mask']);
+        $params['keep_visitor_mask'] = true;
 
         $messageOriginal = $message;
 
@@ -2582,6 +2833,8 @@ class erLhcoreClassGenericBotWorkflow {
             erLhcoreClassChatEventDispatcher::getInstance()->dispatch('chat.replace_before_message_bot', array('msg' => & $message, 'chat' => & $params['chat']));
         }
 
+        $message = self::translateHtmlBlocks($message, $params);
+
         // We have foreach cycle
         if (strpos($message,'{foreach=content_') !== false || strpos($message,'{foreach=args[') !== false ) {
             $matchesCycle = array();
@@ -2595,6 +2848,7 @@ class erLhcoreClassGenericBotWorkflow {
                         foreach ($params['args']['replace_array']['{' . $matchesCycle[2][$foreachCounter] . '}'] as $foreachItem) {
                             $paramsForeach = $params;
                             $paramsForeach['args']['item'] = $foreachItem;
+                            $paramsForeach['visitor_item'] = false;
                             $foreachCycleParse = $foreachCycle;
                             if ($counter > 0 && $counter < $totalElements) {
                                 $foreachCycleParse = trim(str_replace(['{separator}','{/separator}'],'', $foreachCycleParse));
@@ -2622,6 +2876,7 @@ class erLhcoreClassGenericBotWorkflow {
                             foreach ($valueAttribute['value'] as $foreachItem) {
                                 $paramsForeach = $params;
                                 $paramsForeach['args']['item'] = $foreachItem;
+                                $paramsForeach['visitor_item'] = self::isVisitorPath($matchesCycle[3][$foreachCounter], $params);
                                 $foreachCycleParse = $foreachCycle;
                                 if ($counter > 0 && $counter < $totalElements) {
                                     $foreachCycleParse = trim(str_replace(['{separator}','{/separator}'],'', $foreachCycleParse));
@@ -2739,30 +2994,8 @@ class erLhcoreClassGenericBotWorkflow {
             }
         }
 
-        if (strpos($message, '{rnumber_') !== false) {
-            $matchesCycle = array();
-            preg_match_all('/{rnumber_([0-9]+)(?:_([0-9]+))?}/is', $message, $matchesCycle);
-            if (isset($matchesCycle[0]) && is_array($matchesCycle[0])) {
-                foreach ($matchesCycle[0] as $foreachCounter => $foreachCycle) {
-                    $min = isset($matchesCycle[2][$foreachCounter]) && !empty($matchesCycle[2][$foreachCounter]) ? (int)$matchesCycle[1][$foreachCounter] : 1;
-                    $max = isset($matchesCycle[2][$foreachCounter]) && !empty($matchesCycle[2][$foreachCounter]) ? (int)$matchesCycle[2][$foreachCounter] : (int)$matchesCycle[1][$foreachCounter];
-                    $randomNumber = mt_rand($min, $max);
-                    $message = str_replace($foreachCycle, $randomNumber, $message);
-                }
-            }
-        }
+        $message = self::replaceRandomValues($message);
 
-        if (strpos($message,'{random_') !== false) {
-            $matchesCycle = array();
-            preg_match_all('/{random_([0-9]+)}/is', $message, $matchesCycle);
-            if (isset($matchesCycle[0]) && is_array($matchesCycle[0])) {
-                foreach ($matchesCycle[0] as $foreachCounter => $foreachCycle) {
-                    $lengthRandom = $matchesCycle[1][$foreachCounter];
-                    $message = str_replace($foreachCycle, erLhcoreClassChat::generateHash($lengthRandom), $message);
-                }
-            }
-        }
-        
         if (strpos($message,'{base_url}') !== false) {
             $message = str_replace('{base_url}',erLhcoreClassSystem::getHost(),$message);
         }
@@ -2957,14 +3190,17 @@ class erLhcoreClassGenericBotWorkflow {
                         }
                     }
                 }
+
+                // Translations can have their own [html] blocks
+                $message = self::translateHtmlBlocks($message, $params);
             }
         }
 
         if (isset($params['chat']) && is_object($params['chat'])) {
 
             $replaceArray = array(
-                '{lhc.nick}' => $params['chat']->nick,
-                '{lhc.email}' => $params['chat']->email,
+                '{lhc.nick}' => self::visitorValue($params['chat']->nick, $params),
+                '{lhc.email}' => self::visitorValue($params['chat']->email, $params),
                 '{lhc.department}' => (string)$params['chat']->department,
             );
 
@@ -2972,7 +3208,7 @@ class erLhcoreClassGenericBotWorkflow {
             // helper while setting. class_exists(..., false) does not trigger autoloading, so the helper
             // is only referenced when it was already loaded (i.e. a condition with expose_matching_vars matched).
             if (class_exists(\LiveHelperChat\Helpers\Bot\MatchedConditions::class, false) && !empty(\LiveHelperChat\Helpers\Bot\MatchedConditions::$botConditionReplace)) {
-                $replaceArray = array_merge($replaceArray, \LiveHelperChat\Helpers\Bot\MatchedConditions::$botConditionReplace);
+                $replaceArray = array_merge($replaceArray, self::visitorValue(\LiveHelperChat\Helpers\Bot\MatchedConditions::$botConditionReplace, $params));
             }
 
             $additionalDataArray = $params['chat']->additional_data_array;
@@ -2982,11 +3218,11 @@ class erLhcoreClassGenericBotWorkflow {
                     if (!is_string($addItem) || (is_string($addItem) && ($addItem != ''))) {
                         if (isset($addItem['identifier'])) {
                             if (is_string($addItem['value']) || is_numeric($addItem['value'])) {
-                                $replaceArray['{lhc.add.' . $addItem['identifier'] . '}'] = $addItem['value'];
+                                $replaceArray['{lhc.add.' . $addItem['identifier'] . '}'] = self::visitorValue($addItem['value'], $params);
                             }
                         } else if (isset($addItem['key'])) {
                             if (is_string($addItem['value']) || is_numeric($addItem['value'])) {
-                                $replaceArray['{lhc.add.' . $addItem['key'] . '}'] = $addItem['value'];
+                                $replaceArray['{lhc.add.' . $addItem['key'] . '}'] = self::visitorValue($addItem['value'], $params);
                             }
                         }
                     }
@@ -3015,6 +3251,10 @@ class erLhcoreClassGenericBotWorkflow {
                         $replaceArray[$indexReplace] = htmlspecialchars($replaceValue, ENT_QUOTES, 'UTF-8');
                     }
                 }
+            }
+
+            foreach ($replaceArray as $indexReplace => $replaceValue) {
+                $replaceArray[$indexReplace] = self::maskInsertedValue($replaceValue, $params);
             }
 
             $message = str_replace(array_keys($replaceArray), array_values($replaceArray), $message);
@@ -3079,6 +3319,16 @@ class erLhcoreClassGenericBotWorkflow {
                         } else {
                             $valueAttribute = erLhcoreClassGenericBotActionRestapi::extractAttribute($params['args'], $varToCheck, '.');
 
+                            // URL encoded value does not have braces
+                            if ($urlEncodeOutput === false) {
+                                if ($valueAttribute['found'] === true && self::isVisitorPath($varToCheck, $params)) {
+                                    $valueAttribute['value'] = self::visitorValue($valueAttribute['value'], array('json_attribute' => preg_match('/\.(additional_data|online_attr)$/', $varToCheck) === 1) + $params);
+                                    // Do not escape it twice
+                                    $escapeProcess = $escapeProcess && empty($params['as_html']);
+                                }
+                                $valueAttribute['value'] = self::maskInsertedValue($valueAttribute['value'], $params);
+                            }
+
                             // If we found a valid value, break the loop
                             if ($valueAttribute['found'] === true && !empty($valueAttribute['value'])) {
                                 break;
@@ -3138,7 +3388,7 @@ class erLhcoreClassGenericBotWorkflow {
                 ));
                 foreach ($replaceRules as $replaceRule) {
                     if ($replaceRule->is_active) {
-                        $replacedVal = $replaceRule->getValueReplace(['chat' => $params['chat']]);
+                        $replacedVal = $replaceRule->getValueReplace(['chat' => $params['chat']] + array_intersect_key($params, array_flip(['as_html', 'as_js', 'as_reaction', 'keep_visitor_mask', 'brace_mask'])));
                         $message = str_replace(
                             '{' . $replaceRule->identifier . '}',
                             ((isset($params['as_json']) && $params['as_json'] == true) ?
@@ -3181,9 +3431,7 @@ class erLhcoreClassGenericBotWorkflow {
             }
         }
 
-
-
-        return $message;
+        return $keepVisitorMask ? $message : self::restoreVisitorValues($message);
     }
 
     public static function sendAsBot($chat, $message, $metaMessage = array())

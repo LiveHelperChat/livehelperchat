@@ -73,7 +73,7 @@ class erLhcoreClassGenericBotActionAttribute {
             $msg->meta_msg = !empty($metaMessage) ? json_encode($metaMessage) : '';
 
             if ($msg->meta_msg != '') {
-                $msg->meta_msg = erLhcoreClassGenericBotWorkflow::translateMessage($msg->meta_msg, array('chat' => $chat, 'args' => $params));
+                $msg->meta_msg = erLhcoreClassGenericBotWorkflow::translateMetaMessage($msg->meta_msg, array('chat' => $chat, 'args' => $params));
             }
 
             $msg->chat_id = $chat->id;
