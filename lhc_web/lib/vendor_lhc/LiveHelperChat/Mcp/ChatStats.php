@@ -899,7 +899,7 @@ class ChatStats
         return array(
             'hour' => '%Y%m%d%H',
             'day' => '%Y%m%d',
-            'week' => '%Y%v',
+            'week' => '%x%v',
             'month' => '%Y%m',
             'weekday' => '%w',
         );
