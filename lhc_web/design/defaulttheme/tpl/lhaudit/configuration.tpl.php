@@ -342,6 +342,12 @@ if (erConfigClassLhConfig::getInstance()->getSetting('site','debug_view', false)
     $logFiles['default.log.3'] = 'default.log.3';
     $logFiles['default.log.4'] = 'default.log.4';
     $logFiles['default.log.5'] = 'default.log.5';
+    $logFiles['default_cli.log'] = 'default_cli.log';
+    $logFiles['default_cli.log.1'] = 'default_cli.log.1';
+    $logFiles['default_cli.log.2'] = 'default_cli.log.2';
+    $logFiles['default_cli.log.3'] = 'default_cli.log.3';
+    $logFiles['default_cli.log.4'] = 'default_cli.log.4';
+    $logFiles['default_cli.log.5'] = 'default_cli.log.5';
 }
 
 $availableLogs = array();

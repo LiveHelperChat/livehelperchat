@@ -2673,7 +2673,7 @@ class erLhcoreClassChatWebhookIncoming {
 
             $fileUpload = new erLhcoreClassModelChatFile();
             $fileUpload->size = strlen($mediaContent);
-            $fileUpload->name = md5($url . time() . rand(0,100));
+            $fileUpload->name = bin2hex(random_bytes(16));
             $fileUpload->date = time();
             $fileUpload->user_id = 0;
             $fileUpload->upload_name = $upload_name;

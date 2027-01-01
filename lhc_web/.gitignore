@@ -5,6 +5,7 @@ composer.phar
 post_deploy.sh
 translations/trans/
 cache/default.log
+cache/default_cli.log
 /.idea/
 .phpunit.cache
 .phpunit.result.cache
