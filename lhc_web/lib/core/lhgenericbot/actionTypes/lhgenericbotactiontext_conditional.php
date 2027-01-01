@@ -19,7 +19,7 @@ class erLhcoreClassGenericBotActionText_conditional {
 
         foreach (['intro_us','full_us','readmore_us','intro_op','full_op','readmore_op'] as $attr) {
             if (isset($action['content'][$attr])) {
-                $action['content'][$attr] = erLhcoreClassGenericBotWorkflow::translateMessage($action['content'][$attr], array('chat' => $chat));
+                $action['content'][$attr] = erLhcoreClassGenericBotWorkflow::translateMessage($action['content'][$attr], array('keep_visitor_mask' => true, 'chat' => $chat));
             } else {
                 $action['content'][$attr] = null;
             }
@@ -34,7 +34,8 @@ class erLhcoreClassGenericBotActionText_conditional {
                 if (isset($configurationArray['exc_group_id']) && !empty($configurationArray['exc_group_id'])){
                     $exceptionMessage = erLhcoreClassModelGenericBotExceptionMessage::findOne(array('limit' => 1, 'sort' => 'priority ASC', 'filter' => array('active' => 1,'code' => $params['error_code']), 'filterin' => array('exception_group_id' => $configurationArray['exc_group_id'])));
                     if ($exceptionMessage instanceof erLhcoreClassModelGenericBotExceptionMessage && $exceptionMessage->message != '') {
-                        $params['replace_array']['{error}'] = erLhcoreClassGenericBotWorkflow::translateMessage($exceptionMessage->message, array('chat' => $chat, 'args' => $params));
+                        // Translated below together with the text, it can be inserted in the [html] block
+                        $params['replace_array']['{error}'] = $exceptionMessage->message;
                     }
                 }
             }
@@ -50,9 +51,13 @@ class erLhcoreClassGenericBotActionText_conditional {
             // We need to translate again because some error messages can have translatable strings themself
             foreach (['intro_us','full_us','readmore_us','intro_op','full_op','readmore_op'] as $attr) {
                 if ($action['content'][$attr] !== null) {
-                    $action['content'][$attr] = erLhcoreClassGenericBotWorkflow::translateMessage($action['content'][$attr], array('chat' => $chat, 'args' => $params));
+                    $action['content'][$attr] = erLhcoreClassGenericBotWorkflow::translateMessage($action['content'][$attr], array('keep_visitor_mask' => true, 'chat' => $chat, 'args' => $params));
                 }
             }
+        }
+
+        foreach (['intro_us','full_us','readmore_us','intro_op','full_op','readmore_op'] as $attr) {
+            $action['content'][$attr] = erLhcoreClassGenericBotWorkflow::restoreVisitorValues($action['content'][$attr]);
         }
 
         $metaMessage['content']['text_conditional'] = [

@@ -3,7 +3,7 @@
         <?php foreach ($metaMessage as $indexSub => $item) : ?>
             <li>
                 <?php if ($item['type'] == 'url') : ?>
-                <a tabindex="0" <?php if (isset($item['content']['payload_message']) && $item['content']['payload_message'] != '') : ?>data-id="<?php echo $messageId?>" data-payload=<?php echo json_encode($item['content']['payload_message'])?> onclick='lhinst.buttonClicked(<?php echo json_encode($item['content']['payload_message'])?>,<?php echo $messageId?>,$(this))'<?php endif;?> class="btn-url" rel="noreferrer" target="_blank" href="<?php echo htmlspecialchars($item['content']['payload'])?>">
+                <a tabindex="0" <?php if (isset($item['content']['payload_message']) && $item['content']['payload_message'] != '') : ?>data-id="<?php echo $messageId?>" data-payload="<?php echo htmlspecialchars($item['content']['payload_message'], ENT_QUOTES)?>" onclick='lhinst.buttonClicked(<?php echo htmlspecialchars(json_encode($item['content']['payload_message']), ENT_QUOTES)?>,<?php echo $messageId?>,$(this))'<?php endif;?> class="btn-url" rel="noreferrer" target="_blank" href="<?php echo htmlspecialchars($item['content']['payload'])?>">
                 <i class="material-icons"><?php if (isset($react) && $react == true) : ?>&#xf106;<?php else : ?>open_in_new<?php endif; ?></i>
                 <?php elseif ($item['type'] == 'updatechat') : ?>
 
