@@ -302,6 +302,58 @@ class BotVisitorValueEscapingTest extends LegacyTestCase
         }
     }
 
+    public static function readMoreNames(): array
+    {
+        $cases = [];
+        foreach ([...self::names(), ...array_values(self::attacks()), 'x\'onmouseover=alert(1) y=\'', 'x"onmouseover=alert(1) y="', 'x&#39;onmouseover=alert(1) y=&#39;', 'x&quot;+alert(1)+&quot;', '\'></button>' . self::IMG] as $name) {
+            $cases[$name] = [$name];
+        }
+        return $cases;
+    }
+
+    /**
+     * "Read more" label is printed as JSON inside of the button attributes
+     */
+    #[DataProvider('readMoreNames')]
+    public function test_read_more_label_stays_in_attribute(string $name): void
+    {
+        $chat = $this->chat($name);
+        $msg = $this->run_step('text_conditional', [
+            'intro_us' => 'Intro', 'full_us' => 'Full', 'readmore_us' => 'Visitor {lhc.nick}',
+            'intro_op' => 'Intro', 'full_op' => 'Full', 'readmore_op' => 'Operator {lhc.nick}'
+        ], $chat);
+
+        // Workflow itself changes only [html] tags in the nick
+        $stored = json_decode($msg->meta_msg, true)['content']['text_conditional'];
+        if (!str_contains($name, 'html]')) {
+            $this->assertSame(['Visitor ' . $name, 'Operator ' . $name], [$stored['readmore_us'], $stored['readmore_op']]);
+        }
+
+        foreach ([
+            [$stored['readmore_us'], $this->visitorHtml($msg, $chat), ['class', 'data-load', 'id', 'onclick']],
+            [$stored['readmore_op'], $this->operatorHtml($msg, $chat), ['class', 'id', 'onclick']],
+        ] as [$label, $html, $expectedAttributes]) {
+            $this->assertNoVisitorHtml($html);
+
+            $buttons = $this->dom($html)->query('//button[starts-with(@id, "hide-show-action-")]');
+            $this->assertSame(1, $buttons->length, $html);
+            $button = $buttons->item(0);
+
+            $attributes = array_map(fn($attribute) => $attribute->name, iterator_to_array($button->attributes, false));
+            sort($attributes);
+            $this->assertSame($expectedAttributes, $attributes, $html);
+            $this->assertSame(0, $button->getElementsByTagName('*')->length, $html);
+            $this->assertSame($label, trim($button->textContent));
+
+            $this->assertSame(1, preg_match('/^lhinst\.hideShowAction\((.*)\)$/s', $button->getAttribute('onclick'), $matches), $html);
+            $this->assertSame($label, json_decode($matches[1], true)['show_text'] ?? null);
+
+            if ($button->hasAttribute('data-load')) {
+                $this->assertSame($label, json_decode($button->getAttribute('data-load'), true)['show_text'] ?? null);
+            }
+        }
+    }
+
     public function test_message_data_keeps_visitor_value_in_its_place(): void
     {
         $msg = $this->run_step('buttons', ['buttons' => [self::button('button', '{lhc.nick}', '{lhc.nick}')]], $this->chat('O\'Brien "\\n" <b>'));
