@@ -1,5 +1,5 @@
 
-<div class="row mb-2" ng-non-bindable>
+<div class="row mb-2">
     <div class="col-6">
         <h5><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('permission/explorer','Groups');?></h5>
         <?php foreach ($groups as $group) : ?>
@@ -17,7 +17,7 @@
 <h5><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('permission/explorer','Users');?></h5>
 
 <?php if (isset($users) && !empty($users)) : ?>
-<table class="table table-sm table-hover" ng-non-bindable>
+<table class="table table-sm table-hover">
     <thead>
     <th><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('permission/explorer','User');?></th>
     <th><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('permission/explorer','Groups');?></th>

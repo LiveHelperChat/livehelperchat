@@ -1,0 +1,245 @@
+{
+  "text": "Name* Identifier* Main conditions help If no conditions are defined, it is considered as invalid. Field Condition Value Parse for mathematical outcome Parse for mathematical outcome Parse for mathematical outcome Parse for mathematical outcome Parse for mathematical outcome Parse for mathematical outcome",
+  "controls": [
+    {
+      "tag": "input",
+      "type": "text",
+      "name": "name",
+      "value": "Parity condition"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "name": "identifier",
+      "value": "parity_condition"
+    },
+    {
+      "tag": "button",
+      "text": "Add condition"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "name": "chat_id_test",
+      "placeholder": "Chat ID",
+      "value": ""
+    },
+    {
+      "tag": "button",
+      "title": "Make sure to save condition first.",
+      "text": "Check against chat"
+    },
+    {
+      "tag": "button",
+      "title": "Investigate places where this condition is used",
+      "text": "Use cases"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "name": "field[0]",
+      "placeholder": "field",
+      "value": "{args.chat.id}"
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "field_math[0]",
+      "value": "on",
+      "checked": true
+    },
+    {
+      "tag": "select",
+      "name": "comparator[0]",
+      "value": [
+        ">="
+      ],
+      "options": [
+        ">|>",
+        "<|<",
+        ">=|>=",
+        "<=|<=",
+        "=|=",
+        "!=|!=",
+        "like|Text like",
+        "notlike|Text not like",
+        "contains|Contains",
+        "start_or|Start of OR",
+        "in_list|In list, items separated by ||",
+        "in_list_lowercase|In list (lowercase before comparison), items separated by ||",
+        "not_in_list|Not in list, items separated by ||",
+        "not_in_list_lowercase|Not in list (lowercase before comparison), items separated by ||"
+      ]
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "name": "value[0]",
+      "placeholder": "value",
+      "value": "10"
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "value_math[0]",
+      "value": "on",
+      "checked": false
+    },
+    {
+      "tag": "button",
+      "text": ""
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "name": "field[1]",
+      "placeholder": "field",
+      "value": "lhc.email"
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "field_math[1]",
+      "value": "on",
+      "checked": false
+    },
+    {
+      "tag": "select",
+      "name": "comparator[1]",
+      "value": [
+        "Contains"
+      ],
+      "options": [
+        ">|>",
+        "<|<",
+        ">=|>=",
+        "<=|<=",
+        "=|=",
+        "!=|!=",
+        "like|Text like",
+        "notlike|Text not like",
+        "contains|Contains",
+        "start_or|Start of OR",
+        "in_list|In list, items separated by ||",
+        "in_list_lowercase|In list (lowercase before comparison), items separated by ||",
+        "not_in_list|Not in list, items separated by ||",
+        "not_in_list_lowercase|Not in list (lowercase before comparison), items separated by ||"
+      ]
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "name": "value[1]",
+      "placeholder": "value",
+      "value": "@example.com"
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "value_math[1]",
+      "value": "on",
+      "checked": true
+    },
+    {
+      "tag": "button",
+      "text": ""
+    },
+    {
+      "tag": "select",
+      "name": "comparator[2]",
+      "value": [
+        "Start of OR"
+      ],
+      "options": [
+        ">|>",
+        "<|<",
+        ">=|>=",
+        "<=|<=",
+        "=|=",
+        "!=|!=",
+        "like|Text like",
+        "notlike|Text not like",
+        "contains|Contains",
+        "start_or|Start of OR",
+        "in_list|In list, items separated by ||",
+        "in_list_lowercase|In list (lowercase before comparison), items separated by ||",
+        "not_in_list|Not in list, items separated by ||",
+        "not_in_list_lowercase|Not in list (lowercase before comparison), items separated by ||"
+      ]
+    },
+    {
+      "tag": "button",
+      "text": ""
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "name": "field[3]",
+      "placeholder": "field",
+      "value": "lhc.country_code"
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "field_math[3]",
+      "value": "on",
+      "checked": false
+    },
+    {
+      "tag": "select",
+      "name": "comparator[3]",
+      "value": [
+        "In list, items separated by ||"
+      ],
+      "options": [
+        ">|>",
+        "<|<",
+        ">=|>=",
+        "<=|<=",
+        "=|=",
+        "!=|!=",
+        "like|Text like",
+        "notlike|Text not like",
+        "contains|Contains",
+        "start_or|Start of OR",
+        "in_list|In list, items separated by ||",
+        "in_list_lowercase|In list (lowercase before comparison), items separated by ||",
+        "not_in_list|Not in list, items separated by ||",
+        "not_in_list_lowercase|Not in list (lowercase before comparison), items separated by ||"
+      ]
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "name": "value[3]",
+      "placeholder": "value",
+      "value": "lt||lv"
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "value_math[3]",
+      "value": "on",
+      "checked": false
+    },
+    {
+      "tag": "button",
+      "text": ""
+    },
+    {
+      "tag": "button",
+      "name": "Update_bot",
+      "text": "Save"
+    },
+    {
+      "tag": "button",
+      "name": "Save_bot",
+      "text": "Save & Exit"
+    },
+    {
+      "tag": "button",
+      "name": "Cancel_bot",
+      "text": "Cancel"
+    }
+  ]
+}

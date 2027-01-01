@@ -1,0 +1,144 @@
+{
+  "text": "Name Description Host Log all request and their responses in audit log. Log all requests and their responses as system messages. Ignore request with these http statuses. Separate multiple by comma. Skip request body. Only response will be logged. Enable cache We will cache unique request and responses to speed up processing. Explore possible chat attributes directly. Alpha Gamma Beta Name of the request Tab position Method Protocol Sub URL Maximum execution time Split message into separate Rest API calls if message contains text and files at the same time. Params Authorization Headers Body User parameters Output parsing Conditions Remote Message ID Polling Streaming You can put visitor message as placeholder help",
+  "controls": [
+    {
+      "tag": "input",
+      "type": "text",
+      "name": "name",
+      "value": "Parity API"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "name": "description",
+      "value": "Parity description"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "value": "https://example.org"
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "on",
+      "checked": true
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "on",
+      "checked": true
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "placeholder": "200",
+      "value": "200,404"
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "on",
+      "checked": true
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "on",
+      "checked": true
+    },
+    {
+      "tag": "button",
+      "name": "ClearCacheAction",
+      "text": "Clear cache (0)"
+    },
+    {
+      "tag": "button",
+      "text": "addAdd request"
+    },
+    {
+      "tag": "button",
+      "title": "Investigate places where this Rest API is used",
+      "text": "action_keyUse cases"
+    },
+    {
+      "tag": "button",
+      "text": "deleteDelete"
+    },
+    {
+      "tag": "button",
+      "text": "content_copyClone"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "value": "Alpha"
+    },
+    {
+      "tag": "input",
+      "type": "number",
+      "placeholder": "0",
+      "value": "0"
+    },
+    {
+      "tag": "select",
+      "value": [
+        "GET"
+      ],
+      "options": [
+        "GET|GET",
+        "POST|POST",
+        "PUT|PUT",
+        "DELETE|DELETE"
+      ]
+    },
+    {
+      "tag": "select",
+      "value": [
+        "Auto"
+      ],
+      "options": [
+        "|Auto",
+        "2|CURL_HTTP_VERSION_1_1",
+        "3|CURL_HTTP_VERSION_2_0"
+      ]
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "number",
+      "placeholder": "10",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "on",
+      "checked": false
+    },
+    {
+      "tag": "button",
+      "text": "Add param"
+    },
+    {
+      "tag": "button",
+      "name": "Update_bot",
+      "text": "Save"
+    },
+    {
+      "tag": "button",
+      "name": "Save_bot",
+      "text": "Save & Exit"
+    },
+    {
+      "tag": "button",
+      "name": "Cancel_bot",
+      "text": "Cancel"
+    }
+  ]
+}

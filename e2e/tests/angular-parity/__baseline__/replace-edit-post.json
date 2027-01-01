@@ -1,0 +1,110 @@
+{
+  "Update_action": "Update",
+  "active_from": "<now>",
+  "active_to": "<now>",
+  "conditions": {
+    "json": [
+      {
+        "conditions": [
+          {
+            "field": "{args.chat.dep_id}",
+            "logic": "or",
+            "comparator": "gte",
+            "value": "1"
+          },
+          {
+            "field": "lhc.status",
+            "logic": "or",
+            "comparator": "contains"
+          },
+          {
+            "field": "{args.chat.email}",
+            "logic": "and",
+            "comparator": "notlike",
+            "value": "@example"
+          }
+        ],
+        "value": "  Custom {nick} value  ",
+        "cannedRepeatPeriod": "1",
+        "dep_id": "4",
+        "dep_ids": [
+          "1"
+        ],
+        "priority": 15,
+        "name": "Office hours",
+        "active_from": "2031-03-04T08:15:00.000Z",
+        "active_to": "2031-11-05T16:45:00.000Z",
+        "time_zone": "Europe/London",
+        "OnlineHoursDayActivemod": true,
+        "modStartTime": "1970-01-01T05:30:00.000Z",
+        "modEndTime": "1970-01-01T14:00:00.000Z",
+        "tudStartTime": null,
+        "tudEndTime": null,
+        "wedStartTime": null,
+        "wedEndTime": null,
+        "thdStartTime": null,
+        "thdEndTime": null,
+        "frdStartTime": null,
+        "frdEndTime": null,
+        "sadStartTime": null,
+        "sadEndTime": null,
+        "sudStartTime": null,
+        "sudEndTime": null
+      },
+      {
+        "conditions": [],
+        "value": "Second",
+        "cannedRepeatPeriod": "0",
+        "dep_id": "0",
+        "dep_ids": [],
+        "priority": 0,
+        "active_from": null,
+        "active_to": null,
+        "modStartTime": null,
+        "modEndTime": null,
+        "tudStartTime": null,
+        "tudEndTime": null,
+        "wedStartTime": null,
+        "wedEndTime": null,
+        "thdStartTime": null,
+        "thdEndTime": null,
+        "frdStartTime": null,
+        "frdEndTime": null,
+        "sadStartTime": null,
+        "sadEndTime": null,
+        "sudStartTime": null,
+        "sudEndTime": null
+      }
+    ]
+  },
+  "default": "Default {{value}}\nsecond line ",
+  "field[0]": "{args.chat.dep_id}",
+  "field[1]": "lhc.status",
+  "field[2]": "{args.chat.email}",
+  "frdEndTime": "00:00",
+  "frdStartTime": "00:00",
+  "identifier": "parity_variable",
+  "mod": [
+    "1",
+    "1"
+  ],
+  "modEndTime": "18:30",
+  "modStartTime": "09:00",
+  "repetitiveness": "1",
+  "sadEndTime": "00:00",
+  "sadStartTime": "00:00",
+  "selector-department_id-0": "4",
+  "selector-department_id-1": "0",
+  "sudEndTime": "00:00",
+  "sudStartTime": "00:00",
+  "thdEndTime": "00:00",
+  "thdStartTime": "00:00",
+  "time_zone": "",
+  "tudEndTime": "00:00",
+  "tudStartTime": "00:00",
+  "value[0]": "1",
+  "value[1]": "",
+  "value[2]": "@example",
+  "wedEndTime": "00:00",
+  "wedStartTime": "00:00"
+}

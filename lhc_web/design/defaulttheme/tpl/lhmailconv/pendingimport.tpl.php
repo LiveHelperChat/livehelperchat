@@ -7,7 +7,7 @@
 </div>
 
 <?php if (isset($items)) : ?>
-    <table cellpadding="0" cellspacing="0" class="table table-sm" width="100%" ng-non-bindable>
+    <table cellpadding="0" cellspacing="0" class="table table-sm" width="100%">
         <thead>
         <tr>
             <th width="1%"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('module/mailconv','ID');?></th>

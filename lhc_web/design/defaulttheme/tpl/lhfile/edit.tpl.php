@@ -10,7 +10,7 @@
 
 <div class="row">
     <div class="col-md-6">
-        <form action="" method="post" enctype="multipart/form-data" ng-non-bindable>
+        <form action="" method="post" enctype="multipart/form-data">
             <div class="form-group">
                 <label><strong><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('file/new','File name');?></strong></label>
                 <p><?php echo htmlspecialchars($item->upload_name)?></p>

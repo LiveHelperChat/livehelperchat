@@ -6,7 +6,7 @@ $modalBodyClass = 'p-1';
 $modalSize = 'xl';
 ?>
 <?php include(erLhcoreClassDesign::designtpl('lhkernel/modal_header.tpl.php'));?>
-    <div class="modal-body" ng-non-bindable>
+    <div class="modal-body">
         <div class="p-2">
             <p><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('statistic/departmentstats','We show only directly or group assigned operators.');?></p>
             <label class="me-2"><input type="checkbox" id="id_group_user" name="group_user"> <?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('statistic/departmentstats','Group by operator');?></label>

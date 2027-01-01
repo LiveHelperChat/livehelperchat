@@ -1,12 +1,12 @@
 <?php if ($search->scope == 'chat') : ?>
     <?php if (!$list_mode) : ?>
-    <div role="tabpanel" id="tabs" ng-cloak>
+    <div role="tabpanel" id="tabs">
         <ul class="nav nav-pills" role="tablist" data-remember="true">
-            <li role="presentation" class="nav-item"><a class="nav-link active" href="#chatlist" aria-controls="chatlist" ng-non-bindable role="tab" data-bs-toggle="tab" title="<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/onlineusers','Chat list');?>">
+            <li role="presentation" class="nav-item"><a class="nav-link active" href="#chatlist" aria-controls="chatlist" role="tab" data-bs-toggle="tab" title="<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/onlineusers','Chat list');?>">
                     <?php echo htmlspecialchars($search->name)?> </a>
             </li>
         </ul>
-        <div class="tab-content pt-0 mt-0" ng-cloak>
+        <div class="tab-content pt-0 mt-0">
             <div role="tabpanel" class="tab-pane form-group active" id="chatlist">
                 <div id="view-content-list">
                     <?php endif; ?>
@@ -47,13 +47,13 @@
 
                                 <span class="action-image material-icons <?php echo $chat->user_status_front == 2 ? ' icon-user-away' : ($chat->user_status_front == 0 ? ' icon-user-online' : ' icon-user-offline')?>" onclick="lhc.previewChat(<?php echo $chat->id?>)">info_outline</span>
 
-                                <a ng-non-bindable class="action-image material-icons" data-title="<?php echo htmlspecialchars($chat->nick,ENT_QUOTES);?>" onclick="lhinst.startChatNewWindow('<?php echo $chat->id;?>',$(this).attr('data-title'))" title="<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/pendingchats','Open in a new window');?>">open_in_new</a>
+                                <a class="action-image material-icons" data-title="<?php echo htmlspecialchars($chat->nick,ENT_QUOTES);?>" onclick="lhinst.startChatNewWindow('<?php echo $chat->id;?>',$(this).attr('data-title'))" title="<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/pendingchats','Open in a new window');?>">open_in_new</a>
 
                                 <a href="#" <?php if ($chat->nc != '') : ?>style="color: <?php echo htmlspecialchars($chat->nc)?>"<?php endif;?> onclick="ee.emitEvent('angularStartChatbyId',[<?php echo $chat->id?>])"><?php echo $chat->id?></a>
 
                                 <?php if ($chat->status_sub == erLhcoreClassModelChat::STATUS_SUB_OFFLINE_REQUEST) : ?><i title="<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/activechats','Offline request')?>" class="material-icons">mail</i><?php endif?>
 
-                                <span ng-non-bindable><?php echo ($chat->product !== false ? ' '.htmlspecialchars((string)$chat->product) : '');?></span></a>
+                                <span><?php echo ($chat->product !== false ? ' '.htmlspecialchars((string)$chat->product) : '');?></span></a>
 
                                 <?php if ($chat->has_unread_messages == 1) : ?>
                                     <?php
@@ -65,20 +65,20 @@
                                 <?php endif;?>
 
                             </td>
-                            <td ng-non-bindable <?php if ($chat->nc != '') : ?>style="color: <?php echo htmlspecialchars($chat->nc)?>"<?php endif;?> <?php if ($chat->nb == 1) : ?>class="fw-bold"<?php endif;?>>
+                            <td <?php if ($chat->nc != '') : ?>style="color: <?php echo htmlspecialchars($chat->nc)?>"<?php endif;?> <?php if ($chat->nb == 1) : ?>class="fw-bold"<?php endif;?>>
                                 <?php echo htmlspecialchars($chat->nick);?>
 
                                 <?php if (is_array($chat->subjects) && !empty($chat->subjects)) : ?>
                                         <?php foreach ($chat->subjects as $subject) : ?>
-                                            <span class="badge bg-info mx-1" ng-non-bindable <?php if ($subject->color != '') : ?>style="background-color:#<?php echo htmlspecialchars($subject->color)?>!important;" <?php endif;?>><?php echo htmlspecialchars($subject)?></span>
+                                            <span class="badge bg-info mx-1" <?php if ($subject->color != '') : ?>style="background-color:#<?php echo htmlspecialchars($subject->color)?>!important;" <?php endif;?>><?php echo htmlspecialchars($subject)?></span>
                                         <?php endforeach; ?>
                                 <?php endif; ?>
                                 
                             </td>
-                            <td ng-non-bindable nowrap="nowrap">
+                            <td nowrap="nowrap">
                                 <?php echo htmlspecialchars($chat->user);?>
                             </td>
-                            <td ng-non-bindable nowrap="nowrap">
+                            <td nowrap="nowrap">
                                 <?php echo htmlspecialchars($chat->department);?>
                             </td>
                             <td nowrap="nowrap">

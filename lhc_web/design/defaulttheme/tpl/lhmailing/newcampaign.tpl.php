@@ -2,7 +2,7 @@
     <?php include(erLhcoreClassDesign::designtpl('lhkernel/validation_error.tpl.php'));?>
 <?php endif; ?>
 
-<form action="<?php echo erLhcoreClassDesign::baseurl('mailing/newcampaign')?>" method="post" ng-non-bindable>
+<form action="<?php echo erLhcoreClassDesign::baseurl('mailing/newcampaign')?>" method="post">
 
     <?php include(erLhcoreClassDesign::designtpl('lhkernel/csfr_token.tpl.php'));?>
 

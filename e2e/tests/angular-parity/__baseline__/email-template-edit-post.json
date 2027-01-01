@@ -1,0 +1,15 @@
+{
+  "AbstractInput_bcc_recipients": "",
+  "AbstractInput_content": "Dear {user_chat_nick},\n\n{additional_message}\n\nLive Support response:\n{messages_content}\n\nSincerely,\nLive Support Team\n",
+  "AbstractInput_from_email": "",
+  "AbstractInput_from_name": "Live Helper Chat",
+  "AbstractInput_name": "Send mail to user",
+  "AbstractInput_recipient": "",
+  "AbstractInput_reply_to": "",
+  "AbstractInput_reply_to_ac": "1",
+  "AbstractInput_subject": "{name_surname} has responded to your request",
+  "AbstractInput_subject_ac": "1",
+  "AbstractInput_subject_content[0]": "Hello [b]world[/b]",
+  "AbstractInput_subject_languages[0][]": "en-GB",
+  "UpdateClient": "Update"
+}

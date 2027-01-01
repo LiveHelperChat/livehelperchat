@@ -14,10 +14,10 @@
 
 <?php if ($pages->items_total > 0) { ?>
 
-    <table ng-non-bindable class="table table-sm list-links" cellpadding="0" cellspacing="0" width="100%">
+    <table class="table table-sm list-links" cellpadding="0" cellspacing="0" width="100%">
         <thead>
             <tr>
-                <th><input class="mb-0" type="checkbox" ng-model="check_all_items" /></th>
+                <th>ID</th>
                 <th><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('module/mailconvconv','Subject');?></th>
                 <th><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('module/mailconvconv','Sender');?></th>
                 <?php include(erLhcoreClassDesign::designtpl('lhmailconv/lists/additional_chat_column.tpl.php'));?>
@@ -76,19 +76,19 @@
 
                     <?php if (is_array($item->subjects)) : ?>
                         <?php foreach ($item->subjects as $subject) : ?>
-                            <span class="badge bg-info mx-1" ng-non-bindable><?php echo htmlspecialchars($subject)?></span>
+                            <span class="badge bg-info mx-1"><?php echo htmlspecialchars($subject)?></span>
                         <?php endforeach; ?>
                     <?php endif; ?>
 
                 </td>
-                <td ng-non-bindable><?php echo htmlspecialchars($item->from_name)?> &lt;<?php if (erLhcoreClassUser::instance()->hasAccessTo('lhmailconv','mail_see_unhidden_email')) : ?><?php echo htmlspecialchars($item->from_address)?><?php else : ?><?php echo htmlspecialchars(\LiveHelperChat\Helpers\Anonymizer::maskEmail($item->from_address))?><?php endif;?>&gt;</td>
+                <td><?php echo htmlspecialchars($item->from_name)?> &lt;<?php if (erLhcoreClassUser::instance()->hasAccessTo('lhmailconv','mail_see_unhidden_email')) : ?><?php echo htmlspecialchars($item->from_address)?><?php else : ?><?php echo htmlspecialchars(\LiveHelperChat\Helpers\Anonymizer::maskEmail($item->from_address))?><?php endif;?>&gt;</td>
                 <?php include(erLhcoreClassDesign::designtpl('lhmailconv/lists/additional_chat_column_row.tpl.php'));?>
                 <td><?php echo htmlspecialchars($item->priority)?></td>
-                <td ng-non-bindable><?php echo htmlspecialchars($item->user)?></td>
-                <td nowrap="nowrap" ng-non-bindable>
+                <td><?php echo htmlspecialchars($item->user)?></td>
+                <td nowrap="nowrap">
                     <?php echo htmlspecialchars($item->department),', ',htmlspecialchars($item->mailbox_front['mail'])?>
                 </td>
-                <td ng-non-bindable nowrap>
+                <td nowrap>
                     <?php if ($item->status == erLhcoreClassModelMailconvConversation::STATUS_PENDING) : ?>
                         <i class="material-icons chat-pending">mail_outline</i><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('module/mailconvconv','New');?>
                     <?php elseif ($item->status == erLhcoreClassModelMailconvConversation::STATUS_ACTIVE) : ?>
@@ -97,11 +97,11 @@
                         <i class="material-icons chat-closed">mail_outline</i><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('module/mailconvconv','Closed');?>
                     <?php endif; ?>
                 </td>
-                <td nowrap ng-non-bindable title="<?php echo $item->udate_front_ago;?> <?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('module/mailconvconv','ago');?>">
+                <td nowrap title="<?php echo $item->udate_front_ago;?> <?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('module/mailconvconv','ago');?>">
                     <?php echo $item->udate_front;?>
                 </td>
                 <?php if ($can_delete === true) : ?>
-                    <td ng-non-bindable>
+                    <td>
                         <a class="text-danger csfr-post csfr-required" data-trans="delete_confirm" href="<?php echo erLhcoreClassDesign::baseurl('mailconv/deleteconversation')?>/<?php echo $item->id?>" ><i class="material-icons me-0">&#xE872;</i></a>
                     </td>
                 <?php endif; ?>

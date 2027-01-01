@@ -1,9 +1,3 @@
-
-/*
-[ng\:cloak], [ng-cloak], [data-ng-cloak], [x-ng-cloak], .ng-cloak, .x-ng-cloak {
-  display: none !important;
-}*/
-
 ::-webkit-scrollbar{width:0.7em;height:0.8em;background-color:#fff;}
 ::-webkit-scrollbar:hover{background-color:#ddd}
 ::-webkit-scrollbar-thumb{min-height:0.8em;min-width:1em;background-color:#ddd;}
@@ -88,11 +82,18 @@ lhc-multilanguage-tab {
     display: inherit;
 }
 
-lhc-multilanguage-tab-content>.tab-pane {
+lhc-translation-tabs,
+lhc-translation-fields {
+    display: contents;
+}
+
+lhc-multilanguage-tab-content>.tab-pane,
+lhc-translation-fields>.tab-pane {
     display: none;
 }
 
-lhc-multilanguage-tab-content>.active {
+lhc-multilanguage-tab-content>.active,
+lhc-translation-fields>.active {
     display: block;
 }
 

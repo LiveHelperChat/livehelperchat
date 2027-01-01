@@ -13,7 +13,7 @@
     <?php endif; ?>
 
 <?php else : ?>
-    <form ng-non-bindable action="<?php echo erLhcoreClassDesign::baseurl('mailarchive/newarchive')?>" method="post">
+    <form action="<?php echo erLhcoreClassDesign::baseurl('mailarchive/newarchive')?>" method="post">
 
         <div class="form-group">
             <label><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chatarchive/newarchive','Name');?></label>

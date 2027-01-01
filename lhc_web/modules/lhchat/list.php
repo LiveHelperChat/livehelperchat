@@ -463,19 +463,22 @@ try {
 
         erLhcoreClassChatEventDispatcher::getInstance()->dispatch('chat.list_items',array('filter' => & $items, 'uparams' => $Params['user_parameters_unordered']));
 
-        $subjectsChats = erLhAbstractModelSubjectChat::getList(array('filterin' => array('chat_id' => array_keys($items))));
-        erLhcoreClassChat::prefillObjects($subjectsChats, array(
-            array(
-                'subject_id',
-                'subject',
-                'erLhAbstractModelSubject::getList'
-            ),
-        ));
-        foreach ($subjectsChats as $chatSubject) {
-            if (!is_array($items[$chatSubject->chat_id]->subjects)) {
-                $items[$chatSubject->chat_id]->subjects = [];
+        // Page can be empty. Empty `filterin` is ignored, and subjects of unrelated records would be returned
+        if (!empty($items)) {
+            $subjectsChats = erLhAbstractModelSubjectChat::getList(array('filterin' => array('chat_id' => array_keys($items))));
+            erLhcoreClassChat::prefillObjects($subjectsChats, array(
+                array(
+                    'subject_id',
+                    'subject',
+                    'erLhAbstractModelSubject::getList'
+                ),
+            ));
+            foreach ($subjectsChats as $chatSubject) {
+                if (!is_array($items[$chatSubject->chat_id]->subjects)) {
+                    $items[$chatSubject->chat_id]->subjects = [];
+                }
+                $items[$chatSubject->chat_id]->subjects[] = $chatSubject->subject;
             }
-            $items[$chatSubject->chat_id]->subjects[] = $chatSubject->subject;
         }
 
         $tpl->set('items',$items);

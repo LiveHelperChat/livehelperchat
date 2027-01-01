@@ -1,0 +1,15 @@
+{
+  "text": "Resource name for replacement",
+  "controls": [
+    {
+      "tag": "input",
+      "type": "text",
+      "placeholder": "Please enter resource identifier",
+      "value": ""
+    },
+    {
+      "tag": "button",
+      "text": "Add resource"
+    }
+  ]
+}

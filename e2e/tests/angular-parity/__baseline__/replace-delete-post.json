@@ -1,0 +1,53 @@
+{
+  "Save_action": "Save",
+  "active_from": "<now>",
+  "active_to": "<now>",
+  "conditions": {
+    "json": [
+      {
+        "conditions": [],
+        "value": "Second",
+        "cannedRepeatPeriod": "0",
+        "dep_id": "0",
+        "dep_ids": [],
+        "priority": 0,
+        "active_from": null,
+        "active_to": null,
+        "modStartTime": null,
+        "modEndTime": null,
+        "tudStartTime": null,
+        "tudEndTime": null,
+        "wedStartTime": null,
+        "wedEndTime": null,
+        "thdStartTime": null,
+        "thdEndTime": null,
+        "frdStartTime": null,
+        "frdEndTime": null,
+        "sadStartTime": null,
+        "sadEndTime": null,
+        "sudStartTime": null,
+        "sudEndTime": null
+      }
+    ]
+  },
+  "default": "Default {{value}}\nsecond line ",
+  "frdEndTime": "00:00",
+  "frdStartTime": "00:00",
+  "identifier": "parity_variable",
+  "mod": "1",
+  "modEndTime": "18:30",
+  "modStartTime": "09:00",
+  "repetitiveness": "1",
+  "sadEndTime": "00:00",
+  "sadStartTime": "00:00",
+  "selector-department_id-0": "0",
+  "sudEndTime": "00:00",
+  "sudStartTime": "00:00",
+  "thdEndTime": "00:00",
+  "thdStartTime": "00:00",
+  "time_zone": "",
+  "tudEndTime": "00:00",
+  "tudStartTime": "00:00",
+  "wedEndTime": "00:00",
+  "wedStartTime": "00:00"
+}

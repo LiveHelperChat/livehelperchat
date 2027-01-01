@@ -30,7 +30,27 @@ function serve() {
 }
 
 export default {
-	input: ['./src/main.js','./src/languages.js','./src/onlinevisitors.js','./src/masking.js','./src/departments.js'],
+	// Everything except main.js is loaded only by the views which need it
+	input: [
+		'./src/main.js',
+		'./src/languages.js',
+		'./src/onlinevisitors.js',
+		'./src/masking.js',
+		'./src/departments.js',
+		'./src/cannedreplace.js',
+		'./src/conditionlist.js',
+		'./src/webhookconditions.js',
+		'./src/incomingwebhook.js',
+		'./src/restapi.js',
+		'./src/startchatform.js',
+		'./src/themeresources.js',
+		'./src/views.js',
+		'./src/brandmembers.js',
+		'./src/translationtabs.js',
+		'./src/invitation.js',
+		'./src/bindings.js',
+		'./src/formbindings.js'
+	],
 	output: {
 		sourcemap: true,
 		format: 'es',

@@ -4,7 +4,7 @@
     <div class="modal-content">
 
     <?php if (isset($admin_mode)) : ?>
-    <div ng-non-bindable class="modal-header">
+    <div class="modal-header">
         <h4 class="modal-title" id="myModalLabel"><span class="material-icons">info_outline</span>React to visitor message</h4>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
     </div>

@@ -1,0 +1,30 @@
+{
+  "text": "You can always just define custom header if you do not find authorisation method here. Authorization method Username Password",
+  "controls": [
+    {
+      "tag": "select",
+      "value": [
+        "Basic Auth"
+      ],
+      "options": [
+        "|Skip",
+        "basicauth|Basic Auth",
+        "NTLMauth|NTLM Auth",
+        "bearer|Bearer token",
+        "apikey|API Key"
+      ]
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "placeholder": "Username",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "password",
+      "placeholder": "Password",
+      "value": ""
+    }
+  ]
+}

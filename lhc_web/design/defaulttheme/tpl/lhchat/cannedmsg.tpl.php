@@ -5,7 +5,7 @@
 <?php endif; ?>
 
 <?php if (isset($messsages_copied) || isset($messsages_skipped)) : ?>
-    <div role="alert" class="alert alert-success alert-dismissible fade show" ng-non-bindable>
+    <div role="alert" class="alert alert-success alert-dismissible fade show">
         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
         <ul class="my-0 pl-3">
             <li><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/cannedmsg','Copied');?> - <?php echo $messsages_copied?></li>
@@ -25,7 +25,7 @@
         <?php include(erLhcoreClassDesign::designtpl('lhchat/cannedmsg/search_panel.tpl.php')); ?>
         <br/>
         <form action="<?php echo $input->form_action . $inputAppend?>" method="post">
-        <table class="table table-sm" cellpadding="0" cellspacing="0" ng-non-bindable>
+        <table class="table table-sm" cellpadding="0" cellspacing="0">
             <thead>
             <tr>
                 <th width="1%">
@@ -123,7 +123,7 @@
             </small>
         </p>
 
-        <table class="table table-sm" cellpadding="0" cellspacing="0" ng-non-bindable>
+        <table class="table table-sm" cellpadding="0" cellspacing="0">
             <thead>
             <tr>
                 <th><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/cannedmsg','Title/Message');?></th>

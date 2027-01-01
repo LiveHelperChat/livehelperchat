@@ -2594,6 +2594,12 @@ class erLhcoreClassChatValidator {
             $valueStore = lhSecurity::decrypt($valueStore, $keyDecrypt, '', $allowLegacy);
         }
 
+        // Legacy AES-256-CBC is not authenticated. About 1 of 256 tokens encrypted with a different key (or just random data)
+        // has a valid padding and is "decrypted" to random bytes, which can not be stored in database or JSON.
+        if (!mb_check_encoding($valueStore, 'UTF-8')) {
+            throw new Exception('Decrypted value is not valid UTF-8');
+        }
+
         $partsVal = explode('__varex', $valueStore);
 
         if (isset($partsVal[1]) && is_numeric($partsVal[1])) {

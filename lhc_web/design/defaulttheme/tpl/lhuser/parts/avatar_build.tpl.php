@@ -1,4 +1,4 @@
-<div class="row" ng-non-bindable>
+<div class="row">
     <?php if (!(isset($can_edit_groups) && $can_edit_groups === false)) : ?>
     <div class="col-9">
         <div class="input-group input-group-sm mb-3">

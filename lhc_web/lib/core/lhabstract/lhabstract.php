@@ -34,27 +34,24 @@ class erLhcoreClassAbstract
                         $value = $attr['default_value'];
                     }
 
-                    if (isset($attr['nginit'])) {
-                        $value = str_replace(array('}}','{{'),'',$value);
-                    }
-
-                    $ngModel = isset($attr['nginit']) ? ' ng-init=\'ngModelAbstractInput_' . $name . '=' . json_encode($value, JSON_HEX_APOS) . '\' ng-model="ngModelAbstractInput_' . $name . '" ' : 'ng-non-bindable';
+                    // Other parts of the form can depend on the value, see js/svelte/src/lib/bindings.js
+                    $attributes = isset($attr['nginit']) ? ' data-lhc-model="AbstractInput_' . $name . '" ' : '';
 
                     if (isset($attr['placeholder'])) {
-                        $ngModel .= " placeholder=\"{$attr['placeholder']}\" ";
+                        $attributes .= " placeholder=\"{$attr['placeholder']}\" ";
                     }
 
                     if (isset($attr['maxlength'])) {
-                        $ngModel .= " maxlength=\"{$attr['maxlength']}\" ";
+                        $attributes .= " maxlength=\"{$attr['maxlength']}\" ";
                     }
 
                     if (isset($attr['list_identifier'])) {
-                        $ngModel .= " list=\"{$attr['list_identifier']}\" ";
+                        $attributes .= " list=\"{$attr['list_identifier']}\" ";
                     }
 
                     $nameInputPrepend = (isset($attr['direct_name']) && $attr['direct_name'] == true) ? '' : 'AbstractInput_';
 
-                    return '<input class="form-control form-control-sm' . (isset($attr['css_class']) ? ' ' . $attr['css_class'] : '') . '" ' . $ngModel . ' name="' . $nameInputPrepend . $name . '" type="' . $attr['type'] . '" value="' . htmlspecialchars((string)$value) . '" />';
+                    return '<input class="form-control form-control-sm' . (isset($attr['css_class']) ? ' ' . $attr['css_class'] : '') . '" ' . $attributes . ' name="' . $nameInputPrepend . $name . '" type="' . $attr['type'] . '" value="' . htmlspecialchars((string)$value) . '" />';
                 }
                 break;
 
@@ -73,7 +70,7 @@ class erLhcoreClassAbstract
                     $value = $attr['default_value'];
                 }
 
-                return '<div class="input-group input-group-sm" ng-init=\'bactract_bg_color_' . $name . '=' . json_encode($value, JSON_HEX_APOS) . '\'><span style="background-color:#{{bactract_bg_color_' . $name . '}}" class="input-group-text">#</span><input class="form-control" class="abstract_input" ng-model="bactract_bg_color_' . $name . '" id="id_AbstractInput_' . $name . '" name="AbstractInput_' . $name . '" type="text" value="' . htmlspecialchars($value) . '" /></div><script>$(\'#id_AbstractInput_' . $name . '\').ColorPicker({	onSubmit: function(hsb, hex, rgb, el) {		$(el).val(hex);	$(el).trigger(\'input\'); $(el).trigger(\'change\'); $(el).ColorPickerHide();	},	onBeforeShow: function () {		$(this).ColorPickerSetColor(this.value);	}});</script>';
+                return '<div class="input-group input-group-sm"><span style="background-color:#' . htmlspecialchars((string)$value) . '" data-lhc-style="background-color:#{{AbstractInput_' . $name . '}}" class="input-group-text">#</span><input class="form-control" class="abstract_input" data-lhc-model="AbstractInput_' . $name . '" id="id_AbstractInput_' . $name . '" name="AbstractInput_' . $name . '" type="text" value="' . htmlspecialchars($value) . '" /></div><script>$(\'#id_AbstractInput_' . $name . '\').ColorPicker({	onSubmit: function(hsb, hex, rgb, el) {		$(el).val(hex);	$(el).trigger(\'input\'); $(el).trigger(\'change\'); $(el).ColorPickerHide();	},	onBeforeShow: function () {		$(this).ColorPickerSetColor(this.value);	}});</script>';
                 break;
 
             case 'textarea':
@@ -84,7 +81,7 @@ class erLhcoreClassAbstract
                     $returnString = '';
 
                     foreach (erConfigClassLhConfig::getInstance()->getSetting('site', 'available_locales') as $locale) {
-                        $returnString .= '<textarea ng-non-bindable style="height:' . $height . ';"  class="form-control' . (isset($attr['css_class']) ? ' '.$attr['css_class'] : '') . '" name="AbstractInput_' . $name . '_' . $locale . '">' . htmlspecialchars($object->{$name . '_' . strtolower($locale)}) . '</textarea>' . $locale . '<br/>';
+                        $returnString .= '<textarea style="height:' . $height . ';"  class="form-control' . (isset($attr['css_class']) ? ' '.$attr['css_class'] : '') . '" name="AbstractInput_' . $name . '_' . $locale . '">' . htmlspecialchars($object->{$name . '_' . strtolower($locale)}) . '</textarea>' . $locale . '<br/>';
                     }
 
                     return $returnString;
@@ -104,15 +101,11 @@ class erLhcoreClassAbstract
                         }
                     }
 
-                    if (isset($attr['nginit'])) {
-                        $value = str_replace(array('}}','{{'),'',$value);
-                    }
-
-                    $ngModel = isset($attr['nginit']) ? ' ng-init=\'ngModelAbstractInput_' . $name . '=' . json_encode($value, JSON_HEX_APOS) . '\' ng-model="ngModelAbstractInput_' . $name . '" ' : 'ng-non-bindable';
+                    $attributes = isset($attr['nginit']) ? ' data-lhc-model="AbstractInput_' . $name . '" ' : '';
 
                     $aceEditor = isset($attr['ace_editor']) ? ' data-editor="'.$attr['ace_editor'].'" ' : '';
 
-                    return '<textarea  style="height:' . $height . ';" ' . $placeholder . ' ' . $ngModel . ' ' . $aceEditor . ' class="form-control' . (isset($attr['css_class']) ? ' '.$attr['css_class'] : '') . '" name="AbstractInput_' . $name . '">' . htmlspecialchars($value) . '</textarea>';
+                    return '<textarea  style="height:' . $height . ';" ' . $placeholder . ' ' . $attributes . ' ' . $aceEditor . ' class="form-control' . (isset($attr['css_class']) ? ' '.$attr['css_class'] : '') . '" name="AbstractInput_' . $name . '">' . htmlspecialchars($value) . '</textarea>';
                 }
                 break;
 
@@ -129,7 +122,7 @@ class erLhcoreClassAbstract
                 }
 
                 $selected = $selectedValue == 1 ? ' checked="checked" ' : '';
-                return '<input class="form-check-input" ng-init="abstract_checked_' . $name . '=' . ($selectedValue == 1 ? 'true' : 'false') . '" ng-model="abstract_checked_' . $name . '" type="checkbox" name="AbstractInput_' . $name . '" value="1" ' . $selected . ' />';
+                return '<input class="form-check-input" data-lhc-model="AbstractInput_' . $name . '" type="checkbox" name="AbstractInput_' . $name . '" value="1" ' . $selected . ' />';
                 break;
 
             case 'imgfile':
@@ -161,7 +154,7 @@ class erLhcoreClassAbstract
                 $onchange = isset($attr['on_change']) ? $attr['on_change'] : '';
                 $nameInputPrepend = (isset($attr['direct_name']) && $attr['direct_name'] == true) ? '' : 'AbstractInput_';
 
-                $return = '<select ng-non-bindable class="form-control form-control-sm" name="' . $nameInputPrepend . $name . '"' . $onchange . '>';
+                $return = '<select class="form-control form-control-sm" name="' . $nameInputPrepend . $name . '"' . $onchange . '>';
 
                 if (!isset($attr['hide_optional']) || $attr['hide_optional'] == false) {
                     $optionalValue = isset($attr['optional_value']) ? $attr['optional_value'] : 0;
@@ -200,7 +193,7 @@ class erLhcoreClassAbstract
                 break;
 
             case 'combobox_multi':
-                $return = '<select class="form-control" ng-non-bindable name="AbstractInput_' . $name . '[]" multiple size="5">';
+                $return = '<select class="form-control" name="AbstractInput_' . $name . '[]" multiple size="5">';
                 $items = call_user_func($attr['source'], $attr['params_call']);
                 foreach ($items as $item) {
                     $selected = in_array($item->id, $object->$name) ? 'selected="selected"' : '';
@@ -218,7 +211,7 @@ class erLhcoreClassAbstract
                 foreach ($items as $item) {
                     $selected = in_array($item->id, $object->$name) ? 'checked="checked"' : '';
                     $nameAttr = isset($attr['name_attr']) ? $item->{$attr['name_attr']} : ((string)$item);
-                    $return .= '<div ng-non-bindable class="col-' . $attr['col_size'] . '"><label><input class="me-1 form-check-input" type="checkbox" name="AbstractInput_' . $name . '[]" ' . $selected . ' value="' . $item->id . '">' . htmlspecialchars($nameAttr) . '</label></div>';
+                    $return .= '<div class="col-' . $attr['col_size'] . '"><label><input class="me-1 form-check-input" type="checkbox" name="AbstractInput_' . $name . '[]" ' . $selected . ' value="' . $item->id . '">' . htmlspecialchars($nameAttr) . '</label></div>';
 
                     /*$nameAttr = isset($attr['name_attr']) ? $item->{$attr['name_attr']} : ((string)$item);
                     $return .= '<option value="'.$item->id.'" '.$selected.'>'.((string)$nameAttr).'</option>';*/
@@ -228,15 +221,15 @@ class erLhcoreClassAbstract
                 break;
 
             case 'title':
-                return '<h3 ng-non-bindable>' . $attr['trans'] . '</h3>';
+                return '<h3>' . $attr['trans'] . '</h3>';
                 break;
                 
             case 'text_display':
-                return '<p ng-non-bindable>' . htmlspecialchars((string)$object->$name) . '</p>';
+                return '<p>' . htmlspecialchars((string)$object->$name) . '</p>';
                 break;
 
             case 'text_pre':
-                return '<pre ng-non-bindable>' . htmlspecialchars((string)$object->$name) . '</pre>';
+                return '<pre>' . htmlspecialchars((string)$object->$name) . '</pre>';
                 break;
 
             case 'multi_dropdown':

@@ -119,6 +119,20 @@ npx playwright test tests/csrf-endpoints.spec.ts -g "admin forms render hidden c
 npx playwright test --project=chromium-anonymous
 ```
 
+## AngularJS parity
+
+`tests/angular-parity/` compares back office forms and public forms with the
+last version which used AngularJS (`8f7c0db1d`): the same spec was run on that
+version, and what the forms post, save and show is stored in `__baseline__/`.
+
+These specs need additional records, so they are a separate project which is
+off by default and not part of CI. Use a test database only:
+
+```bash
+mysql testing < tests/angular-parity/fixtures.sql   # after the schema was imported
+PARITY=1 npx playwright test --project=angular-parity
+```
+
 ## Continuous integration
 
 The `playwright` job in `.github/workflows/tests.yml` runs this suite on pull
@@ -132,6 +146,11 @@ uploaded as the `playwright-report` artifact.
 
 - `tests/login.spec.ts` — the `/site_admin/user/login` form renders, signs in
   with valid credentials, and rejects invalid ones.
+- `tests/svelte-loading.spec.ts` — back office views load only the Svelte bundles
+  they use, components are rendered and there are no JavaScript errors.
+- `tests/html-sanitizer.spec.ts` — preview of the *Mobile HTML* of a proactive
+  invitation has no scripts, handlers and unsafe links, also if the HTML has an
+  element named `body` (imitates Safari, nothing is saved).
 - `tests/csrf-endpoints.spec.ts` — verifies CSRF token markup on admin forms,
   modal templates, and `user/loginas` links (`lhinst.protectCSFR()`), as well
   as HTTP 403/400/302 rejection for missing/invalid CSRF tokens and acceptance

@@ -1,0 +1,23 @@
+{
+  "text": "Repeat request n times if conditions are not met (polling) Making n seconds delay between each request Do not delay first polling request",
+  "controls": [
+    {
+      "tag": "input",
+      "type": "number",
+      "placeholder": "0",
+      "value": "2"
+    },
+    {
+      "tag": "input",
+      "type": "number",
+      "placeholder": "1",
+      "value": "3"
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "on",
+      "checked": true
+    }
+  ]
+}

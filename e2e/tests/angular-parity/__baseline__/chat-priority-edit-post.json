@@ -1,0 +1,54 @@
+{
+  "AbstractInput_dep_id": "0",
+  "AbstractInput_dest_dep_id": "0",
+  "AbstractInput_present_role_is": "",
+  "AbstractInput_priority": "7",
+  "AbstractInput_role_destination": "",
+  "AbstractInput_sort_priority": "3",
+  "AbstractInput_value": {
+    "json": [
+      {
+        "field": "{args.chat.id}",
+        "comparator": ">=",
+        "value": "10",
+        "field_math": false,
+        "value_math": false
+      },
+      {
+        "field": "lhc.email",
+        "comparator": "contains",
+        "value": "@example.com",
+        "field_math": false,
+        "value_math": false
+      },
+      {
+        "field": "",
+        "comparator": "=",
+        "value": "",
+        "field_math": false,
+        "value_math": false
+      },
+      {
+        "field": "lhc.country_code",
+        "comparator": "in_list",
+        "value": "lt||lv",
+        "field_math": false,
+        "value_math": false
+      }
+    ]
+  },
+  "UpdateClient": "Update",
+  "chat_id_test": "",
+  "comparator[0]": ">=",
+  "comparator[1]": "contains",
+  "comparator[2]": "=",
+  "comparator[3]": "in_list",
+  "field[0]": "{args.chat.id}",
+  "field[1]": "lhc.email",
+  "field[2]": "",
+  "field[3]": "lhc.country_code",
+  "value[0]": "10",
+  "value[1]": "@example.com",
+  "value[2]": "",
+  "value[3]": "lt||lv"
+}

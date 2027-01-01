@@ -8,7 +8,7 @@
 
 <?php include(erLhcoreClassDesign::designtpl('lhkernel/csfr_token.tpl.php'));?>
 
-<div role="tabpanel" ng-non-bindable>
+<div role="tabpanel">
 
 		<!-- Nav tabs -->
 		<ul class="nav nav-tabs mb-2" role="tablist" data-remember="true">

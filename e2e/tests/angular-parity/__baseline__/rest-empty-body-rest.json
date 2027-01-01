@@ -1,0 +1,88 @@
+{
+  "text": "Name of the request Tab position Method Protocol Sub URL Maximum execution time Split message into separate Rest API calls if message contains text and files at the same time. Params Authorization Headers Body User parameters Output parsing Conditions Remote Message ID Polling Streaming Request Body Check for word syntax if only one word is send. You have to have aspel php extension installed. Also appropriate dictionary is required. Do not send a request if this variable is empty help",
+  "controls": [
+    {
+      "tag": "button",
+      "text": "deleteDelete"
+    },
+    {
+      "tag": "button",
+      "text": "content_copyClone"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "number",
+      "placeholder": "0",
+      "value": "0"
+    },
+    {
+      "tag": "select",
+      "value": [
+        "GET"
+      ],
+      "options": [
+        "GET|GET",
+        "POST|POST",
+        "PUT|PUT",
+        "DELETE|DELETE"
+      ]
+    },
+    {
+      "tag": "select",
+      "value": [
+        "Auto"
+      ],
+      "options": [
+        "|Auto",
+        "2|CURL_HTTP_VERSION_1_1",
+        "3|CURL_HTTP_VERSION_2_0"
+      ]
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "number",
+      "placeholder": "10",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "on",
+      "checked": false
+    },
+    {
+      "tag": "select",
+      "value": [
+        "none"
+      ],
+      "options": [
+        "|none",
+        "raw|raw (Use this to send JSON Body)",
+        "form-data|form-data (Use this to send post parameters)",
+        "form-data-urlencoded|x-www-form-urlencoded (Use this to send post parameters encoded in URL)"
+      ]
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "disabled": true,
+      "value": "on",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "value": ""
+    }
+  ]
+}

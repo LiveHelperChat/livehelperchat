@@ -4,23 +4,7 @@
 
 <?php include(erLhcoreClassDesign::designtpl('lhkernel/csfr_token.tpl.php'));?>
 
-<script>
-    window.PersonalTheme = {};
-
-    <?php if ($form->static_content != '') : ?>
-    window.PersonalTheme.staticResources = <?php echo $form->static_content;?>
-    <?php endif; ?>
-
-    <?php if ($form->static_js_content != '') : ?>
-    window.PersonalTheme.staticJSResources = <?php echo $form->static_js_content;?>
-    <?php endif; ?>
-
-    <?php if ($form->static_css_content != '') : ?>
-    window.PersonalTheme.staticCSSResources = <?php echo $form->static_css_content;?>
-    <?php endif; ?>
-</script>
-
-<div role="tabpanel" ng-controller="IClickToCallFormGenerator as cform" ng-init="cform.initVariables();">
+<div role="tabpanel">
 
 	<!-- Nav tabs -->
 	<ul class="nav nav-tabs" role="tablist" data-remember="true">
@@ -40,7 +24,7 @@
 	<!-- Tab panes -->
 	<div class="tab-content">
 		<div role="tabpanel" class="tab-pane active" id="settings">
-			<div class="form-group" ng-non-bindable>
+			<div class="form-group">
 				<label><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('icclicktocallform/form','Name');?>*</label> 
 				<input type="text" class="form-control" name="Name" value="<?php echo htmlspecialchars($form->name) ?>" />
 			</div>
@@ -50,43 +34,35 @@
 
 		<div role="tabpanel" class="tab-pane" id="chatattributes">
 
-            <style>
-                [data-bs-theme=bright] {
-                    ;{{bactract_bg_color_buble_visitor_background ? '--lhc-msg-body-response: #'+bactract_bg_color_buble_visitor_background : ''}};
-                    {{bactract_bg_color_buble_visitor_text_color ? '--lhc-msg-body-response-text: #'+bactract_bg_color_buble_visitor_text_color : ''}};
-                    {{bactract_bg_color_buble_visitor_title_color ? '--lhc-msg-body-vis-tit-text: #'+bactract_bg_color_buble_visitor_title_color : ''}};
-                    {{bactract_bg_color_buble_operator_title_color ? '--lhc-msg-body-op-tit-text: #'+bactract_bg_color_buble_operator_title_color : ''}};
-                    {{bactract_bg_color_buble_operator_text_color ? '--lhc-msg-body-op-text: #'+bactract_bg_color_buble_operator_text_color : ''}};
-                    {{bactract_bg_color_buble_operator_background ? '--lhc-msg-body-op-bg: #'+bactract_bg_color_buble_operator_background : ''}};
-                    {{bactract_bg_color_buble_operator_other_title_color ? '--lhc-msg-body-op-tit-other-text: #'+bactract_bg_color_buble_operator_other_title_color : ''}};
-                    {{bactract_bg_color_buble_operator_other_background ? '--lhc-msg-body-op-bg-other: #'+bactract_bg_color_buble_operator_other_background : ''}};
-                    {{bactract_bg_color_buble_operator_other_text_color ? '--lhc-msg-body-op-text-other: #'+bactract_bg_color_buble_operator_other_text_color : ''}};
-                    {{bactract_bg_color_buble_sys_background ? '--lhc-msg-body-sys-tit-bg: #'+bactract_bg_color_buble_sys_background : ''}};
-                    {{bactract_bg_color_buble_sys_title_color ? '--lhc-msg-body-sys-date-text: #'+bactract_bg_color_buble_sys_title_color : ''}};
-                    {{bactract_bg_color_buble_sys_title_color ? '--lhc-msg-body-sys-tit-text: #'+bactract_bg_color_buble_sys_title_color : ''}};
-                    {{bactract_bg_color_buble_sys_text_color ? '--lhc-msg-body-sys-text: #'+bactract_bg_color_buble_sys_text_color : ''}};
-                    {{bactract_bg_color_time_color ? '--lhc-msg-date-text: #'+bactract_bg_color_time_color : ''}};
-                    {{bactract_bg_color_chat_bg ? '--lhc-msg-body-bg: #'+bactract_bg_color_chat_bg : ''}};
-                    {{bactract_bg_color_newm_color ? '--lhc-new-msg-border: #'+bactract_bg_color_newm_color : ''}};
+            <?php
+            // Colour variables of the live preview and the fields they come from
+            $previewColors = array(
+                '--lhc-msg-body-response' => 'buble_visitor_background',
+                '--lhc-msg-body-response-text' => 'buble_visitor_text_color',
+                '--lhc-msg-body-vis-tit-text' => 'buble_visitor_title_color',
+                '--lhc-msg-body-op-tit-text' => 'buble_operator_title_color',
+                '--lhc-msg-body-op-text' => 'buble_operator_text_color',
+                '--lhc-msg-body-op-bg' => 'buble_operator_background',
+                '--lhc-msg-body-op-tit-other-text' => 'buble_operator_other_title_color',
+                '--lhc-msg-body-op-bg-other' => 'buble_operator_other_background',
+                '--lhc-msg-body-op-text-other' => 'buble_operator_other_text_color',
+                '--lhc-msg-body-sys-tit-bg' => 'buble_sys_background',
+                '--lhc-msg-body-sys-date-text' => 'buble_sys_title_color',
+                '--lhc-msg-body-sys-tit-text' => 'buble_sys_title_color',
+                '--lhc-msg-body-sys-text' => 'buble_sys_text_color',
+                '--lhc-msg-date-text' => 'time_color',
+                '--lhc-msg-body-bg' => 'chat_bg',
+                '--lhc-new-msg-border' => 'newm_color',
+            );
+            ?>
+            <style data-lhc-template>
+                <?php foreach (array('bright' => '', 'dark' => 'dark_') as $previewMode => $fieldPrefix) : ?>
+                [data-bs-theme=<?php echo $previewMode?>] {
+                    <?php foreach ($previewColors as $variable => $field) : ?>
+                    {{AbstractInput_<?php echo $fieldPrefix . $field?> ? '<?php echo $variable?>: #' + AbstractInput_<?php echo $fieldPrefix . $field?> : ''}};
+                    <?php endforeach; ?>
                 }
-                [data-bs-theme=dark] {
-                    ;{{bactract_bg_color_dark_buble_visitor_background ? '--lhc-msg-body-response: #'+bactract_bg_color_dark_buble_visitor_background : ''}};
-                    {{bactract_bg_color_dark_buble_visitor_text_color ? '--lhc-msg-body-response-text: #'+bactract_bg_color_dark_buble_visitor_text_color : ''}};
-                    {{bactract_bg_color_dark_buble_visitor_title_color ? '--lhc-msg-body-vis-tit-text: #'+bactract_bg_color_dark_buble_visitor_title_color : ''}};
-                    {{bactract_bg_color_dark_buble_operator_title_color ? '--lhc-msg-body-op-tit-text: #'+bactract_bg_color_dark_buble_operator_title_color : ''}};
-                    {{bactract_bg_color_dark_buble_operator_text_color ? '--lhc-msg-body-op-text: #'+bactract_bg_color_dark_buble_operator_text_color : ''}};
-                    {{bactract_bg_color_dark_buble_operator_background ? '--lhc-msg-body-op-bg: #'+bactract_bg_color_dark_buble_operator_background : ''}};
-                    {{bactract_bg_color_dark_buble_operator_other_title_color ? '--lhc-msg-body-op-tit-other-text: #'+bactract_bg_color_dark_buble_operator_other_title_color : ''}};
-                    {{bactract_bg_color_dark_buble_operator_other_background ? '--lhc-msg-body-op-bg-other: #'+bactract_bg_color_dark_buble_operator_other_background : ''}};
-                    {{bactract_bg_color_dark_buble_operator_other_text_color ? '--lhc-msg-body-op-text-other: #'+bactract_bg_color_dark_buble_operator_other_text_color : ''}};
-                    {{bactract_bg_color_dark_buble_sys_background ? '--lhc-msg-body-sys-tit-bg: #'+bactract_bg_color_dark_buble_sys_background : ''}};
-                    {{bactract_bg_color_dark_buble_sys_title_color ? '--lhc-msg-body-sys-date-text: #'+bactract_bg_color_dark_buble_sys_title_color : ''}};
-                    {{bactract_bg_color_dark_buble_sys_title_color ? '--lhc-msg-body-sys-tit-text: #'+bactract_bg_color_dark_buble_sys_title_color : ''}};
-                    {{bactract_bg_color_dark_buble_sys_text_color ? '--lhc-msg-body-sys-text: #'+bactract_bg_color_dark_buble_sys_text_color : ''}};
-                    {{bactract_bg_color_dark_time_color ? '--lhc-msg-date-text: #'+bactract_bg_color_dark_time_color : ''}};
-                    {{bactract_bg_color_dark_chat_bg ? '--lhc-msg-body-bg: #'+bactract_bg_color_dark_chat_bg : ''}};
-                    {{bactract_bg_color_dark_newm_color ? '--lhc-new-msg-border: #'+bactract_bg_color_dark_newm_color : ''}};
-                }
+                <?php endforeach; ?>
             </style>
             
                 <h3><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('abstract/widgettheme','Live preview')?></h3>
@@ -360,67 +336,31 @@
         <div role="tabpanel" class="tab-pane" id="headersettings">
             <div class="form-group">
 				<label><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('icclicktocallform/form','Header content');?></label>
-				<textarea ng-non-bindable name="header_content" class="form-control" rows="10" cols=""><?php echo htmlspecialchars($form->header_content) ?></textarea>
+				<textarea name="header_content" class="form-control" rows="10" cols=""><?php echo htmlspecialchars($form->header_content) ?></textarea>
 			</div>
 		</div>
 
 		<div role="tabpanel" class="tab-pane" id="headercss">
             <div class="form-group">
 				<label><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('icclicktocallform/form','Header css');?></label>
-				<textarea ng-non-bindable name="header_css" class="form-control" rows="10" cols=""><?php echo htmlspecialchars($form->header_css) ?></textarea>
+				<textarea name="header_css" class="form-control" rows="10" cols=""><?php echo htmlspecialchars($form->header_css) ?></textarea>
 			</div>
 		</div>
 
 		<?php 
 		// Visible only if form is stored
 		if ($form->id !== null) : ?>
-		<div role="tabpanel" class="tab-pane" id="static">
-            <?php $paramsResourceAdd = array(
-                    'scope' => 'static_content',
-                    'add_function' => 'addStaticResource'
-                );
-            ?>
-			<?php include(erLhcoreClassDesign::designtpl('lhtheme/admin/resource_add.tpl.php'));?>
-			<?php $paramsResourceRepeat = array(
-                    'attr' => 'staticResources',
-                    'scope' => 'static_content',
-                    'delete' => 'deleteStaticResource'
-                );
-            ?>
-			<?php include(erLhcoreClassDesign::designtpl('lhtheme/admin/resource_repeat.tpl.php'));?>
-		</div>
-		
-		<div role="tabpanel" class="tab-pane" id="js">
-		    <?php $paramsResourceAdd = array(
-                    'scope' => 'static_js_content',
-                    'add_function' => 'addStaticJSResource'
-                );
-            ?>
-			<?php include(erLhcoreClassDesign::designtpl('lhtheme/admin/resource_add.tpl.php'));?>
-			<?php $paramsResourceRepeat = array(
-                    'attr' => 'staticJSResources',
-                    'scope' => 'static_js_content',
-                    'delete' => 'deleteStaticJSResource'
-                );
-            ?>
-			<?php include(erLhcoreClassDesign::designtpl('lhtheme/admin/resource_repeat.tpl.php'));?>
-		</div>
-		
-		<div role="tabpanel" class="tab-pane" id="css">
-		    <?php $paramsResourceAdd = array(
-                    'scope' => 'static_css_content',
-                    'add_function' => 'addStaticCSSResource'
-                );
-            ?>
-			<?php include(erLhcoreClassDesign::designtpl('lhtheme/admin/resource_add.tpl.php'));?>
-			<?php $paramsResourceRepeat = array(
-                    'attr' => 'staticCSSResources',
-                    'scope' => 'static_css_content',
-                    'delete' => 'deleteStaticCSSResource'
-                );
-            ?>
-			<?php include(erLhcoreClassDesign::designtpl('lhtheme/admin/resource_repeat.tpl.php'));?>
-		</div>
+        <?php foreach (array('static' => 'static_content', 'js' => 'static_js_content', 'css' => 'static_css_content') as $resourceTab => $resourceScope) : ?>
+        <div role="tabpanel" class="tab-pane" id="<?php echo $resourceTab?>">
+            <lhc-theme-resources data-lhc-loading
+                scope="<?php echo $resourceScope?>"
+                theme_id="<?php echo $form->id?>"
+                resources="<?php echo htmlspecialchars($form->$resourceScope != '' ? $form->$resourceScope : '{}')?>"
+                site_url="<?php echo htmlspecialchars(erLhcoreClassSystem::instance()->wwwDir())?>"
+                images_url="<?php echo htmlspecialchars(erLhcoreClassSystem::instance()->wwwImagesDir())?>"></lhc-theme-resources>
+        </div>
+        <?php endforeach; ?>
+        <?php include(erLhcoreClassDesign::designtpl('lhkernel/component_guard.tpl.php'));?>
 		<?php endif;?>
 
         <div role="tabpanel" class="tab-pane" id="mainattr">

@@ -1,6 +1,6 @@
 <h1>Configuration</h1>
 
-<form ng-non-bindable action="" method="post">
+<form action="" method="post">
 
     <?php include(erLhcoreClassDesign::designtpl('lhkernel/csfr_token.tpl.php'));?>
 

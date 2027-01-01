@@ -4,7 +4,7 @@ $filter = ['filterin' => ['category' => $category],'filter' => ['object_id' => $
 $itemsActions = erLhAbstractModelAudit::getList(array_merge_recursive($filter,array('offset' => 0, 'limit' => 1000)));
 ?>
 
-<table class="table table-condensed table-small" cellpadding="0" cellspacing="0" ng-non-bindable>
+<table class="table table-condensed table-small" cellpadding="0" cellspacing="0">
     <thead>
     <tr>
         <th width="1%" nowrap="">[Record ID]</th>

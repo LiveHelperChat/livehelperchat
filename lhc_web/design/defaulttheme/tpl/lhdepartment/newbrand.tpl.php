@@ -4,15 +4,7 @@
     <?php include(erLhcoreClassDesign::designtpl('lhkernel/validation_error.tpl.php'));?>
 <?php endif; ?>
 
-<script>
-    (function(){
-        window.replaceConditions = <?php echo json_encode($item->conditions_array)?>;
-        window.replaceDepartmentsRoles =  <?php echo json_encode($item->conditions_array_roles,JSON_FORCE_OBJECT)?>;
-        window.replaceDepartments = <?php $items = []; foreach (erLhcoreClassModelDepartament::getList(['limit' => false]) as $itemDepartment) { $items[$itemDepartment->id] = $itemDepartment->name; }; echo json_encode($items) ?>;
-    })();
-</script>
-
-<form ng-controller="BrandCtrl as crc" ng-init='crc.setConditions()' action="<?php echo erLhcoreClassDesign::baseurl('department/newbrand')?>" method="post">
+<form action="<?php echo erLhcoreClassDesign::baseurl('department/newbrand')?>" method="post">
 
     <?php include(erLhcoreClassDesign::designtpl('lhkernel/csfr_token.tpl.php'));?>
 

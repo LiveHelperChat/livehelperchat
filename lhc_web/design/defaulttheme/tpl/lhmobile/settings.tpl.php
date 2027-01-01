@@ -4,7 +4,7 @@
     <?php include(erLhcoreClassDesign::designtpl('lhkernel/alert_info.tpl.php'));?>
 <?php endif; ?>
 
-<form action="" method="post" ng-non-bindable>
+<form action="" method="post">
 
     <?php include(erLhcoreClassDesign::designtpl('lhkernel/csfr_token.tpl.php'));?>
 

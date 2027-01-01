@@ -8,7 +8,7 @@
 	$canLoginAs = $currentUser->hasAccessTo('lhuser','loginas');
 	$canClone = $currentUser->hasAccessTo('lhuser','clone');
 ?>
-<table class="table table-sm list-links" cellpadding="0" ng-non-bindable cellspacing="0" width="100%">
+<table class="table table-sm list-links" cellpadding="0" cellspacing="0" width="100%">
 <thead>
 <tr>
     <th width="1%">ID</th>

@@ -8,7 +8,7 @@
     <?php include(erLhcoreClassDesign::designtpl('lhkernel/alert_success.tpl.php'));?>
 <?php endif; ?>
 
-<form action="<?php echo erLhcoreClassDesign::baseurl('speech/editlanguage')?>/<?php echo $item->id?>" method="post" ng-non-bindable>
+<form action="<?php echo erLhcoreClassDesign::baseurl('speech/editlanguage')?>/<?php echo $item->id?>" method="post">
 
     <?php include(erLhcoreClassDesign::designtpl('lhkernel/csfr_token.tpl.php'));?>
 
@@ -25,7 +25,7 @@
 <?php if ($item->id > 0) : ?>
     <hr>
     <?php $dialectsLanguage = erLhcoreClassModelSpeechLanguageDialect::getList(array('filter' => array('language_id' => $item->id))); ?>
-    <div class="row" ng-non-bindable>
+    <div class="row">
         <?php foreach ($dialectsLanguage as $langDialect) : ?>
             <div class="col-4">
                 <label class="fs12"><?php echo htmlspecialchars($langDialect->language)?> [<?php echo htmlspecialchars($langDialect->lang_code)?>]</label>

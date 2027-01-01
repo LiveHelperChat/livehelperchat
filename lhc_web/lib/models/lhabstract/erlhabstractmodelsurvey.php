@@ -306,7 +306,7 @@ class erLhAbstractModelSurvey {
 
     public function dependFooterJs()
     {
-        return '<script type="text/javascript" src="'.erLhcoreClassDesign::designJS('js/angular.lhc.theme.js').'"></script>';
+        return erLhcoreClassDesign::svelteComponent('translationtabs');
     }
 
     public function translate() {

@@ -1,8 +1,8 @@
-<div role="tabpanel" id="tabs" ng-cloak>
+<div role="tabpanel" id="tabs">
         <ul class="nav nav-pills" role="tablist" data-remember="true">
              <li role="presentation" class="active nav-item"><a class="nav-link" href="#chatlist" aria-controls="chatlist" role="tab" data-bs-toggle="tab" title="<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/onlineusers','Chat list');?>"><i class="material-icons me-0">info_outline</i></a></li>
         </ul>
-        <div class="tab-content ps-2" ng-cloak>
+        <div class="tab-content ps-2">
                 <div role="tabpanel" class="tab-pane form-group active" id="chatlist">
 
                     <?php if (isset($takes_to_long)) : $msg = erTranslationClassLhTranslation::getInstance()->getTranslation('chat/onlineusers','Your request takes to long. Please contact your administrator and send them url from your browser.');?>
@@ -12,7 +12,7 @@
                     <?php include(erLhcoreClassDesign::designtpl('lhchat/lists/search_panel.tpl.php')); ?>
 
                     <?php if (isset($hnm_sort_warning) && $hnm_sort_warning) : ?>
-                        <div role="alert" class="alert alert-danger alert-dismissible fade show" ng-non-bindable>
+                        <div role="alert" class="alert alert-danger alert-dismissible fade show">
                             <button type="button" class="btn-close pt-1 pe-1" data-bs-dismiss="alert" aria-label="Close"></button>
                             <?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/list', 'Sorting by number of messages requires a date range of 31 days or less to be set.');?>
                         </div>
@@ -30,7 +30,7 @@
                     
                     <?php include(erLhcoreClassDesign::designtpl('lhchat/lists_chats_parts/append_table_class.tpl.php'));?>
                     
-                    <table class="table list-links<?php echo $appendTableClass?>" id="chat-list-table" width="100%" ng-non-bindable>
+                    <table class="table list-links<?php echo $appendTableClass?>" id="chat-list-table" width="100%">
                         <thead>
                             <tr>
                             	<th width="1%"><input class="mb-0" type="checkbox" id="check-all-items" /></th>

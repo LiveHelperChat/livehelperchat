@@ -31,7 +31,7 @@
 - 🖼️ Visitor can not post `[img]` in any form if file upload is disabled, start chat form included
 - 🪟 Widget and popup accept `postMessage` events only from trusted origins (except a few harmless ones), popup opener can send only a fixed list of events. Subscribe to notifications options are hidden in a popup
 - 🗑️ Internet Explorer and other old browsers are not supported by the widget anymore, separate `*.ie.js` bundles are not loaded
-- 🛡️ Escape collected and request values in forms (`erLhcoreClassFormRenderer`) and do not evaluate them as AngularJS expressions, `ng-non-bindable` added in other back office templates also
+- 🛡️ Escape collected and request values in forms (`erLhcoreClassFormRenderer`) and do not evaluate them as `{{ }}` expressions
 - 🛡️ Public endpoints (widget, forms, captcha, event and conversions logging) ignore parameters of an unexpected type instead of failing with a fatal error
 - 🐛 Automatic chat closing checks chat again after it is locked, so a chat is not closed if visitor or operator came back meanwhile. `restapipublic/closechatasvisitor` locks the chat and does not overwrite changes made at the same moment
 - 🐛 Fix unanswered chats workflow, configured timeout was ignored because of a typo
@@ -40,6 +40,14 @@
 - 🔗 Remove double slashes from back office and widget URLs (BB code, voice messages, bot, reports, login redirect). Fix reset link in operators list search
 - 📦 JSON chat export has additional chat variables and start chat form settings in the first line (`record_type` = `configuration`), chats have `record_type` = `chat`. Sensitive settings are redacted, `export_version` is 2
 - ♻️ Department validation methods are moved from `erLhcoreClassDepartament` to `LiveHelperChat\Validators\DepartmentValidator`. `getDepartaments()` and `sortByStatus()` are removed. Update extensions which use them
+- 🧩 AngularJS is removed. Remaining back office views use Svelte components, each one is loaded only in the view which needs it: canned messages replace rules, bot conditions, bot REST API, bot translations, chat priority, brands, webhooks (incoming also), mail match rules, start chat form, proactive invitations, surveys, widget and admin themes, views. Field names and saved data did not change
+- 📝 Public forms support `ng-model`, `ng-init`, `ng-show`, `ng-hide`, `ng-if` and simple `{{ }}` expressions without AngularJS, script is loaded only if form content has them. Not supported expressions are left as they are and a warning is printed in the browser console
+- 🐛 Fix leave a message text translations being deleted if themes are edited from a department group. Fix survey results and geo adjustment options which did not react to changes
+- ⚠️ Extensions which use AngularJS have to be updated:
+  - `$Result['require_angular']`, `js/angular.*.js`, `js/checklist-model.js`, `lhcApp` and `lhcAppControllers` are removed. Load your own script or a Svelte component using `$Result['additional_footer_js']`
+  - `ng-model`, `ng-change`, `ng_model` and `ng_change` options are removed from `erLhcoreClassRenderHelper`, use `data_attr` or `on_change`
+  - Not used AngularJS dashboard templates are removed (`lhfront/dashboard/panels/bodies`, `lhfront/dashboard/panels/parts/options.tpl.php`, `lhfront/default.tpl.php`, `lhchat/lists/additional_column_*.tpl.php`, etc.)
+  - Icons in the views list are added in `lhviews/scope_icons_multiinclude.tpl.php` (`$viewScopeIcons['scope'] = array('icon')`) instead of `lhviews/custom_type_multiinclude.tpl.php`
 - 🧪 Add unit and e2e tests for REST API permissions, object access, log sanitizer, strict URL, form escaping, mail import and widget `postMessage` handling
 - 🔄 Bump widget wrapper version to 290, `LHC_RELEASE` to 510 and `DB_VERSION` to 372
 

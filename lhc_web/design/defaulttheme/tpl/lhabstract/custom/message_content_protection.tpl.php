@@ -50,7 +50,7 @@ $object->languages_ignore; // Just to init
         </h2>
         <div id="collapsePattern" class="accordion-collapse collapse" aria-labelledby="headingPattern" data-bs-parent="#accordionMsgProtection">
             <div class="accordion-body">
-                <div class="form-group" ng-non-bindable>
+                <div class="form-group">
                     <div class="d-none">
                         <?php echo erLhcoreClassAbstract::renderInput('pattern', $fields['pattern'], $object)?>
                     </div>

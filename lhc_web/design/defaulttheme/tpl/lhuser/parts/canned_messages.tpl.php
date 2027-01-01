@@ -15,7 +15,7 @@ $inputCanned = $filterParamsCanned['input_form'];
 
 ?>
 
-<form action="<?php echo erLhcoreClassDesign::baseurl('user/account')?>/(tab)/canned" method="get" ng-non-bindable>
+<form action="<?php echo erLhcoreClassDesign::baseurl('user/account')?>/(tab)/canned" method="get">
     <input type="hidden" name="doSearchCanned" value="1">
     <div class="row">
         <div class="col-md-2">
@@ -59,7 +59,7 @@ if ($pages->items_total > 0) {
 
 ?>
 
-<table class="table" cellpadding="0" cellspacing="0" ng-non-bindable>
+<table class="table" cellpadding="0" cellspacing="0">
 <thead>
 <tr>
     <th width="1%">ID</th>
@@ -128,17 +128,17 @@ if ($pages->items_total > 0) {
         <div role="tabpanel" class="tab-pane active" id="main">
             <div class="form-group">
                 <label><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/cannedmsg','Title');?></label>
-                <input type="text" ng-non-bindable class="form-control" name="Title" value="<?php echo htmlspecialchars($canned_msg->title);?>" />
+                <input type="text" class="form-control" name="Title" value="<?php echo htmlspecialchars($canned_msg->title);?>" />
             </div>
 
             <div class="form-group">
                 <label><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/cannedmsg','Explain');?></label>
-                <input type="text" ng-non-bindable class="form-control" name="ExplainHover" value="<?php echo htmlspecialchars($canned_msg->explain);?>" />
+                <input type="text" class="form-control" name="ExplainHover" value="<?php echo htmlspecialchars($canned_msg->explain);?>" />
             </div>
 
             <div class="form-group">
                 <label><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation("chat/cannedmsg","Tag's");?></label>
-                <input type="text" ng-non-bindable class="form-control" name="Tags" value="<?php echo htmlspecialchars($canned_msg->tags_plain)?>" />
+                <input type="text" class="form-control" name="Tags" value="<?php echo htmlspecialchars($canned_msg->tags_plain)?>" />
             </div>
 
             <div class="form-group">
@@ -147,12 +147,12 @@ if ($pages->items_total > 0) {
 
             <div class="form-group">
                 <label><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/cannedmsg','Delay in seconds');?></label>
-                <input type="text" ng-non-bindable class="form-control" name="Delay" value="<?php echo $canned_msg->delay?>" />
+                <input type="text" class="form-control" name="Delay" value="<?php echo $canned_msg->delay?>" />
             </div>
 
             <div class="form-group">
                 <label><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/cannedmsg','Position');?></label>
-                <input type="text" ng-non-bindable class="form-control" name="Position" value="<?php echo $canned_msg->position?>" />
+                <input type="text" class="form-control" name="Position" value="<?php echo $canned_msg->position?>" />
             </div>
 
             <?php include(erLhcoreClassDesign::designtpl('lhuser/parts/cannedmsg/custom_fields_multiinclude.tpl.php'));?>
@@ -168,13 +168,13 @@ if ($pages->items_total > 0) {
                         <label><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/cannedmsg','Message');?>*</label>
                         <?php $bbcodeOptions = array('selector' => '#canned-message'); ?>
                         <?php include(erLhcoreClassDesign::designtpl('lhbbcode/toolbar.tpl.php')); ?>
-                        <textarea class="form-control" ng-non-bindable rows="5" name="Message" id="canned-message"><?php echo htmlspecialchars($canned_msg->msg);?></textarea>
+                        <textarea class="form-control" rows="5" name="Message" id="canned-message"><?php echo htmlspecialchars($canned_msg->msg);?></textarea>
                     </div>
                     <div class="form-group">
                         <label><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/cannedmsg','Fallback message');?></label>
                         <?php $bbcodeOptions = array('selector' => '#id-FallbackMessage'); ?>
                         <?php include(erLhcoreClassDesign::designtpl('lhbbcode/toolbar.tpl.php')); ?>
-                        <textarea class="form-control" ng-non-bindable rows="5" name="FallbackMessage" id="id-FallbackMessage"><?php echo htmlspecialchars($canned_msg->fallback_msg);?></textarea>
+                        <textarea class="form-control" rows="5" name="FallbackMessage" id="id-FallbackMessage"><?php echo htmlspecialchars($canned_msg->fallback_msg);?></textarea>
                     </div>
                 </div>
                 <?php $canned_message = $canned_msg; ?>

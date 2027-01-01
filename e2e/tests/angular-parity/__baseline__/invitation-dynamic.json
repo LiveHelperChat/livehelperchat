@@ -1,0 +1,37 @@
+{
+  "text": "This is dynamic invitation If dynamic invitation was matched on page refresh show instantly. Otherwise dynamic conditions will have to be matched again. Choose a dynamic event Show invitation if visitor is idle for n seconds",
+  "controls": [
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "AbstractInput_dynamic_invitation",
+      "value": "1",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "AbstractInput_show_instant",
+      "value": "1",
+      "checked": false
+    },
+    {
+      "tag": "select",
+      "name": "AbstractInput_event_type",
+      "value": [
+        "Choose"
+      ],
+      "options": [
+        "0|Choose",
+        "1|Mouse leaves a browser window",
+        "2|Visitor idle N seconds on site"
+      ]
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "name": "AbstractInput_iddle_for",
+      "value": "0"
+    }
+  ]
+}

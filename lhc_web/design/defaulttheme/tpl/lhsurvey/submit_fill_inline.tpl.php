@@ -1,5 +1,5 @@
 <?php if (isset($errors) && !empty($errors)) : ?>
-        <div data-alert class="alert alert-danger alert-dismissible fade show" ng-non-bindable>
+        <div data-alert class="alert alert-danger alert-dismissible fade show">
             <?php if (!isset($hideErrorButton)) : ?>
                 <button type="button" class="btn-close" aria-label="Close"></button>
             <?php endif;?>

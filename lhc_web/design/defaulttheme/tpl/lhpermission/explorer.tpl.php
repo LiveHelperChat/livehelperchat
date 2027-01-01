@@ -1,5 +1,5 @@
 <div>
-<h1 ng-non-bindable><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('permission/explorer','Permissions explorer');?></h1>
+<h1><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('permission/explorer','Permissions explorer');?></h1>
 
 <ul class="nav nav-tabs mb-3" role="tablist" data-remember="true">
     <li role="presentation" class="nav-item"><a href="#permissions-explorer" class="nav-link active" aria-controls="permissions-explorer" role="tab" data-bs-toggle="tab"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('user/account','Explorer');?></a></li>
@@ -16,7 +16,7 @@
             <?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('permission/explorer','Download as CSV');?>
         </a>
         </div>
-        <table class="table table-sm" ng-non-bindable>
+        <table class="table table-sm">
             <thead>
                 <th><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('permission/explorer','Module');?></th>
                 <th><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('permission/explorer','Permission');?></th>

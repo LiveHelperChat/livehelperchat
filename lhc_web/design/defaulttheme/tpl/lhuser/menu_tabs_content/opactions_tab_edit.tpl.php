@@ -15,7 +15,7 @@ $inputCanned = $filterParamsCanned['input_form'];
 
 ?>
 
-<form action="<?php echo erLhcoreClassDesign::baseurl('user/edit')?>/<?php echo $user->id;?>/(tab)/opactions" method="get" ng-non-bindable>
+<form action="<?php echo erLhcoreClassDesign::baseurl('user/edit')?>/<?php echo $user->id;?>/(tab)/opactions" method="get">
     <input type="hidden" name="doSearchActions" value="1">
     <div class="row">
         <div class="col-md-2">
@@ -176,7 +176,7 @@ if ($pages->items_total > 0) {
 
 ?>
 
-<table class="table table-condensed table-small" cellpadding="0" cellspacing="0" ng-non-bindable>
+<table class="table table-condensed table-small" cellpadding="0" cellspacing="0">
     <thead>
     <tr>
         <th width="1%" nowrap="">[Record ID]</th>

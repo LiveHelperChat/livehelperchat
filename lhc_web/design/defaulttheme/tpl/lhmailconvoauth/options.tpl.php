@@ -1,6 +1,6 @@
 <h3 class="attr-header"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('module/msauth','MS Auth Options')?></h3>
 
-<form action="" method="post" ng-non-bindable>
+<form action="" method="post">
 
     <?php include(erLhcoreClassDesign::designtpl('lhkernel/csfr_token.tpl.php'));?>
 

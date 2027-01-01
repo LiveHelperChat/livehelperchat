@@ -1,0 +1,63 @@
+{
+  "text": "You can define additional parameters user can enter in bot trigger directly. Location Name Location/Key Location Name Location/Key",
+  "controls": [
+    {
+      "tag": "button",
+      "text": "Add param"
+    },
+    {
+      "tag": "button",
+      "text": "Delete"
+    },
+    {
+      "tag": "select",
+      "value": [
+        "Query"
+      ],
+      "options": [
+        "|Query",
+        "post_param|Body Post Param",
+        "body_param|Body Param"
+      ]
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "placeholder": "Name visible in trigger",
+      "value": " user 0 "
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "placeholder": "Either key which will be used for replacement",
+      "value": " user 1 "
+    },
+    {
+      "tag": "button",
+      "text": "Delete"
+    },
+    {
+      "tag": "select",
+      "value": [
+        "Body Param"
+      ],
+      "options": [
+        "|Query",
+        "post_param|Body Post Param",
+        "body_param|Body Param"
+      ]
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "placeholder": "Name visible in trigger",
+      "value": " user 2 "
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "placeholder": "Either key which will be used for replacement",
+      "value": " user 3 "
+    }
+  ]
+}

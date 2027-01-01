@@ -1,0 +1,99 @@
+{
+  "text": "Home Translation configuration Translation settings Settings updated While testing please disable respose cache. Enable translation response cache (0 cache items) Clear cache Enable translation service Bing Google Yandex AWS DeepL Use Google service API key, key is never shown for security purposes Set referrer, usefull if want to limit calls to specific referrer. Hide translate single message button. language Show start translations button translate Detect chat language with translation service instead of relying on chat locale translate Detection is performed from the first visitor messages and only when their text has more than 3 words or is longer than 20 characters, otherwise chat locale is used. Detected language is stored in chat variables and is detected only once per chat. Detected language replaces chat locale, so all translations and bot conditions (trigger events, bot translations) which rely on chat locale are then processed using the detected language. Action options On save automatically translate old chat messages. If not checked only new messages will be translated.",
+  "controls": [
+    {
+      "tag": "button",
+      "text": ""
+    },
+    {
+      "tag": "textarea",
+      "name": "DetectLanguageText",
+      "placeholder": "Enter text for testing purposes",
+      "value": ""
+    },
+    {
+      "tag": "select",
+      "name": "LanguageTo",
+      "value": [
+        "Afrikaans"
+      ],
+      "options": 64
+    },
+    {
+      "tag": "button",
+      "name": "DetectLanguage",
+      "text": "Detect language"
+    },
+    {
+      "tag": "button",
+      "name": "TranslateToLanguage",
+      "text": "Translate"
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "use_cache",
+      "value": "on",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "enable_translations",
+      "value": "on",
+      "checked": true
+    },
+    {
+      "tag": "input",
+      "type": "radio",
+      "name": "translation_handler",
+      "value": "google",
+      "checked": true
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "name": "google_api_key",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "name": "google_referrer",
+      "value": ""
+    },
+    {
+      "tag": "button",
+      "name": "StoreLanguageSettings",
+      "text": "Save"
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "hide_translate_button",
+      "value": "on",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "show_auto_translate",
+      "value": "on",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "detect_chat_language",
+      "value": "on",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "translate_old_msg",
+      "value": "on",
+      "checked": false
+    }
+  ]
+}

@@ -1,0 +1,87 @@
+{
+  "text": "You can make this canned message available only for certain period of times. Work hours, 24 hours format, 0 - 23, minutes format 0 - 59 Your time zone - UTC [<now>] Period type Variable Time Zone If you do not choose time zone in the back office replacement will be happening based on operator time zone. Variable used on widget interface - we will use visitor time zone. Monday Time from Time to Tuesday Wednesday Thursday Friday Saturday Sunday",
+  "controls": [
+    {
+      "tag": "button",
+      "text": "Activity period"
+    },
+    {
+      "tag": "select",
+      "value": [
+        "Week day"
+      ],
+      "options": [
+        "0|Not active",
+        "1|Week day",
+        "2|One time period",
+        "3|Annually"
+      ]
+    },
+    {
+      "tag": "select",
+      "value": [
+        "Europe/London"
+      ],
+      "options": 420
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "mod",
+      "value": "1",
+      "checked": true
+    },
+    {
+      "tag": "input",
+      "type": "time",
+      "value": "08:30"
+    },
+    {
+      "tag": "input",
+      "type": "time",
+      "value": "17:00"
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "tud",
+      "value": "1",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "wed",
+      "value": "1",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "thd",
+      "value": "1",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "frd",
+      "value": "1",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "sad",
+      "value": "1",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "sud",
+      "value": "1",
+      "checked": false
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "text": "Default  [lt]  [en-GB] Add translation  Lithuanian list Message",
+  "controls": [
+    {
+      "tag": "input",
+      "type": "text",
+      "placeholder": "Search for language. Enter * to see all.",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "",
+      "checked": true
+    },
+    {
+      "tag": "button",
+      "title": "Strike",
+      "text": "S"
+    },
+    {
+      "tag": "button",
+      "title": "Quote",
+      "text": "\""
+    },
+    {
+      "tag": "button",
+      "title": "HTML Code",
+      "text": "code"
+    },
+    {
+      "tag": "button",
+      "title": "Bold",
+      "text": "B"
+    },
+    {
+      "tag": "button",
+      "title": "Italic",
+      "text": "I"
+    },
+    {
+      "tag": "button",
+      "title": "Underline",
+      "text": "U"
+    },
+    {
+      "tag": "button",
+      "text": "Font Size"
+    },
+    {
+      "tag": "button",
+      "text": "Color"
+    },
+    {
+      "tag": "button",
+      "title": "Insert image or file",
+      "text": "attach_file"
+    },
+    {
+      "tag": "button",
+      "text": ""
+    },
+    {
+      "tag": "button",
+      "title": "Preview",
+      "text": "visibility"
+    },
+    {
+      "tag": "textarea",
+      "name": "message_item[0]",
+      "value": "  Labas  "
+    }
+  ]
+}

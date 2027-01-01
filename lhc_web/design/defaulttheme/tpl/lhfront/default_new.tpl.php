@@ -8,10 +8,10 @@
     <?php include(erLhcoreClassDesign::designtpl('lhchat/onlineusers/online_settings_online_check.tpl.php')); ?>
     <?php include(erLhcoreClassDesign::designtpl('lhfront/dashboard/tabs_multiinclude.tpl.php')); ?>
 
-    <div ng-controller="OnlineCtrl as online" ng-init='online.forbiddenVisitors=<?php ($currentUser->hasAccessTo('lhchat', 'use_onlineusers') != true || (!in_array('online_users',$frontTabsOrder) && !in_array('online_visitors',$widgetsUser))) ? print 'true' : print 'false'?>;groupByField = <?php echo json_encode($ogroupBy) ?>;online.maxRows="<?php echo (int)$omaxRows ?>";online.time_on_site = <?php echo json_encode($oTimeOnSite, JSON_HEX_APOS)?>;online.country=<?php echo json_encode($oCountry,JSON_HEX_APOS)?>;online.updateTimeout="<?php echo (int)$oupdTimeout ?>";online.userTimeout = "<?php echo (int)$ouserTimeout ?>";online.department_dpgroups = <?php echo json_encode($onlineDepartmentGroups, JSON_HEX_APOS)?>;online.department=<?php echo json_encode($onlineDepartment, JSON_HEX_APOS)?>;online.soundEnabled=<?php echo $soundUserNotification == 1 ? 'true' : 'false' ?>;online.online_connected=<?php echo $onlineVisitorOnly == 1 ? 'true' : 'false' ?>;online.notificationEnabled=<?php echo $browserNotification == 1 ? 'true' : 'false' ?>'>
+    <div>
         <div class="row">
             <div class="col">
-                <div role="tabpanel" id="tabs" ng-cloak class="<?php (int)erLhcoreClassModelUserSetting::getSetting('hide_tabs',1) == 1 ? print ' pt-0' : ''?>">
+                <div role="tabpanel" id="tabs" class="<?php (int)erLhcoreClassModelUserSetting::getSetting('hide_tabs',1) == 1 ? print ' pt-0' : ''?>">
                     <ul translate="no" class="nav nav-pills<?php (int)erLhcoreClassModelUserSetting::getSetting('hide_tabs',1) == 1 ? print ' d-none' : ''?>" role="tablist" data-remember="true">
                         <?php foreach ($frontTabsOrder as $frontTab) : ?>
                             <?php if (trim($frontTab) == 'online_users' && $online_visitors_enabled_pre == true) : ?>
@@ -43,7 +43,7 @@
                             <?php endif; ?>
                         <?php endforeach; ?>
                     </ul>
-                    <div class="tab-content<?php (int)erLhcoreClassModelUserSetting::getSetting('column_chats',0) == 1 ? print ' tabs-column' : ''?><?php (int)erLhcoreClassModelUserSetting::getSetting('hide_tabs',1) == 1 ? print ' mt-0' : ''?>" ng-cloak>
+                    <div class="tab-content<?php (int)erLhcoreClassModelUserSetting::getSetting('column_chats',0) == 1 ? print ' tabs-column' : ''?><?php (int)erLhcoreClassModelUserSetting::getSetting('hide_tabs',1) == 1 ? print ' mt-0' : ''?>">
                         <?php foreach ($frontTabsOrder as $frontTab) : ?>
                             <?php if (trim($frontTab) == 'online_users' && $online_visitors_enabled_pre == true) : ?>
                                 <div role="tabpanel" class="tab-pane form-group<?php (int)erLhcoreClassModelUserSetting::getSetting('hide_tabs',1) == 1 ? print ' mt-3' : ''?>" id="onlineusers">

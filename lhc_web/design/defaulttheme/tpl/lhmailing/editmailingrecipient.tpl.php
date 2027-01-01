@@ -8,7 +8,7 @@ $appendPrintExportURL = '';
 
 <?php include(erLhcoreClassDesign::designtpl('lhkernel/modal_header.tpl.php'));?>
 
-<form action="<?php echo erLhcoreClassDesign::baseurl('mailing/editmailingrecipient')?>/<?php echo $item->id?>" method="post" ng-non-bindable onsubmit="return lhinst.submitModalForm($(this))">
+<form action="<?php echo erLhcoreClassDesign::baseurl('mailing/editmailingrecipient')?>/<?php echo $item->id?>" method="post" onsubmit="return lhinst.submitModalForm($(this))">
 
     <div class="modal-body">
         <?php if (isset($updated)) : $msg = erTranslationClassLhTranslation::getInstance()->getTranslation('module/mailconvmr','Updated'); ?>

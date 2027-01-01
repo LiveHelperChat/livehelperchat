@@ -1,6 +1,6 @@
 <?php if (isset($genericperfStatistic) && !empty($genericperfStatistic)) : ?>
 
-<table class="table table-sm" cellpadding="0" cellspacing="0" width="100%" ng-non-bindable>
+<table class="table table-sm" cellpadding="0" cellspacing="0" width="100%">
     <thead>
     <tr>
         <th width="5%"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('statistic/statistic','ID');?></th>

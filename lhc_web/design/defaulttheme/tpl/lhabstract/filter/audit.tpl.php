@@ -1,4 +1,4 @@
-<form action="<?php echo erLhcoreClassDesign::baseurl('abstract/list')?>/Audit" method="get" ng-non-bindable>
+<form action="<?php echo erLhcoreClassDesign::baseurl('abstract/list')?>/Audit" method="get">
 <div class="row">
 
     <div class="col-md-2">

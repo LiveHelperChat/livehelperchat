@@ -1,0 +1,28 @@
+{
+  "greeting": [
+    "Hello Ann!",
+    false
+  ],
+  "company": [
+    "VAT payer",
+    false
+  ],
+  "private": null,
+  "code": null,
+  "total": [
+    "20 EUR",
+    false
+  ],
+  "size": [
+    "Small",
+    false
+  ],
+  "budget": [
+    "100 - 300",
+    false
+  ],
+  "literal": [
+    "{{ 1 + 1 }}",
+    false
+  ]
+}

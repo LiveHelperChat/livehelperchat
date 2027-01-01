@@ -4,7 +4,7 @@
     <?php include(erLhcoreClassDesign::designtpl('lhkernel/validation_error.tpl.php'));?>
 <?php endif; ?>
 
-<form ng-non-bindable action="<?php echo erLhcoreClassDesign::baseurl('genericbot/newcommand')?>" method="post" enctype="multipart/form-data">
+<form action="<?php echo erLhcoreClassDesign::baseurl('genericbot/newcommand')?>" method="post" enctype="multipart/form-data">
 
     <?php include(erLhcoreClassDesign::designtpl('lhkernel/csfr_token.tpl.php'));?>
 

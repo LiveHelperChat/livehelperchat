@@ -1,0 +1,217 @@
+{
+  "text": "Name Hooks events Continuous chat events Continuous mail events This is hook event Event(required if it is hook event) Delay event processing by N seconds(applied only if background workers are used) Conditions help(optional) Attribute 1 Condition Value Visitor message contains 2 Visitor message contains 3 OR ( 1. or 2. ) and 3. OR Success Execute if conditions are valid(required) Please choose a bot Please choose a trigger Execute if conditions are NOT valid(optional) Please choose a bot Please choose a trigger Disabled",
+  "controls": [
+    {
+      "tag": "input",
+      "type": "text",
+      "name": "name",
+      "placeholder": "Name for personal reasons",
+      "value": "Parity webhook"
+    },
+    {
+      "tag": "input",
+      "type": "radio",
+      "name": "type",
+      "value": "0",
+      "checked": true
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "name": "event",
+      "value": "chat.chat_started"
+    },
+    {
+      "tag": "input",
+      "type": "number",
+      "name": "delay",
+      "value": "0"
+    },
+    {
+      "tag": "select",
+      "value": [
+        "Visitor message contains"
+      ],
+      "options": [
+        "1|Visitor message contains",
+        "3|Compare attribute",
+        "4|Start of OR"
+      ]
+    },
+    {
+      "tag": "button",
+      "text": "Add"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "placeholder": "yes, thanks",
+      "value": "{args.chat.nick}"
+    },
+    {
+      "tag": "select",
+      "value": [
+        "Not empty"
+      ],
+      "options": [
+        "gt|>",
+        "gte|>=",
+        "lt|<",
+        "lte|<=",
+        "eq|=",
+        "neq|!=",
+        "empty|Empty",
+        "notempty|Not empty",
+        "like|Text like",
+        "notlike|Text not like",
+        "contains|Contains",
+        "in_list|In list, items separated by ||",
+        "in_list_lowercase|In list (lowercase before comparison), items separated by ||",
+        "not_in_list|Not in list, items separated by ||",
+        "not_in_list_lowercase|Not in list (lowercase before comparison), items separated by ||"
+      ]
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "placeholder": "yes, thanks",
+      "value": ""
+    },
+    {
+      "tag": "select",
+      "value": [
+        "OR"
+      ],
+      "options": [
+        "and|AND",
+        "or|OR"
+      ]
+    },
+    {
+      "tag": "button",
+      "text": "keyboard_arrow_down"
+    },
+    {
+      "tag": "button",
+      "text": "delete"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "value": "hello,help"
+    },
+    {
+      "tag": "select",
+      "value": [
+        "AND"
+      ],
+      "options": [
+        "and|AND",
+        "or|OR"
+      ]
+    },
+    {
+      "tag": "button",
+      "text": "keyboard_arrow_up"
+    },
+    {
+      "tag": "button",
+      "text": "keyboard_arrow_down"
+    },
+    {
+      "tag": "button",
+      "text": "delete"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "value": ""
+    },
+    {
+      "tag": "select",
+      "value": [
+        "AND"
+      ],
+      "options": [
+        "and|AND",
+        "or|OR"
+      ]
+    },
+    {
+      "tag": "button",
+      "text": "keyboard_arrow_up"
+    },
+    {
+      "tag": "button",
+      "text": "keyboard_arrow_down"
+    },
+    {
+      "tag": "button",
+      "text": "delete"
+    },
+    {
+      "tag": "button",
+      "text": "keyboard_arrow_up"
+    },
+    {
+      "tag": "button",
+      "text": "delete"
+    },
+    {
+      "tag": "select",
+      "name": "bot_id",
+      "value": [
+        "IntroBot"
+      ],
+      "options": [
+        "0|Choose a bot",
+        "1|IntroBot"
+      ]
+    },
+    {
+      "tag": "select",
+      "name": "AbstractInput_trigger_id",
+      "value": [
+        "E2E protected trigger"
+      ],
+      "options": [
+        "2|E2E protected trigger",
+        "3|E2E trigger args",
+        "1|Long Intro"
+      ]
+    },
+    {
+      "tag": "select",
+      "name": "bot_id_alt",
+      "value": [
+        "Choose a bot"
+      ],
+      "options": [
+        "0|Choose a bot",
+        "1|IntroBot"
+      ]
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "disabled",
+      "value": "on",
+      "checked": false
+    },
+    {
+      "tag": "button",
+      "name": "Update_action",
+      "text": "Save"
+    },
+    {
+      "tag": "button",
+      "name": "Save_action",
+      "text": "Save & Exit"
+    },
+    {
+      "tag": "button",
+      "name": "Cancel_action",
+      "text": "Cancel"
+    }
+  ]
+}

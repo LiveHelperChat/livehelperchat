@@ -1,0 +1,65 @@
+{
+  "text": "Event Min number of times. During last N seconds. Event Min number of times. During last N seconds.",
+  "controls": [
+    {
+      "tag": "button",
+      "text": "Add event"
+    },
+    {
+      "tag": "select",
+      "name": "event_variable[]",
+      "value": [
+        "Viewed pricing"
+      ],
+      "options": [
+        "0|Select event",
+        "2|Opened basket",
+        "1|Viewed pricing"
+      ]
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "name": "min_number[]",
+      "value": "3"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "name": "during_seconds[]",
+      "value": "600"
+    },
+    {
+      "tag": "button",
+      "text": "Remove"
+    },
+    {
+      "tag": "select",
+      "name": "event_variable[]",
+      "value": [
+        "Opened basket"
+      ],
+      "options": [
+        "0|Select event",
+        "2|Opened basket",
+        "1|Viewed pricing"
+      ]
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "name": "min_number[]",
+      "value": "5"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "name": "during_seconds[]",
+      "value": "0"
+    },
+    {
+      "tag": "button",
+      "text": "Remove"
+    }
+  ]
+}

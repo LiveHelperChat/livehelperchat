@@ -8,7 +8,7 @@ $appendPrintExportURL = '';
 
 <?php include(erLhcoreClassDesign::designtpl('lhkernel/modal_header.tpl.php'));?>
 
-<form action="<?php echo erLhcoreClassDesign::baseurl('mailing/newmailingrecipient')?>" method="post" ng-non-bindable target="_blank" onsubmit="return lhinst.submitModalForm($(this))">
+<form action="<?php echo erLhcoreClassDesign::baseurl('mailing/newmailingrecipient')?>" method="post" target="_blank" onsubmit="return lhinst.submitModalForm($(this))">
 
     <div class="modal-body">
 

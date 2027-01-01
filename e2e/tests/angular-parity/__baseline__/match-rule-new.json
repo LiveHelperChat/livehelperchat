@@ -1,0 +1,114 @@
+{
+  "text": "Do these actions if rule matches Name for personal reasons Set department to Priority conversation should get Close conversation Skip message, messages will not be imported Matching rule applies to blocked e-mails Conditions Choose all mailbox Mail is send to one of these mailbox From mail From name Subject contains Every possible combination should start from a new line. E.g fish,car && price{2}$ - fish or car word plus price can have two typos. Attributes conditions(optional) help Success Priority of matching rule. Rules with lower number will be checked first. Active",
+  "controls": [
+    {
+      "tag": "input",
+      "type": "text",
+      "name": "name",
+      "value": ""
+    },
+    {
+      "tag": "select",
+      "name": "dep_id",
+      "value": [
+        "Choose"
+      ],
+      "options": [
+        "0|Choose",
+        "1|default",
+        "4|Protected widget arguments",
+        "2|Required chat variables",
+        "3|Required chat variables admin"
+      ]
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "name": "priority",
+      "value": "0"
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "close_conversation",
+      "value": "on",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "skip_message",
+      "value": "on",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "block_rule",
+      "value": "on",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "on",
+      "checked": false
+    },
+    {
+      "tag": "textarea",
+      "name": "from_mail",
+      "placeholder": "example1@example.org,example2@example.org",
+      "value": ""
+    },
+    {
+      "tag": "textarea",
+      "name": "from_name",
+      "placeholder": "Live Helper Chat",
+      "value": ""
+    },
+    {
+      "tag": "textarea",
+      "name": "subject_contains",
+      "placeholder": "Live Helper Chat",
+      "value": ""
+    },
+    {
+      "tag": "select",
+      "value": [
+        "Visitor message contains"
+      ],
+      "options": [
+        "1|Visitor message contains",
+        "3|Compare attribute",
+        "4|Start of OR"
+      ]
+    },
+    {
+      "tag": "button",
+      "text": "Add"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "name": "priority_rule",
+      "value": "0"
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "active",
+      "value": "on",
+      "checked": true
+    },
+    {
+      "tag": "button",
+      "name": "Save_page",
+      "text": "Save"
+    },
+    {
+      "tag": "button",
+      "name": "Cancel_page",
+      "text": "Cancel"
+    }
+  ]
+}

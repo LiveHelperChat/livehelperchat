@@ -6,10 +6,10 @@
     			<label><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/lists/search_panel','Date range from to');?></label>
     			<div class="row">
     				<div class="col-md-6">
-    					<input type="text" class="form-control form-control-sm" name="timefrom" id="id_timefrom" ng-non-bindable placeholder="E.g <?php echo date('Y-m-d',time()-7*24*3600)?>" value="<?php echo htmlspecialchars($input->timefrom)?>" />
+    					<input type="text" class="form-control form-control-sm" name="timefrom" id="id_timefrom" placeholder="E.g <?php echo date('Y-m-d',time()-7*24*3600)?>" value="<?php echo htmlspecialchars($input->timefrom)?>" />
     				</div>
     				<div class="col-md-6">
-    					<input type="text" class="form-control form-control-sm" name="timeto" id="id_timeto" ng-non-bindable placeholder="E.g <?php echo date('Y-m-d')?>" value="<?php echo htmlspecialchars($input->timeto)?>" />
+    					<input type="text" class="form-control form-control-sm" name="timeto" id="id_timeto" placeholder="E.g <?php echo date('Y-m-d')?>" value="<?php echo htmlspecialchars($input->timeto)?>" />
     				</div>
     			</div>
 			</div>
@@ -120,10 +120,10 @@
 	
 	<div class="row">
 	   <div class="col-3">
-	       <label><input ng-model="group_results" ng-init="group_results = <?php ($input->group_results == true) ? print 'true' : 'false' ?>" type="checkbox" name="group_results" value="on" <?php if ($input->group_results == true) : ?>checked="checked"<?php endif;?>/> <?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/lists/search_panel','Group results by operator');?></label>
+	       <label><input data-lhc-model="group_results" type="checkbox" name="group_results" value="on" <?php if ($input->group_results == true) : ?>checked="checked"<?php endif;?>/> <?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/lists/search_panel','Group results by operator');?></label>
 	   </div>
 	   <div class="col-3">
-    	   <div class="form-group" ng-show="group_results">
+    	   <div class="form-group" data-lhc-show="group_results">
     	      <label><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/lists/search_panel','Minimum operator chats');?></label>
     	      <input class="form-control form-control-sm" type="text" name="minimum_chats" placeholder="<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/lists/search_panel','Optional')?>" value="<?php echo htmlspecialchars((string)$input->minimum_chats)?>" />
     	   </div>

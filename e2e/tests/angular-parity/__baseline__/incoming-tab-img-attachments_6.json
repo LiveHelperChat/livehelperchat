@@ -1,0 +1,95 @@
+{
+  "text": "Message body content Download image instead of using external URL If there can be more than one element define root element location Image body attributes. URL or base64 encoded content Attribute which holds file name. Optional Attribute which holds file size. File size check will apply if defined. Optional Attribute which holds mime type. Optional. Decode file options URL To make request to get content Request content Request content headers Response location Returned response is location to download image Remote request additional headers For message being considered images message should have attribute value equal to For message being considered bot/operator messages should have attribute value equal to Enable unread-message flow for admin messages",
+  "controls": [
+    {
+      "tag": "textarea",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "on",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "placeholder": "Please provide attribute",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "placeholder": "Please provide attribute",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "placeholder": "Please provide attribute. E.g file_name",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "placeholder": "Please provide attribute. E.g file_size",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "placeholder": "Please provide attribute. E.g type",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "placeholder": "Please provide attribute",
+      "value": ""
+    },
+    {
+      "tag": "textarea",
+      "value": ""
+    },
+    {
+      "tag": "textarea",
+      "placeholder": "Authorization: Bearer {{msg.incoming_webhook.attributes.access_token}}",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "placeholder": "Please provide attribute",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "on",
+      "checked": false
+    },
+    {
+      "tag": "textarea",
+      "placeholder": "Authorization: Bearer {{msg.incoming_webhook.attributes.access_token}}",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "placeholder": "message_attribute=value expected||message_attribute=value expected",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "placeholder": "message_attribute=value expected||message_attribute=value expected",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "on",
+      "checked": false
+    }
+  ]
+}

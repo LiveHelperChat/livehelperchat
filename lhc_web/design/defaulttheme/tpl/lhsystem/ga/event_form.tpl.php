@@ -1,9 +1,9 @@
 <?php if (isset($eventtrackoptions['show_department']) && $eventtrackoptions['show_department'] == true) : ?>
-    <div class="form-group" ng-non-bindable>
+    <div class="form-group">
         <label><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/cannedmsg','Name');?></label>
         <input type="text" class="form-control form-control-sm" placeholder="<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('user/account','Name');?>" name="name" value="<?php echo htmlspecialchars($event_item->name);?>" />
     </div>
-    <div class="form-group" ng-non-bindable>
+    <div class="form-group">
         <label><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/cannedmsg','Department');?></label>
         <?php
         $params = array (
@@ -20,9 +20,9 @@
 
 
 <div class="form-group">
-    <label ng-non-bindable ><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('system/etracking', 'Javascript to execute on event. {{eventCategory}}, {{eventAction}}, {{eventLabel}}, {{eventInternal}} you can use as placeholders.')?></label>
+    <label ><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('system/etracking', 'Javascript to execute on event. {{eventCategory}}, {{eventAction}}, {{eventLabel}}, {{eventInternal}} you can use as placeholders.')?></label>
 
-    <select onchange="document.getElementById('id-ga_js').value = this.value;" class="form-control form-control-sm mb-2" ng-non-bindable >
+    <select onchange="document.getElementById('id-ga_js').value = this.value;" class="form-control form-control-sm mb-2" >
         <option><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('system/etracking', 'Choose one of the possible templates')?></option>
         <option value="console.log({{eventCategory}}+'-'+{{eventAction}}+'-'+{{eventLabel}}+'-'+{{eventInternal}});">Custom</option>
         <option value="<?php echo $ga = htmlspecialchars("if (typeof gtag !== \"undefined\") {
@@ -33,15 +33,15 @@ gtag('event', {{eventAction}}, {  'event_category': {{eventCategory}},  'event_l
         <option value="typeof _paq !== 'undefined' && _paq.push(['trackEvent', {{eventCategory}}, {{eventAction}}, {{eventLabel}}]);">Matomo</option>
     </select>
 
-    <textarea id="id-ga_js" rows="6" ng-non-bindable name="ga_js" class="form-control form-control-sm"><?php isset($ga_options['ga_js']) ? print htmlspecialchars($ga_options['ga_js']) : print $ga?></textarea>
+    <textarea id="id-ga_js" rows="6" name="ga_js" class="form-control form-control-sm"><?php isset($ga_options['ga_js']) ? print htmlspecialchars($ga_options['ga_js']) : print $ga?></textarea>
 </div>
 
 <div class="form-group">
     <label><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('system/etracking', 'Javascript for static URL. Paste your GA or any other script here.')?></label>
-    <textarea rows="6" ng-non-bindable name="js_static" class="form-control form-control-sm"><?php isset($ga_options['js_static']) ? print htmlspecialchars($ga_options['js_static']) : print ''?></textarea>
+    <textarea rows="6" name="js_static" class="form-control form-control-sm"><?php isset($ga_options['js_static']) ? print htmlspecialchars($ga_options['js_static']) : print ''?></textarea>
 </div>
 
-<ul class="nav nav-tabs mb-3" role="tablist" ng-non-bindable data-remember="true">
+<ul class="nav nav-tabs mb-3" role="tablist" data-remember="true">
     <li role="presentation" class="nav-item"><a href="#widget" class="nav-link<?php if ($tab == '') : ?> active<?php endif;?>" aria-controls="widget" role="tab" data-bs-toggle="tab"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('system/etracking','Widget');?></a></li>
     <li role="presentation" class="nav-item"><a href="#chat" class="nav-link<?php if ($tab == 'chat') : ?> active<?php endif;?>" aria-controls="chat" role="tab" data-bs-toggle="tab"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('system/etracking','Chat');?></a></li>
     <li role="presentation" class="nav-item"><a href="#invitation" class="nav-link<?php if ($tab == 'invitation') : ?> active<?php endif;?>" aria-controls="invitation" role="tab" data-bs-toggle="tab"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('system/etracking','Invitation');?></a></li>
@@ -50,7 +50,7 @@ gtag('event', {{eventAction}}, {  'event_category': {{eventCategory}},  'event_l
     <?php include(erLhcoreClassDesign::designtpl('lhsystem/ga/event_form_multiinclude_tab.tpl.php'));?>
 </ul>
 
-<div class="tab-content" ng-non-bindable>
+<div class="tab-content">
     <div role="tabpanel" class="tab-pane <?php if ($tab == '') : ?>active<?php endif;?>" id="widget">
 
         <label title="<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('system/etracking', 'Track this event')?> [clickAction]" class="fw-bold"><input type="checkbox" value="on" <?php if (isset($ga_options['clickAction_on']) && $ga_options['clickAction_on'] == 1) : ?>checked="checked"<?php endif;?> name="clickAction_on"> <?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('system/etracking', 'Status was clicked')?></label>

@@ -1,0 +1,9 @@
+{
+  "text": "These attributes can be accessed in Rest API. So you would not need to define them there.",
+  "controls": [
+    {
+      "tag": "button",
+      "text": "Add parameter"
+    }
+  ]
+}

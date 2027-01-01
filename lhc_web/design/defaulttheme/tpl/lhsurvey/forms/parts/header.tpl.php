@@ -1,7 +1,7 @@
 <div class="row">
 	<div class="col-12">
 		<div>
-			<h5 class="header-survey-title py-2" ng-non-bindable>
+			<h5 class="header-survey-title py-2">
             <?php if (isset($survey->configuration_array['survey_title']) && !empty($survey->configuration_array['survey_title'])) : ?>
                 <?php echo htmlspecialchars($survey->configuration_array['survey_title']); ?>
             <?php else : ?>

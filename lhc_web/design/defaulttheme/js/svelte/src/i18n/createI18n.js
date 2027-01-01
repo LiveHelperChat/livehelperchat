@@ -7,13 +7,17 @@ import { derived, writable } from "svelte/store";
  */
 export function createI18n(scope) {
     const translations = writable({});
-    let loaded = false;
+    let loading = null;
 
-    async function loadTranslations() {
-        if (loaded) return;
-        
+    // Components sharing a scope wait for the same request
+    function loadTranslations() {
+        loading ??= requestTranslations();
+        return loading;
+    }
+
+    async function requestTranslations() {
         try {
-            const response = await fetch(WWW_DIR_JAVASCRIPT + "restapipublic/lang/" + scope + '/v20', {
+            const response = await fetch(WWW_DIR_JAVASCRIPT + "restapipublic/lang/" + scope + '/v21', {
                 method: "GET",
                 headers: {
                     Accept: "application/json",
@@ -23,8 +27,8 @@ export function createI18n(scope) {
             });
             const data = await response.json();
             translations.set(data);
-            loaded = true;
         } catch (error) {
+            loading = null;
             console.log(`Translations for scope "${scope}" could not be loaded!`);
         }
     }

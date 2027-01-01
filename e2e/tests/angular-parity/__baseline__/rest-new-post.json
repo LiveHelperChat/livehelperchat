@@ -1,0 +1,372 @@
+{
+  "name": "Parity API",
+  "description": "Parity description",
+  "configuration": {
+    "host": "https://example.org",
+    "log_code": "200,404",
+    "sr_body": true,
+    "log_audit": true,
+    "log_system": true,
+    "ecache": true,
+    "parameters": [
+      {
+        "method": "POST",
+        "position": 5,
+        "authorization": "apikey",
+        "api_key_location": "queryparams",
+        "query": [
+          {
+            "key": "params-rest 0",
+            "value": "params-rest 1",
+            "id": "id 0",
+            "description": "params-rest 2"
+          },
+          {
+            "key": "params-rest 6",
+            "value": "params-rest 7",
+            "id": "id 1",
+            "description": "params-rest 8"
+          }
+        ],
+        "header": [
+          {
+            "key": "headers-rest 0",
+            "value": "headers-rest 1",
+            "id": "id 2",
+            "description": "headers-rest 2"
+          },
+          {
+            "key": "headers-rest 6",
+            "value": "headers-rest 7",
+            "id": "id 3",
+            "description": "headers-rest 8"
+          }
+        ],
+        "conditions": [
+          {
+            "key": "conditions-rest 0",
+            "value": "conditions-rest 1",
+            "id": "id 4",
+            "success_condition": "gte"
+          },
+          {
+            "key": "conditions-rest 4",
+            "value": "conditions-rest 5",
+            "id": "id 5"
+          }
+        ],
+        "postparams": [
+          {
+            "key": "post 1",
+            "value": "post 2",
+            "id": "id 6",
+            "description": "post 3"
+          }
+        ],
+        "userparams": [
+          {
+            "key": "user 1",
+            "value": "user 0",
+            "id": "id 7"
+          },
+          {
+            "key": "user 3",
+            "value": "user 2",
+            "id": "id 8",
+            "location": "body_param"
+          }
+        ],
+        "output": [
+          {
+            "key": "",
+            "value": "",
+            "id": "id 9",
+            "success_condition": "notempty",
+            "success_condition_2": "like",
+            "success_name": "output 0 0",
+            "output_priority": "output 0 1",
+            "success_header": "output 0 2",
+            "success_location": "output 0 3",
+            "success_location_2": "output 0 4",
+            "success_location_3": "output 0 5",
+            "success_location_4": "output 0 6",
+            "success_location_5": "output 0 7",
+            "success_location_6": "output 0 8",
+            "success_location_meta": "output 0 9",
+            "success_preg_replace": "output 0 10",
+            "method_name": "output 0 11",
+            "method_name_args": "output 0 12",
+            "success_condition_val": "output 0 13",
+            "success_compare_value": "output 0 14",
+            "success_condition_val_2": "output 0 15",
+            "success_compare_value_2": "output 0 16",
+            "streaming_event_type_value": "output 0 17",
+            "stream_content": false,
+            "stream_as_html": true,
+            "save_stream": true,
+            "final_match": true,
+            "stream_execute_trigger": true,
+            "stream_final": true,
+            "final_match_stream": true,
+            "merge_stream_values": true,
+            "as_failed_request": true,
+            "format": ""
+          },
+          {
+            "key": "",
+            "value": "",
+            "id": "id 10",
+            "success_condition": "eq",
+            "success_condition_2": "like",
+            "success_name": "output 1 0",
+            "output_priority": "output 1 1",
+            "success_header": "output 1 2",
+            "success_location": "output 1 3",
+            "success_location_2": "output 1 4",
+            "success_location_3": "output 1 5",
+            "success_location_4": "output 1 6",
+            "success_location_5": "output 1 7",
+            "success_location_6": "output 1 8",
+            "success_location_meta": "output 1 9",
+            "success_preg_replace": "output 1 10",
+            "method_name": "output 1 11",
+            "method_name_args": "output 1 12",
+            "success_condition_val": "output 1 13",
+            "success_compare_value": "output 1 14",
+            "success_condition_val_2": "output 1 15",
+            "success_compare_value_2": "output 1 16",
+            "streaming_event_type_value": "output 1 17",
+            "stream_content": true,
+            "stream_as_html": true,
+            "save_stream": true,
+            "final_match": true,
+            "stream_execute_trigger": true,
+            "stream_final": true,
+            "final_match_stream": true,
+            "merge_stream_values": true,
+            "as_failed_request": true,
+            "format": "xml"
+          },
+          {
+            "key": "",
+            "value": "",
+            "id": "id 11"
+          }
+        ],
+        "id": "id 12",
+        "name": "Beta",
+        "http_protocol": "3",
+        "suburl": "/v1",
+        "max_execution_time": 30,
+        "split_into_parts": true,
+        "auth_username": "NTLMauth 0",
+        "auth_password": " NTLMauth 1 ",
+        "auth_bearer": " bearer 0 ",
+        "auth_api_key_name": "apikey 0",
+        "auth_api_key_key": " apikey 1 ",
+        "body_request_type": "raw",
+        "check_not_empty": "raw 0",
+        "body_raw": "raw 1",
+        "suburl_file": "raw 2",
+        "body_raw_file": "raw 3",
+        "suburl_file_convert": "raw 4",
+        "suburl_file_skip_ext": "raw 5",
+        "switch_form_data": true,
+        "body_request_type_content": "json",
+        "remote_message_id": "remote-msg 0",
+        "polling_n_times": 2,
+        "polling_n_delay": 3,
+        "polling_no_delay_first": true,
+        "streaming_event_type_field": "streaming 0",
+        "streaming_sse_start": "streaming 1",
+        "streaming_request": true
+      },
+      {
+        "method": "GET",
+        "position": 0,
+        "authorization": "",
+        "api_key_location": "header",
+        "query": [],
+        "header": [],
+        "conditions": [],
+        "postparams": [],
+        "userparams": [],
+        "output": [],
+        "id": "id 13",
+        "name": "Alpha"
+      },
+      {
+        "method": "POST",
+        "position": 1,
+        "authorization": "apikey",
+        "api_key_location": "queryparams",
+        "query": [
+          {
+            "key": "params-rest 0",
+            "value": "params-rest 1",
+            "id": "id 0",
+            "description": "params-rest 2"
+          },
+          {
+            "key": "params-rest 6",
+            "value": "params-rest 7",
+            "id": "id 1",
+            "description": "params-rest 8"
+          }
+        ],
+        "header": [
+          {
+            "key": "headers-rest 0",
+            "value": "headers-rest 1",
+            "id": "id 2",
+            "description": "headers-rest 2"
+          },
+          {
+            "key": "headers-rest 6",
+            "value": "headers-rest 7",
+            "id": "id 3",
+            "description": "headers-rest 8"
+          }
+        ],
+        "conditions": [
+          {
+            "key": "conditions-rest 0",
+            "value": "conditions-rest 1",
+            "id": "id 4",
+            "success_condition": "gte"
+          },
+          {
+            "key": "conditions-rest 4",
+            "value": "conditions-rest 5",
+            "id": "id 5"
+          }
+        ],
+        "postparams": [
+          {
+            "key": "post 1",
+            "value": "post 2",
+            "id": "id 6",
+            "description": "post 3"
+          }
+        ],
+        "userparams": [
+          {
+            "key": "user 1",
+            "value": "user 0",
+            "id": "id 7"
+          },
+          {
+            "key": "user 3",
+            "value": "user 2",
+            "id": "id 8",
+            "location": "body_param"
+          }
+        ],
+        "output": [
+          {
+            "key": "",
+            "value": "",
+            "id": "id 9",
+            "success_condition": "notempty",
+            "success_condition_2": "like",
+            "success_name": "output 0 0",
+            "output_priority": "output 0 1",
+            "success_header": "output 0 2",
+            "success_location": "output 0 3",
+            "success_location_2": "output 0 4",
+            "success_location_3": "output 0 5",
+            "success_location_4": "output 0 6",
+            "success_location_5": "output 0 7",
+            "success_location_6": "output 0 8",
+            "success_location_meta": "output 0 9",
+            "success_preg_replace": "output 0 10",
+            "method_name": "output 0 11",
+            "method_name_args": "output 0 12",
+            "success_condition_val": "output 0 13",
+            "success_compare_value": "output 0 14",
+            "success_condition_val_2": "output 0 15",
+            "success_compare_value_2": "output 0 16",
+            "streaming_event_type_value": "output 0 17",
+            "stream_content": false,
+            "stream_as_html": true,
+            "save_stream": true,
+            "final_match": true,
+            "stream_execute_trigger": true,
+            "stream_final": true,
+            "final_match_stream": true,
+            "merge_stream_values": true,
+            "as_failed_request": true,
+            "format": ""
+          },
+          {
+            "key": "",
+            "value": "",
+            "id": "id 10",
+            "success_condition": "eq",
+            "success_condition_2": "like",
+            "success_name": "output 1 0",
+            "output_priority": "output 1 1",
+            "success_header": "output 1 2",
+            "success_location": "output 1 3",
+            "success_location_2": "output 1 4",
+            "success_location_3": "output 1 5",
+            "success_location_4": "output 1 6",
+            "success_location_5": "output 1 7",
+            "success_location_6": "output 1 8",
+            "success_location_meta": "output 1 9",
+            "success_preg_replace": "output 1 10",
+            "method_name": "output 1 11",
+            "method_name_args": "output 1 12",
+            "success_condition_val": "output 1 13",
+            "success_compare_value": "output 1 14",
+            "success_condition_val_2": "output 1 15",
+            "success_compare_value_2": "output 1 16",
+            "streaming_event_type_value": "output 1 17",
+            "stream_content": true,
+            "stream_as_html": true,
+            "save_stream": true,
+            "final_match": true,
+            "stream_execute_trigger": true,
+            "stream_final": true,
+            "final_match_stream": true,
+            "merge_stream_values": true,
+            "as_failed_request": true,
+            "format": "xml"
+          },
+          {
+            "key": "",
+            "value": "",
+            "id": "id 11"
+          }
+        ],
+        "id": "id 14",
+        "name": "Gamma",
+        "http_protocol": "3",
+        "suburl": "/v1",
+        "max_execution_time": 30,
+        "split_into_parts": true,
+        "auth_username": "NTLMauth 0",
+        "auth_password": " NTLMauth 1 ",
+        "auth_bearer": " bearer 0 ",
+        "auth_api_key_name": "apikey 0",
+        "auth_api_key_key": " apikey 1 ",
+        "body_request_type": "raw",
+        "check_not_empty": "raw 0",
+        "body_raw": "raw 1",
+        "suburl_file": "raw 2",
+        "body_raw_file": "raw 3",
+        "suburl_file_convert": "raw 4",
+        "suburl_file_skip_ext": "raw 5",
+        "switch_form_data": true,
+        "body_request_type_content": "json",
+        "remote_message_id": "remote-msg 0",
+        "polling_n_times": 2,
+        "polling_n_delay": 3,
+        "polling_no_delay_first": true,
+        "streaming_event_type_field": "streaming 0",
+        "streaming_sse_start": "streaming 1",
+        "streaming_request": true
+      }
+    ]
+  }
+}

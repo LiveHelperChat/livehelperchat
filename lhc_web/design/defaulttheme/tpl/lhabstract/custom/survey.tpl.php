@@ -91,7 +91,7 @@ $titleOptions = array (
 				    </div>
 
 	        		<?php if ($sortOption['type'] == 'stars') : ?>
-		        		<div class="row" ng-show="abstract_checked_<?php echo $sortOption['field'] . '_enabled'?>">
+		        		<div class="row" data-lhc-show="AbstractInput_<?php echo $sortOption['field'] . '_enabled'?>">
 		        		  <div class="col-12">
 		        		        <label><?php echo erLhcoreClassAbstract::renderInput($keyOption . '_req', $fields[$keyOption. '_req'], $object)?> <?php echo $fields[$keyOption . '_req']['trans'];?></label>
 		        		  </div>
@@ -109,11 +109,11 @@ $titleOptions = array (
 		        		  </div>
 		        		</div>
 	        		<?php elseif ($sortOption['type'] == 'question') : ?>
-                        <div class="row" ng-show="abstract_checked_<?php echo $sortOption['field'] . '_enabled'?>">
+                        <div class="row" data-lhc-show="AbstractInput_<?php echo $sortOption['field'] . '_enabled'?>">
                             <div class="col-12">
                                 <label><?php echo erLhcoreClassAbstract::renderInput($keyOption . '_req', $fields[$keyOption. '_req'], $object)?> <?php echo $fields[$keyOption . '_req']['trans'];?></label>
                             </div>
-                            <div class="col-6 form-group" ng-show="abstract_checked_<?php echo $sortOption['field'] . '_enabled'?>">
+                            <div class="col-6 form-group" data-lhc-show="AbstractInput_<?php echo $sortOption['field'] . '_enabled'?>">
                                 <label><?php echo $fields[$sortOption['field']]['trans'];?></label>
                                 <?php echo erLhcoreClassAbstract::renderInput($sortOption['field'], $fields[$sortOption['field']], $object)?>
                             </div>
@@ -127,8 +127,8 @@ $titleOptions = array (
                             </div>
                         </div>
 	        		<?php elseif ($sortOption['type'] == 'question_options') : ?>
-	        		    <div class="question-rows-container" ng-show="abstract_checked_<?php echo $sortOption['field'] . '_enabled'?>">
-    	        		    <div ng-show="abstract_checked_<?php echo $sortOption['field'] . '_enabled'?>">
+	        		    <div class="question-rows-container" data-lhc-show="AbstractInput_<?php echo $sortOption['field'] . '_enabled'?>">
+    	        		    <div data-lhc-show="AbstractInput_<?php echo $sortOption['field'] . '_enabled'?>">
     	        				<label><?php echo erLhcoreClassAbstract::renderInput($keyOption . '_req', $fields[$keyOption. '_req'], $object)?> <?php echo $fields[$keyOption . '_req']['trans'];?></label>
     	        			</div>
 	                    	<div class="form-group">

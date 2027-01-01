@@ -43,8 +43,7 @@ if (isset($_POST['UpdateConfig']) || isset($_POST['SaveConfig']))
 $tpl->set('start_chat_data',$data);
 
 $Result['content'] = $tpl->fetch();
-$Result['additional_footer_js'] = '<script src="'.erLhcoreClassDesign::designJS('js/angular.lhc.startchatformgenerator.js').'"></script>';
-$Result['require_angular'] = true;
+$Result['additional_footer_js'] = erLhcoreClassDesign::svelteComponent('startchatform');
 
 $Result['path'] = array(
     array('url' => erLhcoreClassDesign::baseurl('system/configuration'),'title' => erTranslationClassLhTranslation::getInstance()->getTranslation('department/departments','System configuration')),

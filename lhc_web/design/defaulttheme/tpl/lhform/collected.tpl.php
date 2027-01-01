@@ -2,7 +2,7 @@
 $isEvaluation = (int)$form->agent_evaluation === 1;
 $canEditUsers = erLhcoreClassUser::instance()->hasAccessTo('lhuser', 'edituser');
 ?>
-<h1 ng-non-bindable><?php echo htmlspecialchars($form)?></h1>
+<h1><?php echo htmlspecialchars($form)?></h1>
 
 <div class="row pb-2">
 	<?php if ($form->form_type == erLhAbstractModelForm::FORM_TYPE_PUBLIC || $isEvaluation) : ?>
@@ -20,7 +20,7 @@ $canEditUsers = erLhcoreClassUser::instance()->hasAccessTo('lhuser', 'edituser')
 
 <?php include(erLhcoreClassDesign::designtpl('lhform/search_panel.tpl.php')); ?>
 
-<table class="table table-sm" cellpadding="0" cellspacing="0" ng-non-bindable>
+<table class="table table-sm" cellpadding="0" cellspacing="0">
 <thead>
 <tr>
     <th><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('form/collected','Name');?></th>

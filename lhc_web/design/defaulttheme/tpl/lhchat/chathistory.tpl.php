@@ -9,7 +9,7 @@
                 <li role="presentation" class="nav-item"><a href="#chats-history" class="nav-link active" aria-controls="user-status" role="tab" data-bs-toggle="tab"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('statistic/departmentstats','Concurrent chats');?></a></li>
                 <li role="presentation" class="nav-item"><a href="#live-chats" class="nav-link" aria-controls="online-hours" role="tab" data-bs-toggle="tab"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('statistic/departmentstats','Active operator chats');?></a></li>
             </ul>
-            <div class="tab-content" ng-non-bindable>
+            <div class="tab-content">
                 <div role="tabpanel" class="tab-pane active" id="chats-history" style="max-height: 550px;overflow-y: auto">
 
                     <?php $hideStatusText = true;?>
@@ -224,7 +224,7 @@
                         <?php endforeach; ?>
                     </table>
                 </div>
-                <div role="tabpanel" class="tab-pane" id="live-chats" style="max-height: 550px;overflow-y: auto" ng-non-bindable>
+                <div role="tabpanel" class="tab-pane" id="live-chats" style="max-height: 550px;overflow-y: auto">
                     <table class="table table-hover table-sm">
                         <thead>
                         <tr>

@@ -1,6 +1,6 @@
 <h1><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('department/departments','Departments groups');?></h1>
 
-<table class="table" cellpadding="0" cellspacing="0" ng-non-bindable>
+<table class="table" cellpadding="0" cellspacing="0">
 <thead>
     <tr>
         <th><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('department/departments','Group');?></th>
@@ -64,14 +64,14 @@
                     'customfilter' => ['(`last_activity` > ' . (int)(time() - (int)erLhcoreClassModelChatConfig::fetch('sync_sound_settings')->data['online_timeout']) . ')']
             ]));echo $assignedOperator; ?>
         </td>
-        <td nowrap ng-non-bindable>
+        <td nowrap>
             <a class="btn btn-secondary btn-xs action-image text-white csfr-required" href="<?php echo erLhcoreClassDesign::baseurl('department/editgroup')?>/<?php echo $item->id?>/(action)/updatestats"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('department/departments','Update stats');?></a>
         </td>
-        <td nowrap ng-non-bindable>
+        <td nowrap>
             <a class="btn btn-secondary btn-xs action-image text-white" onclick="lhc.revealModal({'url':WWW_DIR_JAVASCRIPT+'department/editgroup/<?php echo htmlspecialchars($item->id)?>/(action)/operators'})" ><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('department/departments','Assigned operators');?></a>
         </td>
         <?php if (erLhcoreClassUser::instance()->hasAccessTo('lhtheme','administratethemes')) : ?>
-        <td nowrap ng-non-bindable>
+        <td nowrap>
             <a class="btn btn-secondary btn-xs action-image text-white" onclick='lhc.revealModal({iframe:true, title : <?php echo json_encode(htmlspecialchars_decode(erTranslationClassLhTranslation::getInstance()->getTranslation('department/departments','Themes edit')))?>, height : 500, modalbodyclass:"p-0", url:WWW_DIR_JAVASCRIPT+"theme/editthemebydepgroup/<?php echo htmlspecialchars($item->id)?>"})' ><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('department/departments','Edit theme');?></a>
         </td>
         <?php endif; ?>

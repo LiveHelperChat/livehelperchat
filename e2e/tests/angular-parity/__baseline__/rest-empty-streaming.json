@@ -1,0 +1,82 @@
+{
+  "text": "Name of the request Tab position Method Protocol Sub URL Maximum execution time Split message into separate Rest API calls if message contains text and files at the same time. Params Authorization Headers Body User parameters Output parsing Conditions Remote Message ID Polling Streaming This is a streaming request Enable this if the API responds with a continuous stream (e.g. SSE). Rows are processed as they arrive so the bot can react to events before the request has finished. Streaming event type field Name of the field inside each stream row that holds the event type. It is matched against the \"Output is matched only if event is this type\" value in the Output parsing tab. Stream row start pattern The exact string (e.g. the SSE \"data:\" prefix or any other marker) that marks the beginning of a new stream row. Each row following this pattern is parsed separately. Leave empty for standard SSE streams where rows are already separated by newlines.",
+  "controls": [
+    {
+      "tag": "button",
+      "text": "deleteDelete"
+    },
+    {
+      "tag": "button",
+      "text": "content_copyClone"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "number",
+      "placeholder": "0",
+      "value": "0"
+    },
+    {
+      "tag": "select",
+      "value": [
+        "GET"
+      ],
+      "options": [
+        "GET|GET",
+        "POST|POST",
+        "PUT|PUT",
+        "DELETE|DELETE"
+      ]
+    },
+    {
+      "tag": "select",
+      "value": [
+        "Auto"
+      ],
+      "options": [
+        "|Auto",
+        "2|CURL_HTTP_VERSION_1_1",
+        "3|CURL_HTTP_VERSION_2_0"
+      ]
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "number",
+      "placeholder": "10",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "on",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "on",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "placeholder": "event",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "placeholder": "data: {",
+      "value": ""
+    }
+  ]
+}

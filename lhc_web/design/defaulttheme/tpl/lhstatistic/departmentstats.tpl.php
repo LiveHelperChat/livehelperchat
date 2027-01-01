@@ -6,7 +6,7 @@ $modalSize = 'xxxl';
 
 ?>
 <?php include(erLhcoreClassDesign::designtpl('lhkernel/modal_header.tpl.php'));?>
-<div class="modal-body" ng-non-bindable>
+<div class="modal-body">
     <div class="p-2">
         <ul class="nav nav-pills mb-3" role="tablist" data-remember="true">
             <li role="presentation" class="nav-item"><a href="#dep-status" class="nav-link<?php if ($tab == 'chats') : ?> active<?php endif;?>" aria-controls="dep-status" role="tab" data-bs-toggle="tab"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('statistic/departmentstats','Chats');?></a></li>

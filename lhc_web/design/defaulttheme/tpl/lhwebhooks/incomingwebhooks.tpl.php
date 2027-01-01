@@ -1,6 +1,6 @@
 <h1><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('webhooks/module','Incoming webhooks list')?></h1>
 
-<form action="<?php echo erLhcoreClassDesign::baseurl('webhooks/incomingwebhooks')?>" method="get" class="mb-2" autocomplete="off" ng-non-bindable>
+<form action="<?php echo erLhcoreClassDesign::baseurl('webhooks/incomingwebhooks')?>" method="get" class="mb-2" autocomplete="off">
     <input type="hidden" name="doSearch" value="1">
     <div class="row">
         <div class="col-md-4">
@@ -44,7 +44,7 @@ $(function() {
 <?php endif; ?>
 
 <?php if (isset($items)) : ?>
-    <table class="table" cellpadding="0" cellspacing="0" width="100%" ng-non-bindable>
+    <table class="table" cellpadding="0" cellspacing="0" width="100%">
         <thead>
         <tr>
             <th nowrap="nowrap"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('webhooks/module','Name');?></th>

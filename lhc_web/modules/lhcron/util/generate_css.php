@@ -64,7 +64,6 @@ foreach ($cfgSite->getSetting( 'site', 'available_site_access' ) as $siteAccess)
         preg_match_all('/erLhcoreClassDesign::designJS\((.*?)\)/i',$contentFile,$Matches);
 
         $replace = array(
-            'angular.lhc.min.js' => 'angular.lhc.js',
             'lh.min.js' => 'lh.js',
         );
 

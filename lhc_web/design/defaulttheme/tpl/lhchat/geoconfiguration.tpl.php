@@ -9,7 +9,7 @@
 <?php endif; ?>
 
 
-<div role="tabpanel" ng-non-bindable>
+<div role="tabpanel">
 
 	<!-- Nav tabs -->
 	<ul class="nav nav-tabs" role="tablist" data-remember="true">

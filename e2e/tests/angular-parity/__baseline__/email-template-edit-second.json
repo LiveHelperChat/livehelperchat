@@ -1,0 +1,17 @@
+{
+  "text": "Main [eng]  [lt]  [en-GB] Add translation help  Subject",
+  "controls": [
+    {
+      "tag": "input",
+      "type": "text",
+      "placeholder": "Search for language. Enter * to see all.",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "name": "AbstractInput_subject_content[1]",
+      "value": "Hello [b]world[/b]"
+    }
+  ]
+}

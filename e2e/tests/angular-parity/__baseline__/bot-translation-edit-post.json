@@ -1,0 +1,10 @@
+{
+  "Update_bot": "Save",
+  "copy_mode": "",
+  "default_message": "Default text",
+  "group_id": "1",
+  "identifier": "parity_translation",
+  "languages[0][]": "en-GB",
+  "lhc-test-chat-id": "",
+  "message_item[0]": "Hello [b]world[/b]"
+}

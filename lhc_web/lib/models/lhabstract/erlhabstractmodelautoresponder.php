@@ -985,8 +985,6 @@ class erLhAbstractModelAutoResponder {
 	public $hide_add = false;
 	public $hide_delete = false;
 
-    public $disable_angular = true;
-
     public $has_filter = true;
     public $filter_name = 'autoresponder';
 

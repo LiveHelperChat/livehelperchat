@@ -1,0 +1,463 @@
+{
+  "text": "Custom fields generator, these fields will be visible in start chat forms Field label Default value Type Visible on Show if Size (between 1 and 12) Field identifier Is required Hide if prefilled Options ID [0] helpField label Type Field identifier Size (between 1 and 12) Visible on Priority Is required Hide if prefilled Default value Show if helpOptions ID [1] helpField label Type Field identifier Size (between 1 and 12) Visible on Priority Is required Hide if prefilled Default value Show if helpOptions ID [2] helpField label Type Field identifier Size (between 1 and 12) Visible on Priority Is required Hide if prefilled Default value Show if helpOptions ID [3] helpField label Type Field identifier Size (between 1 and 12) Visible on Priority Is required Hide if prefilled Default value Show if helpOptions",
+  "controls": [
+    {
+      "tag": "input",
+      "type": "text",
+      "value": " Label 2 \"quoted\" "
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "value": "{{default 2}}"
+    },
+    {
+      "tag": "select",
+      "value": [
+        "Dropdown"
+      ],
+      "options": [
+        "text|Text",
+        "password|Password",
+        "hidden|Hidden",
+        "dropdown|Dropdown"
+      ]
+    },
+    {
+      "tag": "select",
+      "value": [
+        "Only online"
+      ],
+      "options": [
+        "all|Offline and online form",
+        "off|Only offline",
+        "on|Only online"
+      ]
+    },
+    {
+      "tag": "select",
+      "value": [
+        "Always"
+      ],
+      "options": [
+        "always|Always",
+        "uempty|Username is empty"
+      ]
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "value": "5"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "value": "id_2"
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "on",
+      "checked": true
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "on",
+      "checked": false
+    },
+    {
+      "tag": "textarea",
+      "placeholder": "Each option in new line",
+      "value": "one 2\ntwo\n"
+    },
+    {
+      "tag": "button",
+      "text": "Add a field"
+    },
+    {
+      "tag": "button",
+      "text": "right »"
+    },
+    {
+      "tag": "button",
+      "text": "Remove"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "name": "customFieldLabel[]",
+      "value": ""
+    },
+    {
+      "tag": "select",
+      "name": "customFieldType[]",
+      "value": [
+        "Text"
+      ],
+      "options": [
+        "text|Text",
+        "password|Password",
+        "hidden|Hidden",
+        "dropdown|Dropdown"
+      ]
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "name": "customFieldIdentifier[]",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "name": "customFieldSize[]",
+      "value": "6"
+    },
+    {
+      "tag": "select",
+      "name": "customFieldVisibility[]",
+      "value": [
+        "Offline and online form"
+      ],
+      "options": [
+        "all|Offline and online form",
+        "off|Only offline",
+        "on|Only online"
+      ]
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "name": "customFieldPriority[]",
+      "value": "50"
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "customFieldIsrequired[0]",
+      "value": "true",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "customFieldHidePrefilled[0]",
+      "value": "on",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "name": "customFieldDefaultValue[]",
+      "value": ""
+    },
+    {
+      "tag": "select",
+      "name": "customFieldCondition[]",
+      "value": [
+        "Always"
+      ],
+      "options": [
+        "always|Always",
+        "uempty|Username is empty"
+      ]
+    },
+    {
+      "tag": "textarea",
+      "name": "customFieldOptions[]",
+      "placeholder": "Each option in new line",
+      "value": ""
+    },
+    {
+      "tag": "button",
+      "text": "« left"
+    },
+    {
+      "tag": "button",
+      "text": "right »"
+    },
+    {
+      "tag": "button",
+      "text": "Remove"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "name": "customFieldLabel[]",
+      "value": "Label 0 \"quoted\""
+    },
+    {
+      "tag": "select",
+      "name": "customFieldType[]",
+      "value": [
+        "Password"
+      ],
+      "options": [
+        "text|Text",
+        "password|Password",
+        "hidden|Hidden",
+        "dropdown|Dropdown"
+      ]
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "name": "customFieldIdentifier[]",
+      "value": "id_0"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "name": "customFieldSize[]",
+      "value": "3"
+    },
+    {
+      "tag": "select",
+      "name": "customFieldVisibility[]",
+      "value": [
+        "Offline and online form"
+      ],
+      "options": [
+        "all|Offline and online form",
+        "off|Only offline",
+        "on|Only online"
+      ]
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "name": "customFieldPriority[]",
+      "value": "50"
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "customFieldIsrequired[1]",
+      "value": "true",
+      "checked": true
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "customFieldHidePrefilled[1]",
+      "value": "on",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "name": "customFieldDefaultValue[]",
+      "value": "{{default 0}}"
+    },
+    {
+      "tag": "select",
+      "name": "customFieldCondition[]",
+      "value": [
+        "Always"
+      ],
+      "options": [
+        "always|Always",
+        "uempty|Username is empty"
+      ]
+    },
+    {
+      "tag": "textarea",
+      "name": "customFieldOptions[]",
+      "placeholder": "Each option in new line",
+      "value": "one 0\ntwo"
+    },
+    {
+      "tag": "button",
+      "text": "« left"
+    },
+    {
+      "tag": "button",
+      "text": "right »"
+    },
+    {
+      "tag": "button",
+      "text": "Remove"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "name": "customFieldLabel[]",
+      "value": "Label 1 \"quoted\""
+    },
+    {
+      "tag": "select",
+      "name": "customFieldType[]",
+      "value": [
+        "Hidden"
+      ],
+      "options": [
+        "text|Text",
+        "password|Password",
+        "hidden|Hidden",
+        "dropdown|Dropdown"
+      ]
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "name": "customFieldIdentifier[]",
+      "value": "id_1"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "name": "customFieldSize[]",
+      "value": "4"
+    },
+    {
+      "tag": "select",
+      "name": "customFieldVisibility[]",
+      "value": [
+        "Only offline"
+      ],
+      "options": [
+        "all|Offline and online form",
+        "off|Only offline",
+        "on|Only online"
+      ]
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "name": "customFieldPriority[]",
+      "value": "50"
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "customFieldIsrequired[2]",
+      "value": "true",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "customFieldHidePrefilled[2]",
+      "value": "on",
+      "checked": true
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "name": "customFieldDefaultValue[]",
+      "value": "{{default 1}}"
+    },
+    {
+      "tag": "select",
+      "name": "customFieldCondition[]",
+      "value": [
+        "Username is empty"
+      ],
+      "options": [
+        "always|Always",
+        "uempty|Username is empty"
+      ]
+    },
+    {
+      "tag": "textarea",
+      "name": "customFieldOptions[]",
+      "placeholder": "Each option in new line",
+      "value": "one 1\ntwo"
+    },
+    {
+      "tag": "button",
+      "text": "« left"
+    },
+    {
+      "tag": "button",
+      "text": "Remove"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "name": "customFieldLabel[]",
+      "value": "Label 2 \"quoted\""
+    },
+    {
+      "tag": "select",
+      "name": "customFieldType[]",
+      "value": [
+        "Dropdown"
+      ],
+      "options": [
+        "text|Text",
+        "password|Password",
+        "hidden|Hidden",
+        "dropdown|Dropdown"
+      ]
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "name": "customFieldIdentifier[]",
+      "value": "id_2"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "name": "customFieldSize[]",
+      "value": "5"
+    },
+    {
+      "tag": "select",
+      "name": "customFieldVisibility[]",
+      "value": [
+        "Only online"
+      ],
+      "options": [
+        "all|Offline and online form",
+        "off|Only offline",
+        "on|Only online"
+      ]
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "name": "customFieldPriority[]",
+      "value": "50"
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "customFieldIsrequired[3]",
+      "value": "true",
+      "checked": true
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "customFieldHidePrefilled[3]",
+      "value": "on",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "name": "customFieldDefaultValue[]",
+      "value": "{{default 2}}"
+    },
+    {
+      "tag": "select",
+      "name": "customFieldCondition[]",
+      "value": [
+        "Always"
+      ],
+      "options": [
+        "always|Always",
+        "uempty|Username is empty"
+      ]
+    },
+    {
+      "tag": "textarea",
+      "name": "customFieldOptions[]",
+      "placeholder": "Each option in new line",
+      "value": "one 2\ntwo"
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "AbstractInput_trigger_id": "2",
+  "Save_action": "Save & Exit",
+  "bot_id": "1",
+  "bot_id_alt": "0",
+  "configuration": {
+    "json": [
+      {
+        "_id": "<id>",
+        "type": "3",
+        "logic": "or",
+        "attr": "{args.chat.nick}",
+        "condition": "notempty"
+      },
+      {
+        "_id": "<id>",
+        "type": "1",
+        "logic": "and",
+        "message_contains": "hello,help"
+      },
+      {
+        "_id": "<id>",
+        "type": "1",
+        "logic": "and"
+      },
+      {
+        "_id": "<id>",
+        "type": "4",
+        "logic": "and"
+      }
+    ]
+  },
+  "delay": "0",
+  "event": "chat.chat_started",
+  "name": "Parity webhook",
+  "type": "0"
+}

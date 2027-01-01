@@ -3,7 +3,7 @@
 <?php include(erLhcoreClassDesign::designtpl('lhmailconv/lists/search_panel_matching_rule.tpl.php')); ?>
 
 <?php if (isset($items)) : ?>
-    <table cellpadding="0" cellspacing="0" class="table table-sm" width="100%" ng-non-bindable>
+    <table cellpadding="0" cellspacing="0" class="table table-sm" width="100%">
         <thead>
         <tr>
             <th width="1%"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('module/mailconvmr','ID');?></th>

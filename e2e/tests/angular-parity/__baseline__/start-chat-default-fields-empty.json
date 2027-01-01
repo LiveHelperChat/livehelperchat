@@ -1,0 +1,79 @@
+{
+  "text": "Custom fields generator, these fields will be visible in start chat forms Field label Default value Type Visible on Show if Size (between 1 and 12) Field identifier Is required Hide if prefilled Options",
+  "controls": [
+    {
+      "tag": "input",
+      "type": "text",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "value": ""
+    },
+    {
+      "tag": "select",
+      "value": [
+        "Text"
+      ],
+      "options": [
+        "text|Text",
+        "password|Password",
+        "hidden|Hidden",
+        "dropdown|Dropdown"
+      ]
+    },
+    {
+      "tag": "select",
+      "value": [
+        "Offline and online form"
+      ],
+      "options": [
+        "all|Offline and online form",
+        "off|Only offline",
+        "on|Only online"
+      ]
+    },
+    {
+      "tag": "select",
+      "value": [
+        "Always"
+      ],
+      "options": [
+        "always|Always",
+        "uempty|Username is empty"
+      ]
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "value": "6"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "on",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "on",
+      "checked": false
+    },
+    {
+      "tag": "textarea",
+      "placeholder": "Each option in new line",
+      "value": ""
+    },
+    {
+      "tag": "button",
+      "text": "Add a field"
+    }
+  ]
+}

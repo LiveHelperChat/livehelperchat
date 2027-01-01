@@ -1,9 +1,9 @@
-<div class="form-group" ng-non-bindable>
+<div class="form-group">
     <label><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('module/mailconvrt','Name');?></label>
     <input type="text" maxlength="250" class="form-control form-control-sm" name="name" value="<?php echo htmlspecialchars($item->name)?>" />
 </div>
 
-<div class="form-group" ng-non-bindable>
+<div class="form-group">
     <label><input type="checkbox" name="disabled" value="on" <?php $item->disabled == 1 ? print 'checked="checked"' : ''?> /> <?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/cannedmsg','Disabled');?></label>
 </div>
 

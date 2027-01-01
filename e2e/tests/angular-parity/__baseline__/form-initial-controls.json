@@ -1,0 +1,47 @@
+{
+  "text": "Order Hello ! Private person 20 EUR S L Small 100 - 300 {{ 1 + 1 }}",
+  "controls": [
+    {
+      "tag": "input",
+      "type": "text",
+      "name": "nick",
+      "placeholder": "Nick",
+      "value": ""
+    },
+    {
+      "tag": "select",
+      "name": "kind",
+      "options": [
+        "Choose|Choose",
+        "Private|Private",
+        "Company|Company"
+      ]
+    },
+    {
+      "tag": "input",
+      "type": "number",
+      "name": "count",
+      "value": "2"
+    },
+    {
+      "tag": "input",
+      "type": "radio",
+      "name": "size",
+      "value": "s",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "radio",
+      "name": "size",
+      "value": "l",
+      "checked": false
+    },
+    {
+      "tag": "button",
+      "name": "SubmitForm",
+      "disabled": true,
+      "text": "Send"
+    }
+  ]
+}

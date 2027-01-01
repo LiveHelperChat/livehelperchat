@@ -181,11 +181,10 @@
 
 <p class="text-muted fs12 mb-2"><i class="material-icons mi-fs15 align-middle">touch_app</i> <?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('abstract/widgettheme','Click any element in the live preview to jump to the related setting.')?></p>
 
-<style id="lhc-theme-preview-css">
+<style id="lhc-theme-preview-css" data-lhc-template>
 /* Preview only affordances. Everything else comes from the widget CSS bundle which is loaded
    into the preview shadow root, so the preview DOM is styled by the very same rules as the widget. */
 :host{display:block;}
-.ng-hide{display:none!important;}
 /* The widget stylesheet declares this font as well, but a @font-face coming from a stylesheet
    inside a shadow root is not registered by the browser, so it has to be declared here too. */
 @font-face{font-family:'MaterialIconsLHC';font-style:normal;font-weight:400;font-display:block;src:url('<?php echo erLhcoreClassDesign::design('fonts/MaterialIcons-lhc-v9.woff2');?>') format('woff2'),url('<?php echo erLhcoreClassDesign::design('fonts/MaterialIcons-lhc-v9.woff');?>') format('woff'),url('<?php echo erLhcoreClassDesign::design('fonts/MaterialIcons-lhc-v9.ttf');?>') format('truetype');}
@@ -198,12 +197,12 @@
 .lhc-theme-preview [data-preview-field]{cursor:pointer;}
 .lhc-theme-preview [data-preview-field]:hover{outline:2px dashed rgba(13,110,253,.55);outline-offset:1px;}
 /* Values the widget gets from its generated theme CSS, keep them live in the preview */
-.lhc-theme-preview #chat-status-container.border-bottom{border-bottom-width:{{ngModelAbstractInput_status_border_w}}px!important;border-bottom-color:#{{bactract_bg_color_status_border_c}}!important;}
-.lhc-theme-preview .start-chat .form-control::placeholder,.lhc-theme-preview #CSChatMessage::placeholder{color:#{{bactract_bg_color_input_plc_color}}!important;}
+.lhc-theme-preview #chat-status-container.border-bottom{border-bottom-width:{{AbstractInput_status_border_w}}px!important;border-bottom-color:#{{AbstractInput_status_border_c}}!important;}
+.lhc-theme-preview .start-chat .form-control::placeholder,.lhc-theme-preview #CSChatMessage::placeholder{color:#{{AbstractInput_input_plc_color}}!important;}
 /* The widget gets this from the theme generated CSS (page_head_css_theme.tpl.php):
    .desktop-header,.desktop-body{border-color:#<widget_border_color>!important;border-width:<widget_border_width>px!important}
    An empty setting renders "#"/"px" which is invalid and dropped, exactly like the widget does. */
-.lhc-theme-preview .desktop-header,.lhc-theme-preview .desktop-body{border-color:#{{bactract_bg_color_widget_border_color}}!important;border-width:{{ngModelAbstractInput_widget_border_width}}px!important;}
+.lhc-theme-preview .desktop-header,.lhc-theme-preview .desktop-body{border-color:#{{AbstractInput_widget_border_color}}!important;border-width:{{AbstractInput_widget_border_width}}px!important;}
 .lhc-theme-preview .hide-visitor-profile .vis-tit{display:none!important;}
 .lhc-theme-target-highlight{animation:lhcThemePulse 1.6s ease;border-radius:4px;}
 @keyframes lhcThemePulse{0%{box-shadow:0 0 0 0 rgba(13,110,253,.65);}100%{box-shadow:0 0 0 8px rgba(13,110,253,0);}}
@@ -243,17 +242,17 @@ input,select{vertical-align:middle}
 <div class="lhc-theme-preview" id="lhc-theme-preview-startchat" data-preview-field="widget_border_color">
     <div id="root" class="container-fluid d-flex flex-column flex-grow-1 fade-in lhc-desktop lhc-widget-loaded">
     <div class="lhc-custom-header-above"><div class="header-bg-circle"></div></div>
-    <div id="widget-header-content" class="position-relative row header-chat desktop-header online-header" style="background-color:#{{bactract_bg_color_header_background}}" data-preview-field="header_background">
+    <div id="widget-header-content" class="position-relative row header-chat desktop-header online-header" data-lhc-style="background-color:#{{AbstractInput_header_background}}" data-preview-field="header_background">
         <div class="col-12 px-1 widget-header-menu">
-            <a tabindex="0" class="minimize-icon header-link float-end" title="<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('abstract/widgettheme','Minimize')?>" style="color:#{{bactract_bg_color_header_icon_color}}" data-preview-field="header_icon_color"><i class="material-icons">&#xf11c;</i></a>
-            <a tabindex="0" class="header-link float-end" title="<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('abstract/widgettheme','Popup')?>" style="color:#{{bactract_bg_color_header_icon_color}}" data-preview-field="header_icon_color"><i class="material-icons">&#xf106;</i></a>
+            <a tabindex="0" class="minimize-icon header-link float-end" title="<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('abstract/widgettheme','Minimize')?>" data-lhc-style="color:#{{AbstractInput_header_icon_color}}" data-preview-field="header_icon_color"><i class="material-icons">&#xf11c;</i></a>
+            <a tabindex="0" class="header-link float-end" title="<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('abstract/widgettheme','Popup')?>" data-lhc-style="color:#{{AbstractInput_header_icon_color}}" data-preview-field="header_icon_color"><i class="material-icons">&#xf106;</i></a>
         </div>
     </div>
-    <div class="d-flex flex-column flex-grow-1 reset-container-margins widget-body desktop-body start-chat" style="background-color:#{{bactract_bg_color_send_area_background}}" data-preview-field="send_area_background">
+    <div class="d-flex flex-column flex-grow-1 reset-container-margins widget-body desktop-body start-chat" data-lhc-style="background-color:#{{AbstractInput_send_area_background}}" data-preview-field="send_area_background">
     <div id="id-container-fluid">
     <div id="lhc-profile-body">
-    <div id="chat-status-container" class="p-2" ng-class="{'border-bottom': !abstract_checked_np_border}" style="background-color:#{{bactract_bg_color_op_background}}" data-preview-field="op_background">
-        <div class="operator-info d-flex" style="color:#{{bactract_bg_color_operator_txt_color}}" data-preview-field="operator_txt_color">
+    <div id="chat-status-container" class="p-2" data-lhc-class="{'border-bottom': !AbstractInput_np_border}" data-lhc-style="background-color:#{{AbstractInput_op_background}}" data-preview-field="op_background">
+        <div class="operator-info d-flex" data-lhc-style="color:#{{AbstractInput_operator_txt_color}}" data-preview-field="operator_txt_color">
             <div class="align-self-center op-photo">
                 <img width="48" height="48" src="<?php echo erLhcoreClassDesign::design('images/general/logo.png');?>" alt="">
             </div>
@@ -269,20 +268,20 @@ input,select{vertical-align:middle}
         <div class="row pt-2">
             <div class="col-12">
                 <div class="form-group">
-                    <label class="control-label" style="color:#{{bactract_bg_color_label_txt_color}}" data-preview-field="label_txt_color"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/startchat','Your name')?> *</label>
-                    <input type="text" readonly class="form-control form-control-sm" style="background-color:#{{bactract_bg_color_input_bg_color}};border-color:#{{bactract_bg_color_input_brd_color}};color:#{{bactract_bg_color_input_txt_color}}" placeholder="<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/startchat','Your name')?>" data-preview-field="input_bg_color">
+                    <label class="control-label" data-lhc-style="color:#{{AbstractInput_label_txt_color}}" data-preview-field="label_txt_color"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/startchat','Your name')?> *</label>
+                    <input type="text" readonly class="form-control form-control-sm" data-lhc-style="background-color:#{{AbstractInput_input_bg_color}};border-color:#{{AbstractInput_input_brd_color}};color:#{{AbstractInput_input_txt_color}}" placeholder="<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/startchat','Your name')?>" data-preview-field="input_bg_color">
                 </div>
             </div>
             <div class="col-12">
                 <div class="form-group">
-                    <label class="control-label" style="color:#{{bactract_bg_color_label_txt_color}}" data-preview-field="label_txt_color"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/startchat','Your e-mail')?></label>
-                    <input type="text" readonly class="form-control form-control-sm" style="background-color:#{{bactract_bg_color_input_bg_color}};border-color:#{{bactract_bg_color_input_brd_active}};box-shadow:0 0 0 .25rem #{{bactract_bg_color_input_shd_color}}40;color:#{{bactract_bg_color_input_txt_color}}" placeholder="<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/startchat','Your e-mail')?>" data-preview-field="input_brd_active">
+                    <label class="control-label" data-lhc-style="color:#{{AbstractInput_label_txt_color}}" data-preview-field="label_txt_color"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/startchat','Your e-mail')?></label>
+                    <input type="text" readonly class="form-control form-control-sm" data-lhc-style="background-color:#{{AbstractInput_input_bg_color}};border-color:#{{AbstractInput_input_brd_active}};box-shadow:0 0 0 .25rem #{{AbstractInput_input_shd_color}}40;color:#{{AbstractInput_input_txt_color}}" placeholder="<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/startchat','Your e-mail')?>" data-preview-field="input_brd_active">
                 </div>
             </div>
             <div class="col-12">
                 <div class="form-group">
-                    <label class="control-label" style="color:#{{bactract_bg_color_label_txt_color}}" data-preview-field="label_txt_color"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/startchat','Your question')?> *</label>
-                    <textarea readonly rows="2" class="form-control form-control-sm" style="background-color:#{{bactract_bg_color_input_bg_color}};border-color:#{{bactract_bg_color_input_brd_color}};color:#{{bactract_bg_color_input_txt_color}}" placeholder="<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/startchat','Type your message here...')?>" data-preview-field="input_plc_color"></textarea>
+                    <label class="control-label" data-lhc-style="color:#{{AbstractInput_label_txt_color}}" data-preview-field="label_txt_color"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/startchat','Your question')?> *</label>
+                    <textarea readonly rows="2" class="form-control form-control-sm" data-lhc-style="background-color:#{{AbstractInput_input_bg_color}};border-color:#{{AbstractInput_input_brd_color}};color:#{{AbstractInput_input_txt_color}}" placeholder="<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/startchat','Type your message here...')?>" data-preview-field="input_plc_color"></textarea>
                 </div>
             </div>
         </div>
@@ -304,17 +303,17 @@ input,select{vertical-align:middle}
 <div class="mb-1"><span class="badge bg-secondary"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('abstract/widgettheme','Chat window')?></span></div>
 
 <div class="lhc-theme-preview" id="lhc-theme-preview-chat" data-preview-field="widget_border_color">
-    <div id="root" class="container-fluid d-flex flex-column flex-grow-1 fade-in lhc-desktop lhc-widget-loaded" ng-class="{'bubble-messages': abstract_checked_bubble_style_profile, 'hide-visitor-profile' : abstract_checked_hide_visitor_profile}">
+    <div id="root" class="container-fluid d-flex flex-column flex-grow-1 fade-in lhc-desktop lhc-widget-loaded" data-lhc-class="{'bubble-messages': AbstractInput_bubble_style_profile, 'hide-visitor-profile' : AbstractInput_hide_visitor_profile}">
     <div class="lhc-custom-header-above"><div class="header-bg-circle"></div></div>
-    <div id="widget-header-content" class="position-relative row header-chat desktop-header online-header" style="background-color:#{{bactract_bg_color_header_background}}" data-preview-field="header_background">
+    <div id="widget-header-content" class="position-relative row header-chat desktop-header online-header" data-lhc-style="background-color:#{{AbstractInput_header_background}}" data-preview-field="header_background">
         <div class="col-12 px-1 widget-header-menu">
-            <a tabindex="0" class="minimize-icon header-link float-end" title="<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('abstract/widgettheme','Minimize')?>" style="color:#{{bactract_bg_color_header_icon_color}}" data-preview-field="header_icon_color"><i class="material-icons">&#xf11c;</i></a>
-            <a tabindex="0" class="header-link float-end" title="<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('abstract/widgettheme','Popup')?>" style="color:#{{bactract_bg_color_header_icon_color}}" data-preview-field="header_icon_color"><i class="material-icons">&#xf106;</i></a>
+            <a tabindex="0" class="minimize-icon header-link float-end" title="<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('abstract/widgettheme','Minimize')?>" data-lhc-style="color:#{{AbstractInput_header_icon_color}}" data-preview-field="header_icon_color"><i class="material-icons">&#xf11c;</i></a>
+            <a tabindex="0" class="header-link float-end" title="<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('abstract/widgettheme','Popup')?>" data-lhc-style="color:#{{AbstractInput_header_icon_color}}" data-preview-field="header_icon_color"><i class="material-icons">&#xf106;</i></a>
         </div>
     </div>
-    <div class="d-flex flex-column flex-grow-1 reset-container-margins widget-body desktop-body online-chat online-chat-status-1" style="background-color:#{{bactract_bg_color_send_area_background}}" data-preview-field="send_area_background">
-    <div id="chat-status-container" class="p-2 border-bottom live-status-1" style="background-color:#{{bactract_bg_color_op_background}}" data-preview-field="op_background">
-        <div class="operator-info d-flex" style="color:#{{bactract_bg_color_operator_txt_color}}" data-preview-field="operator_txt_color">
+    <div class="d-flex flex-column flex-grow-1 reset-container-margins widget-body desktop-body online-chat online-chat-status-1" data-lhc-style="background-color:#{{AbstractInput_send_area_background}}" data-preview-field="send_area_background">
+    <div id="chat-status-container" class="p-2 border-bottom live-status-1" data-lhc-style="background-color:#{{AbstractInput_op_background}}" data-preview-field="op_background">
+        <div class="operator-info d-flex" data-lhc-style="color:#{{AbstractInput_operator_txt_color}}" data-preview-field="operator_txt_color">
             <div class="align-self-center op-photo">
                 <img width="48" height="48" src="<?php echo erLhcoreClassDesign::design('images/general/logo.png');?>" alt="">
             </div>
@@ -326,58 +325,58 @@ input,select{vertical-align:middle}
         </div>
     </div>
 
-    <div id="messagesBlock" class="flex-grow-1 overflow-scroll position-relative" style="background-color:#{{bactract_bg_color_msg_background}}" data-preview-field="msg_background">
+    <div id="messagesBlock" class="flex-grow-1 overflow-scroll position-relative" data-lhc-style="background-color:#{{AbstractInput_msg_background}}" data-preview-field="msg_background">
     <div id="messages-scroll" class="bottom-message px-1">
                                 <div class="message-row response" id="msg-10459" data-op-id="0">
                                     <div class="msg-date">10:14:39</div>
-                                    <span style="color:#{{bactract_bg_color_buble_visitor_title_color}}" class="usr-tit vis-tit" role="button" data-preview-field="buble_visitor_title_color"><i title="Visitor" class="vis-icon-hld material-icons chat-operators mi-fs15 me-0">&#xf104;</i>
+                                    <span data-lhc-style="color:#{{AbstractInput_buble_visitor_title_color}}" class="usr-tit vis-tit" role="button" data-preview-field="buble_visitor_title_color"><i title="Visitor" class="vis-icon-hld material-icons chat-operators mi-fs15 me-0">&#xf104;</i>
                                         <span class="user-nick-title">Visitor</span>
                                     </span>
-                                    <div class="msg-body" style="background-color: #{{bactract_bg_color_buble_visitor_background}};color:#{{bactract_bg_color_buble_visitor_text_color}}"><span ng-hide="abstract_checked_hide_delivery_status" class="material-icons me-0 text-primary msg-del-st-3" title="<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('abstract/widgettheme','Delivered messages indicators')?>" style="color:#{{bactract_bg_color_delivered_msg_color}}!important;font-size:16px;" data-preview-field="delivered_msg_color">&#xf12a;</span>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</div>
+                                    <div class="msg-body" data-lhc-style="background-color: #{{AbstractInput_buble_visitor_background}};color:#{{AbstractInput_buble_visitor_text_color}}"><span data-lhc-hide="AbstractInput_hide_delivery_status" class="material-icons me-0 text-primary msg-del-st-3" title="<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('abstract/widgettheme','Delivered messages indicators')?>" data-lhc-style="color:#{{AbstractInput_delivered_msg_color}}!important;font-size:16px;" data-preview-field="delivered_msg_color">&#xf12a;</span>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</div>
                                 </div>
             		            <div class="message-row message-admin operator-changes" id="msg-10463" data-op-id="1">
             		                <div class="msg-date">10:18:22</div>
-                                    <span style="color:#{{bactract_bg_color_buble_operator_title_color}}" class="usr-tit op-tit" >
-                                        <i ng-hide="abstract_checked_bubble_style_profile" class="material-icons chat-operators mi-fs15 me-0">&#xf10d;</i>
-                                        <span ng-hide="abstract_checked_bubble_style_profile" class="op-nick-title">Operator</span>
+                                    <span data-lhc-style="color:#{{AbstractInput_buble_operator_title_color}}" class="usr-tit op-tit" >
+                                        <i data-lhc-hide="AbstractInput_bubble_style_profile" class="material-icons chat-operators mi-fs15 me-0">&#xf10d;</i>
+                                        <span data-lhc-hide="AbstractInput_bubble_style_profile" class="op-nick-title">Operator</span>
 
-                                        <i ng-show="abstract_checked_bubble_style_profile" class="chat-operators mi-fs15 me-0">
+                                        <i data-lhc-show="AbstractInput_bubble_style_profile" class="chat-operators mi-fs15 me-0">
                                             <img class="profile-msg-pic" src="<?php echo erLhcoreClassDesign::design('images/general/logo.png');?>" alt="">
                                         </i>
                                     </span>
-                                    <div class="msg-body" style="color:#{{bactract_bg_color_buble_operator_text_color}};background-color: #{{bactract_bg_color_buble_operator_background}};">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</div>
+                                    <div class="msg-body" data-lhc-style="color:#{{AbstractInput_buble_operator_text_color}};background-color: #{{AbstractInput_buble_operator_background}};">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</div>
                                 </div>
 
-                                <div id="scroll-to-message" class="message-admin border-bottom border-danger text-center" style="border-bottom-style: dashed!important;border-bottom-color: #{{bactract_bg_color_bg_new_msg}}!important;"><span style="color:#{{bactract_bg_color_new_msg_text_color}}!important;background-color: #{{bactract_bg_color_bg_new_msg}}!important;" class="new-msg bg-danger text-white d-inline-block fs12 rounded-top"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/startchat','New')?></span></div>
+                                <div id="scroll-to-message" class="message-admin border-bottom border-danger text-center" data-lhc-style="border-bottom-style: dashed!important;border-bottom-color: #{{AbstractInput_bg_new_msg}}!important;"><span data-lhc-style="color:#{{AbstractInput_new_msg_text_color}}!important;background-color: #{{AbstractInput_bg_new_msg}}!important;" class="new-msg bg-danger text-white d-inline-block fs12 rounded-top"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/startchat','New')?></span></div>
 
                                 <div class="message-row message-admin operator-changes" id="msg-10463" data-op-id="1">
             		                <div class="msg-date">10:18:22</div>
-                                    <span style="color:#{{bactract_bg_color_buble_operator_title_color}}" class="usr-tit op-tit" >
-                                        <i ng-hide="abstract_checked_bubble_style_profile" class="material-icons chat-operators mi-fs15 me-0">&#xf10d;</i>
-                                        <span ng-hide="abstract_checked_bubble_style_profile" class="op-nick-title">Operator</span>
+                                    <span data-lhc-style="color:#{{AbstractInput_buble_operator_title_color}}" class="usr-tit op-tit" >
+                                        <i data-lhc-hide="AbstractInput_bubble_style_profile" class="material-icons chat-operators mi-fs15 me-0">&#xf10d;</i>
+                                        <span data-lhc-hide="AbstractInput_bubble_style_profile" class="op-nick-title">Operator</span>
 
-                                        <i ng-show="abstract_checked_bubble_style_profile" class="chat-operators mi-fs15 me-0">
+                                        <i data-lhc-show="AbstractInput_bubble_style_profile" class="chat-operators mi-fs15 me-0">
                                             <img class="profile-msg-pic" src="<?php echo erLhcoreClassDesign::design('images/general/logo.png');?>" alt="">
                                         </i>
                                     </span>
-                                    <div class="msg-body" style="color:#{{bactract_bg_color_buble_operator_text_color}};background-color: #{{bactract_bg_color_buble_operator_background}};">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</div>
+                                    <div class="msg-body" data-lhc-style="color:#{{AbstractInput_buble_operator_text_color}};background-color: #{{AbstractInput_buble_operator_background}};">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</div>
                                 </div>
 
-                                <div class="btn-bottom-scroll fade-in-fast text-center"><button type="button" style="border-radius:15px;padding: 3px 10px;opacity: 0.85;color:#{{bactract_bg_color_text_scroll_bottom}}!important;background-color: #{{bactract_bg_color_bg_scroll_bottom}}!important;" class="btn btn-sm btn-secondary"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/startchat','↓ Scroll to the bottom')?></button></div>
+                                <div class="btn-bottom-scroll fade-in-fast text-center"><button type="button" data-lhc-style="border-radius:15px;padding: 3px 10px;opacity: 0.85;color:#{{AbstractInput_text_scroll_bottom}}!important;background-color: #{{AbstractInput_bg_scroll_bottom}}!important;" class="btn btn-sm btn-secondary"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/startchat','↓ Scroll to the bottom')?></button></div>
 
     </div>
     </div>
 
-    <div class="d-flex flex-row border-top position-relative message-send-area" style="background-color:#{{bactract_bg_color_send_area_background}};border-top-width:{{ngModelAbstractInput_send_area_border_w}}px!important;border-top-color:#{{bactract_bg_color_send_area_border_c}}!important" data-preview-field="send_area_background">
+    <div class="d-flex flex-row border-top position-relative message-send-area" data-lhc-style="background-color:#{{AbstractInput_send_area_background}};border-top-width:{{AbstractInput_send_area_border_w}}px!important;border-top-color:#{{AbstractInput_send_area_border_c}}!important" data-preview-field="send_area_background">
         <div id="chat-dropdown-options-wrapper" class="btn-group dropup disable-select ps-1 d-flex flex-column justify-content-end align-items-stretch">
-            <button type="button" tabindex="-1" id="chat-dropdown-options" class="border-0 p-0 material-icons settings text-muted" title="<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('abstract/widgettheme','Settings and send icons color')?>" style="{{bactract_bg_color_send_icons_clr ? 'color:#'+bactract_bg_color_send_icons_clr+'!important;' : ''}}" data-preview-field="send_icons_clr">&#xf100;</button>
+            <button type="button" tabindex="-1" id="chat-dropdown-options" class="border-0 p-0 material-icons settings text-muted" title="<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('abstract/widgettheme','Settings and send icons color')?>" data-lhc-style="{{AbstractInput_send_icons_clr ? 'color:#'+AbstractInput_send_icons_clr+'!important;' : ''}}" data-preview-field="send_icons_clr">&#xf100;</button>
         </div>
         <div class="mx-auto w-100">
-            <textarea readonly rows="1" id="CSChatMessage" class="ps-0 no-outline form-control rounded-0 border-0" style="color:#{{bactract_bg_color_input_txt_color}}" placeholder="<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/startchat','Type your message here...')?>" data-preview-field="input_txt_color"></textarea>
+            <textarea readonly rows="1" id="CSChatMessage" class="ps-0 no-outline form-control rounded-0 border-0" data-lhc-style="color:#{{AbstractInput_input_txt_color}}" placeholder="<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/startchat','Type your message here...')?>" data-preview-field="input_txt_color"></textarea>
         </div>
         <div id="send-button-wrapper" class="disable-select d-flex flex-column justify-content-end align-items-stretch">
             <div id="ChatSendButtonContainer" class="user-chatwidget-buttons pe-1">
-                <a title="<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/startchat','Send message')?>" data-preview-field="send_icons_clr"><i class="send-icon material-icons settings me-0 text-muted-light" style="{{bactract_bg_color_send_icons_clr ? 'color:#'+bactract_bg_color_send_icons_clr+'!important;' : ''}}">&#xf107;</i></a>
+                <a title="<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/startchat','Send message')?>" data-preview-field="send_icons_clr"><i class="send-icon material-icons settings me-0 text-muted-light" data-lhc-style="{{AbstractInput_send_icons_clr ? 'color:#'+AbstractInput_send_icons_clr+'!important;' : ''}}">&#xf107;</i></a>
             </div>
         </div>
     </div>
@@ -1689,17 +1688,17 @@ $('#lhc-theme-preview-chat .btn-bottom-scroll button').attr('data-preview-field'
             <hr>
         </div>
 	</div>
-		<style type="text/css">
+		<style type="text/css" data-lhc-template>
         .btn-bot,.btn-bot:hover{
-            border-color: #{{bactract_bg_color_bot_button_border}};
-            color: #{{bactract_bg_color_bot_button_text_color}};
-            background-color: #{{bactract_bg_color_bot_button_background}};
-            border-radius: {{ngModelAbstractInput_bot_button_border_radius}}px;
-            padding: {{ngModelAbstractInput_bot_button_padding}}px {{ngModelAbstractInput_bot_button_padding_left_right}}px;
-            font-size: {{ngModelAbstractInput_bot_button_fs}}px;
+            border-color: #{{AbstractInput_bot_button_border}};
+            color: #{{AbstractInput_bot_button_text_color}};
+            background-color: #{{AbstractInput_bot_button_background}};
+            border-radius: {{AbstractInput_bot_button_border_radius}}px;
+            padding: {{AbstractInput_bot_button_padding}}px {{AbstractInput_bot_button_padding_left_right}}px;
+            font-size: {{AbstractInput_bot_button_fs}}px;
         }
         .btn-bot:hover{
-            background-color: #{{bactract_bg_color_bot_button_background_hover}};
+            background-color: #{{AbstractInput_bot_button_background_hover}};
         }
 		</style>
 
@@ -1807,8 +1806,8 @@ $('#lhc-theme-preview-chat .btn-bottom-scroll button').attr('data-preview-field'
                 previewWidgetCss.href = '<?php echo erLhcoreClassDesign::designCSS('css/widgetv2/bootstrap.min.css;css/widgetv2/widget.css;css/widgetv2/widget_override.css')?>';
                 previewShadow.appendChild(previewWidgetCss);
 
-                // Move the preview into the shadow tree. This is done only once AngularJS has compiled the
-                // preview, so the interpolated values are already resolved and stay live after re-parenting.
+                // Move the preview into the shadow tree. Bindings keep a reference to the elements, so the
+                // values stay live after re-parenting.
                 while (previewContainer.firstChild) {
                     previewShadow.appendChild(previewContainer.firstChild);
                 }
@@ -1833,8 +1832,8 @@ $('#lhc-theme-preview-chat .btn-bottom-scroll button').attr('data-preview-field'
                 updatePreviewCustomCss();
             }
 
-            // AngularJS compiles the preview on DOMContentLoaded, so wait until the page is fully loaded
-            // otherwise the interpolations would be moved into the shadow tree unresolved.
+            // Bindings are looked up in the document only, so wait until the page is fully loaded
+            // otherwise the preview would be moved into the shadow tree without them.
             if (document.readyState === 'complete') {
                 initThemePreviewShadow();
             } else {

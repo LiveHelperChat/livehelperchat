@@ -1,9 +1,6 @@
 <script>
-    var translationItem<?php echo $item->id?> = <?php echo json_encode($item->translation_array['items'],JSON_HEX_APOS)?>;
     var languageDialects = <?php echo json_encode(array_values(erLhcoreClassModelSpeechLanguageDialect::getDialectsGrouped()))?>;
 </script>
-
-<div ng-controller="TrItemCtrl as cmsg" ng-cloak ng-init='cmsg.setLanguages(<?php echo $item->id?>);'>
 
 <div class="form-group">
     <label><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/cannedmsg','Group');?></label>
@@ -22,7 +19,7 @@
 
 <div class="row">
     <div class="col-md-3">
-        <div class="form-group" ng-non-bindable>
+        <div class="form-group">
             <label><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('department/edit','Identifier');?></label>
             <input type="text" class="form-control form-control-sm" name="identifier" value="<?php echo htmlspecialchars($item->identifier);?>" />
         </div>
@@ -70,8 +67,7 @@
     <!-- Nav tabs -->
     <ul class="nav nav-tabs mb-2" role="tablist" data-remember="true" id="autoresponder-tabs">
         <li role="presentation" class="nav-item"><a class="nav-link active" href="#defaulttr" aria-controls="defaulttr" role="tab" data-bs-toggle="tab"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('abstract/widgettheme','Default');?></a></li>
-        <li ng-repeat="lang in cmsg.languages" class="nav-item" role="presentation"><a class="nav-link" href="#lang-{{$index}}" aria-controls="lang-{{$index}}" role="tab" data-bs-toggle="tab" ><i class="material-icons me-0">&#xE894;</i> [{{cmsg.getLanguagesChecked(lang)}}]</a></li>
-        <li class="nav-item"><a class="nav-link" href="#addlanguage" ng-click="cmsg.addLanguage()"><i class="material-icons">&#xE145;</i><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('abstract/widgettheme','Add translation');?></a></li>
+        <lhc-translation-tabs identifier="bot" open_new="false"></lhc-translation-tabs>
     </ul>
 
     <!-- Tab panes -->
@@ -83,22 +79,21 @@
                 <?php $bbcodeOptions = array('selector' => '#default-message-translation'); ?>
                 <?php include(erLhcoreClassDesign::designtpl('lhbbcode/toolbar.tpl.php')); ?>
 
-                <textarea ng-non-bindable class="form-control form-control-sm" id="default-message-translation" name="default_message"><?php echo htmlspecialchars($item->translation_array['default']);?></textarea>
+                <textarea class="form-control form-control-sm" id="default-message-translation" name="default_message"><?php echo htmlspecialchars($item->translation_array['default']);?></textarea>
 
             </div>
         </div>
-        <div ng-repeat="lang in cmsg.languages" role="tabpanel" class="tab-pane" id="lang-{{$index}}">
-
-            <?php include(erLhcoreClassDesign::designtpl('lhabstract/custom/language_choose.tpl.php'));?>
-
-            <div class="form-group">
-                <label>Message</label>
-                <?php $bbcodeOptions = array('selector' => '#message_{{$index}}'); ?>
-                <?php include(erLhcoreClassDesign::designtpl('lhbbcode/toolbar.tpl.php')); ?>
-                <textarea class="form-control" id="message_{{$index}}" ng-model="lang.message" name="message_item[{{$index}}]"></textarea>
-            </div>
-        </div>
+        <lhc-translation-fields data-lhc-loading
+            identifier="bot"
+            translations="<?php echo erLhcoreClassRenderHelper::jsonAttribute(array_map(function($translation) {
+                return array('content' => $translation['message'] ?? '', 'languages' => $translation['languages'] ?? array());
+            }, array_values($item->translation_array['items'] ?? array())))?>"
+            languages_name="languages"
+            content_name="message_item"
+            type="textarea"
+            label="<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/adminchat','Message')?>"
+            bbcode="true"></lhc-translation-fields>
     </div>
 </div>
 
-</div>
+<?php include(erLhcoreClassDesign::designtpl('lhkernel/component_guard.tpl.php'));?>

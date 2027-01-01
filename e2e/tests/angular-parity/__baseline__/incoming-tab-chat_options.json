@@ -1,0 +1,28 @@
+{
+  "text": "If previous chat is found and it is closed we should Operator should be reset if chat being transferred to pending state. Chat should be reset to default department. Bot also will be set to default.",
+  "controls": [
+    {
+      "tag": "select",
+      "value": [
+        "Create a new chat."
+      ],
+      "options": [
+        "|Create a new chat.",
+        "pending|Set previous chat to Pending/Bot depending on department configuration.",
+        "active|Set as active if operator was assigned. Operator will not be reset."
+      ]
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "on",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "on",
+      "checked": false
+    }
+  ]
+}

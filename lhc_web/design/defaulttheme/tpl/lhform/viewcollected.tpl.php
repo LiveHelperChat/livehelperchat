@@ -1,7 +1,7 @@
-<div ng-non-bindable>
+<div>
 <h1><?php echo htmlspecialchars($collected->form)?> - <?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('form/viewcollected','collected information');?></h1>
 
-<div  ng-non-bindable>
+<div>
 <?php echo $content?>
 </div>
 

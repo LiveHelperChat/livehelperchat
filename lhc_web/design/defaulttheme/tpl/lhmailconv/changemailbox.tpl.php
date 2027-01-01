@@ -1,7 +1,7 @@
 <div class="modal-dialog modal-xl">
     <div class="modal-content">
 
-        <div class="modal-header pt-1 pb-1 ps-2 pe-2" ng-non-bindable>
+        <div class="modal-header pt-1 pb-1 ps-2 pe-2">
             <h4 class="modal-title" id="myModalLabel"><span class="material-icons">info_outline</span><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('module/mailconv','Change mailbox');?></h4>
             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>

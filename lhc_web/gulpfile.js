@@ -18,15 +18,6 @@ gulp.task('js-hotkeys', function () {
 		.pipe(gulp.dest('design/defaulttheme/js'));
 });
 
-gulp.task('js-angular-main', function () {
-	var stylePath = ['design/defaulttheme/js/angular.lhc.js'];
-
-	return gulp.src(stylePath)
-		.pipe(concat('angular.lhc.min.js'))
-		.pipe(terser())
-		.pipe(gulp.dest('design/defaulttheme/js'));
-});
-
 gulp.task('js-modal-ext', function () {
 	var stylePath = ['design/defaulttheme/js/modal.ext.js'];
 	return gulp.src(stylePath)
@@ -35,24 +26,6 @@ gulp.task('js-modal-ext', function () {
 		.pipe(gulp.dest('design/defaulttheme/js'));
 });
 
-
-gulp.task('js-angular-online', function () {
-	var stylePath = ['design/defaulttheme/js/angular.lhc.online.js'];
-
-	return gulp.src(stylePath)
-		.pipe(concat('angular.lhc.online.min.js'))
-		.pipe(terser())
-		.pipe(gulp.dest('design/defaulttheme/js'));
-});
-
-gulp.task('js-angular-checkmodel', function () {
-	var stylePath = ['design/defaulttheme/js/checklist-model.js'];
-
-	return gulp.src(stylePath)
-		.pipe(concat('checklist-model.min.js'))
-		.pipe(terser())
-		.pipe(gulp.dest('design/defaulttheme/js'));
-});
 
 gulp.task('js-main-fileupload', function () {
 	var stylePath = [
@@ -161,6 +134,6 @@ gulp.task('js-lh-npm', function (done) {
 	}); done();
 });
 
-gulp.task('default', gulp.series('js-lh-notifications', 'js-lh-dashboard', 'js-modal-ext', 'js-angular-main', 'js-main-fileupload', 'js-datepicker', 'js-colorpicker', 'js-lhc-speak-js', 'js-lh', 'js-lh-plugin', 'js-lh-canned', 'js-angular-checkmodel', 'js-angular-online', 'js-lh-npm'));
+gulp.task('default', gulp.series('js-lh-notifications', 'js-lh-dashboard', 'js-modal-ext', 'js-main-fileupload', 'js-datepicker', 'js-colorpicker', 'js-lhc-speak-js', 'js-lh', 'js-lh-plugin', 'js-lh-canned', 'js-lh-npm'));
 
 gulp.task('webpack', gulp.series('js-lh-npm'));

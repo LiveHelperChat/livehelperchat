@@ -1,0 +1,41 @@
+{
+  "text": "Identifier, use it like {identifier} in canned responses, or bot. Use {{replaceable.<identifier>}} in Rest API. Hide value in list Variable value will not be shown in the replaceable variables list. Restricted access Only operators with special permission can manage this variable. Default Add combination Activity period Default value",
+  "controls": [
+    {
+      "tag": "input",
+      "type": "text",
+      "name": "identifier",
+      "placeholder": "E.g brand_name. Do not enter brackets",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "hide_in_list",
+      "value": "1",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "restricted_access",
+      "value": "1",
+      "checked": false
+    },
+    {
+      "tag": "textarea",
+      "name": "default",
+      "value": ""
+    },
+    {
+      "tag": "button",
+      "name": "Save_action",
+      "text": "Save"
+    },
+    {
+      "tag": "button",
+      "name": "Cancel_action",
+      "text": "Cancel"
+    }
+  ]
+}

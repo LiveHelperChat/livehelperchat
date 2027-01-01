@@ -1,0 +1,14 @@
+{
+  "Update_page": "Update",
+  "active": "on",
+  "conditions": {
+    "json": []
+  },
+  "dep_id": "1",
+  "from_mail": "",
+  "from_name": "",
+  "name": "Parity rule",
+  "priority": "0",
+  "priority_rule": "0",
+  "subject_contains": ""
+}

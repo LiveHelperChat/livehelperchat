@@ -444,19 +444,22 @@ try {
         $tpl->set('icons_additional',$iconsAdditional);
         $tpl->set('additional_chat_columns',$iconsAdditionalColumn);
 
-        $subjectsChats = erLhcoreClassModelMailconvMessageSubject::getList(array('filterin' => array('conversation_id' => array_keys($items))));
-        erLhcoreClassChat::prefillObjects($subjectsChats, array(
-            array(
-                'subject_id',
-                'subject',
-                'erLhAbstractModelSubject::getList'
-            ),
-        ));
-        foreach ($subjectsChats as $chatSubject) {
-            if (!is_array($items[$chatSubject->conversation_id]->subjects)) {
-                $items[$chatSubject->conversation_id]->subjects = [];
+        // Page can be empty. Empty `filterin` is ignored, and subjects of unrelated records would be returned
+        if (!empty($items)) {
+            $subjectsChats = erLhcoreClassModelMailconvMessageSubject::getList(array('filterin' => array('conversation_id' => array_keys($items))));
+            erLhcoreClassChat::prefillObjects($subjectsChats, array(
+                array(
+                    'subject_id',
+                    'subject',
+                    'erLhAbstractModelSubject::getList'
+                ),
+            ));
+            foreach ($subjectsChats as $chatSubject) {
+                if (!is_array($items[$chatSubject->conversation_id]->subjects)) {
+                    $items[$chatSubject->conversation_id]->subjects = [];
+                }
+                $items[$chatSubject->conversation_id]->subjects[] = $chatSubject->subject;
             }
-            $items[$chatSubject->conversation_id]->subjects[] = $chatSubject->subject;
         }
 
         $tpl->set('items',$items);

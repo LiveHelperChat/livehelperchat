@@ -81,7 +81,7 @@ export default defineConfig({
         // Signed-in specs. Requires the admin session captured by `setup`.
         {
             name: 'chromium',
-            testIgnore: /need-help-widget\.spec\.ts|scroll-position\.spec\.ts|required-chat-variables-widget\.spec\.ts|widget-theme\.spec\.ts|protected-widget-arguments\.spec\.ts|do-not-track-url\.spec\.ts|invitations\.spec\.ts|widget-post-message\.spec\.ts/,
+            testIgnore: /angular-parity|need-help-widget\.spec\.ts|scroll-position\.spec\.ts|required-chat-variables-widget\.spec\.ts|widget-theme\.spec\.ts|protected-widget-arguments\.spec\.ts|do-not-track-url\.spec\.ts|invitations\.spec\.ts|widget-post-message\.spec\.ts/,
             use: { ...devices['Desktop Chrome'], storageState: authFile },
             dependencies: ['setup'],
         },
@@ -92,6 +92,19 @@ export default defineConfig({
             testMatch: /need-help-widget\.spec\.ts|scroll-position\.spec\.ts|required-chat-variables-widget\.spec\.ts|widget-theme\.spec\.ts|protected-widget-arguments\.spec\.ts|do-not-track-url\.spec\.ts|invitations\.spec\.ts|widget-post-message\.spec\.ts/,
             use: { ...devices['Desktop Chrome'] },
         },
+
+        // Compares back office forms with the recorded AngularJS version. Needs additional
+        // data in the database, see "AngularJS parity" in README.md.
+        ...(process.env.PARITY
+            ? [
+                  {
+                      name: 'angular-parity',
+                      testMatch: /angular-parity\/.*\.spec\.ts/,
+                      use: { ...devices['Desktop Chrome'], storageState: authFile },
+                      dependencies: ['setup'],
+                  },
+              ]
+            : []),
 
         // Enable when you need them:
         // { name: 'firefox', use: { ...devices['Desktop Firefox'] } },

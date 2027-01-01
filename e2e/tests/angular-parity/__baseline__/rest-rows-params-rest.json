@@ -1,0 +1,53 @@
+{
+  "text": "You can put visitor message as placeholder help",
+  "controls": [
+    {
+      "tag": "button",
+      "text": "Add param"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "placeholder": "Key",
+      "value": " params-rest 0 "
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "placeholder": "Value",
+      "value": " params-rest 1 "
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "placeholder": "Description",
+      "value": " params-rest 2 "
+    },
+    {
+      "tag": "button",
+      "text": "-"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "placeholder": "Key",
+      "value": " params-rest 6 "
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "placeholder": "Value",
+      "value": " params-rest 7 "
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "placeholder": "Description",
+      "value": " params-rest 8 "
+    },
+    {
+      "tag": "button",
+      "text": "-"
+    }
+  ]
+}

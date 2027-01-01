@@ -1,0 +1,2 @@
+import{Q as t}from"./custom-element.BakUM9ot.js";async function e(e,n,s){await n(),s(),await t(),e.removeAttribute("data-lhc-loading"),e.dispatchEvent(new CustomEvent("lhcComponentReady",{bubbles:!0}))}function n(t,e){if("string"!=typeof t)return t??e;try{return JSON.parse(t)??e}catch(t){return e}}function s(t,e){const n=document.querySelector(t);n&&(n.value="string"==typeof e?e:JSON.stringify(e))}function o(t,e,n){const s=t.indexOf(e),o=s+n;s>-1&&o>-1&&o<t.length&&t.splice(o,0,t.splice(s,1)[0])}export{e as c,o as m,n as p,s};
+//# sourceMappingURL=component.xORsdNAM.js.map

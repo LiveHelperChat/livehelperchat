@@ -1,0 +1,272 @@
+{
+  "text": "1. Enable stars Required Title for evaluation Max stars for feedback 2. Enable stars 3. Enable stars 4. Enable stars 5. Enable stars 1. Enable question with an answers 2. Enable question with an answers Required Title for custom questions 3. Enable question with an answers 4. Enable question with an answers 5. Enable question with an answers 1. Enable question 2. Enable question 3. Enable question 4. Enable question 5. Enable question",
+  "controls": [
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "AbstractInput_max_stars_1_enabled",
+      "value": "1",
+      "checked": true
+    },
+    {
+      "tag": "button",
+      "text": "trending_up"
+    },
+    {
+      "tag": "button",
+      "text": "trending_down"
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "AbstractInput_max_stars_1_req",
+      "value": "1",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "name": "AbstractInput_max_stars_1_title",
+      "value": "Rate {{1+1}} us"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "name": "AbstractInput_max_stars_1",
+      "value": "0"
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "AbstractInput_max_stars_2_enabled",
+      "value": "1",
+      "checked": false
+    },
+    {
+      "tag": "button",
+      "text": "trending_up"
+    },
+    {
+      "tag": "button",
+      "text": "trending_down"
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "AbstractInput_max_stars_3_enabled",
+      "value": "1",
+      "checked": false
+    },
+    {
+      "tag": "button",
+      "text": "trending_up"
+    },
+    {
+      "tag": "button",
+      "text": "trending_down"
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "AbstractInput_max_stars_4_enabled",
+      "value": "1",
+      "checked": false
+    },
+    {
+      "tag": "button",
+      "text": "trending_up"
+    },
+    {
+      "tag": "button",
+      "text": "trending_down"
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "AbstractInput_max_stars_5_enabled",
+      "value": "1",
+      "checked": false
+    },
+    {
+      "tag": "button",
+      "text": "trending_up"
+    },
+    {
+      "tag": "button",
+      "text": "trending_down"
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "AbstractInput_question_options_1_enabled",
+      "value": "1",
+      "checked": false
+    },
+    {
+      "tag": "button",
+      "text": "trending_up"
+    },
+    {
+      "tag": "button",
+      "text": "trending_down"
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "AbstractInput_question_options_2_enabled",
+      "value": "1",
+      "checked": true
+    },
+    {
+      "tag": "button",
+      "text": "trending_up"
+    },
+    {
+      "tag": "button",
+      "text": "trending_down"
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "AbstractInput_question_options_2_req",
+      "value": "1",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "name": "AbstractInput_question_options_2",
+      "value": "Which one?"
+    },
+    {
+      "tag": "button",
+      "text": "Add option"
+    },
+    {
+      "tag": "textarea",
+      "name": "AbstractInput_question_options_2_items",
+      "placeholder": "Enter a possible answer to your question here...",
+      "value": "A\nB"
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "AbstractInput_question_options_3_enabled",
+      "value": "1",
+      "checked": false
+    },
+    {
+      "tag": "button",
+      "text": "trending_up"
+    },
+    {
+      "tag": "button",
+      "text": "trending_down"
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "AbstractInput_question_options_4_enabled",
+      "value": "1",
+      "checked": false
+    },
+    {
+      "tag": "button",
+      "text": "trending_up"
+    },
+    {
+      "tag": "button",
+      "text": "trending_down"
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "AbstractInput_question_options_5_enabled",
+      "value": "1",
+      "checked": false
+    },
+    {
+      "tag": "button",
+      "text": "trending_up"
+    },
+    {
+      "tag": "button",
+      "text": "trending_down"
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "AbstractInput_question_plain_1_enabled",
+      "value": "1",
+      "checked": false
+    },
+    {
+      "tag": "button",
+      "text": "trending_up"
+    },
+    {
+      "tag": "button",
+      "text": "trending_down"
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "AbstractInput_question_plain_2_enabled",
+      "value": "1",
+      "checked": false
+    },
+    {
+      "tag": "button",
+      "text": "trending_up"
+    },
+    {
+      "tag": "button",
+      "text": "trending_down"
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "AbstractInput_question_plain_3_enabled",
+      "value": "1",
+      "checked": false
+    },
+    {
+      "tag": "button",
+      "text": "trending_up"
+    },
+    {
+      "tag": "button",
+      "text": "trending_down"
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "AbstractInput_question_plain_4_enabled",
+      "value": "1",
+      "checked": false
+    },
+    {
+      "tag": "button",
+      "text": "trending_up"
+    },
+    {
+      "tag": "button",
+      "text": "trending_down"
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "AbstractInput_question_plain_5_enabled",
+      "value": "1",
+      "checked": false
+    },
+    {
+      "tag": "button",
+      "text": "trending_up"
+    },
+    {
+      "tag": "button",
+      "text": "trending_down"
+    }
+  ]
+}

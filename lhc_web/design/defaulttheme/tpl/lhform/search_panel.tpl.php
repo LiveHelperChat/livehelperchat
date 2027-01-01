@@ -1,4 +1,4 @@
-<form action="<?php echo $input->form_action?>" method="get" name="SearchFormRight" ng-non-bindable autocomplete="off">
+<form action="<?php echo $input->form_action?>" method="get" name="SearchFormRight" autocomplete="off">
 
     <?php $isEvaluation = (int)$form->agent_evaluation === 1; ?>
 

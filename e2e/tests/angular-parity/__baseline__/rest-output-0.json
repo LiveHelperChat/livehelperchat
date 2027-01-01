@@ -1,0 +1,220 @@
+{
+  "text": "You can define response conditions to which you will be able to add corresponding triggers. help output 0 0 Output 2 Output 3 Expected output definition Name Priority, output combinations with highers priority will be checked first. HTTP status code E.g 200,301,500 Response format Response Location 1. Available as {content_1} in messages. Response Location 2. Available as {content_2} in messages. Response Location 3. Available as {content_3} in messages. Response Location 4. Available as {content_4} in messages. Response Location 5. Available as {content_5} in messages. Response Location 6. Available as {content_6} in messages. Meta msg location. If you support Live Helper Chat JSON syntax you can set location of this response. Preg replace rules to apply extracted content. Custom event chat.genericbot_rest_api_method. This event will be dispatched and extension can listen to it. E.g you want additionally log response data. Conditions 1. If required you can also have condition to check. Response Location. It will also fail if attribute is not found. Response comparison Comparison value 2. If required you can also have condition to check. Response Location. It will also fail if attribute is not found. Response comparison Comparison value Streaming options Output is matched only if event is this type Content of response is streamed to visitor. Stream content to visitor as HTML. Save stream without streaming it to visitor. No other stream event can be parsed after this type is matched. Execute trigger on matched content. Stream will continue afterwards. If matched use response as final response. No other stream event can be parsed after this type is matched. Merge values if multiple times matched same output. Retry If request output is matched we should retry based on polling rules.",
+  "controls": [
+    {
+      "tag": "button",
+      "text": "Add combination"
+    },
+    {
+      "tag": "button",
+      "text": "Delete"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "placeholder": "Name",
+      "value": " output 0 0 "
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "placeholder": "Priority",
+      "value": " output 0 1 "
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "placeholder": "HTTP status code 200,301",
+      "value": " output 0 2 "
+    },
+    {
+      "tag": "select",
+      "value": [
+        "JSON"
+      ],
+      "options": [
+        "|JSON",
+        "xml|XML"
+      ]
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "placeholder": "response:msg you can leave an empty if you want forward whole response or enter __all__.",
+      "value": " output 0 3 "
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "placeholder": "response:msg you can leave an empty if you want forward whole response or enter __all__.",
+      "value": " output 0 4 "
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "placeholder": "response:msg you can leave an empty if you want forward whole response or enter __all__.",
+      "value": " output 0 5 "
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "placeholder": "response:msg you can leave an empty if you want forward whole response or enter __all__.",
+      "value": " output 0 6 "
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "placeholder": "response:msg you can leave an empty if you want forward whole response or enter __all__.",
+      "value": " output 0 7 "
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "placeholder": "response:msg you can leave an empty if you want forward whole response or enter __all__.",
+      "value": " output 0 8 "
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "placeholder": "response:msg",
+      "value": " output 0 9 "
+    },
+    {
+      "tag": "textarea",
+      "placeholder": "You can apply preg replace rules to extracted content. One rule per row. Format example: ^.{5,}+$==>Replace with content",
+      "value": " output 0 10 "
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "placeholder": "method_name",
+      "value": " output 0 11 "
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "placeholder": "E.g {\"method\":1}",
+      "value": " output 0 12 "
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "placeholder": "response:msg you can leave an empty if you want forward whole response.",
+      "value": " output 0 13 "
+    },
+    {
+      "tag": "select",
+      "value": [
+        "="
+      ],
+      "options": [
+        "|Choose",
+        "gt|>",
+        "gte|>=",
+        "lt|<",
+        "lte|<=",
+        "eq|=",
+        "neq|!=",
+        "like|Text like",
+        "notlike|Text not like",
+        "notempty|Not empty"
+      ]
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "placeholder": "Value to compare",
+      "value": " output 0 14 "
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "placeholder": "response:msg you can leave an empty if you want forward whole response.",
+      "value": " output 0 15 "
+    },
+    {
+      "tag": "select",
+      "value": [
+        "Text like"
+      ],
+      "options": [
+        "|Choose",
+        "gt|>",
+        "gte|>=",
+        "lt|<",
+        "lte|<=",
+        "eq|=",
+        "neq|!=",
+        "like|Text like",
+        "notlike|Text not like",
+        "notempty|Not empty"
+      ]
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "placeholder": "Value to compare",
+      "value": " output 0 16 "
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "placeholder": "thread.run.created",
+      "value": " output 0 17 "
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "on",
+      "checked": true
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "on",
+      "checked": true
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "on",
+      "checked": true
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "on",
+      "checked": true
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "on",
+      "checked": true
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "on",
+      "checked": true
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "on",
+      "checked": true
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "on",
+      "checked": true
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "on",
+      "checked": true
+    }
+  ]
+}

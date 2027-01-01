@@ -1,4 +1,4 @@
-<div class="d-flex flex-wrap justify-content-between align-items-center mb-2" ng-non-bindable>
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-2">
 	<h1 class="attr-header mb-0">
 		<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/help','AI Help');?>
 		<span class="badge bg-warning text-dark align-middle ms-1" style="font-size: 0.45em;"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/help','Beta');?></span>
@@ -17,13 +17,13 @@
 	</div>
 </div>
 
-<div class="alert alert-info py-2 px-3 small mb-2" ng-non-bindable>
+<div class="alert alert-info py-2 px-3 small mb-2">
 	<strong><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/help','Beta feature');?>:</strong>
 	<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/help','AI Help is currently in beta. Always verify critical permission findings against the tool calls executed.');?>
 </div>
 
 <?php if (!$ai_help_enabled_in_settings) : ?>
-<div class="alert alert-warning" ng-non-bindable>
+<div class="alert alert-warning">
 	<?php if (isset($ai_help_settings_status) && $ai_help_settings_status['mode'] !== 'disabled') : ?>
 		<strong><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/help','AI Help access is restricted in settings/settings.ini.php.');?></strong>
 		<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/help','Your current IP / user ID is not allowed to use AI Help.');?>
@@ -33,7 +33,7 @@
 	<?php endif; ?>
 </div>
 <?php elseif (!$ai_configured) : ?>
-<div class="alert alert-warning" ng-non-bindable>
+<div class="alert alert-warning">
 	<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/help','AI Help is not configured or is disabled.');?>
 	<?php if ($can_configure_ai) : ?>
 		<a href="<?php echo erLhcoreClassDesign::baseurl('aimcp/key')?>"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/help','Configure OpenAI, OpenRouter, or Claude AI in MCP Setup');?></a>.
@@ -41,7 +41,7 @@
 </div>
 <?php endif; ?>
 
-<div class="mb-2" ng-non-bindable>
+<div class="mb-2">
 	<small class="text-muted me-2"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/help','Examples:');?></small>
 	<button type="button" class="btn btn-xs btn-outline-secondary mb-1 aimcp-example-btn" data-prompt="Why can't user alice@example.com see or open chat 123?"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/help',"Why can't user see/open chat?");?></button>
 	<button type="button" class="btn btn-xs btn-outline-secondary mb-1 aimcp-example-btn" data-prompt="Why can't user alice@example.com see or open email 123?"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/help',"Why can't user see/open email?");?></button>
@@ -49,7 +49,7 @@
 	<button type="button" class="btn btn-xs btn-outline-secondary mb-1 aimcp-example-btn" data-prompt="What permissions are required to open /site_admin/mailconv/conversations?"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/help','Permissions for a URL');?></button>
 </div>
 
-<div class="card mb-3" ng-non-bindable>
+<div class="card mb-3">
 	<div class="card-body" id="aimcp-help-messages" style="min-height: 360px; max-height: 60vh; overflow-y: auto; overflow-x: hidden; background: #fafbfc;">
 		<div class="text-muted small" id="aimcp-help-empty">
 			<?php if (!empty($can_run_db_select)) : ?>
@@ -62,7 +62,7 @@
 	</div>
 </div>
 
-<form id="aimcp-help-form" autocomplete="off" ng-non-bindable>
+<form id="aimcp-help-form" autocomplete="off">
 	<?php include(erLhcoreClassDesign::designtpl('lhkernel/csfr_token.tpl.php'));?>
 	<div class="form-group mb-2">
 		<textarea class="form-control" id="aimcp-help-input" rows="2" placeholder="<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/help',"Ask e.g. Why can't user john@example.com see or open email 456?");?>" <?php if (!$ai_configured) : ?>disabled="disabled"<?php endif; ?>></textarea>
@@ -74,7 +74,7 @@
 	</div>
 </form>
 
-<details class="mt-3 small text-muted" ng-non-bindable>
+<details class="mt-3 small text-muted">
 	<summary style="cursor: pointer;"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/help','System prompt (debug)');?></summary>
 	<pre class="bg-light border rounded p-2 mt-1 mb-0" style="max-height: 260px; max-width: 100%; overflow-y: auto; overflow-x: hidden; white-space: pre-wrap; word-break: break-word; overflow-wrap: anywhere; font-size: 11px;"><?php echo htmlspecialchars($ai_system_prompt)?></pre>
 </details>

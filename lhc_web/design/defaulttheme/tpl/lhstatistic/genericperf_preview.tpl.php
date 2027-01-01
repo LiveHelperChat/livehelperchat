@@ -59,7 +59,7 @@ if ($item->type == \LiveHelperChat\Models\Statistic\Performance::OPERATOR) {
 ?>
 <?php include(erLhcoreClassDesign::designtpl('lhkernel/modal_header.tpl.php'));?>
 
-<table class="table table-sm table-hover" ng-non-bindable>
+<table class="table table-sm table-hover">
     <thead>
         <tr>
             <?php foreach ($columnTitles as $title) : ?>

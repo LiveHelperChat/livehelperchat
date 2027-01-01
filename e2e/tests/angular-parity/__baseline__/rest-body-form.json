@@ -1,0 +1,55 @@
+{
+  "text": "Request Body Check for word syntax if only one word is send. You have to have aspel php extension installed. Also appropriate dictionary is required. Do not send a request if this variable is empty help You can put visitor message as placeholder help",
+  "controls": [
+    {
+      "tag": "select",
+      "value": [
+        "form-data (Use this to send post parameters)"
+      ],
+      "options": [
+        "|none",
+        "raw|raw (Use this to send JSON Body)",
+        "form-data|form-data (Use this to send post parameters)",
+        "form-data-urlencoded|x-www-form-urlencoded (Use this to send post parameters encoded in URL)"
+      ]
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "disabled": true,
+      "value": "on",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "value": " post 0 "
+    },
+    {
+      "tag": "button",
+      "text": "Add param"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "placeholder": "Key",
+      "value": " post 1 "
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "placeholder": "Value",
+      "value": " post 2 "
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "placeholder": "Description",
+      "value": " post 3 "
+    },
+    {
+      "tag": "button",
+      "text": "-"
+    }
+  ]
+}

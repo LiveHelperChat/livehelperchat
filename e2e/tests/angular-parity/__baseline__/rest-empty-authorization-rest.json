@@ -1,0 +1,77 @@
+{
+  "text": "Name of the request Tab position Method Protocol Sub URL Maximum execution time Split message into separate Rest API calls if message contains text and files at the same time. Params Authorization Headers Body User parameters Output parsing Conditions Remote Message ID Polling Streaming You can always just define custom header if you do not find authorisation method here. Authorization method",
+  "controls": [
+    {
+      "tag": "button",
+      "text": "deleteDelete"
+    },
+    {
+      "tag": "button",
+      "text": "content_copyClone"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "number",
+      "placeholder": "0",
+      "value": "0"
+    },
+    {
+      "tag": "select",
+      "value": [
+        "GET"
+      ],
+      "options": [
+        "GET|GET",
+        "POST|POST",
+        "PUT|PUT",
+        "DELETE|DELETE"
+      ]
+    },
+    {
+      "tag": "select",
+      "value": [
+        "Auto"
+      ],
+      "options": [
+        "|Auto",
+        "2|CURL_HTTP_VERSION_1_1",
+        "3|CURL_HTTP_VERSION_2_0"
+      ]
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "number",
+      "placeholder": "10",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "on",
+      "checked": false
+    },
+    {
+      "tag": "select",
+      "value": [
+        "Skip"
+      ],
+      "options": [
+        "|Skip",
+        "basicauth|Basic Auth",
+        "NTLMauth|NTLM Auth",
+        "bearer|Bearer token",
+        "apikey|API Key"
+      ]
+    }
+  ]
+}

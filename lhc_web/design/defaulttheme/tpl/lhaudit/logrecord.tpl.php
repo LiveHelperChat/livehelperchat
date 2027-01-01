@@ -15,7 +15,7 @@ $modalBodyClass = 'p-1'
 
     <div class="form-group">
         <label class="fw-bold"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('abstract/proactivechatinvitation', 'User ID');?></label>
-        <p ng-non-bindable>
+        <p>
             <?php if ($object->user_id > 0) : ?>
                 <a target="_blank" href="<?php echo erLhcoreClassDesign::baseurl('user/edit')?>/<?php echo (int)$object->user_id;?>">[<?php echo (int)$object->user_id;?>]&nbsp;<?php if ($object->plain_user_name !== false && $object->plain_user_name !== '') : ?> <?php echo htmlspecialchars((string)$object->plain_user_name);?><?php elseif ($object->user !== false) : ?> <?php echo htmlspecialchars((string)$object->user);?><?php endif; ?></a>
             <?php else : ?>

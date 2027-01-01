@@ -1,0 +1,14 @@
+{
+  "Save_bot": "Save & Exit",
+  "default_message": "Default text",
+  "group_id": "1",
+  "identifier": "parity_translation",
+  "languages[0][]": [
+    "lt-LT",
+    "lt"
+  ],
+  "languages[1][]": "en-GB",
+  "lhc-test-chat-id": "",
+  "message_item[0]": "  Labas  ",
+  "message_item[1]": "Hello [b]world[/b]"
+}

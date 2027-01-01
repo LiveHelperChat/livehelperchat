@@ -72,7 +72,7 @@
         <?php endfor;?>
     </div>
 <?php else : ?>
-    <div ng-non-bindable>
+    <div>
         <?php if ($survey->feedback_text != '') : ?>
             <?php echo erLhcoreClassBBCode::make_clickable(htmlspecialchars(erLhcoreClassGenericBotWorkflow::translateMessage($survey->feedback_text, array('chat' => $chat, 'args' => ['chat' => $chat])))); ?>
         <?php else : ?>

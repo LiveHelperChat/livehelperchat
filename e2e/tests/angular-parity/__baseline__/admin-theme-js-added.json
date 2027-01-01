@@ -1,0 +1,47 @@
+{
+  "text": "Resource name for replacement Resource name for replacement Resource name for replacement",
+  "controls": [
+    {
+      "tag": "input",
+      "type": "text",
+      "placeholder": "Please enter resource identifier",
+      "value": ""
+    },
+    {
+      "tag": "button",
+      "text": "Add resource"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "name": "static_js_content_name[hash 0]",
+      "value": "js_0"
+    },
+    {
+      "tag": "input",
+      "type": "file",
+      "name": "static_js_content_file_hash 0",
+      "value": "C:\\fakepath\\parity.js"
+    },
+    {
+      "tag": "button",
+      "text": "Remove"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "name": "static_js_content_name[hash 1]",
+      "value": "js_2"
+    },
+    {
+      "tag": "input",
+      "type": "file",
+      "name": "static_js_content_file_hash 1",
+      "value": "C:\\fakepath\\parity.js"
+    },
+    {
+      "tag": "button",
+      "text": "Remove"
+    }
+  ]
+}

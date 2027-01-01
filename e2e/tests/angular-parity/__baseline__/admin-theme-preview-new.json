@@ -1,0 +1,38 @@
+[
+  {
+    "--lhc-msg-body-response": "#ededed",
+    "--lhc-msg-body-response-text": "#212529",
+    "--lhc-msg-body-vis-tit-text": "#888",
+    "--lhc-msg-body-op-tit-text": "#5078d8",
+    "--lhc-msg-body-op-text": "#FFF",
+    "--lhc-msg-body-op-bg": "#3267e4",
+    "--lhc-msg-body-op-tit-other-text": "#5585ff",
+    "--lhc-msg-body-op-bg-other": "#5585ff",
+    "--lhc-msg-body-op-text-other": "#FFF",
+    "--lhc-msg-body-sys-tit-bg": "#CCC",
+    "--lhc-msg-body-sys-date-text": "#FFF",
+    "--lhc-msg-body-sys-tit-text": "#fff",
+    "--lhc-msg-body-sys-text": "rgba(33,37,41,0.75)",
+    "--lhc-msg-body-bg": "transparent",
+    "--lhc-msg-date-text": "#858585",
+    "--lhc-new-msg-border": "rgba(220,53,69,1)"
+  },
+  {
+    "--lhc-msg-body-response": "#ededed",
+    "--lhc-msg-body-response-text": "#212529",
+    "--lhc-msg-body-vis-tit-text": "#888",
+    "--lhc-msg-body-op-tit-text": "#5078d8",
+    "--lhc-msg-body-op-text": "#FFF",
+    "--lhc-msg-body-op-bg": "#3267e4",
+    "--lhc-msg-body-op-tit-other-text": "#5585ff",
+    "--lhc-msg-body-op-bg-other": "#5585ff",
+    "--lhc-msg-body-op-text-other": "#FFF",
+    "--lhc-msg-body-sys-tit-bg": "#CCC",
+    "--lhc-msg-body-sys-date-text": "#FFF",
+    "--lhc-msg-body-sys-tit-text": "#fff",
+    "--lhc-msg-body-sys-text": "rgba(33,37,41,0.75)",
+    "--lhc-msg-body-bg": "transparent",
+    "--lhc-msg-date-text": "#858585",
+    "--lhc-new-msg-border": "rgba(220,53,69,1)"
+  }
+]

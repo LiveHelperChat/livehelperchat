@@ -1,0 +1,1 @@
+{"version":3,"file":"formbindings.js","sources":["../../src/formbindings.js"],"sourcesContent":["import { bind } from './lib/bindings.js';\n\n// Public forms, their content can have ng-model, ng-show, {{ expression }}, etc.\nbind(document.body, 'ng-', true);\n"],"names":["bind","document","body"],"mappings":"2CAGAA,EAAKC,SAASC,KAAM,OAAO"}
