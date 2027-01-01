@@ -70,6 +70,12 @@ class erLhcoreClassLog implements ezcBaseConfigurationInitializer {
      */
     const MAX_AUDIT_LOG_LENGTH = 15728640; // 16 MB - 1 MB
 
+    // Records written while serving a web request
+    const LOG_FILE_WEB = 'default.log';
+
+    // Records written from a command line (cronjobs, resque workers, cli scripts)
+    const LOG_FILE_CLI = 'default_cli.log';
+
 	static function write($msg, $level=ezcLog::WARNING, $attributes = array()) {
 		// Use log
         static $logFileWriterAdded = false;
@@ -124,6 +130,14 @@ class erLhcoreClassLog implements ezcBaseConfigurationInitializer {
         return $msg . ' ... [log record truncated, original size: ' . $originalLength . ' bytes]';
     }
 
+    /**
+     * Log file name in the cache folder for the current process
+     */
+    public static function getLogFileName()
+    {
+        return PHP_SAPI === 'cli' ? self::LOG_FILE_CLI : self::LOG_FILE_WEB;
+    }
+
     public static function addLogFileWrite($log) {
         #Rule for log write to a file
         #For INFO,NOTICE,WARNING,ERROR,FATAL and DEBUG severities;
@@ -134,7 +148,7 @@ class erLhcoreClassLog implements ezcBaseConfigurationInitializer {
         $defaultGroup = $cfg->getSetting( 'site', 'default_group', false );
         $defaultUser = $cfg->getSetting( 'site', 'default_user', false );
         try {
-            $writeAll = new ezcLogUnixFileWriter ( "cache", "default.log",204800, 5, $defaultUser, $defaultGroup);
+            $writeAll = new ezcLogUnixFileWriter ( "cache", self::getLogFileName(), 204800, 5, $defaultUser, $defaultGroup);
             $log->getMapper ()->appendRule ( new ezcLogFilterRule ( $filter, $writeAll, true ) );
         } catch (Exception $e) {
             if ($cfg->getSetting( 'site', 'debug_output', false ) === true) {
@@ -147,7 +161,7 @@ class erLhcoreClassLog implements ezcBaseConfigurationInitializer {
 
     //Set de write destination in relation to the level of message.
     // For INFO,NOTICE,WARNING,ERROR,FATAL and DEBUG severitis the 
-    // default log location is CACHE/DEFAULT.LOG since it is writable Change below.
+    // default log location is CACHE/DEFAULT.LOG (CACHE/DEFAULT_CLI.LOG for a command line) since it is writable Change below.
     //
     // For SUCCESS_AUDIT and FAILED_AUDIT the write destination is "audits" table in DB.
     // The "audits" table must be create before.
