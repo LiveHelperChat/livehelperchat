@@ -25,6 +25,8 @@ class BotMetaMessageSecurityTest extends LegacyTestCase
 
     private $system = [];
 
+    private $secretHash = '';
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -35,6 +37,11 @@ class BotMetaMessageSecurityTest extends LegacyTestCase
             $this->system[$property] = $sys->{$property};
             $sys->{$property} = $value;
         }
+
+        // Default settings have no secret, a signature would be the same as a hash without it
+        $cfg = \erConfigClassLhConfig::getInstance();
+        $this->secretHash = $cfg->getSetting('site', 'secrethash');
+        $cfg->setSetting('site', 'secrethash', 'phpunit-secret-hash');
 
         self::$providerCalls = 0;
 
@@ -64,6 +71,8 @@ class BotMetaMessageSecurityTest extends LegacyTestCase
         foreach ($this->system as $property => $value) {
             \erLhcoreClassSystem::instance()->{$property} = $value;
         }
+
+        \erConfigClassLhConfig::getInstance()->setSetting('site', 'secrethash', $this->secretHash);
 
         parent::tearDown();
     }
