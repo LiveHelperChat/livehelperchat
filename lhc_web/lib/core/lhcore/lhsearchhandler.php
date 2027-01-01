@@ -698,9 +698,9 @@ class erLhcoreClassSearchHandler
         if (isset($_FILES[$fileName]) && is_uploaded_file($_FILES[$fileName]["tmp_name"]) && $_FILES[$fileName]["error"] == 0) {
             $fileNameAray = explode('.', $_FILES[$fileName]['name']);
             end($fileNameAray);
-            $extension = current($fileNameAray);
+            $extension = strtolower(current($fileNameAray));
 
-            $fileNamePhysic = md5($_FILES[$fileName]['tmp_name'] . time()) . $extensionSeparator . strtolower($extension);
+            $fileNamePhysic = bin2hex(random_bytes(16)) . $extensionSeparator . $extension;
             
             move_uploaded_file($_FILES[$fileName]["tmp_name"], $destination_dir . $fileNamePhysic);
             chmod($destination_dir . $fileNamePhysic, 0644);
@@ -725,9 +725,9 @@ class erLhcoreClassSearchHandler
     {
         $fileNameAray = explode('.', $fileName);
         end($fileNameAray);
-        $extension = current($fileNameAray);
+        $extension = strtolower(current($fileNameAray));
         
-        $fileNamePhysic = md5($fileName . time() . rand(0, 1000)) . $extensionSeparator . strtolower($extension);
+        $fileNamePhysic = bin2hex(random_bytes(16)) . $extensionSeparator . $extension;
         
         rename($fileName, $destination_dir . $fileNamePhysic);
         chmod($destination_dir . $fileNamePhysic, 0644);
