@@ -59,12 +59,16 @@ if ($Params['user_parameters_unordered']['export'] == 'quick_actions' && erLhcor
         }
 
         $directUserActions = [
-            'disable_operators' => ['column' => 'disabled',      'value' => 1],
             'force_logout'      => ['column' => 'force_logout',   'value' => 1],
             'auto_accept_on'    => ['column' => 'auto_accept',    'value' => 1],
             'exclude_auto_assign'   => ['column' => 'exclude_autoasign',    'value' => 1],
             'include_auto_assign'   => ['column' => 'exclude_autoasign',    'value' => 0],
         ];
+
+        // Operator performing the action is skipped, otherwise they would lock themselves out
+        if (isset($_POST['disable_operators']) && $_POST['disable_operators'] == 'on') {
+            \LiveHelperChat\Helpers\User\Status::disableUsers($filterParams['filter'], $currentUser->getUserID());
+        }
 
         foreach ($directUserActions as $postKey => $action) {
             if (isset($_POST[$postKey]) && $_POST[$postKey] == 'on') {

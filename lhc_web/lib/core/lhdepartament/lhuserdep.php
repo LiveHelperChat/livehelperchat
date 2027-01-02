@@ -129,6 +129,9 @@ class erLhcoreClassUserDep
                 $db->query('DELETE FROM `lh_userdep` WHERE `lh_userdep`.`user_id` = ' . (int)$user_id);
                 $db->query('INSERT IGNORE INTO `lh_departament_group_user_disabled` SELECT * FROM `lh_departament_group_user` WHERE `lh_departament_group_user`.`user_id` = ' . (int)$user_id);
                 $db->query('DELETE FROM `lh_departament_group_user` WHERE `lh_departament_group_user`.`user_id` = ' . (int)$user_id);
+                // Disabled operator should not receive push notifications about chats
+                erLhcoreClassModelUserSession::revokeForUser((int)$user_id);
+                $db->query('DELETE FROM `lh_notification_op_subscriber` WHERE `user_id` = ' . (int)$user_id);
                 $db->commit();
             } catch (Exception $e) {
                 $db->rollback();

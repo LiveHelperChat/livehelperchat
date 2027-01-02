@@ -24,19 +24,7 @@ if (isset($passwordData['disable_after']) && is_numeric($passwordData['disable_a
         ]
     ];
 
-    $q = ezcDbInstance::get()->createUpdateQuery();
-    $conditions = erLhcoreClassModelUser::getConditions($filter, $q);
-
-    $q->update( 'lh_users' )
-        ->set( 'disabled',  1)
-        ->set( 'force_logout',  1)
-        ->where(
-            $conditions
-        );
-    $stmt = $q->prepare();
-    $stmt->execute();
-
-    echo $stmt->rowCount()," operators were disabled\n";
+    echo \LiveHelperChat\Helpers\User\Status::disableUsers($filter)," operators were disabled\n";
 }
 
 // Force user logout if last login was X hours ago
