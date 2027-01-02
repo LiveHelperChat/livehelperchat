@@ -1,3 +1,34 @@
+5.11v
+
+🔐 Security release: received mail could execute JavaScript in back office, visitor data always stays a text in bot messages, disabled operators are logged out on their next request. AngularJS is removed
+
+- 🛡️ Security: received mail could execute JavaScript in back office if operator clicked on its content (SVG `animate`, Roundcube CVE-2024-37383). Mail HTML sanitizer (`rcube_washtml`) has Roundcube security fixes backported: SVG animations are removed, `href` is checked for all elements, SVG images in `data:` URIs are sanitized, SVG `<use>` can reference only elements of the same mail, `position:fixed` can not be forced with `!important`, CSS variables or encoded characters, `name` attributes are prefixed. Updating is recommended for everyone who uses the mail module
+- 🛡️ Received mail can not cover or restyle the rest of the page in the conversation and print views. Extensions which print `body_front` directly in a page should use `erLhcoreClassMailconvHTMLParser::getIsolatedHTML()`
+- 🛡️ `mailconv/apisendreply` checks access to every attached file and requires `lhmailconv`, `allow_attach_files` to attach files. Reply is not sent if a file is missing or operator can not access it. Files list in the mail editor (`mailconv/attatchfile`) is limited to files operator can access
+- 🛡️ `mailconv/apisendreply` ignores Cc and Bcc recipients which are not in the original mail if operator does not have `lhmailconv`, `manage_reply_recipients` and `mail_see_unhidden_email` permissions. Previously only To recipients were checked
+- 🛡️ Mail files (`mailconv/inlinedownload`) are embedded in outgoing mails only if logged in operator has `lhmailconv`, `include_images` permission and access to the conversation they belong to. Previously `include_images` was checked only in the editor. In campaigns permissions are checked when a campaign is saved, for newly added images only. `LiveHelperChat\Helpers\Chat\File::hasAccessToFile()` supports mail files
+- 🤖 Visitor data (nick, e-mail, additional data, messages, etc.) inserted in bot messages can not add HTML, `[html]` blocks, placeholders, buttons or JavaScript. Values are escaped depending on where they are used: text, `[html]` block, HTML, iframe, JavaScript or reactions. Attributes set by an operator, bot or API (`chat_variables`, department, operator, etc.) can still have HTML
+  - In `Execute JavaScript` and iframe scripts placeholders with visitor data have to be inside a string (`"{lhc.nick}"`). `additional_data` and `online_attr` can be used as an object without quotes
+  - Extensions have to use `erLhcoreClassGenericBotWorkflow::translateMetaMessage()` instead of `translateMessage()` for `meta_msg` JSON
+- 🛡️ Escape payloads and image URLs in bot buttons, lists, generic, quick replies and `Read more` templates. Provider function of a bot dropdown is called only if it is signed by us
+- 🚪 Disabled operator is logged out on the next request, app login tokens are revoked and push notification subscriptions are removed. The same applies if account is disabled by the operators list, `cron/login_monitoring` or failed logins limit, departments are also moved then. Operator can not disable own account with the operators list action. Add `LiveHelperChat\Helpers\User\Status::disableUsers()`
+- 🔐 `restapi/chat` accepts only known attributes in `main_attr` while a chat is created, the same ones which can be edited. `time`, `priority`, `device_type`, `referrer`, `session_referrer`, `ip`, `uagent`, `chat_locale` and `user_tz_identifier` are validated and can be set only for a new chat. `unanswered_chat` requires `lhchat`, `modifychatcore`. Other attributes are ignored, previously any chat attribute could be set
+- 📁 Files uploaded in forms, themes, invitations and photos, and files received by incoming webhooks have unpredictable names, files of the same second do not overwrite each other. SVG files uploaded there are sanitized regardless of the extension case (`.SVG`)
+- 🔑 Chat variable encrypted with the legacy format is rejected if decrypted value is not a valid UTF-8 text
+- 📝 Cronjobs, workers and other command line scripts write to `cache/default_cli.log`, `cache/default.log` is used only for web requests. Update log monitoring if you use it
+- 🧩 AngularJS is removed. Remaining back office views use Svelte components, each one is loaded only in the view which needs it: canned messages replace rules, bot conditions, bot REST API, bot translations, chat priority, brands, webhooks (incoming also), mail match rules, start chat form, proactive invitations, surveys, widget and admin themes, views. Field names and saved data did not change
+- 📝 Public forms support `ng-model`, `ng-init`, `ng-show`, `ng-hide`, `ng-if` and simple `{{ }}` expressions without AngularJS, script is loaded only if form content has them. Not supported expressions are left as they are and a warning is printed in the browser console. Collected and request values are never evaluated as expressions
+- ⚠️ Extensions which use AngularJS have to be updated:
+  - `$Result['require_angular']`, `js/angular.*.js`, `js/checklist-model.js`, `lhcApp` and `lhcAppControllers` are removed. Load your own script or a Svelte component using `$Result['additional_footer_js']`
+  - `ng-model`, `ng-change`, `ng_model` and `ng_change` options are removed from `erLhcoreClassRenderHelper`, use `data_attr` or `on_change`
+  - Not used AngularJS dashboard templates are removed (`lhfront/dashboard/panels/bodies`, `lhfront/dashboard/panels/parts/options.tpl.php`, `lhfront/default.tpl.php`, `lhchat/lists/additional_column_*.tpl.php`, etc.)
+  - Icons in the views list are added in `lhviews/scope_icons_multiinclude.tpl.php` (`$viewScopeIcons['scope'] = array('icon')`) instead of `lhviews/custom_type_multiinclude.tpl.php`
+- 🐛 Fix leave a message text translations being deleted if themes are edited from a department group. Fix survey results and geo adjustment options which did not react to changes
+- 🐛 Fix fatal error in chats, mails and archived mails lists if page number is higher than the last page
+- 🖼️ External images which can not be shown in a mail are labelled `External image` instead of `Broken external image`
+- 🧪 Add unit tests for mail HTML sanitizer, mail attachments and recipients, bot messages escaping, disabled operators, file names and REST API chat attributes. Add e2e tests which compare back office forms before and after AngularJS removal
+- 🔄 Bump `LHC_RELEASE` to 511 (no database changes)
+
 5.10v
 
 🔐 Security and mail release: REST API follows the same chat, file, operator and department permissions as back office, credentials are masked in logs, object access explorer, fix mail replies which stay in "waiting to be imported" state
@@ -12,12 +43,7 @@
 - 🗄️ Add `utime` column to `lhc_mailconv_sent_copy` via `update_372.sql`, both install scripts, `structure.json`, `db.dbml` and `db.json`
 - 📎 Chat files inserted in the mail editor are embedded or linked with an absolute URL also if file URL has a verification hash (`/(vhash)/.../(vts)/...`)
 - 📬 Mailbox import limit (`import_limit_last`) can be up to 500 mails, previously 100. Campaign edit page shows a warning if campaign has more recipients than the mailbox import limit
-- 🛡️ `mailconv/apisendreply` checks access to every attached file and requires `lhmailconv`, `allow_attach_files` to attach files. Reply is not sent if a file is missing or operator can not access it. Files list in the mail editor (`mailconv/attatchfile`) is limited to files operator can access
-- 🛡️ `mailconv/apisendreply` ignores Cc and Bcc recipients which are not in the original mail if operator does not have `lhmailconv`, `manage_reply_recipients` and `mail_see_unhidden_email` permissions. Previously only To recipients were checked
-- 🛡️ Mail files (`mailconv/inlinedownload`) are embedded in outgoing mails only if logged in operator has `lhmailconv`, `include_images` permission and access to the conversation they belong to. Previously `include_images` was checked only in the editor. In campaigns permissions are checked when a campaign is saved, for newly added images only. `LiveHelperChat\Helpers\Chat\File::hasAccessToFile()` supports mail files
 - 🛡️ `mailconv/deleteconversation` requires `lhmailconv`, `delete_conversation` permission instead of `use_admin`. Fix `mail_img_download_policy` check in `mailconv/inlinedownload`
-- 🛡️ Security: received mail could execute JavaScript in back office if operator clicked on its content (SVG `animate`, Roundcube CVE-2024-37383). Mail HTML sanitizer (`rcube_washtml`) has Roundcube security fixes backported: SVG animations are removed, `href` is checked for all elements, SVG images in `data:` URIs are sanitized, SVG `<use>` can reference only elements of the same mail, `position:fixed` can not be forced with `!important`, CSS variables or encoded characters, `name` attributes are prefixed. Updating is recommended for everyone who uses the mail module
-- 🛡️ Received mail can not cover or restyle the rest of the page in the conversation and print views. Extensions which print `body_front` directly in a page should use `erLhcoreClassMailconvHTMLParser::getIsolatedHTML()`
 - 🔐 REST API chat permissions mirror back office. Update API user roles if required:
   - Chats list applies `list_all_chats`, `list_my_chats` and `list_pending_chats`, messages are included only for chats API user can open
   - Closed chats require `allowopenclosedchats`, chats of other operators `allowopenremotechat` to read and `writeremotechat` to write
@@ -36,7 +62,7 @@
 - 🖼️ Visitor can not post `[img]` in any form if file upload is disabled, start chat form included
 - 🪟 Widget and popup accept `postMessage` events only from trusted origins (except a few harmless ones), popup opener can send only a fixed list of events. Subscribe to notifications options are hidden in a popup
 - 🗑️ Internet Explorer and other old browsers are not supported by the widget anymore, separate `*.ie.js` bundles are not loaded
-- 🛡️ Escape collected and request values in forms (`erLhcoreClassFormRenderer`) and do not evaluate them as `{{ }}` expressions
+- 🛡️ Escape collected and request values in forms (`erLhcoreClassFormRenderer`) and do not evaluate them as AngularJS expressions, `ng-non-bindable` added in other back office templates also
 - 🛡️ Public endpoints (widget, forms, captcha, event and conversions logging) ignore parameters of an unexpected type instead of failing with a fatal error
 - 🐛 Automatic chat closing checks chat again after it is locked, so a chat is not closed if visitor or operator came back meanwhile. `restapipublic/closechatasvisitor` locks the chat and does not overwrite changes made at the same moment
 - 🐛 Fix unanswered chats workflow, configured timeout was ignored because of a typo
@@ -45,14 +71,6 @@
 - 🔗 Remove double slashes from back office and widget URLs (BB code, voice messages, bot, reports, login redirect). Fix reset link in operators list search
 - 📦 JSON chat export has additional chat variables and start chat form settings in the first line (`record_type` = `configuration`), chats have `record_type` = `chat`. Sensitive settings are redacted, `export_version` is 2
 - ♻️ Department validation methods are moved from `erLhcoreClassDepartament` to `LiveHelperChat\Validators\DepartmentValidator`. `getDepartaments()` and `sortByStatus()` are removed. Update extensions which use them
-- 🧩 AngularJS is removed. Remaining back office views use Svelte components, each one is loaded only in the view which needs it: canned messages replace rules, bot conditions, bot REST API, bot translations, chat priority, brands, webhooks (incoming also), mail match rules, start chat form, proactive invitations, surveys, widget and admin themes, views. Field names and saved data did not change
-- 📝 Public forms support `ng-model`, `ng-init`, `ng-show`, `ng-hide`, `ng-if` and simple `{{ }}` expressions without AngularJS, script is loaded only if form content has them. Not supported expressions are left as they are and a warning is printed in the browser console
-- 🐛 Fix leave a message text translations being deleted if themes are edited from a department group. Fix survey results and geo adjustment options which did not react to changes
-- ⚠️ Extensions which use AngularJS have to be updated:
-  - `$Result['require_angular']`, `js/angular.*.js`, `js/checklist-model.js`, `lhcApp` and `lhcAppControllers` are removed. Load your own script or a Svelte component using `$Result['additional_footer_js']`
-  - `ng-model`, `ng-change`, `ng_model` and `ng_change` options are removed from `erLhcoreClassRenderHelper`, use `data_attr` or `on_change`
-  - Not used AngularJS dashboard templates are removed (`lhfront/dashboard/panels/bodies`, `lhfront/dashboard/panels/parts/options.tpl.php`, `lhfront/default.tpl.php`, `lhchat/lists/additional_column_*.tpl.php`, etc.)
-  - Icons in the views list are added in `lhviews/scope_icons_multiinclude.tpl.php` (`$viewScopeIcons['scope'] = array('icon')`) instead of `lhviews/custom_type_multiinclude.tpl.php`
 - 🧪 Add unit and e2e tests for REST API permissions, object access, log sanitizer, strict URL, form escaping, mail import and widget `postMessage` handling
 - 🔄 Bump widget wrapper version to 290, `LHC_RELEASE` to 510 and `DB_VERSION` to 372
 
