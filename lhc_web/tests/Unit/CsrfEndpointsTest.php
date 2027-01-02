@@ -423,9 +423,6 @@ PHP;
 
     public function test_client_js_sends_csrf_tokens_for_protected_endpoints(): void
     {
-        $angularJs = file_get_contents(self::$legacyBasePath . '/design/defaulttheme/js/angular.lhc.js');
-        $this->assertStringContainsString("chat/loadoperatorjs/(csfr)/'+confLH.csrf_token", $angularJs);
-
         $svelteSrc = file_get_contents(self::$legacyBasePath . '/design/defaulttheme/js/svelte/src/LHC.svelte');
         $this->assertStringContainsString("chat/loadoperatorjs/(csfr)/'+confLH.csrf_token", $svelteSrc);
 

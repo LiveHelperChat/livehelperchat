@@ -3,7 +3,7 @@
     "ui": {
       "description": "User interface layer handling both server-side PHP templates and client-side JavaScript frameworks",
       "patterns": ["Component-based architecture", "Template inheritance", "Reactive state management"],
-      "technologies": ["PHP templates (.tpl.php)", "React 18", "Svelte 4", "AngularJS (legacy)"],
+      "technologies": ["PHP templates (.tpl.php)", "React 18", "Svelte 5"],
       "key_files": [
         "design/defaulttheme/tpl/**/*.tpl.php",
         "design/defaulttheme/widget/react-app/src/",
@@ -283,7 +283,7 @@
       "1. Operator logs in → session created",
       "2. Dashboard Svelte app loads",
       "3. Polling: /chat/syncadmininterface returns chat lists",
-      "4. Chat opened → React/Angular chat component renders",
+      "4. Chat opened → React chat component renders",
       "5. Messages fetched: /chat/loadpreviousmessages",
       "6. Operator sends message → /restapi/addmsgadmin",
       "7. Event dispatched: chat.web_add_msg_admin"

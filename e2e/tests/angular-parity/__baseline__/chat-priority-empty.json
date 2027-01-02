@@ -1,0 +1,98 @@
+{
+  "text": "Department rule to apply Skip bot and set chat to pending status Set chat priority to Destination department by brand role OR To what department transfer chat Rule priority Change department only if present department role is Main conditions help",
+  "controls": [
+    {
+      "tag": "select",
+      "name": "AbstractInput_dep_id",
+      "value": [
+        "Choose"
+      ],
+      "options": [
+        "0|Choose",
+        "1|default",
+        "4|Protected widget arguments",
+        "2|Required chat variables",
+        "3|Required chat variables admin"
+      ]
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "AbstractInput_skip_bot",
+      "value": "1",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "name": "AbstractInput_priority",
+      "placeholder": "Chat priority to set",
+      "value": "7"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "name": "AbstractInput_role_destination",
+      "value": ""
+    },
+    {
+      "tag": "select",
+      "name": "AbstractInput_dest_dep_id",
+      "value": [
+        "Choose"
+      ],
+      "options": [
+        "0|Choose",
+        "1|default",
+        "2|Required chat variables",
+        "3|Required chat variables admin",
+        "4|Protected widget arguments"
+      ]
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "name": "AbstractInput_sort_priority",
+      "placeholder": "If multiple priority rules will be found for the same department. The higher number will be executed first.",
+      "value": "3"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "name": "AbstractInput_present_role_is",
+      "placeholder": "Condition is always checked independently of transfer method. Department or Department brand role.",
+      "value": ""
+    },
+    {
+      "tag": "button",
+      "text": "Add condition"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "name": "chat_id_test",
+      "placeholder": "Chat ID",
+      "value": "0"
+    },
+    {
+      "tag": "button",
+      "title": "Make sure to save priority rule first.",
+      "text": "Check against chat"
+    },
+    {
+      "tag": "button",
+      "name": "SaveClient",
+      "text": "Save"
+    },
+    {
+      "tag": "button",
+      "name": "UpdateClient",
+      "text": "Update"
+    },
+    {
+      "tag": "button",
+      "name": "CancelAction",
+      "text": "Cancel"
+    }
+  ]
+}

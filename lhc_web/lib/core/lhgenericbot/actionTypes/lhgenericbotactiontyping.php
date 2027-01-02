@@ -37,11 +37,11 @@ class erLhcoreClassGenericBotActionTyping {
                 $triggersProcessed[] = $trigger->id;
             }
 
-            $action['content']['text'] = erLhcoreClassGenericBotWorkflow::translateMessage($action['content']['text'], array('chat' => $chat, 'args' => $params));
+            $action['content']['text'] = erLhcoreClassGenericBotWorkflow::translateMessage($action['content']['text'], array('keep_visitor_mask' => true, 'chat' => $chat, 'args' => $params));
 
             for ($i = 1; $i <= 3; $i++) {
                 if (isset($action['content']['delay_expose_text_'.$i]) && !empty($action['content']['delay_expose_text_'.$i])) {
-                    $action['content']['delay_expose_text_'.$i] = erLhcoreClassGenericBotWorkflow::translateMessage($action['content']['delay_expose_text_'.$i], array('chat' => $chat, 'args' => $params));
+                    $action['content']['delay_expose_text_'.$i] = erLhcoreClassGenericBotWorkflow::translateMessage($action['content']['delay_expose_text_'.$i], array('keep_visitor_mask' => true, 'chat' => $chat, 'args' => $params));
                 }
             }
 
@@ -55,7 +55,7 @@ class erLhcoreClassGenericBotActionTyping {
             $msg->meta_msg = !empty($metaMessage) ? json_encode($metaMessage) : '';
             
             if ($msg->meta_msg != '') {
-                $msg->meta_msg = erLhcoreClassGenericBotWorkflow::translateMessage($msg->meta_msg, array('chat' => $chat, 'args' => $params));
+                $msg->meta_msg = erLhcoreClassGenericBotWorkflow::translateMetaMessage($msg->meta_msg, array('chat' => $chat, 'args' => $params));
             }
 
             // Automatic translations

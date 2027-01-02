@@ -125,6 +125,7 @@ class erLhcoreClassModelChat
     public static function getCount($f) { self::$filter = $f; return count(self::$store); }
     public function getState() { return get_object_vars($this); }
     public function saveThis() { self::$saved++; }
+    public function updateThis() { self::$saved++; }
 }
 
 #[\AllowDynamicProperties]
@@ -240,6 +241,7 @@ eval('namespace LiveHelperChat\Models\LHCAbstract; class ChatMessagesGhosting { 
 
 require_once $root . '/lib/core/lhuser/lhuserutils.php';
 require_once $root . '/lib/core/lhchat/lhchat.php';
+require_once $root . '/lib/core/lhchat/lhchatvalidator.php';
 require_once $root . '/lib/vendor_lhc/LiveHelperChat/Validators/DepartmentValidator.php';
 require_once $root . '/lib/core/lhrestapi/lhrestapivalidator.php';
 require_once $root . '/lib/vendor_lhc/LiveHelperChat/Helpers/Anonymizer.php';
@@ -272,6 +274,9 @@ function restApiCall($module, $method, $body = null, $id = 1)
 
     $code = str_replace("file_get_contents('php://input')", '$requestBodyRaw', file_get_contents(dirname(__DIR__, 3) . '/modules/lhrestapi/' . $module . '.php'));
     $code = preg_replace(['/^\s*<\?php/', '/\?>\s*$/', '/\bexit\s*(\(\s*\))?\s*;/', '/erLhcoreClassRestAPIHandler::validateRequest\(\);/', '/^\s*header\(.*$/m', '/http_response_code\(\d+\);/'], ['', '', 'return;', '', '', ''], $code);
+
+    // Chat creation itself is not tested, module continues with a new chat
+    $code = str_replace('include "modules/lhwidgetrestapi/submitonline.php";', '$chat = erLhcoreClassModelChat::make(["hash" => "HASH", "operation" => "", "operation_admin" => "", "status" => 0]); $outputResponse = ["success" => true];', $code);
 
     // `return` inside of module has to leave only the module
     $run = function () use ($code, $Params, $requestBodyRaw) { eval($code); };

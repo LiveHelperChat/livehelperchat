@@ -1,0 +1,13 @@
+{
+  "AbstractInput_dep_id": "0",
+  "AbstractInput_dest_dep_id": "0",
+  "AbstractInput_present_role_is": "",
+  "AbstractInput_priority": "7",
+  "AbstractInput_role_destination": "",
+  "AbstractInput_sort_priority": "3",
+  "AbstractInput_value": {
+    "json": []
+  },
+  "UpdateClient": "Update",
+  "chat_id_test": "0"
+}

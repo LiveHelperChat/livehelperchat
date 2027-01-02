@@ -1,4 +1,4 @@
-<form ng-non-bindable action="<?php echo $input->form_action?>" method="get" name="SearchFormRight" class="pb-2" autocomplete="off">
+<form action="<?php echo $input->form_action?>" method="get" name="SearchFormRight" class="pb-2" autocomplete="off">
 
     <input type="hidden" name="doSearch" value="1">
 

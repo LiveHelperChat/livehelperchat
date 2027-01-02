@@ -1,0 +1,143 @@
+{
+  "text": "Name Identifier Scope. This should be the same for all same provider implementations. URL to put in third party Rest API service. Append ?output=json for JSON format output. Icon or image path. E.g. flags/lt.png images prefix is not needed. Icon color Department Disabled Log request. All request will be logged Log exceptions. Only failed parse requests will be logged. Show integration information. Is the fileinfo extension detected - Yes",
+  "controls": [
+    {
+      "tag": "input",
+      "type": "text",
+      "name": "name",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "name": "identifier",
+      "value": "parity"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "name": "scope",
+      "value": ""
+    },
+    {
+      "tag": "select",
+      "title": "Choose a language",
+      "value": [
+        "eng"
+      ],
+      "options": [
+        "/eng|eng",
+        "/lit|lit",
+        "/hrv|hrv",
+        "/esp|esp",
+        "/por|por",
+        "/nld|nld",
+        "/ara|ara",
+        "/ger|ger",
+        "/pol|pol",
+        "/rus|rus",
+        "/ita|ita",
+        "/fre|fre",
+        "/chn|chn",
+        "/cse|cse",
+        "/nor|nor",
+        "/tur|tur",
+        "/vnm|vnm",
+        "/idn|idn",
+        "/sve|sve",
+        "/per|per",
+        "/ell|ell",
+        "/dnk|dnk",
+        "/rou|rou",
+        "/bgr|bgr",
+        "/tha|tha",
+        "/geo|geo",
+        "/fin|fin",
+        "/alb|alb",
+        "/heb|heb",
+        "/cat|cat",
+        "/hun|hun",
+        "/svk|svk",
+        "/jpn|jpn",
+        "/est|est",
+        "/lav|lav",
+        "/site_admin|site_admin"
+      ]
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "value": "<address>"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "name": "icon",
+      "placeholder": "E.g sms",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "name": "icon_color",
+      "placeholder": "E.g green, #2bd4a8",
+      "value": ""
+    },
+    {
+      "tag": "select",
+      "name": "dep_id",
+      "value": [
+        "Choose department"
+      ],
+      "options": [
+        "0|Choose department",
+        "1|default",
+        "4|Protected widget arguments",
+        "2|Required chat variables",
+        "3|Required chat variables admin"
+      ]
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "disabled",
+      "value": "on",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "log_incoming",
+      "value": "on",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "log_failed_parse",
+      "value": "on",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "on",
+      "checked": false
+    },
+    {
+      "tag": "button",
+      "name": "Update_action",
+      "text": "Save"
+    },
+    {
+      "tag": "button",
+      "name": "Save_action",
+      "text": "Save & Exit"
+    },
+    {
+      "tag": "button",
+      "name": "Cancel_action",
+      "text": "Cancel"
+    }
+  ]
+}

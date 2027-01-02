@@ -658,7 +658,33 @@ class erLhcoreClassMailconvValidator {
         }
     }
 
-    public static function prepareMailContent($content, $mailReply) {
+    /**
+     * Can logged in operator embed a mail file in the outgoing mail
+     */
+    public static function canEmbedMailFile($file)
+    {
+        return erLhcoreClassUser::instance()->hasAccessTo('lhmailconv', 'include_images') && \LiveHelperChat\Helpers\Chat\File::hasAccessToFile($file);
+    }
+
+    /**
+     * Ids of the mail files used in the content. URL prefix is ignored, because it depends on the site access.
+     *
+     * @return int[]
+     */
+    public static function getMailFileIds($content)
+    {
+        preg_match_all('~mailconv/inlinedownload/+([^/"\'\s<>]*)~i', (string)$content, $matches);
+
+        return array_values(array_unique(array_map('intval', $matches[1])));
+    }
+
+    /**
+     * @param array $params `is_campaign` - campaign mail. It's sent by a worker without a logged in operator, so
+     *                      permissions are checked when campaign is saved
+     *                      `campaign_files` - ids of the mail files from the saved campaign, only they are embedded.
+     *                      Content itself can have other ones, because recipient attributes are already replaced
+     */
+    public static function prepareMailContent($content, $mailReply, $params = []) {
 
         // Chat files have /(vhash)/<hash>/(vts)/<time> appended to the URL, so parentheses have to be matched also
         // Parse links
@@ -710,7 +736,11 @@ class erLhcoreClassMailconvValidator {
         foreach ($matches[1] as $index => $file) {
             $paramsFile = explode('/',trim($file,'/'));
             $fileObj = erLhcoreClassModelMailconvFile::fetch($paramsFile[0]);
-            if ($fileObj instanceof erLhcoreClassModelMailconvFile) {
+            if ($fileObj instanceof erLhcoreClassModelMailconvFile && (
+                !empty($params['is_campaign'])
+                    ? in_array((int)$fileObj->id, $params['campaign_files'] ?? [], true)
+                    : self::canEmbedMailFile($fileObj)
+            )) {
                 $cid = 'lhc-mail-file-' . $fileObj->id . '-' . time();
                 if (strpos($content,$matches[0][$index]) !== false) {
                     $replacedImages[] = $matches[0][$index];
@@ -724,6 +754,41 @@ class erLhcoreClassMailconvValidator {
         }
 
         return $content;
+    }
+
+    /**
+     * Files operator wants to attach to a reply. File ids come from the request, so the same rules as in
+     * attatchfiledata.php have to be applied. The error is the same for missing and not accessible files,
+     * so it can't be used to find out what files exist.
+     *
+     * @return erLhcoreClassModelChatFile[]
+     */
+    public static function getReplyAttachments($attachments, $currentUser, & $errors)
+    {
+        if (empty($attachments)) {
+            return [];
+        }
+
+        if (!$currentUser->hasAccessTo('lhmailconv', 'allow_attach_files')) {
+            $errors['general'] = erTranslationClassLhTranslation::getInstance()->getTranslation('module/mailconv','You do not have permission to attach files!');
+            return [];
+        }
+
+        $files = [];
+
+        foreach (is_array($attachments) ? $attachments : [null] as $attachment) {
+            $fileId = is_array($attachment) && isset($attachment['id']) && is_numeric($attachment['id']) ? (int)$attachment['id'] : 0;
+            $file = $fileId > 0 ? erLhcoreClassModelChatFile::fetch($fileId) : false;
+
+            if (!\LiveHelperChat\Helpers\Chat\File::hasAccessToFile($file, ['current_user' => $currentUser])) {
+                $errors['general'] = erTranslationClassLhTranslation::getInstance()->getTranslation('module/mailconv','Attached file was not found or you do not have permission to access it!');
+                return [];
+            }
+
+            $files[] = $file;
+        }
+
+        return $files;
     }
 
     public static function sendReply($params, & $response, $mail, $user_id = 0) {
@@ -803,7 +868,23 @@ class erLhcoreClassMailconvValidator {
             } else {
                 $response['errors']['reply'] = erTranslationClassLhTranslation::getInstance()->getTranslation('module/mailconv','To: Original message has no recipient to reply to and you do not have permission to change recipients!');
             }
+
+            // Only Cc and Bcc of the original message are allowed. Ones which were not submitted are not added back.
+            foreach (['cc', 'bcc'] as $recipientType) {
+                $submitted = array_map(function ($recipient) {
+                    return is_array($recipient) && isset($recipient['email']) && is_string($recipient['email']) ? mb_strtolower(trim($recipient['email'])) : '';
+                }, $params['recipients'][$recipientType]);
+
+                $params['recipients'][$recipientType] = [];
+                foreach ((array)$mail->{$recipientType . '_data_keyed'} as $email => $name) {
+                    if ($email !== '' && in_array(mb_strtolower(trim((string)$email)), $submitted, true)) {
+                        $params['recipients'][$recipientType][] = ['email' => $email, 'name' => $name];
+                    }
+                }
+            }
         }
+
+        $attachedFiles = self::getReplyAttachments($params['attatchements'] ?? [], $currentUser, $response['errors']);
 
         if (empty($response['errors'])) {
             try {
@@ -853,11 +934,8 @@ class erLhcoreClassMailconvValidator {
                 }
 
                 // Assign attatchements
-                foreach ($params['attatchements'] as $attatchement) {
-                    $fileObj = erLhcoreClassModelChatFile::fetch($attatchement['id']);
-                    if ($fileObj instanceof erLhcoreClassModelChatFile) {
-                        $mailReply->addAttachment($fileObj->file_path_server, $fileObj->upload_name);
-                    }
+                foreach ($attachedFiles as $fileObj) {
+                    $mailReply->addAttachment($fileObj->file_path_server, $fileObj->upload_name);
                 }
 
                 // Generate message_id upfront
@@ -972,7 +1050,7 @@ class erLhcoreClassMailconvValidator {
                 }
             }
 
-            $item->body = self::prepareMailContent($item->body, $mailReply);
+            $item->body = self::prepareMailContent($item->body, $mailReply, array_intersect_key($params, ['is_campaign' => true, 'campaign_files' => true]));
 
             $mailReply->Body = $item->body;
             $mailReply->AltBody = trim(strip_tags(html_entity_decode(str_replace(['<br />','<br/>'],"\n",$item->body))));

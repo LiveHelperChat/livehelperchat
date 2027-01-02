@@ -47,7 +47,7 @@ class erLhcoreClassRenderHelper {
             }
 
 
-            $valueItem = str_replace('}}','}<!---->}',htmlspecialchars($valueItem));
+            $valueItem = htmlspecialchars($valueItem);
 
             $output .= "<option value=\"{$item->$attrId}\" $selected>{$valueItem}</option>";
         }
@@ -70,10 +70,9 @@ class erLhcoreClassRenderHelper {
 
         $ismultiple = isset($params['multiple']) ? 'multiple' : '';
         $size = isset($params['size']) && $params['size'] > 0 ? ' size="' . (int)$params['size'] . '" ' : '';
-        $ngmodel = isset($params['ng-model']) ? ' ng-model="'.$params['ng-model'].'" ' : '';
         $dataAttr = isset($params['data_attr']) ? ' ' . $params['data_attr'] . ' ' : '';
 
-        $output = '<select '.$ismultiple.' id="id_'.$params['input_name'].'" name="'.$params['input_name'].'"'.$ngmodel.$onchange.$disbled.$class.$title.$size.$dataAttr.'>' . $output;
+        $output = '<select '.$ismultiple.' id="id_'.$params['input_name'].'" name="'.$params['input_name'].'"'.$onchange.$disbled.$class.$title.$size.$dataAttr.'>' . $output;
 
         if (isset($params['append_value'])) {
             $selected = (is_array($params['selected_id']) && in_array($params['append_value'][0],$params['selected_id']) || (!is_array($params['selected_id']) && $params['selected_id'] == $params['append_value'][0])) ? 'selected="selected"' : '';
@@ -91,8 +90,6 @@ class erLhcoreClassRenderHelper {
 
         $prepend = isset($params['wrap_prepend']) ? $params['wrap_prepend'] : null;
         $append = isset($params['wrap_append']) ? $params['wrap_append'] : null;
-        $ngChange = isset($params['ng_change']) ? 'ng-change="'.$params['ng_change'].'"' : null;
-        $ngModel = isset($params['ng_model']) ? 'ng-model="'.$params['ng_model'].'"' : '';
         $idAttr = isset($params['id_attr']) ? $params['id_attr'] : 'id';
 
         $nameSelect = isset($params['display_name']) ? $params['display_name'] : 'name';
@@ -104,11 +101,10 @@ class erLhcoreClassRenderHelper {
             } else {
                 $valueItem = $item->$nameSelect;
             }
-            $ngModelReplace = str_replace('$id', $item->{$idAttr}, $ngModel);
             $checked = is_array($params['selected_id']) && in_array($item->{$idAttr},$params['selected_id']) ? 'checked="checked"' : '';
             $readOnly = isset($params['read_only_list']) && is_array($params['read_only_list']) && in_array($item->{$idAttr},$params['read_only_list']) ? ' disabled="disabled" ' : '';
-            $valueItem = str_replace('}}','}<!---->}',htmlspecialchars($valueItem));
-            $output .= "{$prepend}<label class=\"control-label\"><input {$readOnly} id=\"chk-".str_replace(['[',']',''],'',$params['input_name']) . '-' . $item->{$idAttr} . "\" type=\"checkbox\" {$ngModelReplace} {$ngChange} name=\"{$params['input_name']}\" value=\"". $item->{$idAttr} . "\" {$checked} /> ".$valueItem."</label>{$append}";
+            $valueItem = htmlspecialchars($valueItem);
+            $output .= "{$prepend}<label class=\"control-label\"><input {$readOnly} id=\"chk-".str_replace(['[',']',''],'',$params['input_name']) . '-' . $item->{$idAttr} . "\" type=\"checkbox\" name=\"{$params['input_name']}\" value=\"". $item->{$idAttr} . "\" {$checked} /> ".$valueItem."</label>{$append}";
         }
 
         return $output;
@@ -188,6 +184,35 @@ class erLhcoreClassRenderHelper {
     	return $array;
     }
 
+    /**
+     * Data passed to a Svelte component as an HTML attribute.
+     */
+    public static function jsonAttribute($data)
+    {
+        return htmlspecialchars((string)json_encode($data, JSON_INVALID_UTF8_SUBSTITUTE), ENT_QUOTES);
+    }
+
+    /**
+     * Script connecting form controls with the parts of a rendered form which depend on them,
+     * empty if nothing in the form does.
+     */
+    public static function getBindingsScript($html)
+    {
+        return preg_match('/\sdata-lhc-(show|hide|if|class|style|bind|template)\b/', $html) ? erLhcoreClassDesign::svelteComponent('bindings') : '';
+    }
+
+    /**
+     * All departments, sorted by name, for department lists of Svelte components.
+     */
+    public static function getDepartmentOptions()
+    {
+        $options = array();
+        foreach (erLhcoreClassModelDepartament::getList(array('limit' => false, 'sort' => '`name` ASC')) as $department) {
+            $options[] = array('id' => (int)$department->id, 'name' => $department->name);
+        }
+        return $options;
+    }
+
     public static function renderMultiDropdown($params) {
 
         $selectedOptions = '';
@@ -209,7 +234,7 @@ class erLhcoreClassRenderHelper {
                         $valueItem = $selectedID->$nameSelect;
                     }
 
-                    $valueItem = str_replace('}}','}<!---->}',htmlspecialchars($valueItem));
+                    $valueItem = htmlspecialchars($valueItem);
                     $selectedOptions .= '<div class="fs12"><a data-stoppropagation="true" class="delete-item" data-value="' . $selectedID->$attrId . '"><input type="hidden" value="' . $selectedID->$attrId . '" name="' . $params['input_name'] . '" /><i class="material-icons chat-unread">delete</i>' . $valueItem . '</a></div>';
                 }
             }
@@ -233,12 +258,10 @@ class erLhcoreClassRenderHelper {
                         </li><li class="dropdown-result '. ($params['css_class_result'] ?? '') .'"><ul class="list-unstyled dropdown-lhc">';
 
         $items = call_user_func($params['list_function'],isset($params['list_function_params']) ? $params['list_function_params'] : array());
-        $ngModel = isset($params['ng-model']) ? ' ng-model="'.$params['ng-model'].'" ' : '';
-        $ngModel .= isset($params['ng-change']) ? ' ng-change="'.$params['ng-change'].'" ' : '';
-        $ngModel .= isset($params['on_change']) ? ' onchange="'.$params['on_change'].'" ' : '';
+        $onChange = isset($params['on_change']) ? ' onchange="'.$params['on_change'].'" ' : '';
 
         if (isset($params['show_optional']) && $params['show_optional'] == true) {
-            $template .= '<li data-stoppropagation="true" class="search-option-item fw-bold"><label><input class="me-1" '. (((is_numeric($params['selected_id']) && 0 == $params['selected_id']) || (is_array($params['selected_id']) && in_array(0,$params['selected_id']))) ? 'checked="checked"' : '') .$ngModel.' type="'.$type.'" name="'.$selector.$params['input_name'] .'" value="0">' . $optionalValueText . '</label></li>';
+            $template .= '<li data-stoppropagation="true" class="search-option-item fw-bold"><label><input class="me-1" '. (((is_numeric($params['selected_id']) && 0 == $params['selected_id']) || (is_array($params['selected_id']) && in_array(0,$params['selected_id']))) ? 'checked="checked"' : '') .$onChange.' type="'.$type.'" name="'.$selector.$params['input_name'] .'" value="0">' . $optionalValueText . '</label></li>';
         }
 
 
@@ -251,8 +274,8 @@ class erLhcoreClassRenderHelper {
                 $valueItem = $item->$nameSelect;
             }
 
-            $valueItem = str_replace('}}','}<!---->}',htmlspecialchars($valueItem));
-            $template .= '<li data-stoppropagation="true" class="search-option-item"><label><input title="'. htmlspecialchars($item->$attrId) . '" class="me-1" '. (((is_numeric($params['selected_id']) && $item->$attrId == $params['selected_id']) || (is_array($params['selected_id']) && in_array($item->$attrId,$params['selected_id']))) ? 'checked="checked"' : '') .$ngModel.' type="'.$type.'" name="'.$selector.$params['input_name'] .'" value="'. $item->$attrId .'">' . $valueItem. '</label></li>';
+            $valueItem = htmlspecialchars($valueItem);
+            $template .= '<li data-stoppropagation="true" class="search-option-item"><label><input title="'. htmlspecialchars($item->$attrId) . '" class="me-1" '. (((is_numeric($params['selected_id']) && $item->$attrId == $params['selected_id']) || (is_array($params['selected_id']) && in_array($item->$attrId,$params['selected_id']))) ? 'checked="checked"' : '') .$onChange.' type="'.$type.'" name="'.$selector.$params['input_name'] .'" value="'. $item->$attrId .'">' . $valueItem. '</label></li>';
         }
 
         $template .= '</ul></li></ul></li></ul></div>';

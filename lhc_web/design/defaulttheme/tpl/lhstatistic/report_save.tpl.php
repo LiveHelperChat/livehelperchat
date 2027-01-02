@@ -7,7 +7,7 @@ $appendPrintExportURL = '';
 ?>
 <?php include(erLhcoreClassDesign::designtpl('lhkernel/modal_header.tpl.php'));?>
 
-    <form action="<?php echo htmlspecialchars($action_url)?>/(export)/1" method="post" ng-non-bindable target="_blank" onsubmit="return lhinst.submitModalForm($(this))">
+    <form action="<?php echo htmlspecialchars($action_url)?>/(export)/1" method="post" target="_blank" onsubmit="return lhinst.submitModalForm($(this))">
 
         <?php if (isset($errors)) : ?>
             <?php include(erLhcoreClassDesign::designtpl('lhkernel/validation_error.tpl.php'));?>
@@ -31,7 +31,7 @@ $appendPrintExportURL = '';
                             <div class="col-12">
                                 <div class="form-group">
                                     <label><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/lists/search_panel','Name')?></label>
-                                    <input required maxlength="100" class="form-control form-control-sm" type="text" ng-non-bindable name="name" value="<?php echo htmlspecialchars($item->name)?>" />
+                                    <input required maxlength="100" class="form-control form-control-sm" type="text" name="name" value="<?php echo htmlspecialchars($item->name)?>" />
                                 </div>
                             </div>
                             <div class="col-12">
@@ -179,7 +179,7 @@ $appendPrintExportURL = '';
                             <div class="col-12">
                                 <div class="form-group">
                                     <label><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/lists/search_panel','The higher number the higher in the report list it will appear')?></label>
-                                    <input required maxlength="100" class="form-control form-control-sm" type="text" ng-non-bindable name="position" value="<?php echo htmlspecialchars($item->position)?>" />
+                                    <input required maxlength="100" class="form-control form-control-sm" type="text" name="position" value="<?php echo htmlspecialchars($item->position)?>" />
                                 </div>
                             </div>
                         </div>
@@ -187,7 +187,7 @@ $appendPrintExportURL = '';
                     <div class="col-6">
                         <div class="form-group">
                             <label><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/lists/search_panel','Send report to')?></label>
-                            <input maxlength="100" placeholder="example1@example.org,example2@example.org" class="form-control form-control-sm" type="text" ng-non-bindable name="send_to" value="<?php echo htmlspecialchars(isset($item->recurring_options_array['send_to']) ? $item->recurring_options_array['send_to'] : '')?>" />
+                            <input maxlength="100" placeholder="example1@example.org,example2@example.org" class="form-control form-control-sm" type="text" name="send_to" value="<?php echo htmlspecialchars(isset($item->recurring_options_array['send_to']) ? $item->recurring_options_array['send_to'] : '')?>" />
                         </div>
                         <div role="tabepanel">
                             <ul class="nav nav-tabs" role="tablist" data-remember="true">

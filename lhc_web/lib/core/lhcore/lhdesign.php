@@ -24,6 +24,15 @@ class erLhcoreClassDesign
         return self::design($path) . '?' . filemtime(self::design($path,true)) . '_' . $version;
     }
 
+    /**
+     * Script of a Svelte component, only views which use the component should include it.
+     *
+     * @param string $name entry of design/defaulttheme/js/svelte/rollup.config.js
+     */
+    public static function svelteComponent($name) {
+        return '<script type="module" src="' . self::designJSStatic('js/svelte/public/build/' . $name . '.js') . '"></script>';
+    }
+
     public static function design($path, $siteDir = false)
     {
         $configInstance = erConfigClassLhConfig::getInstance();

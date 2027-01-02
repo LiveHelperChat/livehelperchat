@@ -1,0 +1,11 @@
+{
+  "text": "If you want to add custom data within each send message to its meta_data attribute you can provide response path here",
+  "controls": [
+    {
+      "tag": "input",
+      "type": "text",
+      "placeholder": "messages:0:id",
+      "value": " remote-msg 0 "
+    }
+  ]
+}

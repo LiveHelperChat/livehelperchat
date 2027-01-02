@@ -1,6 +1,6 @@
 <h1 class="attr-header"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('audit/options','Audit Configuration')?></h1>
 
-<form action="" method="post" ng-non-bindable>
+<form action="" method="post">
 
     <?php include(erLhcoreClassDesign::designtpl('lhkernel/csfr_token.tpl.php'));?>
 
@@ -222,7 +222,7 @@ try {
 
 ?>
 
-<table class="table table-sm table-hover table-xs" ng-non-bindable>
+<table class="table table-sm table-hover table-xs">
     <tr>
         <th>Id</th>
         <th>User</th>
@@ -298,7 +298,7 @@ try {
     </li>
 </ul>
 
-<pre style="max-width: 1000px; overflow: auto" ng-non-bindable>
+<pre style="max-width: 1000px; overflow: auto">
 <?php print_r(htmlspecialchars(json_encode($_SERVER, JSON_PRETTY_PRINT)))?>
 </pre>
 <?php endif; ?>
@@ -342,6 +342,12 @@ if (erConfigClassLhConfig::getInstance()->getSetting('site','debug_view', false)
     $logFiles['default.log.3'] = 'default.log.3';
     $logFiles['default.log.4'] = 'default.log.4';
     $logFiles['default.log.5'] = 'default.log.5';
+    $logFiles['default_cli.log'] = 'default_cli.log';
+    $logFiles['default_cli.log.1'] = 'default_cli.log.1';
+    $logFiles['default_cli.log.2'] = 'default_cli.log.2';
+    $logFiles['default_cli.log.3'] = 'default_cli.log.3';
+    $logFiles['default_cli.log.4'] = 'default_cli.log.4';
+    $logFiles['default_cli.log.5'] = 'default_cli.log.5';
 }
 
 $availableLogs = array();

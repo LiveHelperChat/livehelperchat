@@ -1,6 +1,6 @@
 <?php if (isset($error)) : ?>
 
-<div class="alert alert-warning" ng-non-bindable><?php echo htmlspecialchars($error)?></div>
+<div class="alert alert-warning"><?php echo htmlspecialchars($error)?></div>
 
 <?php else :
 
@@ -25,7 +25,7 @@ $actionTitles = array(
 
 ?>
 
-<div ng-non-bindable>
+<div>
     <h5>
         <a target="_blank" href="<?php echo erLhcoreClassDesign::baseurl('user/edit')?>/<?php echo (int)$user->id?>"><?php echo htmlspecialchars($user->name_official)?> [<?php echo (int)$user->id?>]</a>
         &raquo; <?php echo htmlspecialchars($typeTitles[$object_type])?> #<?php echo (int)$object_id?>

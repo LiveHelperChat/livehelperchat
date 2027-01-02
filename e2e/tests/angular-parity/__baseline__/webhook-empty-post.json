@@ -1,0 +1,14 @@
+{
+  "AbstractInput_trigger_id": "2",
+  "Update_action": "Save",
+  "bot_id": "1",
+  "bot_id_alt": "0",
+  "chat_id_test": "0",
+  "configuration": {
+    "json": []
+  },
+  "delay": "0",
+  "event": "chat.chat_started",
+  "name": "Parity webhook",
+  "type": "0"
+}

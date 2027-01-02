@@ -1,0 +1,77 @@
+{
+  "text": "Only if these conditions are met we will send Rest API request. Usefull in webhook cases.",
+  "controls": [
+    {
+      "tag": "button",
+      "text": "Add condition"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "placeholder": "Key",
+      "value": " conditions-rest 0 "
+    },
+    {
+      "tag": "select",
+      "value": [
+        ">="
+      ],
+      "options": [
+        "|Check for presence of variable",
+        "gt|>",
+        "gte|>=",
+        "lt|<",
+        "lte|<=",
+        "eq|=",
+        "neq|!=",
+        "like|Text like",
+        "notlike|Text not like",
+        "contains|Contains"
+      ]
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "placeholder": "Value",
+      "value": " conditions-rest 1 "
+    },
+    {
+      "tag": "button",
+      "text": "-"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "placeholder": "Key",
+      "value": " conditions-rest 4 "
+    },
+    {
+      "tag": "select",
+      "value": [
+        "Check for presence of variable"
+      ],
+      "options": [
+        "|Check for presence of variable",
+        "gt|>",
+        "gte|>=",
+        "lt|<",
+        "lte|<=",
+        "eq|=",
+        "neq|!=",
+        "like|Text like",
+        "notlike|Text not like",
+        "contains|Contains"
+      ]
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "placeholder": "Value",
+      "value": " conditions-rest 5 "
+    },
+    {
+      "tag": "button",
+      "text": "-"
+    }
+  ]
+}

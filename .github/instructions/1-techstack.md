@@ -17,8 +17,7 @@
   - Bot builder application (`design/defaulttheme/js/react`)
   - Chat widget embedded in websites (`design/defaulttheme/widget/react-app`)
   - Back office components (canned messages, mail support, dashboard chat tabs)
-- **Svelte 4** - Used for the dashboard/admin interface (`design/defaulttheme/js/svelte`)
-- **AngularJS** (Legacy) - Still present for some admin functionality (being phased out)
+- **Svelte 5** - Used for the dashboard and back office forms (`design/defaulttheme/js/svelte`). Every view has its own entry in `rollup.config.js`, include it with `erLhcoreClassDesign::svelteComponent()`
 
 ### State Management
 - **Redux** with redux-thunk, redux-promise-middleware - Used in React applications

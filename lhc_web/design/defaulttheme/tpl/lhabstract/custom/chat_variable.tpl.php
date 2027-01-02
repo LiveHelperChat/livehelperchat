@@ -2,7 +2,7 @@
 
 <?php if ($object->id > 0) : $sampleCode = \LiveHelperChat\Helpers\Chat\VariableHelper::getSampleCode($object); ?>
 <hr class="my-3" />
-<div class="card" ng-non-bindable>
+<div class="card">
     <div class="card-header d-flex justify-content-between align-items-center py-2">
         <span class="fw-bold small"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('abstract/proactivechatinvitation','Sample integration code (PHP / JS)');?></span>
         <button type="button" id="copy-chat-var-sample" class="btn btn-xs btn-outline-secondary"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/startchatformsettings','Copy');?></button>

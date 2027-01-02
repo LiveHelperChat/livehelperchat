@@ -124,6 +124,12 @@ $logFiles = array(
     'cache/default.log.3',
     'cache/default.log.4',
     'cache/default.log.5',
+    'cache/default_cli.log',
+    'cache/default_cli.log.1',
+    'cache/default_cli.log.2',
+    'cache/default_cli.log.3',
+    'cache/default_cli.log.4',
+    'cache/default_cli.log.5',
 );
 
 $logReachabilityFiles = array();

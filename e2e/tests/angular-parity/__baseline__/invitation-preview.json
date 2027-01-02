@@ -1,0 +1,15 @@
+{
+  "text": "Hi bad good",
+  "links": [
+    [
+      "bad",
+      ""
+    ],
+    [
+      "good",
+      "https://example.com/a?b=1"
+    ]
+  ],
+  "handlers": 0,
+  "injected": null
+}

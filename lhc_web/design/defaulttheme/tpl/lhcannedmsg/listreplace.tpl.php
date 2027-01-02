@@ -1,7 +1,7 @@
 <h1><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/cannedmsg','Replaceable variables');?></h1>
 
 <br/>
-<table class="table table-sm" cellpadding="0" cellspacing="0" ng-non-bindable>
+<table class="table table-sm" cellpadding="0" cellspacing="0">
     <thead>
     <tr>
         <th><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/cannedmsg','Identifier');?></th>
@@ -49,7 +49,7 @@
                 </span>
                 <?php endif; ?>
             </td>
-            <td nowrap ng-non-bindable>
+            <td nowrap>
                 <?php if (!$itemNotManaged) : ?><a class="btn btn-secondary csfr-required btn-xs" href="<?php echo erLhcoreClassDesign::baseurl('cannedmsg/clonereplace')?>/<?php echo $item->id?>"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('cannedmsg/deletereplace','Clone');?></a><?php endif; ?>
             </td>
             <td nowrap>

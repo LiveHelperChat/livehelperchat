@@ -65,14 +65,19 @@ class erLhcoreClassUser{
               $userData = $this->getUserData(true);
               $this->cache_version = $userData->cache_version;
 
+              // Account was disabled while the session was still active
+              if ($userData->disabled == 1) {
+                  $this->terminateSession();
+                  return;
+              }
+
               // Bind the session to the password hash it was created with. If the password
               // was changed meanwhile every other session is terminated on its next request.
               if (!isset($_SESSION['lhc_user_pswd_hash'])) {
                   // Sessions created before this protection was introduced are bound to the current password.
                   $_SESSION['lhc_user_pswd_hash'] = $userData->password;
               } elseif (!hash_equals((string)$_SESSION['lhc_user_pswd_hash'], (string)$userData->password)) {
-                  $this->authenticated = false;
-                  $this->logout();
+                  $this->terminateSession();
                   return;
               }
 
@@ -80,8 +85,7 @@ class erLhcoreClassUser{
               if (self::$oneLoginPerAccount == true || erConfigClassLhConfig::getInstance()->getSetting( 'site', 'one_login_per_account', false ) == true) {              
                   $sesid = $userData->session_id;             
                   if ($sesid != $_COOKIE[!empty($sessionCookieName) && $sessionCookieName !== false ? $sessionCookieName : 'PHPSESSID'] && $sesid != '') {
-                      $this->authenticated = false;
-                      $this->logout();
+                      $this->terminateSession();
                       $_SESSION['logout_reason'] = 1;
                   } else {
                       $this->authenticated = true;
@@ -336,6 +340,20 @@ class erLhcoreClassUser{
 
        @session_regenerate_id(true);
        @session_destroy();
+   }
+
+   /**
+    * Logs out and turns the current request into an anonymous one. logout() alone keeps the user id,
+    * so hasAccessTo() would load the permissions again and the current request would still be executed.
+    */
+   private function terminateSession()
+   {
+       $this->logout();
+
+       $this->authenticated = false;
+       $this->userid = null;
+       $this->AccessArray = false;
+       $this->cache_version = 0;
    }
 
    /**

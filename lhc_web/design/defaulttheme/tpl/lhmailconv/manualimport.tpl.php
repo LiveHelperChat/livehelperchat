@@ -8,7 +8,7 @@ $appendPrintExportURL = '';
 
 <?php include(erLhcoreClassDesign::designtpl('lhkernel/modal_header.tpl.php'));?>
 
-<form action="<?php echo erLhcoreClassDesign::baseurl('mailconv/manualimport')?><?php if ($item->id > 0) : ?>/(id)/<?php echo $item->id?><?php endif;?>" ng-non-bindable method="post" target="_blank" onsubmit="return lhinst.submitModalForm($(this))">
+<form action="<?php echo erLhcoreClassDesign::baseurl('mailconv/manualimport')?><?php if ($item->id > 0) : ?>/(id)/<?php echo $item->id?><?php endif;?>" method="post" target="_blank" onsubmit="return lhinst.submitModalForm($(this))">
 
     <?php include(erLhcoreClassDesign::designtpl('lhkernel/csfr_token.tpl.php'));?>
     

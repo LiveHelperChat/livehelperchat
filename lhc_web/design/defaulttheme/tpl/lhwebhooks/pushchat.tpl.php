@@ -1,4 +1,4 @@
-<div ng-non-bindable>
+<div>
 <h1><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('webhook/push', 'New chat based on incoming webhook'); ?></h1>
 
 <?php if (isset($errors)) : ?>
@@ -15,7 +15,7 @@
 
 <p><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('webhook/push', 'You will initiate chat as it was response to incoming webhook.'); ?></p>
 
-<form action="?webhook_id=<?php echo (int)$item->incoming_api_id?>" method="post" ng-non-bindable>
+<form action="?webhook_id=<?php echo (int)$item->incoming_api_id?>" method="post">
 
 <?php include(erLhcoreClassDesign::designtpl('lhkernel/csfr_token.tpl.php'));?>
 

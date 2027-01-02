@@ -8,7 +8,7 @@
 
 	<?php include(erLhcoreClassDesign::designtpl('lhkernel/csfr_token.tpl.php'));?>
 
-	<div class="form-group" ng-non-bindable>
+	<div class="form-group">
     	<label><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('system/htmlcode','Theme, you can choose multiple to show random one.')?></label>
         <select name="ThemeID[]" class="form-control form-control-sm" multiple size="5">
             <option value="0">--<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('system/htmlcode','Default');?>--</option>
@@ -18,7 +18,7 @@
     	</select>
 	</div>
 
-    <div class="form-group" ng-non-bindable>
+    <div class="form-group">
         <label>
             <input type="checkbox" name="department_default" value="on"> <?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('system/htmlcode','As default department theme')?>
         </label>

@@ -1091,7 +1091,7 @@ class erLhAbstractModelProactiveChatInvitation {
     }
 
 	public function dependFooterJs(){
-	    return '<script type="text/javascript" src="'.erLhcoreClassDesign::designJS('js/angular-sanitize.min.js;js/angular.lhc.events.js;js/angular.lhc.theme.js').'"></script>';
+	    return '<script type="text/javascript" src="'.erLhcoreClassDesign::designJS('js/lhc.invitation.js').'"></script>' . erLhcoreClassDesign::svelteComponent('translationtabs') . erLhcoreClassDesign::svelteComponent('invitation');
 	}
 	
 	public function validateInput($params)

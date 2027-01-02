@@ -8,7 +8,7 @@
     <?php include(erLhcoreClassDesign::designtpl('lhkernel/alert_success.tpl.php'));?>
 <?php endif; ?>
 
-<form action="<?php echo erLhcoreClassDesign::baseurl('speech/newlanguage')?>" method="post" ng-non-bindable>
+<form action="<?php echo erLhcoreClassDesign::baseurl('speech/newlanguage')?>" method="post">
 
     <?php include(erLhcoreClassDesign::designtpl('lhkernel/csfr_token.tpl.php'));?>
 

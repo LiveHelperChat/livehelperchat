@@ -4,7 +4,7 @@
     <?php include(erLhcoreClassDesign::designtpl('lhkernel/validation_error.tpl.php'));?>
 <?php endif; ?>
 
-<form autocomplete="off" action="<?php echo erLhcoreClassDesign::baseurl('mailconv/newmailbox')?>" method="post" ng-non-bindable>
+<form autocomplete="off" action="<?php echo erLhcoreClassDesign::baseurl('mailconv/newmailbox')?>" method="post">
 
     <?php include(erLhcoreClassDesign::designtpl('lhkernel/csfr_token.tpl.php'));?>
 

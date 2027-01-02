@@ -2,7 +2,7 @@
 
 <?php if (isset($items)) : ?>
 
-<table class="table" cellpadding="0" cellspacing="0" width="100%" ng-non-bindable>
+<table class="table" cellpadding="0" cellspacing="0" width="100%">
     <thead>
     <tr>
         <th width="45%"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('user/userlist','Name');?></th>

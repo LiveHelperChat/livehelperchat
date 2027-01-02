@@ -1,4 +1,4 @@
-<div class="row" ng-non-bindable>
+<div class="row">
     <div class="col-10"><h1><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('admintheme/form','Edit theme');?> - <?php echo htmlspecialchars($form->name)?></h1></div>
 </div>
 

@@ -13,6 +13,8 @@
  * `form_post` is `$_POST` which is also visible to `ezcInputForm` (`filter_input` ignores `$_POST` in CLI).
  * `user_id` is a logged in operator.
  * `body` is the raw request body, returned by `php://input`.
+ * `url_params` are unordered URL parameters read from the URL itself, e.g. {"page": 2} for `lhPaginator`.
+ * `print_result` prints `$Result['content']`, for modules which do not `exit`.
  */
 
 if (PHP_SAPI !== 'cli') {
@@ -88,9 +90,28 @@ if (!empty($args['user_id'])) {
     erLhcoreClassUser::instance()->setLoggedUser((int)$args['user_id'], false, true);
 }
 
+if (!empty($args['url_params'])) {
+    $url = erLhcoreClassURL::getInstance();
+    $urlCfg = ezcUrlConfiguration::getInstance();
+    foreach ($args['url_params'] as $name => $value) {
+        $urlCfg->addUnorderedParameter($name);
+    }
+    $url->applyConfiguration($urlCfg);
+    foreach ($args['url_params'] as $name => $value) {
+        // Nested array, because a plain value is not set if parameter is not in the URL yet
+        $url->setParam($name, [[(string)$value]]);
+    }
+}
+
+$currentUser = erLhcoreClassUser::instance();
+
 $Params = (array)($args['params'] ?? []);
 $Result = [];
 
 chdir($basePath);
 
 include $basePath . '/' . $args['module'];
+
+if (!empty($args['print_result'])) {
+    echo $Result['content'] ?? '';
+}

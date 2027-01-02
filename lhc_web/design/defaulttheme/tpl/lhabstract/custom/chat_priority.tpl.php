@@ -65,88 +65,31 @@
     </div>
 </div>
 
-<script>
-    var priorityValue = <?php echo $object->value != '' ? $object->value : '[]'?>;
-</script>
-
-<div ng-controller="LHCPriorityCtrl as pchat" ng-init='pchat.setValue()'>
+<div>
 
     <h6><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('bot/conditions','Main conditions');?> <a href="#" onclick="lhc.revealModal({'url':WWW_DIR_JAVASCRIPT+'genericbot/help/cannedreplacerules'});" class="material-icons text-muted">help</a></h6>
 
-    <textarea class="hide" name="AbstractInput_value">{{pchat.value | json : 0}}</textarea>
+    <textarea class="hide" name="AbstractInput_value"><?php echo htmlspecialchars($object->value != '' ? $object->value : '[]')?></textarea>
 
-    <div class="btn-group btn-group-sm me-2 mb-2" role="group">
-        <div class="input-group input-group-sm">
-            <button type="button" ng-click="pchat.addFilter()" class="btn btn-secondary text-nowrap"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('bot/conditions','Add condition');?></button>
-            <?php if (is_numeric($object->id)) : ?>
-            <input type="text" class="form-control form-control-sm" id="test-chat-id" name="chat_id_test" placeholder="<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('bot/conditions','Chat ID');?>" value="<?php isset($_POST['chat_id_test']) ? print (int)$_POST['chat_id_test'] : '';?>">
-            <button type="button" id="check-against-chat" class="btn btn-sm btn-secondary" title="<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('bot/conditions','Make sure to save priority rule first.');?>"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('bot/conditions','Check against chat');?></button>
-            <?php endif; ?>
-        </div>
-    </div>
+    <?php
+    $conditionTools = [];
+    if (is_numeric($object->id)) {
+        $conditionTools = [
+            'placeholder' => erTranslationClassLhTranslation::getInstance()->getTranslation('bot/conditions','Chat ID'),
+            'value' => isset($_POST['chat_id_test']) ? (string)(int)$_POST['chat_id_test'] : '',
+            'buttons' => [[
+                'id' => 'check-against-chat',
+                'label' => erTranslationClassLhTranslation::getInstance()->getTranslation('bot/conditions','Check against chat'),
+                'title' => erTranslationClassLhTranslation::getInstance()->getTranslation('bot/conditions','Make sure to save priority rule first.'),
+                'payload' => ['priority_id' => (int)$object->id, 'check_priority' => true]
+            ]]
+        ];
+    }
+    ?>
 
+    <lhc-condition-list data-lhc-loading input_selector='textarea[name="AbstractInput_value"]' tools="<?php echo erLhcoreClassRenderHelper::jsonAttribute($conditionTools)?>"></lhc-condition-list>
 
-    <?php if (is_numeric($object->id)) : ?>
-    <script>
-        $('#check-against-chat').click(function(){
-            $.post(WWW_DIR_JAVASCRIPT + 'genericbot/testpattern/' + $('#test-chat-id').val(), {'priority_id' : <?php echo $object->id?>, 'check_priority':true }, function(data){
-                $('#output-test').html('<pre class="fs11">'+data+'</pre>');
-            });
-        });
-    </script>
-    <?php endif; ?>
-
-    <div class="row" ng-show="pchat.value.length > 0">
-        <div class="col-11">
-            <div class="row">
-                <div class="col-5">
-                    <label><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('bot/conditions','Field');?></label>
-                </div>
-                <div class="col-2">
-                    <label><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('bot/conditions','Condition');?></label>
-                </div>
-                <div class="col-5">
-                    <label><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('bot/conditions','Value');?></label>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="row form-group" ng-repeat="filter in pchat.value">
-        <div class="col-12">
-            <div class="row">
-                <div class="col-11">
-                    <div class="row">
-                        <div class="col-5">
-                            <input class="form-control form-control-sm" ng-model="filter.field" name="field[{{$index}}]" type="text" value="" placeholder="field">
-                        </div>
-                        <div class="col-2">
-                            <select class="form-control form-control-sm" name="comparator[{{$index}}]" ng-model="filter.comparator">
-                                <option value="&gt;">&gt;</option>
-                                <option value="&lt;">&lt;</option>
-                                <option value="&gt;=">&gt;=</option>
-                                <option value="&lt;=">&lt;=</option>
-                                <option value="=">=</option>
-                                <option value="!=">!=</option>
-                                <option value="like"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('genericbot/restapi','Text like')?></option>
-                                <option value="notlike"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('genericbot/restapi','Text not like')?></option>
-                                <option value="contains"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('genericbot/restapi','Contains')?></option>
-                                <option value="in_list"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('genericbot/restapi','In list, items separated by ||')?></option>
-                                <option value="in_list_lowercase"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('genericbot/restapi','In list items (lowercase before comparison), items separated by ||')?></option>
-                            </select>
-                        </div>
-                        <div class="col-5">
-                            <input class="form-control form-control-sm" ng-model="filter.value" name="value[{{$index}}]" type="text" value="" placeholder="value">
-                        </div>
-                    </div>
-                </div>
-                <div class="col-1">
-                    <button class="btn btn-danger btn-block btn-sm" ng-click="pchat.removeFilter(filter)"><i class="material-icons me-0">&#xE872;</i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
+    <?php include(erLhcoreClassDesign::designtpl('lhkernel/component_guard.tpl.php'));?>
 </div>
 
 <div class="btn-group btn-group-sm" role="group" aria-label="...">

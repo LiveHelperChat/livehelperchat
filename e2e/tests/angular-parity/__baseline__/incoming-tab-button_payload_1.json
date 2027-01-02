@@ -1,0 +1,26 @@
+{
+  "text": "Message body content Button payload location For message being considered button payload - message should have attribute value equal to AND Message text has to start with E.g bpayload__,trigger__,mycustompayload__",
+  "controls": [
+    {
+      "tag": "textarea",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "placeholder": "message_attribute=value expected||message_attribute=value expected",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "placeholder": "bpayload__,trigger__,mycustompayload__",
+      "value": ""
+    }
+  ]
+}

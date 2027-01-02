@@ -1,4 +1,4 @@
-<form action="" id="form-statistic-action" method="get" autocomplete="off" ng-non-bindable>
+<form action="" id="form-statistic-action" method="get" autocomplete="off">
 
 <input type="hidden" name="doSearch" value="on" />
 <input type="hidden" id="id-report-type" name="reportType" value="live" />

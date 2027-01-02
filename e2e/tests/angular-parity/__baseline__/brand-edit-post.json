@@ -1,0 +1,10 @@
+{
+  "Name": "Parity brand",
+  "Update_departament": "Save",
+  "department[]": [
+    "1",
+    "4"
+  ],
+  "role[1]": " support ",
+  "role[4]": "sales"
+}

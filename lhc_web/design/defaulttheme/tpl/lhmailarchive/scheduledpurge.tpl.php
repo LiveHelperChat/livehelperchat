@@ -7,7 +7,7 @@
 
 <div class="tab-content">
     <div role="tabpanel" class="tab-pane active" id="standard">
-        <table ng-non-bindable class="table table-sm" cellpadding="0" cellspacing="0">
+        <table class="table table-sm" cellpadding="0" cellspacing="0">
             <thead>
             <tr>
                 <th width="1%">ID</th>

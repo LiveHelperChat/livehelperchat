@@ -1,4 +1,4 @@
-<form action="<?php echo $input->form_action?>" method="get" id="file-search-form" ng-non-bindable>
+<form action="<?php echo $input->form_action?>" method="get" id="file-search-form">
 
     <input type="hidden" name="doSearch" value="1">
 

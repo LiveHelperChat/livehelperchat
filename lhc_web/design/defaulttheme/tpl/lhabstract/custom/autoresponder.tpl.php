@@ -24,7 +24,7 @@
     window.replaceDepartments = <?php $items = []; foreach (erLhcoreClassModelDepartament::getList(['limit' => false]) as $itemDepartment) { $items[$itemDepartment->id] = $itemDepartment->name; }; echo json_encode($items) ?>;
 </script>
 
-<div ng-controller="AutoResponderCtrl as cmsg" class="ng-cloak" ng-cloak ng-init='cmsg.setDialects();<?php if (!empty($object->languages_ignore)) : ?>cmsg.setIgnoreLanguages();<?php endif; ?><?php if ($object->languages != '') : ?>cmsg.setLanguages();<?php endif;?>'>
+<div>
 
 <div class="form-group">
 <label><?php echo $fields['name']['trans'];?></label>
@@ -153,7 +153,6 @@
 
             <lhc-multilanguage-tab-content enable_department="true" identifier="autoResponder" <?php if ($object->languages != '') : ?>init_langauges="<?php echo ($object->id > 0 ? $object->id : 0)?>"<?php endif;?>></lhc-multilanguage-tab-content>
 
-            <?php //include(erLhcoreClassDesign::designtpl('lhabstract/custom/responder/languages.tpl.php'));?>
 
 		</div>
 </div>

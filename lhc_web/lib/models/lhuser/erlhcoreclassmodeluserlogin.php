@@ -65,6 +65,7 @@ class erLhcoreClassModelUserLogin {
                 ));
                 $user->disabled = 1;
                 $user->saveThis();
+                erLhcoreClassUserDep::changeDisableStatus($user->id, true);
             }
         }
     }

@@ -1,0 +1,49 @@
+{
+  "text": "Name Brand members Protected widget arguments delete default delete Required chat variables admin delete",
+  "controls": [
+    {
+      "tag": "input",
+      "type": "text",
+      "name": "Name",
+      "value": "Parity brand"
+    },
+    {
+      "tag": "button",
+      "text": "default"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "name": "role[4]",
+      "placeholder": "Role",
+      "title": "Role",
+      "value": "sales"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "name": "role[1]",
+      "placeholder": "Role",
+      "title": "Role",
+      "value": " support "
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "name": "role[3]",
+      "placeholder": "Role",
+      "title": "Role",
+      "value": ""
+    },
+    {
+      "tag": "button",
+      "name": "Save_departament",
+      "text": "Save"
+    },
+    {
+      "tag": "button",
+      "name": "Cancel_departament",
+      "text": "Cancel"
+    }
+  ]
+}

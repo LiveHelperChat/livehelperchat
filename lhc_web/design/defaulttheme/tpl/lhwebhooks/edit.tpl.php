@@ -1,4 +1,4 @@
-<h1 ng-non-bindable><?php echo htmlspecialchars((string)$item->name)?></h1>
+<h1><?php echo htmlspecialchars((string)$item->name)?></h1>
 
 <?php if (isset($errors)) : ?>
 	<?php include(erLhcoreClassDesign::designtpl('lhkernel/validation_error.tpl.php'));?>
@@ -8,11 +8,7 @@
 	<?php include(erLhcoreClassDesign::designtpl('lhkernel/alert_success.tpl.php'));?>
 <?php endif; ?>
 
-<script>
-    var conditionsWebhook = <?php echo json_encode($item->conditions_array,JSON_HEX_APOS)?>;
-</script>
-
-<form action="" method="post" enctype="multipart/form-data" ng-controller="WebhooksCtrl as webhooksctl" ng-submit="webhooksctl.updateContinuous()" ng-init='webhooksctl.setConditions();'>
+<form action="" method="post" enctype="multipart/form-data">
 
 	<?php include(erLhcoreClassDesign::designtpl('lhwebhooks/form.tpl.php'));?>
 

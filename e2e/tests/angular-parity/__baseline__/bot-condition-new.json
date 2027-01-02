@@ -1,0 +1,36 @@
+{
+  "text": "Name* Identifier* Main conditions help If no conditions are defined, it is considered as invalid.",
+  "controls": [
+    {
+      "tag": "input",
+      "type": "text",
+      "name": "name",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "name": "identifier",
+      "value": ""
+    },
+    {
+      "tag": "button",
+      "text": "Add condition"
+    },
+    {
+      "tag": "button",
+      "name": "Update_bot",
+      "text": "Save"
+    },
+    {
+      "tag": "button",
+      "name": "Save_bot",
+      "text": "Save & Exit"
+    },
+    {
+      "tag": "button",
+      "name": "Cancel_bot",
+      "text": "Cancel"
+    }
+  ]
+}

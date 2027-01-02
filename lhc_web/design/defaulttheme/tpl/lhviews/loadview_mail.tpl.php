@@ -1,12 +1,12 @@
 <?php if ($search->scope == 'mail') : ?>
     <?php if (!$list_mode) : ?>
-        <div role="tabpanel" id="tabs" ng-cloak>
+        <div role="tabpanel" id="tabs">
         <ul class="nav nav-pills" role="tablist" data-remember="true">
             <li role="presentation" class="nav-item"><a class="nav-link active" href="#chatlist" aria-controls="chatlist" role="tab" data-bs-toggle="tab" title="<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/onlineusers','Chat list');?>">
                     <?php echo htmlspecialchars($search->name)?> </a>
             </li>
         </ul>
-        <div class="tab-content mt-0" ng-cloak>
+        <div class="tab-content mt-0">
         <div role="tabpanel" class="tab-pane form-group active" id="chatlist">
         <div id="view-content-list">
     <?php endif; ?>
@@ -59,7 +59,7 @@
 
                 <?php if (is_array($item->subjects)) : ?>
                     <?php foreach ($item->subjects as $subject) : ?>
-                        <span class="badge bg-info mx-1" ng-non-bindable <?php if ($subject->color != '') : ?>style="background-color:#<?php echo htmlspecialchars($subject->color)?>!important;" <?php endif;?> ><?php echo htmlspecialchars($subject)?></span>
+                        <span class="badge bg-info mx-1" <?php if ($subject->color != '') : ?>style="background-color:#<?php echo htmlspecialchars($subject->color)?>!important;" <?php endif;?> ><?php echo htmlspecialchars($subject)?></span>
                     <?php endforeach; ?>
                 <?php endif; ?>
 

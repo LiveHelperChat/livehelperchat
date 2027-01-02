@@ -1,0 +1,36 @@
+<?php
+
+$transItems = array(
+    'default' => erTranslationClassLhTranslation::getInstance()->getTranslation('chat/cannedmsg', 'Default'),
+    'add_combination' => erTranslationClassLhTranslation::getInstance()->getTranslation('chat/cannedmsg', 'Add combination'),
+    'activity_period' => erTranslationClassLhTranslation::getInstance()->getTranslation('chat/cannedmsg', 'Activity period'),
+    'default_value' => erTranslationClassLhTranslation::getInstance()->getTranslation('chat/cannedmsg', 'Default value'),
+    'tab_custom_name' => erTranslationClassLhTranslation::getInstance()->getTranslation('chat/cannedmsg', 'Tab custom name'),
+    'value' => erTranslationClassLhTranslation::getInstance()->getTranslation('chat/cannedmsg', 'Value'),
+    'put_a_custom_value_here' => erTranslationClassLhTranslation::getInstance()->getTranslation('chat/cannedmsg', 'Put a custom value here'),
+    'priority' => erTranslationClassLhTranslation::getInstance()->getTranslation('chat/cannedmsg', 'Priority'),
+    'priority_help' => erTranslationClassLhTranslation::getInstance()->getTranslation('chat/cannedmsg', 'Rules with highest priority will be checked first'),
+    'conditions' => erTranslationClassLhTranslation::getInstance()->getTranslation('chat/cannedmsg', 'Conditions'),
+    'department_filter' => erTranslationClassLhTranslation::getInstance()->getTranslation('chat/lists/search_panel', 'Department filter'),
+    'choose_department' => erTranslationClassLhTranslation::getInstance()->getTranslation('chat/lists/search_panel', 'Choose department'),
+    'advanced_filtering' => erTranslationClassLhTranslation::getInstance()->getTranslation('chat/cannedmsg', 'Advanced filtering'),
+    'add_condition' => erTranslationClassLhTranslation::getInstance()->getTranslation('chat/cannedmsg', 'Add condition'),
+    'activity_period_help' => erTranslationClassLhTranslation::getInstance()->getTranslation('chat/cannedmsg', 'You can make this canned message available only for certain period of times.'),
+    'work_hours_help' => erTranslationClassLhTranslation::getInstance()->getTranslation('department/edit', 'Work hours, 24 hours format, 0 - 23, minutes format 0 - 59'),
+    'your_time_zone' => erTranslationClassLhTranslation::getInstance()->getTranslation('department/edit', 'Your time zone'),
+    'period_type' => erTranslationClassLhTranslation::getInstance()->getTranslation('department/edit', 'Period type'),
+    'not_active' => erTranslationClassLhTranslation::getInstance()->getTranslation('chat/cannedmsg', 'Not active'),
+    'week_day' => erTranslationClassLhTranslation::getInstance()->getTranslation('chat/cannedmsg', 'Week day'),
+    'one_time_period' => erTranslationClassLhTranslation::getInstance()->getTranslation('chat/cannedmsg', 'One time period'),
+    'annually' => erTranslationClassLhTranslation::getInstance()->getTranslation('chat/cannedmsg', 'Annually'),
+    'variable_time_zone' => erTranslationClassLhTranslation::getInstance()->getTranslation('chat/cannedmsg', 'Variable Time Zone'),
+    'application_default_time_zone' => erTranslationClassLhTranslation::getInstance()->getTranslation('user/edit', 'Application default Time Zone'),
+    'time_zone_help' => erTranslationClassLhTranslation::getInstance()->getTranslation('chat/cannedmsg', 'If you do not choose time zone in the back office replacement will be happening based on operator time zone. Variable used on widget interface - we will use visitor time zone.'),
+    'annually_help' => erTranslationClassLhTranslation::getInstance()->getTranslation('department/edit', 'Even if you enter a year. This canned message will be active annually at the same time each year.'),
+    'active_from' => erTranslationClassLhTranslation::getInstance()->getTranslation('chat/cannedmsg', 'Active from'),
+    'active_to' => erTranslationClassLhTranslation::getInstance()->getTranslation('chat/cannedmsg', 'Active to'),
+    'time_from' => erTranslationClassLhTranslation::getInstance()->getTranslation('department/edit', 'Time from'),
+    'time_to' => erTranslationClassLhTranslation::getInstance()->getTranslation('department/edit', 'Time to'),
+);
+
+echo erLhcoreClassChat::safe_json_encode($transItems);

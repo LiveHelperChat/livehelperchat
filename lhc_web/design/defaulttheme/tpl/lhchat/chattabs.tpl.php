@@ -8,7 +8,7 @@ $unreadTabEnabled = erLhcoreClassModelUserSetting::getSetting('enable_unread_lis
 $mychatsTabEnabled = erLhcoreClassModelUserSetting::getSetting('enable_mchats_list',1);
 ?>
 
-<div role="tabpanel" ng-cloak id="tabs">
+<div role="tabpanel" id="tabs">
 
 
 

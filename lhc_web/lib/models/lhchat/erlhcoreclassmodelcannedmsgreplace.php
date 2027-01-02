@@ -394,7 +394,10 @@ class erLhcoreClassModelCannedMsgReplace
         }
 
         if (preg_match('/\{[a-zA-Z0-9_]/', $value)) {
-            return erLhcoreClassGenericBotWorkflow::translateMessage($value, array('chat' => $params['chat'], 'args' => $params));
+            // Value is inserted in another message, so visitor values are escaped as that message needs
+            $paramsEscape = array_intersect_key($params, array_flip(['as_html', 'as_js', 'as_reaction', 'keep_visitor_mask', 'brace_mask']));
+
+            return erLhcoreClassGenericBotWorkflow::translateMessage($value, array('chat' => $params['chat'], 'args' => array_diff_key($params, $paramsEscape)) + $paramsEscape);
         } else {
             return $value;
         }

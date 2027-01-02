@@ -1,0 +1,142 @@
+{
+  "CustomAttrAllowed": "",
+  "CustomFieldsEncryption": "",
+  "DepartmentID": "4",
+  "EmailRequireOption": "required",
+  "MessagePriority": "40",
+  "MessageRequireOption": "required",
+  "NameRequireOption": "required",
+  "OfflineEmailPriority": "20",
+  "OfflineEmailRequireOption": "required",
+  "OfflineEmailWidth": "0",
+  "OfflineFilePriority": "50",
+  "OfflineMessagePriority": "40",
+  "OfflineMessageRequireOption": "required",
+  "OfflineNamePriority": "10",
+  "OfflineNameRequireOption": "required",
+  "OfflineNameWidth": "0",
+  "OfflinePhonePriority": "30",
+  "OfflinePhoneRequireOption": "required",
+  "OfflinePhoneWidth": "0",
+  "OfflineTOSPriority": "60",
+  "OnlineEmailPriority": "20",
+  "OnlineEmailWidth": "0",
+  "OnlineNamePriority": "10",
+  "OnlineNameWidth": "0",
+  "PhonePriority": "30",
+  "PhoneRequireOption": "required",
+  "PhoneWidth": "0",
+  "TOSPriority": "50",
+  "UpdateConfig": "Update",
+  "customFieldURLIdentifier[]": [
+    "arg_1",
+    "arg_0"
+  ],
+  "customFieldURLName[]": [
+    "Argument 1",
+    "Argument 0"
+  ],
+  "name": "Parity form",
+  "off_email_cond": "",
+  "off_name_cond": "",
+  "off_name_location": "",
+  "off_phone_cond": "",
+  "pre_chat_html": "",
+  "pre_conditions": {
+    "json": {
+      "online": [
+        {
+          "field": "{args.field_1}",
+          "logic": "or",
+          "comparator": "lt",
+          "value": "value 1"
+        },
+        {
+          "field": "{args.field_0}",
+          "logic": "and",
+          "comparator": "gt",
+          "value": "value 0"
+        },
+        {
+          "field": "{args.field_3}",
+          "logic": "and",
+          "comparator": "lte",
+          "value": "value 3"
+        }
+      ],
+      "maintenance": [
+        {
+          "field": "{args.field_11}",
+          "logic": "or",
+          "comparator": "lt",
+          "value": "value 11"
+        },
+        {
+          "field": "{args.field_13}",
+          "logic": "or",
+          "comparator": "lte",
+          "value": "value 13"
+        },
+        {
+          "field": "{args.field_12}",
+          "logic": "and",
+          "comparator": "gte",
+          "value": "value 12"
+        }
+      ],
+      "offline": [
+        {
+          "field": "{args.field_4}",
+          "logic": "or",
+          "comparator": "eq",
+          "value": "value 4"
+        },
+        {
+          "field": "{args.field_5}",
+          "logic": "or",
+          "comparator": "neq",
+          "value": "value 5"
+        },
+        {
+          "field": "{args.field_6}",
+          "logic": "and",
+          "comparator": "in",
+          "value": "value 6"
+        }
+      ],
+      "disable": [
+        {
+          "field": "{args.field_7}",
+          "logic": "or",
+          "comparator": "like",
+          "value": "value 7"
+        },
+        {
+          "field": "{args.field_8}",
+          "logic": "or",
+          "comparator": "notlike",
+          "value": "value 8"
+        },
+        {
+          "field": "{args.field_9}",
+          "logic": "and",
+          "comparator": "contains",
+          "value": "value 9"
+        },
+        {
+          "field": "{args.field_10}",
+          "logic": "or",
+          "comparator": "gt",
+          "value": "value 10"
+        }
+      ],
+      "offline_enabled": false,
+      "disable_enabled": true,
+      "disable_message": "Disabled {{now}}",
+      "maintenance_mode": true,
+      "maintenance_mode_message": "Maintenance\nnow",
+      "maintenance_mode_widget": true
+    }
+  },
+  "pre_offline_chat_html": ""
+}

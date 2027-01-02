@@ -8,7 +8,7 @@
 	<?php include(erLhcoreClassDesign::designtpl('lhkernel/alert_success.tpl.php'));?>
 <?php endif; ?>
 
-<form action="" ng-non-bindable method="post">
+<form action="" method="post">
 
     <?php include(erLhcoreClassDesign::designtpl('lhkernel/csfr_token.tpl.php'));?>
     <input type="hidden" name="active_tab" id="file-config-active-tab" value="<?php echo isset($tab) ? htmlspecialchars($tab) : 'general'; ?>" />

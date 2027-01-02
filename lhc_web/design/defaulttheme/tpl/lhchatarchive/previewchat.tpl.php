@@ -1,4 +1,4 @@
-<div ng-non-bindable class="modal-dialog modal-xl">
+<div class="modal-dialog modal-xl">
     <div class="modal-content">
       <div class="modal-header">
 

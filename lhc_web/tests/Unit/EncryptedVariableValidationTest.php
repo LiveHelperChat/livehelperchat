@@ -57,6 +57,23 @@ Assert::assertSame(
     \erLhcoreClassChatValidator::decryptAdditionalFieldWithConfig($legacyCipherText, ['custom_fields_encryption' => $globalKey]),
     'Previous configuration still decrypts legacy AES-256-CBC ciphertext'
 );
+
+// Legacy token of a different key can have a valid padding by accident, it is "decrypted" to random bytes then
+$threwNotUtf8 = false;
+try {
+    \erLhcoreClassChatValidator::decryptAdditionalFieldWithConfig(\lhSecurity::encryptLegacy("\x84\xC7\xFA\xDD\xA9I", $globalKey), ['custom_fields_encryption' => $globalKey], 'lhc.email');
+} catch (\Exception $e) {
+    $threwNotUtf8 = true;
+    Assert::assertSame('Decrypted value is not valid UTF-8', $e->getMessage(), 'Throws clear error when decrypted value is not a text');
+}
+Assert::assertTrue($threwNotUtf8, 'Decrypted value which is not valid UTF-8 is rejected');
+
+Assert::assertSame(
+    'Žemaitė 😀',
+    \erLhcoreClassChatValidator::decryptAdditionalFieldWithConfig(\lhSecurity::encryptLegacy('Žemaitė 😀', $globalKey), ['custom_fields_encryption' => $globalKey], 'lhc.nick'),
+    'Multibyte UTF-8 value is still accepted'
+);
+
 // IV bit-flipping on v2 token must fail authentication
 $v2Raw = base64_decode(substr($cipherText, 3), true);
 $v2TamperedIv = $v2Raw;

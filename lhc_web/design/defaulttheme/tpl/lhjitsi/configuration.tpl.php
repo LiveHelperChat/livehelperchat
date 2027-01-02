@@ -8,7 +8,7 @@
     <?php include(erLhcoreClassDesign::designtpl('lhkernel/alert_success.tpl.php')); ?>
 <?php endif; ?>
 
-<form action="" method="post" ng-non-bindable>
+<form action="" method="post">
 
     <div class="card mb-3">
         <div class="card-header fw-bold">

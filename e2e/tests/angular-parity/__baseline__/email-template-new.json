@@ -1,0 +1,11 @@
+{
+  "text": "Main [eng] Add translation help Subject",
+  "controls": [
+    {
+      "tag": "input",
+      "type": "text",
+      "name": "AbstractInput_subject",
+      "value": "{name_surname} has responded to your request"
+    }
+  ]
+}

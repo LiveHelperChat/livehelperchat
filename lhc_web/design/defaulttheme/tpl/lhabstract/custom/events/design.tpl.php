@@ -8,7 +8,7 @@ for ($i = 1; $i < 5; $i++) {
 }
 ?>
 
-<div class="row" ng-controller="ProactiveDesignerCtrl as prdesign" ng-init='prdesign.replaceArray = <?php echo json_encode($replaceArrayImages, JSON_HEX_APOS);?>'>
+<div class="row">
 
     <div class="col-12">
         <p>
@@ -175,13 +175,7 @@ for ($i = 1; $i < 5; $i++) {
         </div>
     </div>
     <div class="col-6">
-        <style ng-bind-html="prdesign.plainStyle">
-
-        </style>
-
-        <div id="lhc-mobile-invitation" ng-bind-html="prdesign.plainHtml">
-            
-        </div>
+        <lhc-invitation-preview html_field="AbstractInput_mobile_html" style_field="AbstractInput_mobile_style" images="<?php echo erLhcoreClassRenderHelper::jsonAttribute($replaceArrayImages)?>"></lhc-invitation-preview>
     </div>
 </div>
 <script>

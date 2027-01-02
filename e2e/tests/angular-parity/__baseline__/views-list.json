@@ -1,0 +1,47 @@
+[
+  {
+    "title": "Every chat",
+    "bold": true,
+    "icons": [
+      "update",
+      "chat"
+    ],
+    "name": "update chat All chats (56)",
+    "hints": [
+      "Live updating, <ago>"
+    ]
+  },
+  {
+    "title": "Only \"pending\" ones",
+    "bold": false,
+    "icons": [
+      "timer",
+      "chat"
+    ],
+    "name": "<ago> timer chat Pending <b>chats</b> (7)",
+    "hints": [
+      "Updated ago",
+      "This view is passive and is not updated live"
+    ]
+  },
+  {
+    "title": "",
+    "bold": false,
+    "icons": [
+      "mail"
+    ],
+    "name": "<ago> mail Mails",
+    "hints": [
+      "Updated ago"
+    ]
+  },
+  {
+    "title": "",
+    "bold": false,
+    "icons": [],
+    "name": "<ago> Of an extension (3)",
+    "hints": [
+      "Updated ago"
+    ]
+  }
+]

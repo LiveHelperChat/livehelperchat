@@ -1,7 +1,7 @@
 <h1><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('notifications/list','Operators subscribers list')?></h1>
 
 <?php if (isset($items)) : ?>
-    <table class="table" cellpadding="0" cellspacing="0" width="100%" ng-non-bindable>
+    <table class="table" cellpadding="0" cellspacing="0" width="100%">
         <thead>
         <tr>
             <th width="1%"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('notification/list','ID');?></th>

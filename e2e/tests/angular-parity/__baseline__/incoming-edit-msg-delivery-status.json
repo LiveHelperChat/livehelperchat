@@ -1,0 +1,271 @@
+{
+  "text": "Pending This is default status and no conditions are needed Sent Message ID location For message being considered text message should have attribute value equal to Chat ID field location Chat ID 2 field location Try to find chat by message id if we chat was not found by id Delivered Message ID location For message being considered text message should have attribute value equal to Chat ID field location Chat ID 2 field location Try to find chat by message id if we chat was not found by id Deleted Message ID location For message being considered deleted, message should have attribute value equal to Chat ID field location Chat ID 2 field location Try to find chat by message id if we chat was not found by id Read Message ID location For message being considered text message should have attribute value equal to All unread chat messages should be marked as read Chat ID field location Chat ID 2 field location Try to find chat by message id if we chat was not found by id Rejected Message ID location For message being considered text message should have attribute value equal to Chat ID field location Chat ID 2 field location Try to find chat by message id if we chat was not found by id Text Message edit action Message ID location For message being considered text message edit Chat ID field location Chat ID 2 field location Text message new content location Try to find chat by message id if we chat was not found by id React action Message id location to which visitor reacted Reaction message ID For message being considered reaction message Reaction emoji location Chat ID field location Chat ID 2 field location Try to find chat by message id if we chat was not found by id Reaction is a standalone unicode character Remove previous visitor reaction on action Remove previous visitor reaction if emoji location is empty Un-react action Message id location to which visitor reacted Reaction message ID For message being considered reaction message Chat ID field location Chat ID 2 field location Try to find chat by message id if we chat was not found by id Reaction is a standalone unicode character",
+  "controls": [
+    {
+      "tag": "input",
+      "type": "text",
+      "value": "msg-delivery-status=0||next=0"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "placeholder": "message.attribute.location=accepted,processing,sent",
+      "value": "msg-delivery-status=1||next=1"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "value": "msg-delivery-status=2||next=2"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "value": "msg-delivery-status=3||next=3"
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "on",
+      "checked": true
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "value": "msg-delivery-status=4||next=4"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "placeholder": "message.attribute.location=delivered",
+      "value": "msg-delivery-status=5||next=5"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "value": "msg-delivery-status=6||next=6"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "value": "msg-delivery-status=7||next=7"
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "on",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "value": "msg-delivery-status=8||next=8"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "placeholder": "message.attribute.location=deleted",
+      "value": "msg-delivery-status=9||next=9"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "value": "msg-delivery-status=10||next=10"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "value": "msg-delivery-status=11||next=11"
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "on",
+      "checked": true
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "value": "msg-delivery-status=12||next=12"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "placeholder": "message.attribute.location=read",
+      "value": "msg-delivery-status=13||next=13"
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "on",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "value": "msg-delivery-status=14||next=14"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "value": "msg-delivery-status=15||next=15"
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "on",
+      "checked": true
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "value": "msg-delivery-status=16||next=16"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "placeholder": "message.attribute.location=rejected",
+      "value": "msg-delivery-status=17||next=17"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "value": "msg-delivery-status=18||next=18"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "value": "msg-delivery-status=19||next=19"
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "on",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "value": "msg-delivery-status=20||next=20"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "placeholder": "message.edited_message=__exists__",
+      "value": "msg-delivery-status=21||next=21"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "value": "msg-delivery-status=22||next=22"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "value": "msg-delivery-status=23||next=23"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "value": "msg-delivery-status=24||next=24"
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "on",
+      "checked": true
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "value": "msg-delivery-status=25||next=25"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "value": "msg-delivery-status=26||next=26"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "placeholder": "type=reaction",
+      "value": "msg-delivery-status=27||next=27"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "value": "msg-delivery-status=28||next=28"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "value": "msg-delivery-status=29||next=29"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "value": "msg-delivery-status=30||next=30"
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "on",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "on",
+      "checked": true
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "on",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "on",
+      "checked": true
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "value": "msg-delivery-status=31||next=31"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "value": "msg-delivery-status=32||next=32"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "placeholder": "type=reaction",
+      "value": "msg-delivery-status=33||next=33"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "value": "msg-delivery-status=34||next=34"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "value": "msg-delivery-status=35||next=35"
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "on",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "on",
+      "checked": true
+    }
+  ]
+}

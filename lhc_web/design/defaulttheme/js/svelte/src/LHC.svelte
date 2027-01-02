@@ -568,35 +568,43 @@
 
     onMount(async() => {
 
-        const rememberedTabs = jQuery('.nav-tabs[data-remember="true"], .nav-pills[data-remember="true"]');
+        // Tabs of the page and of its components, chat tabs opened later do not change the address
+        let rememberedTabs = jQuery();
 
         const activateTabByHash = () => {
-            const hash = window.location.hash;
-            if (hash && rememberedTabs.length) {
-            const cleanHash = hash.replace('#!#','#').replace('#/','#');
-            const tabLink = rememberedTabs.find('.nav-link[href="' + cleanHash + '"]');
+            const hash = window.location.hash.replace('#!#','#').replace('#/','#');
+            const tabLink = rememberedTabs.filter((index, link) => hash !== '' && link.getAttribute('href') === hash);
 
             if (tabLink.length) {
                 try {
-                if (typeof tabLink.tab === 'function') {
-                    tabLink.tab('show');
-                } else {
-                    const bsTab = new bootstrap.Tab(tabLink[0]);
-                    bsTab.show();
-                }
+                    if (typeof tabLink.tab === 'function') {
+                        tabLink.tab('show');
+                    } else {
+                        const bsTab = new bootstrap.Tab(tabLink[0]);
+                        bsTab.show();
+                    }
                 } catch (e) {
-                console.warn('Could not activate tab:', e);
+                    console.warn('Could not activate tab:', e);
                 }
-            }
             }
         };
 
-        activateTabByHash();
+        const rememberTabs = (container) => {
+            const tabs = jQuery('.nav-tabs[data-remember="true"] .nav-link, .nav-pills[data-remember="true"] .nav-link')
+                .filter((index, link) => container.contains(link))
+                .not(rememberedTabs);
 
-        // Update URL hash when tab is clicked without scrolling
-        rememberedTabs.find('.nav-link').on('shown.bs.tab', function (e) {
-            history.replaceState(null, null, e.target.hash);
-        });
+            // Update URL hash when tab is clicked without scrolling
+            tabs.on('shown.bs.tab', function (e) {
+                history.replaceState(null, null, e.target.hash);
+            });
+
+            rememberedTabs = rememberedTabs.add(tabs);
+            activateTabByHash();
+        };
+
+        rememberTabs(document);
+        document.addEventListener('lhcComponentReady', (e) => rememberTabs(e.target));
 
         // Handle hash changes
         window.addEventListener('hashchange', activateTabByHash);
@@ -1042,8 +1050,6 @@
         if (opener) {
             try {
                 // Forward action to parent window and do not set offline mode from child window
-                /*var lhcController = opener.angular.element('body').scope();
-                lhcController.resetActivityFromChild();*/
                 opener.ee.emitEvent('svelteResetTimeoutActivity');
             } catch(e) {
                 console.log(e);

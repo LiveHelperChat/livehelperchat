@@ -44,7 +44,7 @@ if (!$access['visible']) {
 
 ?>
 
-<div ng-non-bindable>
+<div>
     <h5>
         <a target="_blank" href="<?php echo erLhcoreClassDesign::baseurl('user/edit')?>/<?php echo (int)$user->id?>"><?php echo htmlspecialchars($user->name_official)?> [<?php echo (int)$user->id?>]</a>
         &raquo; <?php echo htmlspecialchars($listTitle)?>

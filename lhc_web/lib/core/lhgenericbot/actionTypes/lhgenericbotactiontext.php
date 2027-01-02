@@ -49,7 +49,7 @@ class erLhcoreClassGenericBotActionText {
 
         if (isset($action['content']['html']) && !empty($action['content']['html']))
         {
-            $metaMessage['content']['html']['content'] = erLhcoreClassGenericBotWorkflow::translateMessage($action['content']['html'], array('chat' => $chat, 'args' => $params));
+            $metaMessage['content']['html']['content'] = erLhcoreClassGenericBotWorkflow::translateMessage($action['content']['html'], array('as_html' => true, 'chat' => $chat, 'args' => $params));
 
             if (isset($params['replace_array']) && is_array($params['replace_array'])) {
                 foreach ($params['replace_array'] as $keyReplace => $valueReplace) {
@@ -63,7 +63,7 @@ class erLhcoreClassGenericBotActionText {
         }
 
         if (isset($action['content']['reactions']) && !empty($action['content']['reactions'])) {
-            $metaMessage['content']['reactions']['content'] = erLhcoreClassGenericBotWorkflow::translateMessage($action['content']['reactions'], array('chat' => $chat, 'args' => $params));
+            $metaMessage['content']['reactions']['content'] = erLhcoreClassGenericBotWorkflow::translateMessage($action['content']['reactions'], array('as_reaction' => true, 'chat' => $chat, 'args' => $params));
         }
 
         if (!empty($action['content']['attached_file'])) {
@@ -173,7 +173,7 @@ class erLhcoreClassGenericBotActionText {
         // Automatic translations is enabled for this action
         $autoTranslate = isset($action['content']['attr_options']['auto_translate']) && $action['content']['attr_options']['auto_translate'] == true;
 
-        $action['content']['text'] = erLhcoreClassGenericBotWorkflow::translateMessage($action['content']['text'], array('auto_translate' => $autoTranslate, 'as_json' => (isset($action['content']['attr_options']['json_replace_args']) && $action['content']['attr_options']['json_replace_args'] === true), 'chat' => $chat, 'args' => $params));
+        $action['content']['text'] = erLhcoreClassGenericBotWorkflow::translateMessage($action['content']['text'], array('keep_visitor_mask' => true, 'auto_translate' => $autoTranslate, 'as_json' => (isset($action['content']['attr_options']['json_replace_args']) && $action['content']['attr_options']['json_replace_args'] === true), 'chat' => $chat, 'args' => $params));
 
         $msgData = explode('|||',(isset($action['content']['text']) ? trim($action['content']['text']) : ''));
 
@@ -191,7 +191,7 @@ class erLhcoreClassGenericBotActionText {
                 if (isset($configurationArray['exc_group_id']) && !empty($configurationArray['exc_group_id'])){
                     $exceptionMessage = erLhcoreClassModelGenericBotExceptionMessage::findOne(array('limit' => 1, 'sort' => 'priority ASC', 'filter' => array('active' => 1,'code' => $params['error_code']), 'filterin' => array('exception_group_id' => $configurationArray['exc_group_id'])));
                     if ($exceptionMessage instanceof erLhcoreClassModelGenericBotExceptionMessage && $exceptionMessage->message != '') {
-                        $params['replace_array']['{error}'] = erLhcoreClassGenericBotWorkflow::translateMessage($exceptionMessage->message, array('chat' => $chat, 'args' => $params));
+                        $params['replace_array']['{error}'] = erLhcoreClassGenericBotWorkflow::translateMessage($exceptionMessage->message, array('as_html' => stripos($msg->msg, '[html]') !== false, 'keep_visitor_mask' => true, 'chat' => $chat, 'args' => $params));
                     }
                 }
             }
@@ -278,13 +278,15 @@ class erLhcoreClassGenericBotActionText {
         }
 
         if (!isset($action['content']['attr_options']['no_reparse']) || $action['content']['attr_options']['no_reparse'] !== true) {
-            $msg->msg = erLhcoreClassGenericBotWorkflow::translateMessage($msg->msg, array('auto_translate' => $autoTranslate, 'as_json' => (isset($action['content']['attr_options']['json_replace_all']) && $action['content']['attr_options']['json_replace_all'] === true), 'chat' => $chat, 'args' => $params));
+            $msg->msg = erLhcoreClassGenericBotWorkflow::translateMessage($msg->msg, array('keep_visitor_mask' => true, 'auto_translate' => $autoTranslate, 'as_json' => (isset($action['content']['attr_options']['json_replace_all']) && $action['content']['attr_options']['json_replace_all'] === true), 'chat' => $chat, 'args' => $params));
         }
+
+        $msg->msg = erLhcoreClassGenericBotWorkflow::restoreVisitorValues($msg->msg);
 
         $msg->meta_msg = !empty($metaMessage) ? json_encode($metaMessage) : (isset($params['meta_msg']) && !empty($params['meta_msg']) ? json_encode($params['meta_msg']) : '');
 
         if (!empty($msg->meta_msg) && (!isset($action['content']['attr_options']['no_reparse']) || $action['content']['attr_options']['no_reparse'] !== true)) {
-            $msg->meta_msg = erLhcoreClassGenericBotWorkflow::translateMessage($msg->meta_msg, array('auto_translate' => $autoTranslate, 'chat' => $chat, 'args' => $params));
+            $msg->meta_msg = erLhcoreClassGenericBotWorkflow::translateMetaMessage($msg->meta_msg, array('auto_translate' => $autoTranslate, 'chat' => $chat, 'args' => $params));
         }
 
         // Internal mail message is linked to the conversation, not to the mail message itself

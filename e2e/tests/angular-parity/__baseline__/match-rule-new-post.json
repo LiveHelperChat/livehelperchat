@@ -1,0 +1,38 @@
+{
+  "Save_page": "Save",
+  "active": "on",
+  "conditions": {
+    "json": [
+      {
+        "_id": "<id>",
+        "type": "3",
+        "logic": "or",
+        "attr": "{args.chat.nick}",
+        "condition": "notempty"
+      },
+      {
+        "_id": "<id>",
+        "type": "1",
+        "logic": "and",
+        "message_contains": "hello,help"
+      },
+      {
+        "_id": "<id>",
+        "type": "1",
+        "logic": "and"
+      },
+      {
+        "_id": "<id>",
+        "type": "4",
+        "logic": "and"
+      }
+    ]
+  },
+  "dep_id": "1",
+  "from_mail": "",
+  "from_name": "",
+  "name": "Parity rule",
+  "priority": "0",
+  "priority_rule": "0",
+  "subject_contains": ""
+}

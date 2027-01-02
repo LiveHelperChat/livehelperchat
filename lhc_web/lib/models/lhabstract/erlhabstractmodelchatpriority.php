@@ -120,7 +120,7 @@ class erLhAbstractModelChatPriority
 
     public function dependFooterJs()
     {
-        return '<script type="text/javascript" src="'.erLhcoreClassDesign::designJS('js/angular.lhc.priority.js').'"></script>';
+        return erLhcoreClassDesign::svelteComponent('conditionlist');
     }
 
     public function customForm()

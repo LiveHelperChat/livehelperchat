@@ -1,0 +1,23 @@
+{
+  "text": "Main [eng]  [lt]  [en-GB] Add translation help  Lithuanian list Subject",
+  "controls": [
+    {
+      "tag": "input",
+      "type": "text",
+      "placeholder": "Search for language. Enter * to see all.",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "",
+      "checked": true
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "name": "AbstractInput_subject_content[0]",
+      "value": "  Labas  "
+    }
+  ]
+}

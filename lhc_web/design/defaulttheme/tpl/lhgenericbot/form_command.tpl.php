@@ -1,17 +1,17 @@
-<div class="form-group" ng-non-bindable>
+<div class="form-group">
     <label><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('department/edit','Name');?></label>
     <input type="text" maxlength="50" class="form-control form-control-sm" name="name" value="<?php echo htmlspecialchars($item->name);?>" />
 </div>
 
 <div class="row">
     <div class="col-6">
-        <div class="form-group" ng-non-bindable>
+        <div class="form-group">
             <label><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('department/edit','Command, do not add ! prefix');?>*</label>
             <input type="text" class="form-control form-control-sm" name="command" placeholder="go2bot" value="<?php echo htmlspecialchars($item->command);?>" />
         </div>
     </div>
     <div class="col-6">
-        <div class="form-group" ng-non-bindable>
+        <div class="form-group">
             <label><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('department/edit','Sub command');?></label>
             <input type="text" maxlength="100" class="form-control form-control-sm" name="sub_command" placeholder="--silent" value="<?php echo htmlspecialchars($item->sub_command);?>" />
         </div>
@@ -20,7 +20,7 @@
 
 <div class="row">
     <div class="col-6">
-        <div class="form-group" ng-non-bindable>
+        <div class="form-group">
             <label><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('department/edit','Info message');?></label>
             <input type="text" maxlength="100" class="form-control form-control-sm" name="info_msg" placeholder="<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('department/edit','Subject added!');?>" value="<?php echo htmlspecialchars($item->info_msg);?>" />
             <p><small><i><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('department/edit','Info message is usefull if you want to show operator that command was executed without storing any real message within chat.');?></i></small></p>
@@ -36,7 +36,7 @@
     </div>
 </div>
 
-<div class="form-group" ng-non-bindable>
+<div class="form-group">
     <label><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/cannedmsg','Department, if you do not choose command will be available to all departments.');?></label>
     <?php echo erLhcoreClassRenderHelper::renderCombobox( array (
         'input_name'     => 'dep_id',
@@ -75,7 +75,7 @@
     </div>
 </div>
 
-<div class="form-group" ng-non-bindable>
+<div class="form-group">
     <label><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('department/edit','Please choose a bot');?></label>
     <?php echo erLhcoreClassRenderHelper::renderCombobox( array (
         'input_name'     => 'bot_id',

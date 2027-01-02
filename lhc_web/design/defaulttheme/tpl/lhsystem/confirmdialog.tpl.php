@@ -10,7 +10,7 @@ $appendPrintExportURL = '';
 
 <div class="modal-dialog modal-dialog-scrollable modal-<?php isset($modalSize) ? print $modalSize : print 'lg'?>">
     <div class="modal-content">
-    <div ng-non-bindable class="modal-header<?php (isset($modalHeaderClass)) ? print ' '.$modalHeaderClass : ''?>">
+    <div class="modal-header<?php (isset($modalHeaderClass)) ? print ' '.$modalHeaderClass : ''?>">
         <h4 class="modal-title" id="myModalLabel"><span class="material-icons">help</span></h4>
         <?php if (!isset($hideModalClose)) : ?><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button><?php endif;?>
     </div>

@@ -83,13 +83,13 @@
                                 <label><input type="checkbox" class="show-by-date" name="AbstractInput_pnd_<?php echo $dayShort ?>" value="1" <?php if (isset($object->bot_configuration_array['pnd_' . $dayShort]) && $object->bot_configuration_array['pnd_' . $dayShort] == 1) : ?>checked="checked"<?php endif;?> /> <?php echo $dayLong; ?></label>
                                 <div class="row hide show-by-date-AbstractInput_pnd_<?php echo $dayShort ?>" >
                                     <div class="col-3">
-                                        <div class="form-group" ng-non-bindable>
+                                        <div class="form-group">
                                             <label><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('department/edit','Time from');?></label>
                                             <input name="AbstractInput_pnd_<?php echo $dayShort ?>_start_time" value="<?php if (isset($object->bot_configuration_array['pnd_'.$dayShort.'_start_time'])) : ?><?php echo htmlspecialchars($object->bot_configuration_array['pnd_'.$dayShort.'_start_time'])?><?php endif;?>" type="time" class="form-control form-control-sm">
                                         </div>
                                     </div>
                                     <div class="col-3">
-                                        <div class="form-group" ng-non-bindable>
+                                        <div class="form-group">
                                             <label><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('department/edit','Time to');?></label>
                                             <input name="AbstractInput_pnd_<?php echo $dayShort ?>_end_time" value="<?php if (isset($object->bot_configuration_array['pnd_'.$dayShort.'_end_time'])) : ?><?php echo htmlspecialchars($object->bot_configuration_array['pnd_'.$dayShort.'_end_time'])?><?php endif;?>" type="time" class="form-control form-control-sm">
                                         </div>

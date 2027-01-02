@@ -1,0 +1,12 @@
+{
+  "Name": "Parity brand",
+  "Save_departament": "Save",
+  "department[]": [
+    "4",
+    "1"
+  ],
+  "department_id": "1",
+  "role[1]": " support ",
+  "role[4]": "sales",
+  "selector-department_id": "1"
+}

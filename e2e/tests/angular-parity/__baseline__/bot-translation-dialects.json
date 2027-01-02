@@ -1,0 +1,368 @@
+{
+  "text": "Default  [lt]  [] Add translation  English list United Kingdom [en-ZW] United Kingdom [en-ZM] United Kingdom [en-ZG] United Kingdom [en-UK] United Kingdom [en-UG] United Kingdom [en-TZ] United Kingdom [en-TO] United Kingdom [en-SS] United Kingdom [en-SI] United Kingdom [en-sg] United Kingdom [en-SE] United Kingdom [en-PH] United Kingdom [en-NL] United Kingdom [en-NG] United Kingdom [en-NF] United Kingdom [en-MY] United Kingdom [en-KY] United Kingdom [en-JM] United Kingdom [en-IM] United Kingdom [en-ie] United Kingdom [en-HK] United Kingdom [en-GY] United Kingdom [en-DM] United Kingdom [en-DK] United Kingdom [en-DE] United Kingdom [en-CY] United Kingdom [en-CX] United Kingdom [en-CH] United Kingdom [en-BW] United Kingdom [en-BS] United Kingdom [en-BM] United Kingdom [en-BE] United Kingdom [en-AS] United Kingdom [en-029] United States [en-US] United Kingdom [en-GB] United Kingdom [en] South Africa [en-ZA] New Zealand [en-NZ] India [en-IN] Canada [en-CA] Australia [en-AU] Message",
+  "controls": [
+    {
+      "tag": "input",
+      "type": "text",
+      "placeholder": "Search for language. Enter * to see all.",
+      "value": "english"
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "languages[1][]",
+      "value": "en-ZW",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "languages[1][]",
+      "value": "en-ZM",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "languages[1][]",
+      "value": "en-ZG",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "languages[1][]",
+      "value": "en-UK",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "languages[1][]",
+      "value": "en-UG",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "languages[1][]",
+      "value": "en-TZ",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "languages[1][]",
+      "value": "en-TO",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "languages[1][]",
+      "value": "en-SS",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "languages[1][]",
+      "value": "en-SI",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "languages[1][]",
+      "value": "en-sg",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "languages[1][]",
+      "value": "en-SE",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "languages[1][]",
+      "value": "en-PH",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "languages[1][]",
+      "value": "en-NL",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "languages[1][]",
+      "value": "en-NG",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "languages[1][]",
+      "value": "en-NF",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "languages[1][]",
+      "value": "en-MY",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "languages[1][]",
+      "value": "en-KY",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "languages[1][]",
+      "value": "en-JM",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "languages[1][]",
+      "value": "en-IM",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "languages[1][]",
+      "value": "en-ie",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "languages[1][]",
+      "value": "en-HK",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "languages[1][]",
+      "value": "en-GY",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "languages[1][]",
+      "value": "en-DM",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "languages[1][]",
+      "value": "en-DK",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "languages[1][]",
+      "value": "en-DE",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "languages[1][]",
+      "value": "en-CY",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "languages[1][]",
+      "value": "en-CX",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "languages[1][]",
+      "value": "en-CH",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "languages[1][]",
+      "value": "en-BW",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "languages[1][]",
+      "value": "en-BS",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "languages[1][]",
+      "value": "en-BM",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "languages[1][]",
+      "value": "en-BE",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "languages[1][]",
+      "value": "en-AS",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "languages[1][]",
+      "value": "en-029",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "languages[1][]",
+      "value": "en-US",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "languages[1][]",
+      "value": "en-GB",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "languages[1][]",
+      "value": "en",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "languages[1][]",
+      "value": "en-ZA",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "languages[1][]",
+      "value": "en-NZ",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "languages[1][]",
+      "value": "en-IN",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "languages[1][]",
+      "value": "en-CA",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "languages[1][]",
+      "value": "en-AU",
+      "checked": false
+    },
+    {
+      "tag": "button",
+      "title": "Strike",
+      "text": "S"
+    },
+    {
+      "tag": "button",
+      "title": "Quote",
+      "text": "\""
+    },
+    {
+      "tag": "button",
+      "title": "HTML Code",
+      "text": "code"
+    },
+    {
+      "tag": "button",
+      "title": "Bold",
+      "text": "B"
+    },
+    {
+      "tag": "button",
+      "title": "Italic",
+      "text": "I"
+    },
+    {
+      "tag": "button",
+      "title": "Underline",
+      "text": "U"
+    },
+    {
+      "tag": "button",
+      "text": "Font Size"
+    },
+    {
+      "tag": "button",
+      "text": "Color"
+    },
+    {
+      "tag": "button",
+      "title": "Insert image or file",
+      "text": "attach_file"
+    },
+    {
+      "tag": "button",
+      "text": ""
+    },
+    {
+      "tag": "button",
+      "title": "Preview",
+      "text": "visibility"
+    },
+    {
+      "tag": "textarea",
+      "name": "message_item[1]",
+      "value": ""
+    }
+  ]
+}

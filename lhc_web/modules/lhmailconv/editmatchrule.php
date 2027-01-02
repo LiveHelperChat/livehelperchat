@@ -42,8 +42,7 @@ $tpl->setArray(array(
     'item' => $item,
 ));
 
-$Result['require_angular'] = true;
-$Result['additional_footer_js'] = '<script src="'.erLhcoreClassDesign::designJS('js/angular.webhooks.js').'"></script>';
+$Result['additional_footer_js'] = erLhcoreClassDesign::svelteComponent('webhookconditions');
 $Result['content'] = $tpl->fetch();
 
 $Result['path'] = array(

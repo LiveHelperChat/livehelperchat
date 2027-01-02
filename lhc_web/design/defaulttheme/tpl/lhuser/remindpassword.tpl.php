@@ -20,7 +20,7 @@
         <a class="btn btn-primary btn-sm" href="<?php echo erLhcoreClassDesign::baseurl('user/login')?>"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('user/remindpassword','Login')?></a>
 
     <?php else : ?>
-        <form action="<?php echo erLhcoreClassDesign::baseurl('user/remindpassword')?>/<?php echo htmlspecialchars($hash)?>" method="post" autocomplete="off" ng-non-bindable>
+        <form action="<?php echo erLhcoreClassDesign::baseurl('user/remindpassword')?>/<?php echo htmlspecialchars($hash)?>" method="post" autocomplete="off">
 
             <?php include(erLhcoreClassDesign::designtpl('lhkernel/csfr_token.tpl.php'));?>
 

@@ -1,0 +1,45 @@
+[
+  {
+    "title": "Every chat",
+    "bold": false,
+    "icons": [
+      "chat"
+    ],
+    "name": "<ago> chat All chats (56)",
+    "hints": [
+      "Updated ago"
+    ]
+  },
+  {
+    "title": "Only \"pending\" ones",
+    "bold": true,
+    "icons": [
+      "update",
+      "chat"
+    ],
+    "name": "update chat Pending <b>chats</b> (15)",
+    "hints": [
+      "Live updating, <ago>"
+    ]
+  },
+  {
+    "title": "",
+    "bold": false,
+    "icons": [
+      "mail"
+    ],
+    "name": "<ago> mail Mails",
+    "hints": [
+      "Updated ago"
+    ]
+  },
+  {
+    "title": "",
+    "bold": false,
+    "icons": [],
+    "name": "<ago> Of an extension (3)",
+    "hints": [
+      "Updated ago"
+    ]
+  }
+]

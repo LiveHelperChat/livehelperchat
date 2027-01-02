@@ -1,0 +1,1 @@
+{"version":3,"file":"bindings.js","sources":["../../src/bindings.js"],"sourcesContent":["import { bind } from './lib/bindings.js';\n\n// Toggles and previews of the forms which are rendered by PHP\nbind(document.body, 'data-lhc-');\n"],"names":["bind","document","body"],"mappings":"2CAGAA,EAAKC,SAASC,KAAM"}

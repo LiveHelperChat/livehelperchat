@@ -2,7 +2,7 @@
 
 <?php include(erLhcoreClassDesign::designtpl('lhfile/parts/search_panel_mail.tpl.php')); ?>
 
-<table class="table table-sm" cellpadding="0" cellspacing="0" ng-non-bindable>
+<table class="table table-sm" cellpadding="0" cellspacing="0">
 <thead>
 <tr>
     <th width="1%"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('file/list','ID');?></th>

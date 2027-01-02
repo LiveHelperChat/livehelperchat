@@ -1,4 +1,4 @@
-<div ng-non-bindable>
+<div>
 <?php if (!isset($popup)) : ?>
 <?php $modalHeaderTitle = erTranslationClassLhTranslation::getInstance()->getTranslation('chat/adminchat', 'Online profile')?>
 <?php include(erLhcoreClassDesign::designtpl('lhkernel/modal_header.tpl.php'));?>

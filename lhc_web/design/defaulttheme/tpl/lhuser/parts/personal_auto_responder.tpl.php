@@ -142,7 +142,6 @@ $limitDepartments = $userDepartments !== true ? array('filterin' => array('id' =
 
             <lhc-multilanguage-tab-content enable_department="true" identifier="autoResponder" <?php if ($autoResponder_msg->languages != '') : ?>init_langauges="<?php echo ($autoResponder_msg->id > 0 ? $autoResponder_msg->id : 0)?>"<?php endif;?>></lhc-multilanguage-tab-content>
 
-            <?php //include(erLhcoreClassDesign::designtpl('lhabstract/custom/responder/languages.tpl.php'));?>
 
 
         </div>

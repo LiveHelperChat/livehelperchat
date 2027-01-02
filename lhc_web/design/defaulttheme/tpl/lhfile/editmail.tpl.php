@@ -1,4 +1,4 @@
-<div ng-non-bindable>
+<div>
 <h1><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('system/configuration','Mail file details');?></h1>
 
 <div class="row">

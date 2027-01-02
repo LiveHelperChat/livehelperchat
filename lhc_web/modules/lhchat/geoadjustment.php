@@ -97,6 +97,7 @@ if ( isset($_POST['SaveGeoAdjustment'])) {
 $tpl->set('geo_data',$data);
 
 $Result['content'] = $tpl->fetch();
+$Result['additional_footer_js'] = erLhcoreClassDesign::svelteComponent('bindings');
 $Result['path'] = array(
     array('url' => erLhcoreClassDesign::baseurl('system/configuration'),'title' => erTranslationClassLhTranslation::getInstance()->getTranslation('system/htmlcode','System configuration')),
     array('title' => erTranslationClassLhTranslation::getInstance()->getTranslation('chat/geoadjustment','GEO adjustment')));

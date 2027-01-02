@@ -1,0 +1,27 @@
+{
+  "text": "Message body content For message being considered text message should have attribute value equal to For message being considered bot/operator messages should have attribute value equal to Enable unread-message flow for admin messages",
+  "controls": [
+    {
+      "tag": "textarea",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "placeholder": "message_attribute=value expected||message_attribute=value expected",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "placeholder": "message_attribute=value expected||message_attribute=value expected",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "on",
+      "checked": false
+    }
+  ]
+}

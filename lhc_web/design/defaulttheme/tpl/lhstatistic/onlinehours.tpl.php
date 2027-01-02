@@ -2,7 +2,7 @@
 
 <?php include(erLhcoreClassDesign::designtpl('lhstatistic/onlinehours/search_panel.tpl.php')); ?>
 
-<table class="table table-hover table-sm" cellpadding="0" cellspacing="0" width="100%" ng-non-bindable>
+<table class="table table-hover table-sm" cellpadding="0" cellspacing="0" width="100%">
 <thead>
 <tr>
     <th width="1%">ID</th>

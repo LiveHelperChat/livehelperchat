@@ -3,7 +3,7 @@
     <?php if ((!isset($Result['popup']) || $Result['popup'] === false) && isset($Result['path'])) :
         $pathElementCount = count($Result['path'])-1;
         if ($pathElementCount >= 0): ?>
-            <div id="path-container" style="margin-left: -8px;margin-right: -7px" ng-non-bindable>
+            <div id="path-container" style="margin-left: -8px;margin-right: -7px">
                 <ul class="breadcrumb rounded-0 border-bottom p-2 mb-0" itemscope itemtype="http://data-vocabulary.org/Breadcrumb">
                     <li class="breadcrumb-item"><a rel="home" itemprop="url" href="<?php echo erLhcoreClassDesign::baseurl()?>"><span itemprop="title"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('pagelayout/pagelayout','Home')?></span></a></li>
                     <?php foreach ($Result['path'] as $key => $pathItem) : if (isset($pathItem['url']) && $pathElementCount != $key) { ?><li class="breadcrumb-item" itemscope itemtype="http://data-vocabulary.org/Breadcrumb"><a href="<?php echo $pathItem['url']?>" itemprop="url"><span itemprop="title"><?php echo htmlspecialchars(htmlspecialchars_decode($pathItem['title'],ENT_QUOTES))?></span></a></li><?php } else { ?><li class="breadcrumb-item" itemscope itemtype="http://data-vocabulary.org/Breadcrumb"><span itemprop="title"><?php echo htmlspecialchars(htmlspecialchars_decode($pathItem['title'], ENT_QUOTES))?></span></li><?php }; ?><?php endforeach; ?>
@@ -47,7 +47,7 @@
 <?php endif; ?>
 
 <?php if (isset($updated)) : ?>
-<div class="d-flex flex-wrap align-items-center" ng-non-bindable>
+<div class="d-flex flex-wrap align-items-center">
 <a class="btn btn-sm btn-outline-secondary me-2" href="<?php echo erLhcoreClassDesign::baseurl('mailconv/sendemail')?><?php if (isset($uparams['var1'])) :?>/(var1)/<?php echo htmlspecialchars($uparams['var1'])?><?php endif;?><?php if (isset($uparams['var1'])) :?>/(var2)/<?php echo htmlspecialchars($uparams['var2'])?><?php endif;?><?php if (isset($chat) && $chat->id > 0) : ?>/(chat_id)/<?php echo $chat->id;?><?php endif; ?><?php if (isset($Result['popup']) && $Result['popup'] === true) : ?>/(layout)/popup<?php endif;?><?php if (isset($is_escalate) && $is_escalate === true) : ?>/(escalate)/1<?php endif;?>?new=1"><span class="material-icons">mail</span> <?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('module/mailconvrt','Send a new e-mail');?></a>
 <?php if (isset($copy_data)) : ?>
 <form class="m-0" method="post" action="<?php echo erLhcoreClassDesign::baseurl('mailconv/sendemail')?><?php if (isset($uparams['var1'])) :?>/(var1)/<?php echo htmlspecialchars($uparams['var1'])?><?php endif;?><?php if (isset($uparams['var1'])) :?>/(var2)/<?php echo htmlspecialchars($uparams['var2'])?><?php endif;?><?php if (isset($chat) && $chat->id > 0) : ?>/(chat_id)/<?php echo $chat->id;?><?php endif; ?><?php if (isset($Result['popup']) && $Result['popup'] === true) : ?>/(layout)/popup<?php endif;?><?php if (isset($is_escalate) && $is_escalate === true) : ?>/(escalate)/1<?php endif;?>">
@@ -89,7 +89,7 @@
 
 <?php if (!isset($updated)) : ?>
 
-<form class="d-flex flex-column flex-grow-1 overflow-scroll position-relative" action="<?php echo erLhcoreClassDesign::baseurl('mailconv/sendemail')?><?php if (isset($uparams['var1'])) :?>/(var1)/<?php echo htmlspecialchars($uparams['var1'])?><?php endif;?><?php if (isset($uparams['var1'])) :?>/(var2)/<?php echo htmlspecialchars($uparams['var2'])?><?php endif;?><?php if (isset($chat) && $chat->id > 0) : ?>/(chat_id)/<?php echo $chat->id;?><?php endif; ?><?php if (isset($Result['popup']) && $Result['popup'] === true) : ?>/(layout)/popup<?php endif;?><?php if (isset($is_escalate) && $is_escalate === true) : ?>/(escalate)/1<?php endif;?>" id="sendemail-form" ng-non-bindable method="post" autocomplete="new-password"
+<form class="d-flex flex-column flex-grow-1 overflow-scroll position-relative" action="<?php echo erLhcoreClassDesign::baseurl('mailconv/sendemail')?><?php if (isset($uparams['var1'])) :?>/(var1)/<?php echo htmlspecialchars($uparams['var1'])?><?php endif;?><?php if (isset($uparams['var1'])) :?>/(var2)/<?php echo htmlspecialchars($uparams['var2'])?><?php endif;?><?php if (isset($chat) && $chat->id > 0) : ?>/(chat_id)/<?php echo $chat->id;?><?php endif; ?><?php if (isset($Result['popup']) && $Result['popup'] === true) : ?>/(layout)/popup<?php endif;?><?php if (isset($is_escalate) && $is_escalate === true) : ?>/(escalate)/1<?php endif;?>" id="sendemail-form" method="post" autocomplete="new-password"
       data-dep-id="<?php echo isset($chat) && is_object($chat) ? (int)$chat->dep_id : 0?>"
       data-msg-mailbox-required="<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('module/mailconvrt','Please select a mailbox first');?>"
       data-msg-signature-failed="<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('module/mailconvrt','Failed to fetch signature');?>"

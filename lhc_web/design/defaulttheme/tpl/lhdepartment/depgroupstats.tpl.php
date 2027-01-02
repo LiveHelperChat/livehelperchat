@@ -65,7 +65,7 @@ if (!empty($departmentIds)) {
 ?>
 <?php include(erLhcoreClassDesign::designtpl('lhkernel/modal_header.tpl.php'));?>
 
-<div class="modal-body" ng-non-bindable>
+<div class="modal-body">
     <div class="p-2">       
         <?php if (empty($departments)) : ?>
             <div class="alert alert-info">

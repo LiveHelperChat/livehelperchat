@@ -7,7 +7,7 @@
 <?php if ($user->disabled == 0) : ?>
 <input type="submit" class="btn btn-sm btn-secondary" name="UpdateDepartaments_account" value="<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('user/account','Update');?>" />
 <?php else : ?>
-    <div data-alert class="alert alert-danger alert-dismissible fade show p-2 ps-4" ng-non-bindable>
+    <div data-alert class="alert alert-danger alert-dismissible fade show p-2 ps-4">
 
             <?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('user/account','You cannot make changes because this user account is disabled!');?>
     </div>
@@ -45,7 +45,7 @@
 
                         <hr class="pb-1 mb-0 mt-1 border-top">
 
-                        <div class="fw-bold <?php if ($canEditDepartment != true) : ?>text-muted<?php endif; ?>" ng-non-bindable>
+                        <div class="fw-bold <?php if ($canEditDepartment != true) : ?>text-muted<?php endif; ?>">
 
                             <span <?php if ($canEditDepartment == true) : ?>onclick="return lhc.revealModal({'url':WWW_DIR_JAVASCRIPT + 'user/editdepartment/<?php echo $user->id?>/<?php echo $departament->id?><?php if (isset($departmentEditParams['self_edit']) && $departmentEditParams['self_edit'] === true) : ?>/(editor)/self<?php endif; ?>'})" title="<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('user/account','Edit')?>" <?php endif;?> class="material-icons <?php if ($canEditDepartment != true) : ?>text-muted<?php else : ?>action-image<?php endif; ?>"><?php if ($canEditDepartment != true) : ?>edit_off<?php else : ?>edit<?php endif; ?></span>
                             <?php echo htmlspecialchars($departament->name)?>
@@ -149,7 +149,7 @@
             <div class="col-12" id="depgroup-indv-id-<?php echo $departamentGroup->id?>">
 
                 <hr class="pb-1 mb-0 mt-1 border-top">
-                <div class="fw-bold <?php if ($canEditDepartment != true) : ?>text-muted<?php endif; ?>" ng-non-bindable>
+                <div class="fw-bold <?php if ($canEditDepartment != true) : ?>text-muted<?php endif; ?>">
 
                     <span <?php if ($canEditDepartment == true) : ?>onclick="return lhc.revealModal({'url':WWW_DIR_JAVASCRIPT + 'user/editdepartment/<?php echo $user->id?>/<?php echo $departamentGroup->id?>/(mode)/group<?php if (isset($departmentEditParams['self_edit']) && $departmentEditParams['self_edit'] === true) : ?>/(editor)/self<?php endif; ?>'})" title="<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('user/account','Edit')?>" <?php endif;?> class="material-icons <?php if ($canEditDepartment != true) : ?>text-muted<?php else : ?>action-image<?php endif; ?>"><?php if ($canEditDepartment != true) : ?>edit_off<?php else : ?>edit<?php endif; ?></span>
 

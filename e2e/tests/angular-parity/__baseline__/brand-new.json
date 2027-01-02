@@ -1,0 +1,25 @@
+{
+  "text": "Name Brand members",
+  "controls": [
+    {
+      "tag": "input",
+      "type": "text",
+      "name": "Name",
+      "value": ""
+    },
+    {
+      "tag": "button",
+      "text": "Choose department"
+    },
+    {
+      "tag": "button",
+      "name": "Save_departament",
+      "text": "Save"
+    },
+    {
+      "tag": "button",
+      "name": "Cancel_departament",
+      "text": "Cancel"
+    }
+  ]
+}

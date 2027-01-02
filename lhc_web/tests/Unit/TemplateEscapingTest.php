@@ -5,8 +5,8 @@ namespace Tests\Unit;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
- * Back office pages are AngularJS applications. HTML escaping does not stop {{expression}} evaluation, so values
- * coming from the URL, visitors or other operators have to be printed inside an element with ng-non-bindable.
+ * Values coming from the URL, visitors or other operators have to be printed as text. Back office pages do not evaluate
+ * {{expression}} since AngularJS was removed, public forms still do - see FormRendererEscapingTest.
  */
 class TemplateEscapingTest extends LegacyTestCase
 {
@@ -44,45 +44,52 @@ class TemplateEscapingTest extends LegacyTestCase
         ];
     }
 
-    /**
-     * PHP blocks are replaced with markers, so position of the value in the document can be checked without rendering a page
-     */
     #[DataProvider('notTrustedValues')]
-    public function test_value_is_not_compiled_by_angular(string $template, string $code)
+    public function test_value_is_escaped(string $template, string $code)
     {
-        $markers = [];
-        $html = '';
+        $found = 0;
+        $block = null;
 
         foreach (token_get_all(file_get_contents(self::TEMPLATES . $template)) as $token) {
-            if (is_array($token) && $token[0] === T_INLINE_HTML) {
-                $html .= $token[1];
-            } elseif (is_array($token) && in_array($token[0], [T_OPEN_TAG, T_OPEN_TAG_WITH_ECHO])) {
-                $markers[] = '';
-                $html .= 'php' . (count($markers) - 1) . 'block';
-            } else {
-                $markers[count($markers) - 1] .= is_array($token) ? $token[1] : $token;
-            }
-        }
-
-        $dom = new \DOMDocument();
-        @$dom->loadHTML('<?xml encoding="utf-8"?><body>' . $html . '</body>');
-        $xpath = new \DOMXPath($dom);
-        $found = 0;
-
-        foreach ($markers as $index => $block) {
-            if (!str_contains($block, $code)) {
-                continue;
-            }
-
-            $marker = "contains(., 'php{$index}block')";
-
-            foreach ($xpath->query("//text()[{$marker}] | //@*[{$marker}]") as $node) {
-                $found++;
-                $this->assertGreaterThan(0, $xpath->query('ancestor-or-self::*[@ng-non-bindable]', $node instanceof \DOMAttr ? $node->ownerElement : $node->parentNode)->length, $template . ' prints ' . $code . ' without ng-non-bindable');
+            if (is_array($token) && in_array($token[0], [T_OPEN_TAG, T_OPEN_TAG_WITH_ECHO])) {
+                $block = '';
+            } elseif (is_array($token) && $token[0] === T_CLOSE_TAG) {
+                // Only printed values, not conditions or assignments
+                if (str_contains($block, $code) && preg_match('/^\s*(echo|print|print_r)\b/', $block)) {
+                    $found++;
+                    $this->assertStringContainsString('htmlspecialchars(', $block, $template . ' prints ' . $code . ' without htmlspecialchars()');
+                }
+                $block = null;
+            } elseif ($block !== null) {
+                $block .= is_array($token) ? $token[1] : $token;
             }
         }
 
         $this->assertGreaterThan(0, $found, $code . ' was not found in ' . $template);
+    }
+
+    /**
+     * Only the public form page and the templates it prints support ng-* attributes, see formbindings.js
+     */
+    public function test_templates_do_not_depend_on_angular()
+    {
+        $allowed = [
+            'lhkernel/alert_success.tpl.php',
+            'lhkernel/validation_error.tpl.php',
+            'pagelayouts/parts/page_footer_user.tpl.php',
+            'pagelayouts/parts/page_head_logo.tpl.php',
+        ];
+        $found = [];
+        $root = realpath(self::TEMPLATES);
+
+        foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($root, \FilesystemIterator::SKIP_DOTS)) as $file) {
+            $template = substr($file->getPathname(), strlen($root) + 1);
+            if ($file->getExtension() === 'php' && !in_array($template, $allowed) && preg_match('/[\s"\']ng-[a-z]+|angular\.|require_angular/', file_get_contents($file->getPathname()), $match)) {
+                $found[] = $template . ': ' . trim($match[0]);
+            }
+        }
+
+        $this->assertSame([], $found);
     }
 
     /**

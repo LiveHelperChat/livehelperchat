@@ -1,0 +1,419 @@
+{
+  "text": "Main [eng]  [] Add translation help  Afar list Afrikaans list Arabic list Assamese list Azerbaijani list Bahasa Indonesia list Bahasa Melayu list Bangla list Bosnian list Bulgarian list Cakchiquel list Català list Čeština list Chinese list Croatian list Danish list Deutsch list English list Español list Estonian list Euskara list Filipino list Français list Galego list Georgian list Greek list Gujarati list Hebrew list Hrvatski list Icelandic list Indonesia list IsiZulu list Íslenska list Italiano list Latvia list Lingua latīna list Lithuanian list Macedonian list Magyar list Malay (Latin) list Maltese list Maori (New Zealand) list Nederlands list Norsk bokmål list Northern Sotho (South Africa) list Norwegian list Norwegian Nynorsk list Persian list Polski list Português list Pусский list Română list Slovenčina list Slovenian list Suomi list Svenska list Tagalog list Thai list Tongan list Türkçe list Ukrainian list Vietnamese list български list Српски list 中文 list 日本語 list 한국어 list Feedback text",
+  "controls": [
+    {
+      "tag": "input",
+      "type": "text",
+      "placeholder": "Search for language. Enter * to see all.",
+      "value": "*"
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "",
+      "checked": false
+    },
+    {
+      "tag": "textarea",
+      "name": "AbstractInput_feedback_text_content[0]",
+      "placeholder": "Thank you for your feedback...",
+      "value": ""
+    }
+  ]
+}

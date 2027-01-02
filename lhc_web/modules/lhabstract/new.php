@@ -113,9 +113,7 @@ if (method_exists($objectData,'dependFooterJs')) {
     $Result['additional_footer_js'] = $objectData->dependFooterJs();
 }
 
-if (!isset($objectData->disable_angular)){
-    $Result['require_angular'] = true;
-}
+$Result['additional_footer_js'] = ($Result['additional_footer_js'] ?? '') . erLhcoreClassRenderHelper::getBindingsScript($Result['content']);
 
 if (isset($object_trans['path'])){
     if (isset($object_trans['path']['url'])) {

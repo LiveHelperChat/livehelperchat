@@ -38,7 +38,7 @@
                         <?php foreach ($items as $item) : ?>
                             <?php include(erLhcoreClassDesign::designtpl('lhmailconv/lists/start_row.tpl.php')); ?>
                             <td><input class="mb-0" type="checkbox" name="ConversationID[]" value="<?php echo $item->id?>" /></td>
-                            <td ng-non-bindable>
+                            <td>
 
                                 <?php if ($item->opened_at > 0) : ?>
                                     <span class="material-icons text-success" title="<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('module/mailconvconv','Message was seen by customer first time at');?>: <?php echo $item->opened_at_front?>">visibility</span>
@@ -84,21 +84,21 @@
 
                                 <?php if (is_array($item->subjects)) : $subjectPresent = [];?>
                                     <?php foreach ($item->subjects as $subject) : if (is_object($subject) && !in_array($subject->id, $subjectPresent)) : $subjectPresent[] = $subject->id;?>
-                                        <span class="badge bg-info mx-1" ng-non-bindable <?php if ($subject->color != '') : ?>style="background-color:#<?php echo htmlspecialchars($subject->color)?>!important;" <?php endif;?> ><?php echo htmlspecialchars($subject)?></span>
+                                        <span class="badge bg-info mx-1" <?php if ($subject->color != '') : ?>style="background-color:#<?php echo htmlspecialchars($subject->color)?>!important;" <?php endif;?> ><?php echo htmlspecialchars($subject)?></span>
                                     <?php endif; endforeach; ?>
                                 <?php endif; ?>
 
                             </td>
-                            <td ng-non-bindable>
+                            <td>
                                 <?php echo erLhcoreClassDesign::shrt(($item->from_name == $item->from_address && !erLhcoreClassUser::instance()->hasAccessTo('lhmailconv','mail_see_unhidden_email') ? \LiveHelperChat\Helpers\Anonymizer::maskEmail($item->from_name) : $item->from_name) . ' ✉︎ ' . (erLhcoreClassUser::instance()->hasAccessTo('lhmailconv','mail_see_unhidden_email') ? $item->from_address : \LiveHelperChat\Helpers\Anonymizer::maskEmail($item->from_address)),30); ?>
                             </td>
                             <?php include(erLhcoreClassDesign::designtpl('lhmailconv/lists/additional_chat_column_row.tpl.php'));?>
                             <td><?php echo htmlspecialchars($item->priority)?></td>
-                            <td ng-non-bindable><?php echo htmlspecialchars($item->user)?></td>
-                            <td nowrap="nowrap" ng-non-bindable>
+                            <td><?php echo htmlspecialchars($item->user)?></td>
+                            <td nowrap="nowrap">
                                 <?php echo htmlspecialchars($item->department),', ',htmlspecialchars($item->mailbox_front['mail'])?>
                             </td>
-                            <td ng-non-bindable nowrap>
+                            <td nowrap>
                                 <?php if ($item->status == erLhcoreClassModelMailconvConversation::STATUS_PENDING) : ?>
                                     <i class="material-icons chat-pending">mail_outline</i><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('module/mailconvconv','New');?>
                                 <?php elseif ($item->status == erLhcoreClassModelMailconvConversation::STATUS_ACTIVE) : ?>
@@ -107,11 +107,11 @@
                                     <i class="material-icons chat-closed">mail_outline</i><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('module/mailconvconv','Closed');?>
                                 <?php endif; ?>
                             </td>
-                            <td nowrap ng-non-bindable title="<?php echo $item->udate_front_ago;?> <?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('module/mailconvconv','ago');?>">
+                            <td nowrap title="<?php echo $item->udate_front_ago;?> <?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('module/mailconvconv','ago');?>">
                                 <?php echo $item->udate_front;?>
                             </td>
                             <?php if ($can_delete === true) : ?>
-                                <td ng-non-bindable>
+                                <td>
                                     <a class="text-danger csfr-post csfr-required" data-trans="delete_confirm" href="<?php echo erLhcoreClassDesign::baseurl('mailconv/deleteconversation')?>/<?php echo $item->id?>" ><i class="material-icons me-0">&#xE872;</i></a>
                                 </td>
                             <?php endif; ?>

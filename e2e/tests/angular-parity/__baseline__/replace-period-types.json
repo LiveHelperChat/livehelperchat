@@ -1,0 +1,155 @@
+{
+  "1": {
+    "text": "You can make this canned message available only for certain period of times. Work hours, 24 hours format, 0 - 23, minutes format 0 - 59 Your time zone - UTC [<now>] Period type Variable Time Zone If you do not choose time zone in the back office replacement will be happening based on operator time zone. Variable used on widget interface - we will use visitor time zone. Monday Tuesday Wednesday Thursday Friday Saturday Sunday",
+    "controls": [
+      {
+        "tag": "button",
+        "text": "Activity period"
+      },
+      {
+        "tag": "select",
+        "value": [
+          "Week day"
+        ],
+        "options": [
+          "0|Not active",
+          "1|Week day",
+          "2|One time period",
+          "3|Annually"
+        ]
+      },
+      {
+        "tag": "select",
+        "value": [
+          "[[Application default Time Zone]]"
+        ],
+        "options": 420
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "name": "mod",
+        "value": "1",
+        "checked": false
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "name": "tud",
+        "value": "1",
+        "checked": false
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "name": "wed",
+        "value": "1",
+        "checked": false
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "name": "thd",
+        "value": "1",
+        "checked": false
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "name": "frd",
+        "value": "1",
+        "checked": false
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "name": "sad",
+        "value": "1",
+        "checked": false
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "name": "sud",
+        "value": "1",
+        "checked": false
+      }
+    ]
+  },
+  "2": {
+    "text": "You can make this canned message available only for certain period of times. Work hours, 24 hours format, 0 - 23, minutes format 0 - 59 Your time zone - UTC [<now>] Period type Variable Time Zone If you do not choose time zone in the back office replacement will be happening based on operator time zone. Variable used on widget interface - we will use visitor time zone. Active from Active to",
+    "controls": [
+      {
+        "tag": "button",
+        "text": "Activity period"
+      },
+      {
+        "tag": "select",
+        "value": [
+          "One time period"
+        ],
+        "options": [
+          "0|Not active",
+          "1|Week day",
+          "2|One time period",
+          "3|Annually"
+        ]
+      },
+      {
+        "tag": "select",
+        "value": [
+          "[[Application default Time Zone]]"
+        ],
+        "options": 420
+      },
+      {
+        "tag": "input",
+        "type": "datetime-local",
+        "value": ""
+      },
+      {
+        "tag": "input",
+        "type": "datetime-local",
+        "value": ""
+      }
+    ]
+  },
+  "3": {
+    "text": "You can make this canned message available only for certain period of times. Work hours, 24 hours format, 0 - 23, minutes format 0 - 59 Your time zone - UTC [<now>] Period type Variable Time Zone If you do not choose time zone in the back office replacement will be happening based on operator time zone. Variable used on widget interface - we will use visitor time zone. Even if you enter a year. This canned message will be active annually at the same time each year. Active from Active to",
+    "controls": [
+      {
+        "tag": "button",
+        "text": "Activity period"
+      },
+      {
+        "tag": "select",
+        "value": [
+          "Annually"
+        ],
+        "options": [
+          "0|Not active",
+          "1|Week day",
+          "2|One time period",
+          "3|Annually"
+        ]
+      },
+      {
+        "tag": "select",
+        "value": [
+          "[[Application default Time Zone]]"
+        ],
+        "options": 420
+      },
+      {
+        "tag": "input",
+        "type": "datetime-local",
+        "value": ""
+      },
+      {
+        "tag": "input",
+        "type": "datetime-local",
+        "value": ""
+      }
+    ]
+  }
+}

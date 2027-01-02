@@ -3,7 +3,7 @@
 <div class="row">
     <div translate="no" class="col-2 border-right pe-0 ps-0">
         <div class="w-100 d-flex flex-column flex-grow-1">
-            <table class="table table-sm mb-0 table-small" ng-non-bindable>
+            <table class="table table-sm mb-0 table-small">
                 <thead>
                 <tr>
                     <th width="99%">
@@ -36,7 +36,7 @@
         </div>
     </div>
     <div class="col-10" id="view-content">
-        <div role="tabpanel" ng-non-bindable>
+        <div role="tabpanel">
 	<!-- Nav tabs -->
 	<ul class="nav nav-tabs" role="tablist" data-remember="true">
 		<li role="presentation" class="nav-item"><a class="nav-link<?php if ($tab == 'active') : ?> active<?php endif;?>" onclick="redrawAllCharts(500)" href="<?php echo erLhcoreClassDesign::baseurl('statistic/statistic')?>/(tab)/active"><?php include(erLhcoreClassDesign::designtpl('lhstatistic/tabs/titles/tab_statistic.tpl.php'));?></a></li>

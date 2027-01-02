@@ -130,6 +130,7 @@ $tpl->set('inputAppend',$append);
 
 $Result['content'] = $tpl->fetch();
 $Result['additional_header_js'] = '<script type="text/javascript" src="'.erLhcoreClassDesign::design('js/Chart.bundle.min.js').'"></script>';
+$Result['additional_footer_js'] = erLhcoreClassDesign::svelteComponent('bindings');
 
 $object_trans = $survey->getModuleTranslations();
 

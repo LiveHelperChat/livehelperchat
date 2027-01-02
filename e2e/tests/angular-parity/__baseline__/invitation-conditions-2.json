@@ -1,0 +1,562 @@
+{
+  "text": "You can make this canned message available only for certain period of times. Work hours, 24 hours format, 0 - 23, minutes format 0 - 59 These hours will be using UTC time zone [<now>] Days activity will be using time set my database server. [<now>] Time zone used for the visitor will be [ UTC <now> ] All time zones and times should match before making any adjustments to activity period. Period type Active from Active to Invitation is active if any of these are true. Any of these operators are online. Enter operator id separated by comma. Your user id is - 1 Operator maximum chats limit can be exceeded by this number of chats. If operator has 3 max chats, and you enter here 2. Means proactive invitation will be active only if operator has less than 5 chats assigned to him. Other conditions Last time seen on website ago. If visitor arrived to website today, and they were on website yesterday. This value holds last time visitor was seen on website yesterday. Last time had chat n minutes ago. Attributes conditions conditions help You can filter by `online_attr_system` attribute key and it's value. Multiple values can be separated by || 1. Attribute key Parse for mathematical outcome 1. Comparison operator 1. Attribute value Parse for mathematical outcome 2. Attribute key Parse for mathematical outcome 2. Comparison operator 2. Attribute value Parse for mathematical outcome 3. Attribute key Parse for mathematical outcome 3. Comparison operator 3. Attribute value Parse for mathematical outcome 4. Attribute key Parse for mathematical outcome 4. Comparison operator 4. Attribute value Parse for mathematical outcome 5. Attribute key Parse for mathematical outcome 5. Comparison operator 5. Attribute value Parse for mathematical outcome 6. Attribute key Parse for mathematical outcome 6. Comparison operator 6. Attribute value Parse for mathematical outcome 7. Attribute key Parse for mathematical outcome 7. Comparison operator 7. Attribute value Parse for mathematical outcome 8. Attribute key Parse for mathematical outcome 8. Comparison operator 8. Attribute value Parse for mathematical outcome 9. Attribute key Parse for mathematical outcome 9. Comparison operator 9. Attribute value Parse for mathematical outcome 10. Attribute key Parse for mathematical outcome 10. Comparison operator 10. Attribute value Parse for mathematical outcome",
+  "controls": [
+    {
+      "tag": "select",
+      "name": "AbstractInput_repetitiveness",
+      "value": [
+        "One time period"
+      ],
+      "options": [
+        "0|Not active",
+        "1|Week day",
+        "2|One time period",
+        "3|Annually"
+      ]
+    },
+    {
+      "tag": "input",
+      "type": "datetime-local",
+      "name": "AbstractInput_active_from",
+      "value": "<now>"
+    },
+    {
+      "tag": "input",
+      "type": "datetime-local",
+      "name": "AbstractInput_active_to",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "name": "AbstractInput_on_op_id",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "name": "AbstractInput_op_max_chats",
+      "value": ""
+    },
+    {
+      "tag": "select",
+      "name": "AbstractInput_last_visit_prev",
+      "value": [
+        "Does not apply"
+      ],
+      "options": [
+        "|Does not apply",
+        "60|1 minute",
+        "300|5 minutes",
+        "600|10 minutes",
+        "1800|30 minutes",
+        "3600|1 hour",
+        "7200|2 hours",
+        "14400|4 hours",
+        "28800|8 hours",
+        "57600|16 hours",
+        "86400|1 day"
+      ]
+    },
+    {
+      "tag": "select",
+      "name": "AbstractInput_last_chat",
+      "value": [
+        "Does not apply"
+      ],
+      "options": [
+        "|Does not apply",
+        "60|1 minute",
+        "300|5 minutes",
+        "600|10 minutes",
+        "1800|30 minutes",
+        "3600|1 hour",
+        "7200|2 hours",
+        "14400|4 hours",
+        "28800|8 hours",
+        "57600|16 hours",
+        "86400|1 day"
+      ]
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "name": "AbstractInput_attrf_key_1",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "AbstractInput_attrf_cond_math_1",
+      "value": "1",
+      "checked": false
+    },
+    {
+      "tag": "select",
+      "name": "AbstractInput_attrf_cond_1",
+      "value": [
+        "="
+      ],
+      "options": [
+        "eq|=",
+        "neq|!=",
+        "gt|>",
+        "gte|>=",
+        "lt|<",
+        "lte|<=",
+        "like|Text like",
+        "notlike|Text not like",
+        "contains|Contains",
+        "in_list|In list, items separated by ||",
+        "in_list_lowercase|In list (lowercase before comparison), items separated by ||",
+        "not_in_list|Not in list, items separated by ||",
+        "not_in_list_lowercase|Not in list (lowercase before comparison), items separated by ||"
+      ]
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "name": "AbstractInput_attrf_val_1",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "AbstractInput_attrf_val_math_1",
+      "value": "1",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "name": "AbstractInput_attrf_key_2",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "AbstractInput_attrf_cond_math_2",
+      "value": "1",
+      "checked": false
+    },
+    {
+      "tag": "select",
+      "name": "AbstractInput_attrf_cond_2",
+      "value": [
+        "="
+      ],
+      "options": [
+        "eq|=",
+        "neq|!=",
+        "gt|>",
+        "gte|>=",
+        "lt|<",
+        "lte|<=",
+        "like|Text like",
+        "notlike|Text not like",
+        "contains|Contains",
+        "in_list|In list, items separated by ||",
+        "in_list_lowercase|In list (lowercase before comparison), items separated by ||",
+        "not_in_list|Not in list, items separated by ||",
+        "not_in_list_lowercase|Not in list (lowercase before comparison), items separated by ||"
+      ]
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "name": "AbstractInput_attrf_val_2",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "AbstractInput_attrf_val_math_2",
+      "value": "1",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "name": "AbstractInput_attrf_key_3",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "AbstractInput_attrf_cond_math_3",
+      "value": "1",
+      "checked": false
+    },
+    {
+      "tag": "select",
+      "name": "AbstractInput_attrf_cond_3",
+      "value": [
+        "="
+      ],
+      "options": [
+        "eq|=",
+        "neq|!=",
+        "gt|>",
+        "gte|>=",
+        "lt|<",
+        "lte|<=",
+        "like|Text like",
+        "notlike|Text not like",
+        "contains|Contains",
+        "in_list|In list, items separated by ||",
+        "in_list_lowercase|In list (lowercase before comparison), items separated by ||",
+        "not_in_list|Not in list, items separated by ||",
+        "not_in_list_lowercase|Not in list (lowercase before comparison), items separated by ||"
+      ]
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "name": "AbstractInput_attrf_val_3",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "AbstractInput_attrf_val_math_3",
+      "value": "1",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "name": "AbstractInput_attrf_key_4",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "AbstractInput_attrf_cond_math_4",
+      "value": "1",
+      "checked": false
+    },
+    {
+      "tag": "select",
+      "name": "AbstractInput_attrf_cond_4",
+      "value": [
+        "="
+      ],
+      "options": [
+        "eq|=",
+        "neq|!=",
+        "gt|>",
+        "gte|>=",
+        "lt|<",
+        "lte|<=",
+        "like|Text like",
+        "notlike|Text not like",
+        "contains|Contains",
+        "in_list|In list, items separated by ||",
+        "in_list_lowercase|In list (lowercase before comparison), items separated by ||",
+        "not_in_list|Not in list, items separated by ||",
+        "not_in_list_lowercase|Not in list (lowercase before comparison), items separated by ||"
+      ]
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "name": "AbstractInput_attrf_val_4",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "AbstractInput_attrf_val_math_4",
+      "value": "1",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "name": "AbstractInput_attrf_key_5",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "AbstractInput_attrf_cond_math_5",
+      "value": "1",
+      "checked": false
+    },
+    {
+      "tag": "select",
+      "name": "AbstractInput_attrf_cond_5",
+      "value": [
+        "="
+      ],
+      "options": [
+        "eq|=",
+        "neq|!=",
+        "gt|>",
+        "gte|>=",
+        "lt|<",
+        "lte|<=",
+        "like|Text like",
+        "notlike|Text not like",
+        "contains|Contains",
+        "in_list|In list, items separated by ||",
+        "in_list_lowercase|In list (lowercase before comparison), items separated by ||",
+        "not_in_list|Not in list, items separated by ||",
+        "not_in_list_lowercase|Not in list (lowercase before comparison), items separated by ||"
+      ]
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "name": "AbstractInput_attrf_val_5",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "AbstractInput_attrf_val_math_5",
+      "value": "1",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "name": "AbstractInput_attrf_key_6",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "AbstractInput_attrf_cond_math_6",
+      "value": "1",
+      "checked": false
+    },
+    {
+      "tag": "select",
+      "name": "AbstractInput_attrf_cond_6",
+      "value": [
+        "="
+      ],
+      "options": [
+        "eq|=",
+        "neq|!=",
+        "gt|>",
+        "gte|>=",
+        "lt|<",
+        "lte|<=",
+        "like|Text like",
+        "notlike|Text not like",
+        "contains|Contains",
+        "in_list|In list, items separated by ||",
+        "in_list_lowercase|In list (lowercase before comparison), items separated by ||",
+        "not_in_list|Not in list, items separated by ||",
+        "not_in_list_lowercase|Not in list (lowercase before comparison), items separated by ||"
+      ]
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "name": "AbstractInput_attrf_val_6",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "AbstractInput_attrf_val_math_6",
+      "value": "1",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "name": "AbstractInput_attrf_key_7",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "AbstractInput_attrf_cond_math_7",
+      "value": "1",
+      "checked": false
+    },
+    {
+      "tag": "select",
+      "name": "AbstractInput_attrf_cond_7",
+      "value": [
+        "="
+      ],
+      "options": [
+        "eq|=",
+        "neq|!=",
+        "gt|>",
+        "gte|>=",
+        "lt|<",
+        "lte|<=",
+        "like|Text like",
+        "notlike|Text not like",
+        "contains|Contains",
+        "in_list|In list, items separated by ||",
+        "in_list_lowercase|In list (lowercase before comparison), items separated by ||",
+        "not_in_list|Not in list, items separated by ||",
+        "not_in_list_lowercase|Not in list (lowercase before comparison), items separated by ||"
+      ]
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "name": "AbstractInput_attrf_val_7",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "AbstractInput_attrf_val_math_7",
+      "value": "1",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "name": "AbstractInput_attrf_key_8",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "AbstractInput_attrf_cond_math_8",
+      "value": "1",
+      "checked": false
+    },
+    {
+      "tag": "select",
+      "name": "AbstractInput_attrf_cond_8",
+      "value": [
+        "="
+      ],
+      "options": [
+        "eq|=",
+        "neq|!=",
+        "gt|>",
+        "gte|>=",
+        "lt|<",
+        "lte|<=",
+        "like|Text like",
+        "notlike|Text not like",
+        "contains|Contains",
+        "in_list|In list, items separated by ||",
+        "in_list_lowercase|In list (lowercase before comparison), items separated by ||",
+        "not_in_list|Not in list, items separated by ||",
+        "not_in_list_lowercase|Not in list (lowercase before comparison), items separated by ||"
+      ]
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "name": "AbstractInput_attrf_val_8",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "AbstractInput_attrf_val_math_8",
+      "value": "1",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "name": "AbstractInput_attrf_key_9",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "AbstractInput_attrf_cond_math_9",
+      "value": "1",
+      "checked": false
+    },
+    {
+      "tag": "select",
+      "name": "AbstractInput_attrf_cond_9",
+      "value": [
+        "="
+      ],
+      "options": [
+        "eq|=",
+        "neq|!=",
+        "gt|>",
+        "gte|>=",
+        "lt|<",
+        "lte|<=",
+        "like|Text like",
+        "notlike|Text not like",
+        "contains|Contains",
+        "in_list|In list, items separated by ||",
+        "in_list_lowercase|In list (lowercase before comparison), items separated by ||",
+        "not_in_list|Not in list, items separated by ||",
+        "not_in_list_lowercase|Not in list (lowercase before comparison), items separated by ||"
+      ]
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "name": "AbstractInput_attrf_val_9",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "AbstractInput_attrf_val_math_9",
+      "value": "1",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "name": "AbstractInput_attrf_key_10",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "AbstractInput_attrf_cond_math_10",
+      "value": "1",
+      "checked": false
+    },
+    {
+      "tag": "select",
+      "name": "AbstractInput_attrf_cond_10",
+      "value": [
+        "="
+      ],
+      "options": [
+        "eq|=",
+        "neq|!=",
+        "gt|>",
+        "gte|>=",
+        "lt|<",
+        "lte|<=",
+        "like|Text like",
+        "notlike|Text not like",
+        "contains|Contains",
+        "in_list|In list, items separated by ||",
+        "in_list_lowercase|In list (lowercase before comparison), items separated by ||",
+        "not_in_list|Not in list, items separated by ||",
+        "not_in_list_lowercase|Not in list (lowercase before comparison), items separated by ||"
+      ]
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "name": "AbstractInput_attrf_val_10",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "name": "AbstractInput_attrf_val_math_10",
+      "value": "1",
+      "checked": false
+    }
+  ]
+}

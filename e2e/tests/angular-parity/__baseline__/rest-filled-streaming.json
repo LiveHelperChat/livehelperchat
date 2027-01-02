@@ -1,0 +1,23 @@
+{
+  "text": "This is a streaming request Enable this if the API responds with a continuous stream (e.g. SSE). Rows are processed as they arrive so the bot can react to events before the request has finished. Streaming event type field Name of the field inside each stream row that holds the event type. It is matched against the \"Output is matched only if event is this type\" value in the Output parsing tab. Stream row start pattern The exact string (e.g. the SSE \"data:\" prefix or any other marker) that marks the beginning of a new stream row. Each row following this pattern is parsed separately. Leave empty for standard SSE streams where rows are already separated by newlines.",
+  "controls": [
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "on",
+      "checked": true
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "placeholder": "event",
+      "value": " streaming 0 "
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "placeholder": "data: {",
+      "value": " streaming 1 "
+    }
+  ]
+}

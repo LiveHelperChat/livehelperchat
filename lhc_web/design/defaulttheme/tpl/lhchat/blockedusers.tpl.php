@@ -10,7 +10,7 @@
 	<?php include(erLhcoreClassDesign::designtpl('lhkernel/validation_error.tpl.php'));?>
 <?php endif; ?>
 
-<div class="row" ng-non-bindable>
+<div class="row">
     <div class="col-6">
         <form class="mb-2" action="<?php echo erLhcoreClassDesign::baseurl('chat/blockedusers')?>" >
             <div class="row">
@@ -114,12 +114,12 @@
 </script>
 
 <?php if (isset($is_blocked))  : ?>
-<pre ng-non-bindable><?php echo htmlspecialchars(json_encode($is_blocked,JSON_PRETTY_PRINT));?></pre>
+<pre><?php echo htmlspecialchars(json_encode($is_blocked,JSON_PRETTY_PRINT));?></pre>
 <?php endif; ?>
 
 
 <?php if (!empty($items)) : ?>
-<table class="table" cellpadding="0" cellspacing="0" ng-non-bindable>
+<table class="table" cellpadding="0" cellspacing="0">
 <thead>
 <tr>
     <th width="1%">ID</th>

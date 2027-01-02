@@ -1,0 +1,2 @@
+import{a1 as a,a2 as r,S as n,a3 as t,a4 as e,a5 as s,R as o,a6 as u}from"./custom-element.BakUM9ot.js";function l(a,r){return a===r||a?.[u]===r}function f(u=s(),f,p,c){var m=a.r,i=t;return r(()=>{var a,r;return n(()=>{a=r,r=[],o(()=>{l(p(...r),u)||(f(u,...r),a&&l(p(...a),u)&&f(null,...a))})}),()=>{let a=i;for(;a!==m&&null!==a.parent&&a.parent.f&e;)a=a.parent;const n=a.teardown;a.teardown=()=>{r&&l(p(...r),u)&&f(null,...r),n?.()}}}),u}export{f as b};
+//# sourceMappingURL=this.DGUOtNQo.js.map

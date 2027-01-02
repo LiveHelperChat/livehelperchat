@@ -23,7 +23,7 @@
 
     <hr>
 
-    <?php echo $message->body_front ?>
+    <?php echo erLhcoreClassMailconvHTMLParser::getIsolatedHTML($message->body_front) ?>
 
     <hr>
 <?php endforeach; ?>

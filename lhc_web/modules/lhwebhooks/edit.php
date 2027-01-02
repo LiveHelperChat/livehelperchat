@@ -49,8 +49,7 @@ if ($Params['user_parameters_unordered']['action'] == 'reset_webhook') {
 
 $tpl->set('item', $item);
 
-$Result['additional_footer_js'] = '<script src="'.erLhcoreClassDesign::designJS('js/angular.webhooks.js').'"></script>';
-$Result['require_angular'] = true;
+$Result['additional_footer_js'] = erLhcoreClassDesign::svelteComponent('webhookconditions');
 
 $Result['content'] = $tpl->fetch();
 $Result['path'] = array(

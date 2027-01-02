@@ -10,7 +10,7 @@
 
 	<div class="form-group">
     	<label><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('system/htmlcode','Theme')?></label>
-        <select name="ThemeID" class="form-control form-control-sm" ng-non-bindable>
+        <select name="ThemeID" class="form-control form-control-sm">
             <option value="0">--<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('system/htmlcode','Default');?>--</option>
     		<?php foreach (erLhAbstractModelAdminTheme::getList(array('limit' => false, 'sort' => '`name` ASC','filter' => array('user_id' => 0))) as $theme) : ?>
     		   <option value="<?php echo $theme->id?>" <?php $default_theme_id == $theme->id ? print 'selected="selected"' : '';?>><?php echo htmlspecialchars($theme->name)?></option>

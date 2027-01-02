@@ -24,7 +24,7 @@ $appendPrintExportURL = '';
     <?php endif; ?>
 
     <?php foreach ($shared_views as $view) : ?>
-    <form action="<?php echo erLhcoreClassDesign::baseurl('views/acceptinvites')?>/(view)/<?php echo $view->id?>" method="post" ng-non-bindable target="_blank" onsubmit="return lhinst.submitModalForm($(this))">
+    <form action="<?php echo erLhcoreClassDesign::baseurl('views/acceptinvites')?>/(view)/<?php echo $view->id?>" method="post" target="_blank" onsubmit="return lhinst.submitModalForm($(this))">
         <div class="row">
             <?php include(erLhcoreClassDesign::designtpl('lhkernel/csfr_token.tpl.php'));?>
             <div class="col-4 fs13">

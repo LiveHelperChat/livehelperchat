@@ -1,0 +1,53 @@
+{
+  "text": "",
+  "controls": [
+    {
+      "tag": "button",
+      "text": "Add param"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "placeholder": "Key",
+      "value": " headers-rest 0 "
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "placeholder": "Value",
+      "value": " headers-rest 1 "
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "placeholder": "Description",
+      "value": " headers-rest 2 "
+    },
+    {
+      "tag": "button",
+      "text": "-"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "placeholder": "Key",
+      "value": " headers-rest 6 "
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "placeholder": "Value",
+      "value": " headers-rest 7 "
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "placeholder": "Description",
+      "value": " headers-rest 8 "
+    },
+    {
+      "tag": "button",
+      "text": "-"
+    }
+  ]
+}

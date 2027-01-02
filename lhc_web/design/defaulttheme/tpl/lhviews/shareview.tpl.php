@@ -7,7 +7,7 @@ $appendPrintExportURL = '';
 ?>
 <?php include(erLhcoreClassDesign::designtpl('lhkernel/modal_header.tpl.php'));?>
 
-<form action="<?php echo erLhcoreClassDesign::baseurl('views/shareview')?>/<?php echo $view->id?>" method="post" ng-non-bindable target="_blank" onsubmit="return lhinst.submitModalForm($(this))">
+<form action="<?php echo erLhcoreClassDesign::baseurl('views/shareview')?>/<?php echo $view->id?>" method="post" target="_blank" onsubmit="return lhinst.submitModalForm($(this))">
 
     <?php include(erLhcoreClassDesign::designtpl('lhkernel/csfr_token.tpl.php'));?>
 

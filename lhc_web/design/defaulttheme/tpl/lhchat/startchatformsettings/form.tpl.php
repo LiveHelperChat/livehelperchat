@@ -1,6 +1,6 @@
 <?php if (isset($startchatoption['show_department']) && $startchatoption['show_department'] == true) : ?>
 
-<div class="form-group" ng-non-bindable>
+<div class="form-group">
     <label><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/cannedmsg','Name');?></label>		
     <input type="text" class="form-control form-control-sm" placeholder="<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('user/account','Name');?>" name="name" value="<?php echo htmlspecialchars($start_chat_item->name);?>" />
 </div>
@@ -440,7 +440,7 @@
 
             <h4><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/startchatformsettings','Custom JS attributes')?></h4>
 
-            <div class="form-group" ng-non-bindable>
+            <div class="form-group">
                 <label><input type="checkbox" value="on" name="CustomAttrEnabled" <?php (isset($start_chat_data['custom_attr_enabled']) && $start_chat_data['custom_attr_enabled'] == true) ? print 'checked="checked"' : ''?> /> <?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/startchatformsettings','Enable custom variables passing (LHCChatOptions.attr)');?></label>
                 <p class="small text-muted mb-1"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/startchatformsettings','Unchecked - all attributes passed by LHCChatOptions.attr are ignored. Checked and list below is empty - any attribute is accepted. Checked and list is not empty - only listed attributes are accepted.');?></p>
                 <label class="d-block"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/startchatformsettings','Allowed attribute names, one per line. Case insensitive.');?></label>
@@ -448,7 +448,7 @@
                 <p class="small text-muted mb-0"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/startchatformsettings','Fields defined in this form (attr_prefill_admin) and Chat variables (jsvar) are always limited to the ones defined in back office.');?></p>
             </div>
 
-            <div class="form-group" ng-non-bindable>
+            <div class="form-group">
                 <label class="d-block"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/startchatformsettings','Widget arguments which have to be passed encrypted (LHC_API.args)');?></label>
                 <?php $protectedArgsSelected = (isset($start_chat_data['protected_args']) && is_array($start_chat_data['protected_args'])) ? $start_chat_data['protected_args'] : array(); ?>
                 <?php foreach (erLhcoreClassChatValidator::getProtectableWidgetArguments() as $protectableArg) : ?>
@@ -461,7 +461,7 @@
 
             <div class="row">
                 <div class="col-4">
-                    <div class="form-group" ng-non-bindable>
+                    <div class="form-group">
                         <label><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/startchatformsettings','Encryption key, min length 40');?></label>
                         <?php $encryptionKeyIsSet = isset($start_chat_data['custom_fields_encryption']) && $start_chat_data['custom_fields_encryption'] != ''; ?>
                         <div class="input-group">
@@ -475,7 +475,7 @@
                     </div>
                 </div>
                 <div class="col-8">
-                    <div class="form-group" ng-non-bindable>
+                    <div class="form-group">
                         <label><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/startchatformsettings','Test encrypt/decrypt');?></label>
                         <div class="input-group mb-2">
                             <input type="text" class="form-control" id="encrypted-val" placeholder="<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/startchatformsettings','Encrypted text or text to encrypt');?>" aria-describedby="basic-addon2">
@@ -614,3 +614,5 @@
 
 	</div>
 </div>
+
+<?php include(erLhcoreClassDesign::designtpl('lhkernel/component_guard.tpl.php'));?>

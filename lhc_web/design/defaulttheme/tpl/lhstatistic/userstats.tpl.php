@@ -5,7 +5,7 @@ $modalBodyClass = 'p-1';
 $modalSize = 'xxxl';
 ?>
 <?php include(erLhcoreClassDesign::designtpl('lhkernel/modal_header.tpl.php'));?>
-    <div class="modal-body" ng-non-bindable>
+    <div class="modal-body">
         <div class="p-2">
 
             <div class="pb-2">
@@ -26,7 +26,7 @@ $modalSize = 'xxxl';
             </ul>
             <div class="tab-content">
                 <div role="tabpanel" class="tab-pane" id="online-hours" style="max-height: 550px;overflow-y: auto">
-                    <table class="table table-sm table-hover" cellpadding="0" cellspacing="0" width="100%" ng-non-bindable>
+                    <table class="table table-sm table-hover" cellpadding="0" cellspacing="0" width="100%">
                         <thead>
                         <tr>
                             <th><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('user/userlist','Start activity');?></th>
@@ -250,7 +250,7 @@ $modalSize = 'xxxl';
                 </div>
                 <div role="tabpanel" class="tab-pane" id="login-history" style="max-height: 550px;overflow-y: auto">
 
-                    <table class="table table-sm" ng-non-bindable cellpadding="0" cellspacing="0" width="100%">
+                    <table class="table table-sm" cellpadding="0" cellspacing="0" width="100%">
                     <thead>
                     <tr>
                         <th width="1%"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('user/userlist','ID');?></th>

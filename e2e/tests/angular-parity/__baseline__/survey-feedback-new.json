@@ -1,0 +1,11 @@
+{
+  "text": "Main [eng] Add translation help Feedback text",
+  "controls": [
+    {
+      "tag": "textarea",
+      "name": "AbstractInput_feedback_text",
+      "placeholder": "Thank you for your feedback...",
+      "value": ""
+    }
+  ]
+}

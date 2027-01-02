@@ -348,10 +348,12 @@ class erLhcoreClassModule{
         if (isset($config['settings']['site']['log_errors']) && $config['settings']['site']['log_errors'] == true) {
             $requestUrl = isset($_SERVER['REQUEST_URI']) ? ' [URL: ' . $_SERVER['REQUEST_URI'] . ']' : '';
 
-            if (file_exists('cache/default.log') && (filesize('cache/default.log')/1000) > 200) {
-                file_put_contents('cache/default.log', date('M j H:i:s') . ' [Warning] [default] [default]' . $requestUrl . ' '. print_r($e,true));
+            $logFile = 'cache/' . erLhcoreClassLog::getLogFileName();
+
+            if (file_exists($logFile) && (filesize($logFile)/1000) > 200) {
+                file_put_contents($logFile, date('M j H:i:s') . ' [Warning] [default] [default]' . $requestUrl . ' '. print_r($e,true));
             } else {
-                file_put_contents('cache/default.log',date('M j H:i:s') . ' [Warning] [default] [default]' . $requestUrl . ' '. print_r($e,true), FILE_APPEND);
+                file_put_contents($logFile, date('M j H:i:s') . ' [Warning] [default] [default]' . $requestUrl . ' '. print_r($e,true), FILE_APPEND);
             }
         }
 

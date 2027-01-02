@@ -6,7 +6,7 @@
         </div>
         <div class="modal-body mx550">
 
-        <table class="table table-sm table-hover" ng-non-bindable>
+        <table class="table table-sm table-hover">
             <tr>
                 <th><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('genericbot/chat_actions','Action');?></th>
                 <th><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('genericbot/chat_actions','Body');?></th>

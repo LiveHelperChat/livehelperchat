@@ -1,0 +1,172 @@
+{
+  "text": "Department filter Advanced filtering help ( 1. or 2. or 3. ) Success",
+  "controls": [
+    {
+      "tag": "button",
+      "text": "Conditions"
+    },
+    {
+      "tag": "button",
+      "text": "Any"
+    },
+    {
+      "tag": "button",
+      "text": "Add condition"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "name": "field[0]",
+      "placeholder": "field",
+      "value": "{args.chat.dep_id}"
+    },
+    {
+      "tag": "select",
+      "value": [
+        ">="
+      ],
+      "options": [
+        "gt|>",
+        "lt|<",
+        "gte|>=",
+        "lte|<=",
+        "eq|=",
+        "neq|!=",
+        "like|like",
+        "notlike|not like",
+        "contains|contains"
+      ]
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "name": "value[0]",
+      "placeholder": "value",
+      "value": "1"
+    },
+    {
+      "tag": "select",
+      "value": [
+        "OR"
+      ],
+      "options": [
+        "and|AND",
+        "or|OR"
+      ]
+    },
+    {
+      "tag": "button",
+      "text": "keyboard_arrow_down"
+    },
+    {
+      "tag": "button",
+      "text": "delete"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "name": "field[1]",
+      "placeholder": "field",
+      "value": "lhc.status"
+    },
+    {
+      "tag": "select",
+      "value": [
+        "contains"
+      ],
+      "options": [
+        "gt|>",
+        "lt|<",
+        "gte|>=",
+        "lte|<=",
+        "eq|=",
+        "neq|!=",
+        "like|like",
+        "notlike|not like",
+        "contains|contains"
+      ]
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "name": "value[1]",
+      "placeholder": "value",
+      "value": ""
+    },
+    {
+      "tag": "select",
+      "value": [
+        "OR"
+      ],
+      "options": [
+        "and|AND",
+        "or|OR"
+      ]
+    },
+    {
+      "tag": "button",
+      "text": "keyboard_arrow_down"
+    },
+    {
+      "tag": "button",
+      "text": "keyboard_arrow_up"
+    },
+    {
+      "tag": "button",
+      "text": "delete"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "name": "field[2]",
+      "placeholder": "field",
+      "value": "{args.chat.email}"
+    },
+    {
+      "tag": "select",
+      "value": [
+        "not like"
+      ],
+      "options": [
+        "gt|>",
+        "lt|<",
+        "gte|>=",
+        "lte|<=",
+        "eq|=",
+        "neq|!=",
+        "like|like",
+        "notlike|not like",
+        "contains|contains"
+      ]
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "name": "value[2]",
+      "placeholder": "value",
+      "value": "@example"
+    },
+    {
+      "tag": "select",
+      "value": [
+        "AND"
+      ],
+      "options": [
+        "and|AND",
+        "or|OR"
+      ]
+    },
+    {
+      "tag": "button",
+      "text": "keyboard_arrow_up"
+    },
+    {
+      "tag": "button",
+      "text": "delete"
+    },
+    {
+      "tag": "button",
+      "text": "Activity period"
+    }
+  ]
+}

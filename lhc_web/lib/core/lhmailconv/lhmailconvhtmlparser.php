@@ -43,4 +43,24 @@ class erLhcoreClassMailconvHTMLParser {
         return $body;
     }
 
+    /**
+     * Wraps an already washed mail body for pages where it is printed directly in the page (mail print views).
+     *
+     * Mail must not be able to cover or restyle the rest of the page, e.g. sender address printed above it.
+     *
+     * @param string $body HTML returned by getHTMLPreview() (body_front attribute)
+     *
+     * @return string
+     */
+    public static function getIsolatedHTML($body) {
+
+        // Browser merges attributes of a nested <body> to the <body> of the page
+        $body = preg_replace('/<(\/?)body(?=[\s>\/])/i', '<$1div', (string)$body);
+
+        // <article> is never returned by the washer, so mail can not close it. <div> can be closed, e.g. by
+        // <select><div><input></div></select>. Box grows with its content, otherwise wide mails would be cut.
+        // Styles are inline so they do not depend on the theme or generated static CSS.
+        return '<article style="display:block;position:relative;contain:paint;width:fit-content;min-width:100%">' . $body . '</article>';
+    }
+
 }

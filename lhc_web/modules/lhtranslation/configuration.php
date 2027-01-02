@@ -220,6 +220,6 @@ if (isset($_POST['StoreLanguageSettings']) || isset($_POST['StoreLanguageSetting
 }
 
 $tpl->set('translation_data',$data);
-$Result['require_angular'] = true;
+$Result['additional_footer_js'] = erLhcoreClassDesign::svelteComponent('bindings');
 $Result['content'] = $tpl->fetch();
 $Result['path'] = [['url' => erLhcoreClassDesign::baseurl('system/configuration'), 'title' => erTranslationClassLhTranslation::getInstance()->getTranslation('chat/translation', 'Translation configuration')]];

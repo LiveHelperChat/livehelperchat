@@ -1,0 +1,151 @@
+{
+  "text": "Message related attributes Messages attribute location This attribute contains direct message and NOT a messages array Messages ID Check for messages uniqueness by message id Reply to message ID Time Chat related attributes Nick Nick preg match rule Phone IP Country, 2 letters code E-mail Chat ID field location Chat ID 2 field location Switch Chat ID with Chat ID 2 if this condition matches We will combine both fields into single identifier chat_id__chat_id_2 Chat ID field replace rule Chat ID field replace value General conditions for messages being processed. These are first level attributes Additional field location Invisible additional field Header conditions. General conditions for messages being processed based on HTTP request headers. Manual push message Chat ID Template for manual message sending. Use {chat_id} and {chat_id_2} as placeholder Additional field placeholder. Chat ID name for our own purpose Chat ID 2 name for our own purpose Dataset list for chat_id Dataset list for chat_id_2",
+  "controls": [
+    {
+      "tag": "input",
+      "type": "text",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "on",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "on",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "placeholder": "/(?!^\\d+$)^.+$/is",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "placeholder": "main attribute=value expected||main.nested.attribute=value1,value2",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "placeholder": "X-Webhook-Secret=mysecret||Content-Type=application/json",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "placeholder": "E.g {chat_id}@c.us or {chat_id}__{chat_id_2}",
+      "title": "{chat_id}@c.us",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "placeholder": "E.g {chat_id_2}",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "placeholder": "E.g Recipient phone",
+      "title": "{chat_id}@c.us",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "placeholder": "E.g {chat_id_2}",
+      "value": ""
+    },
+    {
+      "tag": "textarea",
+      "placeholder": "One value per row",
+      "value": ""
+    },
+    {
+      "tag": "textarea",
+      "placeholder": "One value per row",
+      "value": ""
+    }
+  ]
+}

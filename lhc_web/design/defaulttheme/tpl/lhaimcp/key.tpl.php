@@ -1,7 +1,7 @@
 <h1 class="attr-header"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/key','AI MCP Server');?></h1>
 
 <?php if (!$mcp_enabled_in_settings && !$ai_help_enabled_in_settings && $mcp_settings_status['mode'] === 'disabled' && $ai_help_settings_status['mode'] === 'disabled') : ?>
-<div class="alert alert-warning" ng-non-bindable>
+<div class="alert alert-warning">
 	<strong><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/key','External MCP endpoint and AI Help are disabled in settings/settings.ini.php.');?></strong>
 	<div class="small mt-1"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/key','Everything under aimcp is disabled by default. Enable the parts you need by adding the following section under settings in settings/settings.ini.php:');?></div>
 	<pre class="bg-light border rounded p-2 mt-2 mb-0 small">'ai' =&gt; [
@@ -21,7 +21,7 @@
 	<?php include(erLhcoreClassDesign::designtpl('lhkernel/alert_success.tpl.php'));?>
 <?php endif; ?>
 
-<form action="" method="post" autocomplete="off" ng-non-bindable>
+<form action="" method="post" autocomplete="off">
 <fieldset <?php if (!$mcp_enabled_in_settings && !$ai_help_enabled_in_settings) : ?>disabled="disabled"<?php endif; ?>>
 
 	<h4 class="attr-header pt-1"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/key','External MCP Endpoint');?></h4>
@@ -322,7 +322,7 @@
 <?php if (!empty($mcp_tools)) : ?>
 <h4 class="attr-header pt-3"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/key','Tools exposed to the client');?></h4>
 
-<table class="table table-sm table-hover" cellpadding="0" cellspacing="0" ng-non-bindable>
+<table class="table table-sm table-hover" cellpadding="0" cellspacing="0">
 	<thead>
 		<tr>
 			<th width="30%"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('lhaimcp/key','Tool');?></th>

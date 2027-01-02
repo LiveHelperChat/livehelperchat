@@ -8,11 +8,11 @@
 	<?php include(erLhcoreClassDesign::designtpl('lhkernel/alert_success.tpl.php')); ?>
 <?php endif; ?>
 
-<form action="<?php echo erLhcoreClassDesign::baseurl('translation/configuration') ?>" method="post" autocomplete="off" ng-show="enable_translations">
+<form action="<?php echo erLhcoreClassDesign::baseurl('translation/configuration') ?>" method="post" autocomplete="off" data-lhc-show="enable_translations">
 
 	<div class="row">
 		<div class="col-4">
-			<div class="form-group" ng-non-bindable>
+			<div class="form-group">
 				<textarea class="form-control" name="DetectLanguageText" placeholder="<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/translation', 'Enter text for testing purposes') ?>"><?php isset($_POST['DetectLanguageText']) ? print htmlspecialchars($_POST['DetectLanguageText']) : '' ?></textarea>
 			</div>
 		</div>
@@ -25,7 +25,7 @@
 			)); ?>
 
 		</div>
-		<div class="col-4" ng-non-bindable>
+		<div class="col-4">
 			<?php if (isset($translated_text)) : ?>
 				<h5><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/translation', 'Translated text') ?></h5>
 				<p><b><?php echo htmlspecialchars($translated_text) ?></b></p>
@@ -61,16 +61,16 @@
 			</div>
 
 			<div class="form-group">
-				<label><input ng-init="enable_translations=<?php if (isset($translation_data['enable_translations']) && $translation_data['enable_translations'] == true) : ?>true<?php else : ?>false<?php endif; ?>" type="checkbox" ng-model="enable_translations" name="enable_translations" value="on"> <?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/translation', 'Enable translation service'); ?></label>
+				<label><input <?php if (isset($translation_data['enable_translations']) && $translation_data['enable_translations'] == true) : ?>checked="checked" <?php endif; ?>type="checkbox" data-lhc-model="enable_translations" name="enable_translations" value="on"> <?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/translation', 'Enable translation service'); ?></label>
 			</div>
 
 
 
-			<input type="submit" ng-show="!enable_translations" class="btn btn-secondary" name="StoreLanguageSettings" value="<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('system/buttons', 'Save'); ?>" />
+			<input type="submit" data-lhc-show="!enable_translations" class="btn btn-secondary" name="StoreLanguageSettings" value="<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('system/buttons', 'Save'); ?>" />
 
 			<?php include(erLhcoreClassDesign::designtpl('lhkernel/csfr_token.tpl.php')); ?>
 
-			<div role="tabpanel" ng-show="enable_translations">
+			<div role="tabpanel" data-lhc-show="enable_translations">
 				<ul class="nav nav-tabs" role="tablist" data-remember="true">
 					<li role="presentation" class="nav-item"><a class="nav-link <?php if ((isset($translation_data['translation_handler']) && $translation_data['translation_handler'] == 'bing')) : ?>active<?php endif; ?>" href="#bing" aria-controls="bing" role="tab" data-bs-toggle="tab"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/translation', 'Bing'); ?></a></li>
 					<li role="presentation" class="nav-item"><a class="nav-link <?php if (isset($translation_data['translation_handler']) && $translation_data['translation_handler'] == 'google') : ?>active<?php endif; ?>" href="#google" aria-controls="google" role="tab" data-bs-toggle="tab"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/translation', 'Google'); ?></a></li>
@@ -112,7 +112,7 @@
 						?>
 						<div class="form-group">
 							<label><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/translation', 'Select Region'); ?></label>
-							<select ng-non-bindable name="bing_region" class="form-control">
+							<select name="bing_region" class="form-control">
 								<?php
 								if (!isset($translation_data['bing_region']))
 									echo '<option value="0" selected="selected">Select Region</option>';
@@ -126,17 +126,17 @@
 							</select>
 						</div>
 
-						<div class="form-group" ng-non-bindable>
+						<div class="form-group">
 							<label><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/translation', 'Bing client secret, key is never shown for security purposes'); ?></label>
 							<input class="form-control" type="text" name="bing_client_secret" value="" />
 						</div>
 
-						<div class="form-group" ng-non-bindable>
+						<div class="form-group">
 							<label><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/translation', 'Bing access token expires'); ?></label>
 							<input class="form-control" disabled type="text" value="<?php (isset($translation_data['bing_access_token_expire']) && $translation_data['bing_access_token_expire'] != '') ? print htmlspecialchars(date('H:i:s', $translation_data['bing_access_token_expire'])) : print '' ?>" />
 						</div>
 
-						<div class="btn-group" role="group" aria-label="..." ng-non-bindable>
+						<div class="btn-group" role="group" aria-label="...">
 							<input type="submit" class="btn btn-secondary" name="StoreLanguageSettings" value="<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('system/buttons', 'Save'); ?>" />
 						</div>
 					</div>
@@ -150,7 +150,7 @@
 
 						<div class="form-group">
 							<label><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/translation', 'Set referrer, usefull if want to limit calls to specific referrer.'); ?></label>
-							<input ng-non-bindable class="form-control" type="text" name="google_referrer" value="<?php (isset($translation_data['google_referrer']) && $translation_data['google_referrer'] != '') ? print htmlspecialchars($translation_data['google_referrer']) : print '' ?>" />
+							<input class="form-control" type="text" name="google_referrer" value="<?php (isset($translation_data['google_referrer']) && $translation_data['google_referrer'] != '') ? print htmlspecialchars($translation_data['google_referrer']) : print '' ?>" />
 						</div>
 
 						<div class="btn-group" role="group" aria-label="...">
@@ -174,7 +174,7 @@
 
 						<div class="form-group">
 							<label><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/translation', 'AWS Secret Key'); ?></label>
-							<input ng-non-bindable class="form-control" type="text" name="aws_secret_key" value="" />
+							<input class="form-control" type="text" name="aws_secret_key" value="" />
 						</div>
 
 						<div class="btn-group" role="group" aria-label="...">
@@ -186,7 +186,7 @@
 
 						<div class="form-group">
 							<label><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/translation', 'API key, key is never shown for security purposes'); ?></label>
-							<input ng-non-bindable class="form-control" type="text" name="yandex_api_key" value="" />
+							<input class="form-control" type="text" name="yandex_api_key" value="" />
 						</div>
 
 						<div class="btn-group" role="group" aria-label="...">
@@ -198,7 +198,7 @@
 
 						<div class="form-group">
 							<label><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/translation', 'API key, key is never shown for security purposes'); ?></label>
-							<input ng-non-bindable class="form-control" type="text" name="deepl_api_key" value="" />
+							<input class="form-control" type="text" name="deepl_api_key" value="" />
 						</div>
 
 						<div class="form-group">

@@ -1,0 +1,21 @@
+{
+  "text": "If you page has custom arguments in URL you can extract them here Argument identifier Argument name",
+  "controls": [
+    {
+      "tag": "input",
+      "type": "text",
+      "placeholder": "id",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "placeholder": "ID",
+      "value": ""
+    },
+    {
+      "tag": "button",
+      "text": "Add a field"
+    }
+  ]
+}

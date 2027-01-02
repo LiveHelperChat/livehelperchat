@@ -14,7 +14,7 @@
     'discouraged' => erTranslationClassLhTranslation::getInstance()->getTranslation('user/passkey','Discouraged - only a touch is requested'),
 ); ?>
 
-<form action="" method="post" autocomplete="off" ng-non-bindable>
+<form action="" method="post" autocomplete="off">
 
     <?php include(erLhcoreClassDesign::designtpl('lhkernel/csfr_token.tpl.php'));?>
 
@@ -91,7 +91,7 @@
 <?php if (empty($passkeys)) : ?>
     <div class="text-muted small"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('user/passkey','There are no registered passkeys yet.')?></div>
 <?php else : ?>
-    <table class="table table-sm table-hover" ng-non-bindable>
+    <table class="table table-sm table-hover">
         <thead>
             <tr>
                 <th><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('user/passkey','User')?></th>

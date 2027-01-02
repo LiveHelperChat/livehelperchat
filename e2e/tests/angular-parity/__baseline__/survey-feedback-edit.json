@@ -1,0 +1,23 @@
+{
+  "text": "Main [eng]  [lt]  [en-GB] Add translation help  Lithuanian list Feedback text",
+  "controls": [
+    {
+      "tag": "input",
+      "type": "text",
+      "placeholder": "Search for language. Enter * to see all.",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "",
+      "checked": true
+    },
+    {
+      "tag": "textarea",
+      "name": "AbstractInput_feedback_text_content[0]",
+      "placeholder": "Thank you for your feedback...",
+      "value": "  Labas  "
+    }
+  ]
+}

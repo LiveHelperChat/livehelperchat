@@ -1,0 +1,38 @@
+[
+  {
+    "--lhc-msg-body-response": "#101010",
+    "--lhc-msg-body-response-text": "#121212",
+    "--lhc-msg-body-vis-tit-text": "#111111",
+    "--lhc-msg-body-op-tit-text": "#141414",
+    "--lhc-msg-body-op-text": "#151515",
+    "--lhc-msg-body-op-bg": "#131313",
+    "--lhc-msg-body-op-tit-other-text": "#171717",
+    "--lhc-msg-body-op-bg-other": "#161616",
+    "--lhc-msg-body-op-text-other": "#181818",
+    "--lhc-msg-body-sys-tit-bg": "#191919",
+    "--lhc-msg-body-sys-date-text": "#1a1a1a",
+    "--lhc-msg-body-sys-tit-text": "#1a1a1a",
+    "--lhc-msg-body-sys-text": "#1b1b1b",
+    "--lhc-msg-body-bg": "#1c1c1c",
+    "--lhc-msg-date-text": "#1d1d1d",
+    "--lhc-new-msg-border": "#1e1e1e"
+  },
+  {
+    "--lhc-msg-body-response": "#1f1f1f",
+    "--lhc-msg-body-response-text": "#212121",
+    "--lhc-msg-body-vis-tit-text": "#202020",
+    "--lhc-msg-body-op-tit-text": "#232323",
+    "--lhc-msg-body-op-text": "#242424",
+    "--lhc-msg-body-op-bg": "#222222",
+    "--lhc-msg-body-op-tit-other-text": "#262626",
+    "--lhc-msg-body-op-bg-other": "#252525",
+    "--lhc-msg-body-op-text-other": "#272727",
+    "--lhc-msg-body-sys-tit-bg": "#282828",
+    "--lhc-msg-body-sys-date-text": "#292929",
+    "--lhc-msg-body-sys-tit-text": "#292929",
+    "--lhc-msg-body-sys-text": "#2a2a2a",
+    "--lhc-msg-body-bg": "#2b2b2b",
+    "--lhc-msg-date-text": "#2c2c2c",
+    "--lhc-new-msg-border": "#2d2d2d"
+  }
+]

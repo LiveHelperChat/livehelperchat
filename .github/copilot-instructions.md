@@ -315,9 +315,8 @@ Create a template file with an identical path to `defaulttheme` folder.
 
 ## Frontend
 - **React 18** - Widget, bot builder, admin components
-- **Svelte 4** - Operator dashboard
+- **Svelte 5** - Operator dashboard and back office forms
 - **Redux** - State management with redux-thunk, redux-promise-middleware
-- **AngularJS** - Legacy admin (being phased out)
 
 ## Build Tools
 - **Webpack 5** - JavaScript bundling for React

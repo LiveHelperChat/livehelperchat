@@ -14,13 +14,13 @@
     $importLimitLast = $importLimitLast > 0 ? min(500, $importLimitLast) : 100;
     $totalRecipients = (int)erLhcoreClassModelMailconvMailingCampaignRecipient::getCount(['filter' => ['campaign_id' => $item->id]]);
     if ($totalRecipients > $importLimitLast) : ?>
-    <div class="alert alert-warning" role="alert" ng-non-bindable>
+    <div class="alert alert-warning" role="alert">
         <?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('module/mailconvmb','Campaign has more recipients than the mailbox import limit. Some mails can be lost.');?> <b><?php echo $totalRecipients?> &gt; <?php echo $importLimitLast?></b>
     </div>
     <?php endif; ?>
 <?php endif; ?>
 
-<form action="<?php echo erLhcoreClassDesign::baseurl('mailing/editcampaign')?>/<?php echo $item->id?>" method="post" ng-non-bindable>
+<form action="<?php echo erLhcoreClassDesign::baseurl('mailing/editcampaign')?>/<?php echo $item->id?>" method="post">
 
     <?php include(erLhcoreClassDesign::designtpl('lhkernel/csfr_token.tpl.php'));?>
 

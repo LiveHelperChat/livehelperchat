@@ -259,7 +259,7 @@ class erLhcoreClassFormRenderer {
     	 
     	$placeholder = isset($params['placeholder']) ? ' placeholder="'.htmlspecialchars($params['placeholder']).'" ' : '';
     	 
-    	// These are printed as AngularJS expression and JavaScript code, HTML escaping does not protect there
+    	// These are printed as an expression and JavaScript code, HTML escaping does not protect there
     	$valueFromDefault = self::getRangeValue($valueFrom, isset($params['StartValue']) ? $params['StartValue'] : null, isset($params['min']) ? $params['min'] : '');
     	$valueTillDefault = self::getRangeValue($valueTill, isset($params['EndValue']) ? $params['EndValue'] : null, isset($params['max']) ? $params['max'] : '');
     	 
@@ -831,7 +831,7 @@ class erLhcoreClassFormRenderer {
      * Besides HTML it also neutralizes our own syntax. Rendered form is parsed for [[input||...]] and {args.*}, so
      * brackets are printed as HTML entities. Browser decodes them, visitor sees and submits an unchanged value.
      *
-     * AngularJS works with decoded values, so it has to be used together with getNonBindableAttribute()
+     * formbindings.js works with decoded values, so it has to be used together with getNonBindableAttribute()
      *
      * @param mixed $value
      * @param array $params field definition
@@ -840,13 +840,13 @@ class erLhcoreClassFormRenderer {
     {
         $value = is_scalar($value) ? (string)$value : '';
 
-        // Default value set by the form author can use {args.*} and AngularJS expressions
+        // Default value set by the form author can use {args.*} and {{expression}}
         if (self::isDefaultValue($value, $params)) {
             return htmlspecialchars($value);
         }
 
-        // Field has its own AngularJS directives and has to be compiled, so expression itself is broken
-        if (self::hasAngularAttributes($params)) {
+        // Field has its own ng-* attributes and has to be processed, so expression itself is broken
+        if (self::hasBindingAttributes($params)) {
             $value = preg_replace('/\{(?=\{)/', '{ ', $value);
         }
 
@@ -854,11 +854,23 @@ class erLhcoreClassFormRenderer {
     }
 
     /**
-     * Attribute which stops AngularJS from evaluating {{expression}} in a not trusted value
+     * Script which makes ng-model, ng-show, {{expression}}, etc. of a form work, see formbindings.js
+     *
+     * @param string $content of the page
+     *
+     * @return string empty if the form does not use them
+     */
+    public static function getBindingsScript($content)
+    {
+        return preg_match('/\{\{|\sng-(?!non-bindable\b)[a-z]/', (string)$content) ? erLhcoreClassDesign::svelteComponent('formbindings') : '';
+    }
+
+    /**
+     * Attribute which stops formbindings.js from evaluating {{expression}} in a not trusted value
      */
     public static function getNonBindableAttribute($value, $params = array())
     {
-        return is_scalar($value) && strpos((string)$value, '{{') !== false && !self::isDefaultValue((string)$value, $params) && !self::hasAngularAttributes($params) ? 'ng-non-bindable' : '';
+        return is_scalar($value) && strpos((string)$value, '{{') !== false && !self::isDefaultValue((string)$value, $params) && !self::hasBindingAttributes($params) ? 'ng-non-bindable' : '';
     }
 
     public static function renderValueAttribute($value, $params = array())
@@ -876,7 +888,7 @@ class erLhcoreClassFormRenderer {
         return isset($params['value']) && is_scalar($params['value']) && (string)$params['value'] === $value;
     }
 
-    private static function hasAngularAttributes($params)
+    private static function hasBindingAttributes($params)
     {
         foreach ($params as $type => $value) {
             if (strpos($type, 'ng-') !== false) {

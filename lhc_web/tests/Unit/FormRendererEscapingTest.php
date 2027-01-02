@@ -2,9 +2,11 @@
 
 namespace Tests\Unit;
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 /**
- * Public forms are rendered inside an AngularJS application. Values from the request and collected data
- * have to be printed as data only - not as HTML, AngularJS expression, JavaScript or form syntax.
+ * Content of a public form can have ng-* attributes and {{expression}}, formbindings.js evaluates them. Values from the request
+ * and collected data have to be printed as data only - not as HTML, expression, JavaScript or form syntax.
  */
 class FormRendererEscapingTest extends LegacyTestCase
 {
@@ -115,7 +117,7 @@ class FormRendererEscapingTest extends LegacyTestCase
         $this->assertStringNotContainsString('name="injected"', $html);
     }
 
-    public function test_field_with_angular_attributes_stays_bindable()
+    public function test_field_with_binding_attributes_stays_bindable()
     {
         \erLhcoreClassFormRenderer::setCollectedInformation(['a' => ['value' => '{{{1}}}']]);
         $input = $this->input($this->render('[[input||type=text||name=a||ng-model=m]]'), 'a');
@@ -144,5 +146,24 @@ class FormRendererEscapingTest extends LegacyTestCase
 
         \erLhcoreClassFormRenderer::setCollectedInformation(['rFrom' => ['value' => '2.5'], 'rTill' => ['value' => '7']]);
         $this->assertStringContainsString('values: [ 2.5, 7 ]', $this->render($range));
+    }
+
+    public static function formContents(): array
+    {
+        return [
+            'plain form' => ['<input type="text" name="a">', false],
+            'only not trusted values' => ['<input type="hidden" ng-non-bindable name="a" value="1">', false],
+            'text which looks like an attribute' => ['<p>Meeting-room and long-term</p>', false],
+            'attribute' => ['<div ng-show="a">1</div>', true],
+            'attribute on a new line' => ["<div class=\"a\"\nng-if=\"a\">1</div>", true],
+            'model' => ['<input ng-model="a">', true],
+            'expression' => ['<p>{{a}}</p>', true],
+        ];
+    }
+
+    #[DataProvider('formContents')]
+    public function test_bindings_script_is_loaded_only_if_form_needs_it(string $content, bool $expected)
+    {
+        $this->assertSame($expected, str_contains(\erLhcoreClassFormRenderer::getBindingsScript($content), 'formbindings'));
     }
 }

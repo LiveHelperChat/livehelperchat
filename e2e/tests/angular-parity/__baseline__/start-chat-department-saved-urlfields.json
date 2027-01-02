@@ -1,0 +1,61 @@
+{
+  "text": "If you page has custom arguments in URL you can extract them here Argument identifier Argument name Argument identifier Argument name Argument identifier Argument name",
+  "controls": [
+    {
+      "tag": "input",
+      "type": "text",
+      "placeholder": "id",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "placeholder": "ID",
+      "value": ""
+    },
+    {
+      "tag": "button",
+      "text": "Add a field"
+    },
+    {
+      "tag": "button",
+      "text": "right »"
+    },
+    {
+      "tag": "button",
+      "text": "Remove"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "name": "customFieldURLIdentifier[]",
+      "value": "arg_1"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "name": "customFieldURLName[]",
+      "value": "Argument 1"
+    },
+    {
+      "tag": "button",
+      "text": "« left"
+    },
+    {
+      "tag": "button",
+      "text": "Remove"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "name": "customFieldURLIdentifier[]",
+      "value": "arg_0"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "name": "customFieldURLName[]",
+      "value": "Argument 0"
+    }
+  ]
+}

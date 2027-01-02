@@ -341,6 +341,65 @@ class RestAPIPermissionsTest extends TestCase
         }
     }
 
+    public function test_new_chat_attributes_are_limited(): void
+    {
+        $post = function ($attributes, $permissions = []) {
+            \erLhcoreClassModelChat::$store = [];
+            \erLhcoreClassChatHelper::$changed = [];
+            restApiUser(['lhchat' => array_merge(['use'], $permissions)]);
+            $result = restApiCall('chat', 'POST', ['main_attr' => $attributes]);
+            return $result['error'] ? $result['result'] : true;
+        };
+        $chat = fn () => \erLhcoreClassModelChat::$store[1];
+
+        // Ignored even with all the permissions
+        $ignored = ['id' => 99, 'hash' => 'known', 'operation' => 'alert(1)', 'operation_admin' => 'alert(1)', 'last_msg_id' => 50, 'gbot_id' => 3, 'online_user_id' => 5, 'iwh_id' => 2];
+        $this->assertTrue($post($ignored + ['remarks' => 'Note'], ['modifychat', 'modifychatcore', 'changeowner', 'canchangechatstatus']));
+        $this->assertSame('Note', $chat()->remarks);
+        $this->assertSame([1, 'HASH', '', '', 0], [$chat()->id, $chat()->hash, $chat()->operation, $chat()->operation_admin, $chat()->last_msg_id]);
+        foreach (['gbot_id', 'online_user_id', 'iwh_id'] as $attr) {
+            $this->assertObjectNotHasProperty($attr, $chat());
+        }
+
+        // Visitor details can be set, the same as in `fields`
+        $this->assertTrue($post(['nick' => 'New', 'email' => 'a@example.com', 'phone' => '123', 'city' => 'Vilnius', 'chat_variables' => '{"a":1}']));
+        $this->assertSame(['New', 'a@example.com', '123', 'Vilnius', '{"a":1}'], [$chat()->nick, $chat()->email, $chat()->phone, $chat()->city, $chat()->chat_variables]);
+
+        // Stored value is the one permissions were checked for
+        $this->assertTrue($post(['dep_id' => '1abc', 'user_id' => '7abc', 'status' => '1abc']));
+        $this->assertSame([1, 7, 1], [$chat()->dep_id, $chat()->user_id, \erLhcoreClassChatHelper::$changed[0]['status']]);
+        $this->assertTrue($post(['dep_id' => null]));
+        $this->assertSame(1, $chat()->dep_id);
+
+        // Attributes of imported chat, can not be changed afterwards
+        $creation = [
+            'time' => 1700000000, 'priority' => -5, 'device_type' => 2, 'ip' => '2001:db8::1', 'uagent' => 'Mozilla/5.0 (X11)',
+            'referrer' => 'https://example.com/?a=1', 'session_referrer' => '//example.com/start', 'chat_locale' => 'pt-BR', 'user_tz_identifier' => 'Europe/Vilnius'
+        ];
+        $this->assertTrue($post($creation));
+        $this->assertSame($creation, array_intersect_key(get_object_vars($chat()), $creation));
+        $this->assertFalse(restApiCall('chat', 'PUT', ['time' => 1, 'priority' => 9, 'device_type' => 0, 'ip' => '1.1.1.1', 'uagent' => 'x', 'referrer' => 'x', 'session_referrer' => 'x', 'chat_locale' => 'en', 'user_tz_identifier' => 'UTC'])['error']);
+        $this->assertSame($creation, array_intersect_key(get_object_vars($chat()), $creation));
+
+        $this->assertTrue($post(['time' => '1700000000', 'referrer' => "java\tscript:alert(1)", 'session_referrer' => 'data:text/html,x', 'uagent' => '<b>UA</b>' . str_repeat('x', 300)]));
+        $this->assertSame([1700000000, '', ''], [$chat()->time, $chat()->referrer, $chat()->session_referrer]);
+        $this->assertSame('UA' . str_repeat('x', 248), $chat()->uagent);
+
+        foreach ([
+            'time' => [null, 0, -5, 'abc', [1]], 'priority' => ['high', null], 'device_type' => [3, -1, 'phone'], 'ip' => ['<b>', '1.2.3', ['1.1.1.1']],
+            'referrer' => [null, ['href' => 'x']], 'uagent' => [['x']], 'chat_locale' => ['', "en\n", '<script>', '../../en'], 'user_tz_identifier' => ['Mars/Base', '']
+        ] as $attr => $invalidValues) {
+            foreach ($invalidValues as $invalid) {
+                $this->assertTrue($post([$attr => $invalid]));
+                $this->assertObjectNotHasProperty($attr, $chat());
+            }
+        }
+
+        $this->assertStringContainsString('modifychatcore', $post(['unanswered_chat' => 1]));
+        $this->assertSame([], \erLhcoreClassModelChat::$store, 'chat is not created');
+        $this->assertTrue($post(['unanswered_chat' => 1], ['modifychatcore']));
+    }
+
     public function test_add_message_as_operator(): void
     {
         $post = function ($data, $permissions = [], $chat = []) {

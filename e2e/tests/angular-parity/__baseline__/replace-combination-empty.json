@@ -1,0 +1,29 @@
+{
+  "text": "Tab custom name Value Priority Rules with highest priority will be checked first",
+  "controls": [
+    {
+      "tag": "input",
+      "type": "text",
+      "placeholder": "Custom tab title",
+      "value": ""
+    },
+    {
+      "tag": "textarea",
+      "placeholder": "Put a custom value here",
+      "value": ""
+    },
+    {
+      "tag": "input",
+      "type": "number",
+      "value": "0"
+    },
+    {
+      "tag": "button",
+      "text": "Conditions"
+    },
+    {
+      "tag": "button",
+      "text": "Activity period"
+    }
+  ]
+}

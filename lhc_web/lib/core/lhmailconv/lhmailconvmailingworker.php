@@ -160,7 +160,10 @@ class erLhcoreClassMailConvMailingWorker {
             $userId = $campaign->owner_user_id;
         }
 
-        erLhcoreClassMailconvValidator::sendEmail($itemRecipientData, $output, $userId);
+        erLhcoreClassMailconvValidator::sendEmail($itemRecipientData, $output, $userId, [
+            'is_campaign' => true,
+            'campaign_files' => erLhcoreClassMailconvValidator::getMailFileIds($campaign->body)
+        ]);
 
         return $output;
     }

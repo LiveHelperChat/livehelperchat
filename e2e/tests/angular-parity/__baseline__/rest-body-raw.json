@@ -1,0 +1,75 @@
+{
+  "text": "Request Body Check for word syntax if only one word is send. You have to have aspel php extension installed. Also appropriate dictionary is required. Do not send a request if this variable is empty help Request Body Switch to form data if there is file attached to a message. Files will be attached as [data+n] post fields. First level JSON attributes will become POST vars. Paste your request here (E.g JSON body). You can put visitor message as placeholder help Sub URL for file If you are sending file you can have a different body content Convert to multipart/form-data if one of those API is used. Post the file using multipart/form-data in the usual way that files are uploaded via the browser. E.g mp3_m4a,tgs,file_api,image_api,video_api Do not use file API with message text for these file extensions E.g tgs,webp",
+  "controls": [
+    {
+      "tag": "select",
+      "value": [
+        "raw (Use this to send JSON Body)"
+      ],
+      "options": [
+        "|none",
+        "raw|raw (Use this to send JSON Body)",
+        "form-data|form-data (Use this to send post parameters)",
+        "form-data-urlencoded|x-www-form-urlencoded (Use this to send post parameters encoded in URL)"
+      ]
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "disabled": true,
+      "value": "on",
+      "checked": false
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "value": " raw 0 "
+    },
+    {
+      "tag": "select",
+      "value": [
+        "JSON (application/json)"
+      ],
+      "options": [
+        "|Text",
+        "text|Text (text/plain)",
+        "json|JSON (application/json)",
+        "js|Javascript (application/javascript)",
+        "appxml|XML (application/xml)",
+        "textxml|XML (text/xml)",
+        "texthtml|HTML (text/html)"
+      ]
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "value": "on",
+      "checked": true
+    },
+    {
+      "tag": "textarea",
+      "value": " raw 1 "
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "value": " raw 2 "
+    },
+    {
+      "tag": "textarea",
+      "value": " raw 3 "
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "placeholder": "mp3_m4a,tgs,file_api,image_api,video_api",
+      "value": " raw 4 "
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "placeholder": "tgs,webp",
+      "value": " raw 5 "
+    }
+  ]
+}
