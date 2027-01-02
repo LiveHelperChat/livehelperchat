@@ -10,6 +10,15 @@ try
         throw new Exception('You do not have permission. `lhchat`, `use` is required.');
     }
 
+    // Attributes an operator may set through the API, for a new and for an existing chat. Everything
+    // else (id, hash, ip, time, counters, last_msg_id, ...) is ignored, so a full chat object can be
+    // posted back. `operation` and `operation_admin` are executed as JavaScript, never add them here.
+    $editableAttributes = array(
+        'nick', 'email', 'phone', 'city', 'country_code', 'country_name', 'lat', 'lon',
+        'remarks', 'additional_data', 'chat_variables', 'product_id', 'unanswered_chat',
+        'status_sub', 'status_sub_arg', 'status_sub_sub'
+    );
+
     if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
         // Refused before chat is created. Same permissions are required as to change an existing chat
@@ -27,6 +36,11 @@ try
             if (isset($mainAttr['status']) && !in_array((int)$mainAttr['status'], array(erLhcoreClassModelChat::STATUS_PENDING_CHAT, erLhcoreClassModelChat::STATUS_ACTIVE_CHAT, erLhcoreClassModelChat::STATUS_CLOSED_CHAT)) && !erLhcoreClassRestAPIHandler::hasAccessTo('lhchat', 'canchangechatstatus')) {
                 throw new Exception(erLhcoreClassRestAPIHandler::getChatStatusPermissionError((int)$mainAttr['status']));
             }
+
+            // Visitor details do not require `modifychat`, the same ones are accepted in `fields`
+            if (!empty($mainAttr['unanswered_chat']) && !erLhcoreClassRestAPIHandler::hasAccessTo('lhchat', 'modifychatcore')) {
+                throw new Exception('You do not have permission to change `unanswered_chat`. `lhchat`, `modifychatcore` is required.');
+            }
         }
 
         $restAPI = array('ignore_captcha' => true, 'ignore_geo' => true, 'collect_all' => true);
@@ -40,21 +54,30 @@ try
 
         if (isset($requestBody['main_attr']) && is_array($requestBody['main_attr'])) {
             $userData = erLhcoreClassRestAPIHandler::getUser();
-            $updated = false;
             foreach ($requestBody['main_attr'] as $attr => $valueAttr) {
                 if ($attr == 'status') {
                     erLhcoreClassChatHelper::changeStatus(array(
                         'user' => $userData,
                         'chat' => $chat,
-                        'status' => $valueAttr,
+                        'status' => (int)$valueAttr,
                         'allow_close_remote' => erLhcoreClassRestAPIHandler::hasAccessTo('lhchat', 'allowcloseremote')
                     ));
-                } elseif ($attr != 'id') { // we never update ID
+                } elseif ($attr == 'dep_id' || $attr == 'user_id') {
+                    // Same value as the one permissions were checked for
+                    if ($valueAttr !== null) {
+                        $chat->{$attr} = (int)$valueAttr;
+                    }
+                } elseif (in_array($attr, $editableAttributes, true)) {
                     $chat->{$attr} = $valueAttr;
-                    $updated = true;
+                } else {
+                    // Set only while chat is created, e.g chat is imported from a third party system
+                    $creationValue = \LiveHelperChat\Validators\RestAPI\ChatValidator::validateChatCreationAttribute($attr, $valueAttr);
+                    if ($creationValue !== null) {
+                        $chat->{$attr} = $creationValue;
+                    }
                 }
             }
-            
+
             $chat->updateThis();
         }
 
@@ -74,14 +97,6 @@ try
         if (!erLhcoreClassRestAPIHandler::hasAccessToWrite($chat) || !erLhcoreClassRestAPIHandler::hasAccessToRead($chat)) {
             throw new Exception('You do not have permission. Please check that current user has permission to write to selected department.');
         }
-
-        // Attributes an operator may update through the API. Everything else (id, hash, ip,
-        // time, counters, last_msg_id, ...) is ignored, so a full chat object can be posted back.
-        $editableAttributes = array(
-            'nick', 'email', 'phone', 'city', 'country_code', 'country_name', 'lat', 'lon',
-            'remarks', 'additional_data', 'chat_variables', 'product_id', 'unanswered_chat',
-            'status_sub', 'status_sub_arg', 'status_sub_sub'
-        );
 
         // Permissions required to change an attribute, same as in chat/modifychat
         $attributesPermissions = array(
