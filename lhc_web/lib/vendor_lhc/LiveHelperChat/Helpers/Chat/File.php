@@ -6,6 +6,10 @@ class File
 {
     public static function hasAccessToFile($file, $params = [])
     {
+        if ($file instanceof \erLhcoreClassModelMailconvFile) {
+            return self::hasAccessToMailFile($file, $params);
+        }
+
         if (!($file instanceof \erLhcoreClassModelChatFile)) {
             return false;
         }
@@ -58,6 +62,25 @@ class File
         }
 
         return true;
+    }
+
+    /** Mail file belongs to a conversation, so operator has to have access to it */
+    private static function hasAccessToMailFile($file, $params = [])
+    {
+        $currentUser = isset($params['current_user']) ? $params['current_user'] : \erLhcoreClassUser::instance();
+
+        if (!$currentUser->isLogged()) {
+            return false;
+        }
+
+        $message = $file->is_archive === false
+            ? \erLhcoreClassModelMailconvMessage::fetch($file->message_id)
+            : \LiveHelperChat\Models\mailConv\Archive\Message::fetch($file->message_id);
+        $conv = $message instanceof \erLhcoreClassModelMailconvMessage ? $message->conversation : null;
+
+        return $conv instanceof \erLhcoreClassModelMailconvConversation &&
+            \erLhcoreClassChat::hasAccessToRead($conv) &&
+            (empty($params['write']) || \erLhcoreClassChat::hasAccessToWrite($conv));
     }
 
     public static function appendDepartmentFilter(&$filter, $currentUser = null)

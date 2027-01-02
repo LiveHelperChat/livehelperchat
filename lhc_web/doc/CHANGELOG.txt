@@ -12,6 +12,9 @@
 - 🗄️ Add `utime` column to `lhc_mailconv_sent_copy` via `update_372.sql`, both install scripts, `structure.json`, `db.dbml` and `db.json`
 - 📎 Chat files inserted in the mail editor are embedded or linked with an absolute URL also if file URL has a verification hash (`/(vhash)/.../(vts)/...`)
 - 📬 Mailbox import limit (`import_limit_last`) can be up to 500 mails, previously 100. Campaign edit page shows a warning if campaign has more recipients than the mailbox import limit
+- 🛡️ `mailconv/apisendreply` checks access to every attached file and requires `lhmailconv`, `allow_attach_files` to attach files. Reply is not sent if a file is missing or operator can not access it. Files list in the mail editor (`mailconv/attatchfile`) is limited to files operator can access
+- 🛡️ `mailconv/apisendreply` ignores Cc and Bcc recipients which are not in the original mail if operator does not have `lhmailconv`, `manage_reply_recipients` and `mail_see_unhidden_email` permissions. Previously only To recipients were checked
+- 🛡️ Mail files (`mailconv/inlinedownload`) are embedded in outgoing mails only if logged in operator has `lhmailconv`, `include_images` permission and access to the conversation they belong to. Previously `include_images` was checked only in the editor. In campaigns permissions are checked when a campaign is saved, for newly added images only. `LiveHelperChat\Helpers\Chat\File::hasAccessToFile()` supports mail files
 - 🛡️ `mailconv/deleteconversation` requires `lhmailconv`, `delete_conversation` permission instead of `use_admin`. Fix `mail_img_download_policy` check in `mailconv/inlinedownload`
 - 🔐 REST API chat permissions mirror back office. Update API user roles if required:
   - Chats list applies `list_all_chats`, `list_my_chats` and `list_pending_chats`, messages are included only for chats API user can open

@@ -21,6 +21,26 @@ class erLhcoreClassMailconvMailingValidator {
         return $Errors;
     }
 
+    /**
+     * Campaign is sent by a worker without a logged in operator, so access to the mail files is checked on saving.
+     * Files which already were in the campaign are not checked, so other operator can edit it.
+     */
+    public static function canUseMailFiles($body, $previousBody = '')
+    {
+        $newFiles = array_diff(
+            erLhcoreClassMailconvValidator::getMailFileIds($body),
+            erLhcoreClassMailconvValidator::getMailFileIds($previousBody)
+        );
+
+        foreach ($newFiles as $fileId) {
+            if (!erLhcoreClassMailconvValidator::canEmbedMailFile(erLhcoreClassModelMailconvFile::fetch($fileId))) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     public static function validateCampaign($item) {
 
         $definition = array(
@@ -133,10 +153,16 @@ class erLhcoreClassMailconvMailingValidator {
             $item->body_alt = '';
         }
 
+        $previousBody = $item->body;
+
         if ($form->hasValidData( 'body' )) {
             $item->body = $form->body;
         } else {
             $item->body = '';
+        }
+
+        if (self::canUseMailFiles($item->body, $previousBody) === false) {
+            $Errors[] = erTranslationClassLhTranslation::getInstance()->getTranslation('module/mailconv','Message contains images from received mails which were not found or you do not have permission to use them. Please remove them or upload them again!');
         }
 
         if ($form->hasValidData( 'mailbox_id' ) && $form->mailbox_id != '') {
