@@ -7,6 +7,6 @@
 
 <hr>
 
-<?php echo $chat->body_front ?>
+<?php echo erLhcoreClassMailconvHTMLParser::getIsolatedHTML($chat->body_front) ?>
 
 <hr>

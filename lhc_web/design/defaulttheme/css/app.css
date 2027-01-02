@@ -1889,8 +1889,11 @@ input[type="file"]{
     font-size:13px!important;
 }
 
+/* Mail content is not trusted, containment keeps absolute and fixed elements inside the message */
 .mail-message-body {
     overflow-x: auto;
+    position: relative;
+    contain: paint;
 }
 
 .mail-message-body img{

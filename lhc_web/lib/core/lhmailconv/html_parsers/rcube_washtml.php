@@ -66,11 +66,12 @@ class rcube_washtml
         // form elements
         'button', 'input', 'textarea', 'select', 'option', 'optgroup',
         // SVG
-        'svg', 'altglyph', 'altglyphdef', 'altglyphitem', 'animate',
-        'animatecolor', 'animatetransform', 'circle', 'clippath', 'defs', 'desc',
+        // animate, animatecolor, animatetransform and set are left out on purpose,
+        // they can change an already washed attribute (CVE-2024-37383, CVE-2025-68461, CVE-2026-48848)
+        'svg', 'altglyph', 'altglyphdef', 'altglyphitem', 'circle', 'clippath', 'defs', 'desc',
         'ellipse', 'font', 'g', 'glyph', 'glyphref', 'hkern', 'image', 'line',
         'lineargradient', 'marker', 'mask', 'mpath', 'path', 'pattern',
-        'polygon', 'polyline', 'radialgradient', 'rect', 'set', 'stop', 'switch', 'symbol',
+        'polygon', 'polyline', 'radialgradient', 'rect', 'stop', 'switch', 'symbol',
         'text', 'textpath', 'tref', 'tspan', 'use', 'view', 'vkern', 'filter',
         // SVG Filters
         'feblend', 'fecolormatrix', 'fecomponenttransfer', 'fecomposite',
@@ -213,7 +214,7 @@ class rcube_washtml
         $this->_html_attribs    = (isset($p['html_attribs']) ? array_flip((array)$p['html_attribs']) : []) + array_flip(self::$html_attribs);
         $this->_ignore_elements = (isset($p['ignore_elements']) ? array_flip((array)$p['ignore_elements']) : []) + array_flip(self::$ignore_elements);
         $this->_void_elements   = (isset($p['void_elements']) ? array_flip((array)$p['void_elements']) : []) + array_flip(self::$void_elements);
-        $this->_css_prefix      = is_string($p['css_prefix']) && strlen($p['css_prefix']) ? $p['css_prefix'] : null;
+        $this->_css_prefix      = isset($p['css_prefix']) && is_string($p['css_prefix']) && strlen($p['css_prefix']) ? $p['css_prefix'] : null;
 
         unset($p['html_elements'], $p['html_attribs'], $p['ignore_elements'], $p['void_elements'], $p['css_prefix']);
 
@@ -258,13 +259,16 @@ class rcube_washtml
                     if (preg_match('/^url\(/i', $val)) {
                         if (preg_match('/^url\(\s*[\'"]?([^\'"\)]*)[\'"]?\s*\)/iu', $val, $match)) {
                             if ($url = $this->wash_uri($match[1])) {
-                                $value .= ' url(' . htmlspecialchars($url, ENT_QUOTES, $this->config['charset']) . ')';
+                                $value .= ' url(' . $url . ')'; // encoded in wash_attribs()
                             }
                         }
                     }
                     else if (!preg_match('/^(behavior|expression)/i', $val)) {
                         // Set position:fixed to position:absolute for security (#5264)
-                        if (!strcasecmp($cssid, 'position') && !strcasecmp($val, 'fixed')) {
+                        // Anything unknown is replaced too, e.g. fixed!important or var(--x) (CVE-2026-35544)
+                        if (!strcasecmp($cssid, 'position')
+                            && !preg_match('/^(static|relative|absolute|!important)$/i', $val)
+                        ) {
                             $val = 'absolute';
                         }
 
@@ -310,9 +314,15 @@ class rcube_washtml
             $key   = strtolower($name);
             $value = $attr->nodeValue;
 
+            // $name may come without a namespace prefix, while nodeName is what gets printed
+            if (preg_match('/[^a-z0-9:_.-]/i', $attr->nodeName)) {
+                continue;
+            }
+
             if ($key == 'style' && ($style = $this->wash_style($value))) {
                 // replace double quotes to prevent syntax error and XSS issues (#1490227)
-                $result .= ' style="' . str_replace('"', '&quot;', $style) . '"';
+                // ampersands have to be encoded too, otherwise a browser decodes them to a new declaration
+                $result .= ' style="' . htmlspecialchars($style, ENT_QUOTES | ENT_SUBSTITUTE, $this->config['charset']) . '"';
             }
             else if (isset($this->_html_attribs[$key]) || in_array($key, $additional_attribs)) {
                 $value = trim($value);
@@ -326,35 +336,39 @@ class rcube_washtml
                     }
                 }
 
-                if ($this->is_image_attribute($node->nodeName, $key)) {
+                if ($key == 'href' && strtolower($node->nodeName) == 'use' && strpos($value, '#') !== 0) {
+                    // <use> copies elements to the page, only elements of the same mail are allowed.
+                    // Other files include SVG attachments of the mail, they are not washed
+                    $out = null;
+                }
+                else if ($this->is_image_attribute($node->nodeName, $key)) {
                     $out = $this->wash_uri($value, true);
                 }
                 else if ($this->is_link_attribute($node->nodeName, $key)) {
-                    if (!preg_match('!^(javascript|vbscript|data:)!i', $value)
+                    if ($value !== '' && $value[0] == '#' && $this->_css_prefix !== null) {
+                        $out = '#' . $this->_css_prefix . substr($value, 1);
+                    }
+                    else if (!preg_match('!^(javascript|vbscript|data:)!i', $value)
                         && preg_match('!^([a-z][a-z0-9.+-]+:|//|#).+!i', $value)
                     ) {
                         $out = $value;
                     }
                 }
                 else if ($this->is_funciri_attribute($node->nodeName, $key)) {
-                    if (preg_match('/^[a-z:]*url\(/i', $val)) {
+                    if (preg_match('/^[a-z:]*url\(/i', $value)) {
                         if (preg_match('/^([a-z:]*url)\(\s*[\'"]?([^\'"\)]*)[\'"]?\s*\)/iu', $value, $match)) {
                             if ($url = $this->wash_uri($match[2])) {
-                                $result .= ' ' . $attr->nodeName . '="' . $match[1]
-                                    . '(' . htmlspecialchars($url, ENT_QUOTES, $this->config['charset']) . ')'
-                                    . substr($val, strlen($match[0])) . '"';
-                                continue;
+                                $out = $match[1] . '(' . $url . ')' . substr($value, strlen($match[0]));
                             }
-                        }
-                        else {
-                            $out = $value;
                         }
                     }
                     else {
                         $out = $value;
                     }
                 }
-                else if ($this->_css_prefix !== null && in_array($key, array('id', 'class', 'for'))) {
+                else if ($this->_css_prefix !== null && (in_array($key, array('id', 'class', 'for'))
+                    || ($key == 'name' && in_array($node->nodeName, array('a', 'img', 'input', 'select', 'textarea'))))
+                ) {
                     $out = preg_replace('/(\S+)/', $this->_css_prefix . '\1', $value);
                 }
                 else if ($key) {
@@ -398,8 +412,8 @@ class rcube_washtml
         }
 
         // allow url(#id) used in SVG
-        if ($uri[0] == '#') {
-            return $uri;
+        if ($uri !== '' && $uri[0] == '#') {
+            return $this->_css_prefix !== null ? '#' . $this->_css_prefix . substr($uri, 1) : $uri;
         }
 
         if (preg_match('/^(http|https|ftp):.+/i', $uri)) {
@@ -412,9 +426,34 @@ class rcube_washtml
                 return $this->config['blocked_src'];
             }
         }
-        else if ($is_image && preg_match('/^data:image.+/i', $uri)) { // RFC2397
+        else if ($is_image && preg_match('/^data:image\/([^,]+),(.+)$/is', $uri, $matches)) { // RFC2397
+            $type = preg_replace('/\s/', '', $matches[1]);
+
+            // svg images can be insecure, we'll sanitize them (CVE-2023-5631)
+            if (stripos($type, 'svg') !== false) {
+                if (stripos($type, ';base64') !== false) {
+                    $svg = base64_decode($matches[2]);
+                }
+                else {
+                    $svg   = rawurldecode($matches[2]);
+                    $type .= ';base64';
+                }
+
+                $washer = new self($this->config);
+                $svg    = $washer->wash($svg);
+
+                return $svg === '' ? '' : 'data:image/' . $type . ',' . base64_encode($svg);
+            }
+
+            // At this point we allow only valid base64 images
+            if (stripos($type, 'base64') === false || preg_match('|[^0-9a-z\s/+=]|i', $matches[2])) {
+                return '';
+            }
+
             return $uri;
         }
+
+        return '';
     }
 
     /**
@@ -427,7 +466,7 @@ class rcube_washtml
      */
     private function is_link_attribute($tag, $attr)
     {
-        return ($tag == 'a' || $tag == 'area') && $attr == 'href';
+        return $attr == 'href';
     }
 
     /**
@@ -444,7 +483,7 @@ class rcube_washtml
             || $attr == 'color-profile' // SVG
             || ($attr == 'poster' && $tag == 'video')
             || ($attr == 'src' && preg_match('/^(img|image|source|input|video|audio)$/i', $tag))
-            || ($tag == 'image' && $attr == 'href'); // SVG
+            || ($attr == 'href' && preg_match('/^(feimage|image|use)$/i', $tag)); // SVG
     }
 
     /**
@@ -646,7 +685,7 @@ class rcube_washtml
             // space(s) between <NOBR>
             '/(<\/nobr>)(\s+)(<nobr>)/i',
             // PHP bug #32547 workaround: remove title tag
-            '/<title[^>]*>[^<]*<\/title>/i',
+            '/<title[^>]*>.*<\/title>/iUs',
             // remove <!doctype> before BOM (#1490291)
             '/<\!doctype[^>]+>[^<]*/im',
             // byte-order mark (only outlook?)
