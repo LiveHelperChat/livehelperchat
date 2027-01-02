@@ -815,45 +815,62 @@ class erLhcoreClassGenericBotActionRestapi
             $methodSettings['body_raw'] = preg_replace('/\{buttons_generic\}(.*?)\{\/buttons_generic\}/ms','',$methodSettings['body_raw']);
             $methodSettings['body_raw'] = trim(str_replace(['{interactive_api}','{/interactive_api}'],'', $methodSettings['body_raw']));
 
+            $buttonTemplatePattern = '/\{button_template(?:__rows__([1-9][0-9]*)(?:__([1-9][0-9]*))?)?\}(.*?)\{\/button_template\}/is';
             $matchCycles = [];
-            preg_match_all('/{button_template}(.*?){\/button_template}/is',$methodSettings['body_raw'],$matchCycles);
+            preg_match_all($buttonTemplatePattern, $methodSettings['body_raw'], $matchCycles);
+            $maxCols = isset($matchCycles[1][0]) && $matchCycles[1][0] !== '' ? (int)$matchCycles[1][0] : 0;
+            $maxChars = isset($matchCycles[2][0]) && $matchCycles[2][0] !== '' ? (int)$matchCycles[2][0] : 0;
             $buttonsArray = [];
+            $buttonItems = [];
 
             foreach ($paramsCustomer['params']['msg']->meta_msg_array['content']['quick_replies'] as $quickReplyButton) {
                 if ($quickReplyButton['type'] == 'trigger' || $quickReplyButton['type'] == 'button') {
-                    if (isset($matchCycles[1][0])) {
+                    if (isset($matchCycles[3][0])) {
 
                         if (isset($quickReplyButton['content']['override_rest_api_button']) && $quickReplyButton['content']['override_rest_api_button'] === true) {
                             $buttonContent = $quickReplyButton['content']['rest_api_button'];
                         } else {
-                            $buttonContent = preg_replace('/\{is_url\}(.*?)\{\/is_url\}/ms', '', $matchCycles[1][0]);
+                            $buttonContent = preg_replace('/\{is_url\}(.*?)\{\/is_url\}/ms', '', $matchCycles[3][0]);
                             $buttonContent = trim(str_replace(['{is_button}', '{/is_button}', '{{rest_api_button}}'], ['', '', (isset($quickReplyButton['content']['rest_api_button']) ? $quickReplyButton['content']['rest_api_button'] : '')], $buttonContent));
                         }
 
-                        $buttonsArray[] = str_replace(['{{button_payload}}','{{button_title}}'],[
+                        $renderedButton = str_replace(['{{button_payload}}','{{button_title}}'],[
                             json_encode(($quickReplyButton['type'] == 'button' ?  'bpayload__' : 'trigger__') . substr(md5($quickReplyButton['content']['payload']),0,16). '__' . substr(md5($quickReplyButton['content']['name']),0,16) .'__'.$paramsCustomer['params']['msg']->id),
                             json_encode($quickReplyButton['content']['name'])
                         ],$buttonContent);
+                        $buttonsArray[] = $renderedButton;
+                        $buttonItems[] = [
+                            'rendered' => $renderedButton,
+                            'title' => (string)($quickReplyButton['content']['name'] ?? ''),
+                        ];
                     }
                 } elseif ($quickReplyButton['type'] == 'url') {
-                    if (isset($matchCycles[1][0])) {
+                    if (isset($matchCycles[3][0])) {
 
                         if (isset($quickReplyButton['content']['override_rest_api_button']) && $quickReplyButton['content']['override_rest_api_button'] === true) {
                             $buttonContent = $quickReplyButton['content']['rest_api_button'];
                         } else {
-                            $buttonContent = preg_replace('/\{is_button\}(.*?)\{\/is_button\}/ms','',$matchCycles[1][0]);
+                            $buttonContent = preg_replace('/\{is_button\}(.*?)\{\/is_button\}/ms','',$matchCycles[3][0]);
                             $buttonContent = trim(str_replace(['{is_url}','{/is_url}','{{rest_api_button}}'],['','',(isset($quickReplyButton['content']['rest_api_button']) ? $quickReplyButton['content']['rest_api_button'] : '')], $buttonContent));
                         }
 
-                        $buttonsArray[] = str_replace(['{{button_payload}}','{{button_title}}'],[
+                        $renderedButton = str_replace(['{{button_payload}}','{{button_title}}'],[
                             json_encode($quickReplyButton['content']['payload']),
                             json_encode($quickReplyButton['content']['name'])
                         ],$buttonContent);
+                        $buttonsArray[] = $renderedButton;
+                        $buttonItems[] = [
+                            'rendered' => $renderedButton,
+                            'title' => (string)($quickReplyButton['content']['name'] ?? ''),
+                        ];
                     }
                 }
             }
 
-            $methodSettings['body_raw'] = preg_replace('/{button_template}(.*?){\/button_template}/is',implode(',',$buttonsArray),$methodSettings['body_raw']);
+            $renderedButtons = $maxCols > 0 ? self::packButtonTemplateRows($buttonItems, $maxCols, $maxChars) : implode(',', $buttonsArray);
+            $methodSettings['body_raw'] = preg_replace_callback($buttonTemplatePattern, static function () use ($renderedButtons) {
+                return $renderedButtons;
+            }, $methodSettings['body_raw']);
 
         } elseif (isset($paramsCustomer['params']['msg']) &&
             is_object($paramsCustomer['params']['msg']) &&
@@ -864,9 +881,13 @@ class erLhcoreClassGenericBotActionRestapi
             $methodSettings['body_raw'] = preg_replace('/\{interactive_api\}(.*?)\{\/interactive_api\}/ms','',$methodSettings['body_raw']);
             $methodSettings['body_raw'] = trim(str_replace(['{buttons_generic}','{/buttons_generic}'],'', $methodSettings['body_raw']));
 
+            $buttonTemplateGenericPattern = '/\{button_template_generic(?:__rows__([1-9][0-9]*)(?:__([1-9][0-9]*))?)?\}(.*?)\{\/button_template_generic\}/is';
             $matchCycles = [];
-            preg_match_all('/{button_template_generic}(.*?){\/button_template_generic}/is',$methodSettings['body_raw'],$matchCycles);
+            preg_match_all($buttonTemplateGenericPattern, $methodSettings['body_raw'], $matchCycles);
+            $maxCols = isset($matchCycles[1][0]) && $matchCycles[1][0] !== '' ? (int)$matchCycles[1][0] : 0;
+            $maxChars = isset($matchCycles[2][0]) && $matchCycles[2][0] !== '' ? (int)$matchCycles[2][0] : 0;
             $buttonsArray = [];
+            $buttonItems = [];
 
             $methodSettings['body_raw'] = trim(str_replace('{{button_more_information}}',
                 json_encode(isset($paramsCustomer['params']['msg']->meta_msg_array['content']['attr_options']['btn_title']) ? $paramsCustomer['params']['msg']->meta_msg_array['content']['attr_options']['btn_title'] : 'More information')
@@ -874,31 +895,44 @@ class erLhcoreClassGenericBotActionRestapi
 
             foreach ($paramsCustomer['params']['msg']->meta_msg_array['content']['buttons_generic'] as $quickReplyButton) {
                 if ($quickReplyButton['type'] == 'trigger' || $quickReplyButton['type'] == 'button') {
-                    if (isset($matchCycles[1][0])) {
-                        $templateButton = $matchCycles[1][0];
+                    if (isset($matchCycles[3][0])) {
+                        $templateButton = $matchCycles[3][0];
                         $templateButton = preg_replace('/\{url_btn_payload\}(.*?)\{\/url_btn_payload\}/ms','',$templateButton);
-                        $buttonsArray[] = str_replace(['{{button_payload}}','{{button_title}}','{trigger_btn_payload}','{/trigger_btn_payload}'],[
+                        $renderedButton = str_replace(['{{button_payload}}','{{button_title}}','{trigger_btn_payload}','{/trigger_btn_payload}'],[
                             json_encode(($quickReplyButton['type'] == 'button' ?  'bpayload__' : 'trigger__') . substr(md5($quickReplyButton['content']['payload']),0,16) . '__' . substr(md5($quickReplyButton['content']['name']),0,16) .'__'.$paramsCustomer['params']['msg']->id),
                             json_encode($quickReplyButton['content']['name']),
                             '',
                             ''
                         ],$templateButton);
+                        $buttonsArray[] = $renderedButton;
+                        $buttonItems[] = [
+                            'rendered' => $renderedButton,
+                            'title' => (string)($quickReplyButton['content']['name'] ?? ''),
+                        ];
                     }
                 } elseif ($quickReplyButton['type'] == 'url') {
-                    if (isset($matchCycles[1][0])) {
-                        $templateButton = $matchCycles[1][0];
+                    if (isset($matchCycles[3][0])) {
+                        $templateButton = $matchCycles[3][0];
                         $templateButton = preg_replace('/\{trigger_btn_payload\}(.*?)\{\/trigger_btn_payload\}/ms','',$templateButton);
-                        $buttonsArray[] = str_replace(['{{button_payload}}','{{button_title}}','{url_btn_payload}','{/url_btn_payload}'],[
+                        $renderedButton = str_replace(['{{button_payload}}','{{button_title}}','{url_btn_payload}','{/url_btn_payload}'],[
                             json_encode($quickReplyButton['content']['payload']),
                             json_encode($quickReplyButton['content']['name']),
                             '',
                             ''
                         ],$templateButton);
+                        $buttonsArray[] = $renderedButton;
+                        $buttonItems[] = [
+                            'rendered' => $renderedButton,
+                            'title' => (string)($quickReplyButton['content']['name'] ?? ''),
+                        ];
                     }
                 }
             }
 
-            $methodSettings['body_raw'] = preg_replace('/{button_template_generic}(.*?){\/button_template_generic}/is',implode(',',$buttonsArray),$methodSettings['body_raw']);
+            $renderedButtons = $maxCols > 0 ? self::packButtonTemplateRows($buttonItems, $maxCols, $maxChars) : implode(',', $buttonsArray);
+            $methodSettings['body_raw'] = preg_replace_callback($buttonTemplateGenericPattern, static function () use ($renderedButtons) {
+                return $renderedButtons;
+            }, $methodSettings['body_raw']);
 
         } else {
             if (isset($methodSettings['body_raw'])) {
@@ -3381,6 +3415,63 @@ class erLhcoreClassGenericBotActionRestapi
         }
 
         return array('found' => $partFound, 'value' => $partData);
+    }
+
+    /**
+     * Packs rendered button template fragments into JSON row arrays.
+     *
+     * @param array<int, array{rendered: string, title?: string}> $buttons
+     * @param int $maxCols Maximum buttons per row (values below 1 are clamped to 1).
+     * @param int $maxChars Optional UTF-8 title length threshold; longer buttons get their own full-width row.
+     */
+    public static function packButtonTemplateRows(array $buttons, int $maxCols, int $maxChars = 0): string
+    {
+        if ($maxCols < 1) {
+            $maxCols = 1;
+        }
+
+        $rows = [];
+        $currentRow = [];
+
+        foreach ($buttons as $button) {
+            $rendered = trim((string)($button['rendered'] ?? ''));
+            if ($rendered === '') {
+                continue;
+            }
+            $title = (string)($button['title'] ?? '');
+
+            // Preserve legacy overrides that already emit a full JSON row array [...].
+            if ($rendered[0] === '[' && substr($rendered, -1) === ']') {
+                if (!empty($currentRow)) {
+                    $rows[] = '[' . implode(',', $currentRow) . ']';
+                    $currentRow = [];
+                }
+                $rows[] = $rendered;
+                continue;
+            }
+
+            $tooWide = $maxChars > 0 && mb_strlen($title, 'UTF-8') > $maxChars;
+            if ($tooWide) {
+                if (!empty($currentRow)) {
+                    $rows[] = '[' . implode(',', $currentRow) . ']';
+                    $currentRow = [];
+                }
+                $rows[] = '[' . $rendered . ']';
+                continue;
+            }
+
+            $currentRow[] = $rendered;
+            if (count($currentRow) >= $maxCols) {
+                $rows[] = '[' . implode(',', $currentRow) . ']';
+                $currentRow = [];
+            }
+        }
+
+        if (!empty($currentRow)) {
+            $rows[] = '[' . implode(',', $currentRow) . ']';
+        }
+
+        return implode(',', $rows);
     }
 
 }
