@@ -175,7 +175,9 @@ class erLhcoreClassModelMailconvMessage
             case 'body_front':
                 if ($this->body != '') {
 
-                    $body = $this->body;
+                    // Before 5.11v only URL of our tracking pixel was removed during import, see cleanupMailBody()
+                    // Only <img> without any other attribute is removed, missing attachments still have cid: in src
+                    $body = preg_replace('/<img\s+src=(?:""|\'\')\s*\/?>/i', '', $this->body);
 
                     foreach ($this->files as $file) {
                         if ($file->content_id != '') {

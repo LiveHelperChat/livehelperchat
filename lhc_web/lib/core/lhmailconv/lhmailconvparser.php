@@ -1882,9 +1882,21 @@ class erLhcoreClassMailconvParser {
         return $message;
     }
 
+    /**
+     * Removes our own tracking pixel from the quoted content of a received mail.
+     *
+     * Mail clients rewrite the tag we have sent, e.g. Outlook drops the closing slash and Gmail proxies the URL, so
+     * the whole <img> has to be removed regardless of its attributes. Otherwise only the URL is removed below and
+     * operator sees <img src=""> as a missing file.
+     */
     public static function cleanupMailBody($body)
     {
-        $body = preg_replace('/<img src="http(s?):\/\/([A-Za-z0-9\.\-]{6,})\/mailconv\/tpx\/([A-Za-z0-9]{20,})" \/>/is','',$body);
+        // Callback and possessive quantifier, so large inline images can not reach pcre.backtrack_limit
+        $body = preg_replace_callback('/<img\b[^>]*+>/i', function ($matches) {
+            return preg_match('~/mailconv/tpx/[A-Za-z0-9]{20,}~i', $matches[0]) ? '' : $matches[0];
+        }, $body);
+
+        // Plain text version of the pixel
         $body = preg_replace('~\[?http(s?):\/\/([A-Za-z0-9\.\-]{6,})\/mailconv\/tpx\/([A-Za-z0-9]{20,})\]?~is','',$body);
 
         return $body;

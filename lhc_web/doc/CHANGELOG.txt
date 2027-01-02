@@ -25,6 +25,7 @@
   - Icons in the views list are added in `lhviews/scope_icons_multiinclude.tpl.php` (`$viewScopeIcons['scope'] = array('icon')`) instead of `lhviews/custom_type_multiinclude.tpl.php`
 - 🐛 Fix leave a message text translations being deleted if themes are edited from a department group. Fix survey results and geo adjustment options which did not react to changes
 - 🐛 Fix fatal error in chats, mails and archived mails lists if page number is higher than the last page
+- 🐛 Fix `Error: File not found/attached` shown in imported replies instead of our removed tracking pixel, if mail client (Outlook, Gmail) has changed its HTML. Already imported mails are fixed when they are shown
 - 🖼️ External images which can not be shown in a mail are labelled `External image` instead of `Broken external image`
 - 🧪 Add unit tests for mail HTML sanitizer, mail attachments and recipients, bot messages escaping, disabled operators, file names and REST API chat attributes. Add e2e tests which compare back office forms before and after AngularJS removal
 - 🔄 Bump `LHC_RELEASE` to 511 (no database changes)
